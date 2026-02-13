@@ -254,12 +254,14 @@ export const mlAPI = {
     data: Record<string, unknown>[],
     targetColumn: string,
     featureColumns?: string[],
-    _modelType: string = "auto"
+    algorithm: string = "auto"
   ): Promise<APIResponse<PredictionResult>> => {
-    return edgeFunctionRequest<PredictionResult>("eda", {
+    return edgeFunctionRequest<PredictionResult>("prediction", {
       data,
       columns: featureColumns,
-      query: `Predict ${targetColumn}`,
+      targetColumn,
+      featureColumns,
+      algorithm,
     });
   },
 
@@ -267,23 +269,28 @@ export const mlAPI = {
     data: Record<string, unknown>[],
     featureColumns?: string[],
     nClusters?: number,
-    _algorithm: string = "kmeans"
+    algorithm: string = "kmeans"
   ): Promise<APIResponse<ClusteringResult>> => {
     return edgeFunctionRequest<ClusteringResult>("clustering", {
       data,
       columns: featureColumns,
-      query: nClusters ? `Find ${nClusters} clusters` : undefined,
+      featureColumns,
+      query: nClusters ? `Find ${nClusters} clusters` : "Find optimal clusters",
+      algorithm,
     });
   },
 
   detectAnomalies: async (
     data: Record<string, unknown>[],
     featureColumns?: string[],
-    _contamination: number = 0.1
+    contamination: number = 0.1,
+    method: string = "Isolation Forest"
   ): Promise<APIResponse<AnomalyResult>> => {
     return edgeFunctionRequest<AnomalyResult>("anomaly", {
       data,
       columns: featureColumns,
+      featureColumns,
+      method,
     });
   },
 };

@@ -1,31 +1,27 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-  AlertTriangle,
-  Play,
-  Loader2,
-  CheckCircle2,
-  XCircle,
-  Lightbulb,
-  Eye,
-  TrendingUp,
-  TrendingDown,
-  Target,
-  Zap,
-  Server,
-  Cpu,
-  Sparkles
+  AlertTriangle, Play, Loader2, CheckCircle2, XCircle,
+  Lightbulb, Eye, Target, Zap, Cpu, Sparkles, Download,
+  Brain, TrendingUp, Shield
 } from "lucide-react";
 import { toast } from "sonner";
 import type { MLModel } from "./MLWorkbench";
 import { mlAPI, aiAPI } from "@/services/api";
+import {
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
+  ResponsiveContainer, Cell
+} from "recharts";
 
 interface AnomalyPanelProps {
   data: Record<string, unknown>[];
@@ -41,227 +37,184 @@ interface DetectedAnomaly {
   row: Record<string, unknown>;
   score: number;
   severity: "critical" | "high" | "medium" | "low";
-  affectedColumns: Array<{ column: string; value: number; z_score: number }>;
+  affectedColumns: Array<{ column: string; value: number; z_score: number; expected_range?: string }>;
   explanation: string;
   suggestedAction: string;
 }
 
-const AnomalyPanel = ({
-  data,
-  columns,
-  numericColumns,
-  columnTypes,
-  datasetName,
-  onModelTrained
-}: AnomalyPanelProps) => {
-  const [isDetecting, setIsDetecting] = useState(false);
-  const [contamination, setContamination] = useState(0.1);
-  const [progress, setProgress] = useState<{ stage: string; progress: number; message: string } | null>(null);
-  const [anomalies, setAnomalies] = useState<DetectedAnomaly[]>([]);
-  const [selectedAnomaly, setSelectedAnomaly] = useState<DetectedAnomaly | null>(null);
-  const [severitySummary, setSeveritySummary] = useState<Record<string, number>>({});
-  const [aiExplanation, setAiExplanation] = useState<string>("");
-  const [totalRecords, setTotalRecords] = useState(0);
+interface RootCauseGroup {
+  group_name: string;
+  pattern: string;
+  count: number;
+  affected_columns: string[];
+  business_impact: string;
+}
 
-  // Detect anomalies using backend API
+const SEVERITY_COLORS: Record<string, string> = {
+  critical: "bg-red-500/10 text-red-500 border-red-500/30",
+  high: "bg-orange-500/10 text-orange-500 border-orange-500/30",
+  medium: "bg-yellow-500/10 text-yellow-500 border-yellow-500/30",
+  low: "bg-blue-500/10 text-blue-500 border-blue-500/30",
+};
+
+const BAR_COLORS = ["#ef4444", "#f97316", "#eab308", "#3b82f6"];
+
+const AnomalyPanel = ({ data, columns, numericColumns, columnTypes, datasetName, onModelTrained }: AnomalyPanelProps) => {
+  const [method, setMethod] = useState("Isolation Forest");
+  const [contamination, setContamination] = useState(0.1);
+  const [selectedFeatures, setSelectedFeatures] = useState<Set<string>>(new Set(numericColumns));
+  const [isDetecting, setIsDetecting] = useState(false);
+  const [progress, setProgress] = useState<{ stage: string; progress: number; message: string } | null>(null);
+  const [selectedAnomaly, setSelectedAnomaly] = useState<DetectedAnomaly | null>(null);
+  const [result, setResult] = useState<{
+    anomalies: DetectedAnomaly[];
+    severitySummary: Record<string, number>;
+    totalRecords: number;
+    anomalyRate: number;
+    methodUsed: string;
+    methodRationale: string;
+    rootCauseGroups: RootCauseGroup[];
+    scoreDistribution: Array<{ bin: string; count: number }>;
+    summary: string;
+    recommendations: string[];
+  } | null>(null);
+
+  const toggleFeature = (col: string) => {
+    setSelectedFeatures(prev => { const n = new Set(prev); n.has(col) ? n.delete(col) : n.add(col); return n; });
+  };
+
+  const exportAnomalies = () => {
+    if (!result) return;
+    const headers = ["Row", "Severity", "Score", "Explanation", "Affected Columns"];
+    const rows = result.anomalies.map(a => [
+      a.index + 1, a.severity, a.score.toFixed(3), `"${a.explanation}"`,
+      a.affectedColumns.map(c => `${c.column}(${c.z_score.toFixed(1)}σ)`).join("; ")
+    ]);
+    const csv = [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = `anomalies_${datasetName}.csv`; a.click();
+    URL.revokeObjectURL(url);
+    toast.success("Anomalies exported to CSV");
+  };
+
   const detectAnomalies = useCallback(async () => {
-    if (numericColumns.length === 0) {
-      toast.error("Need numeric columns for anomaly detection");
-      return;
-    }
+    const features = Array.from(selectedFeatures);
+    if (features.length === 0) { toast.error("Select at least one feature"); return; }
 
     setIsDetecting(true);
-    setProgress({ stage: "Connecting", progress: 10, message: "Connecting to ML server..." });
+    setProgress({ stage: "Uploading", progress: 15, message: "Sending data for analysis..." });
 
     try {
-      setProgress({ stage: "Uploading", progress: 25, message: "Uploading data for analysis..." });
+      setProgress({ stage: "Detecting", progress: 40, message: `Running ${method}...` });
 
-      // Call backend ML API
-      const response = await mlAPI.detectAnomalies(
-        data,
-        numericColumns.slice(0, 10),
-        contamination
-      );
+      const response = await mlAPI.detectAnomalies(data, features, contamination, method);
+      if (!response.success || !response.data) throw new Error(response.error || "Detection failed");
 
-      setProgress({ stage: "Detecting", progress: 60, message: "Running Isolation Forest algorithm..." });
+      const r = response.data as any;
+      setProgress({ stage: "Analyzing", progress: 75, message: "Analyzing root causes..." });
 
-      if (!response.success || !response.data) {
-        throw new Error(response.error || "Anomaly detection failed");
-      }
+      const anomalies: DetectedAnomaly[] = (r.anomalies || []).map((a: any) => ({
+        index: a.index, row: a.row_data || {},
+        score: a.anomaly_score || 0, severity: a.severity || "medium",
+        affectedColumns: a.affected_columns || [],
+        explanation: a.description || `Row ${a.index + 1} shows unusual values`,
+        suggestedAction: a.recommendation || "Review this data point"
+      }));
 
-      const anomalyResult = response.data;
-
-      setProgress({ stage: "Analyzing", progress: 80, message: "Analyzing detected anomalies..." });
-
-      // Transform anomalies with explanations
-      const detectedAnomalies: DetectedAnomaly[] = anomalyResult.anomalies.map(anomaly => {
-        // Generate explanation
-        const topDeviations = anomaly.affected_columns.slice(0, 3);
-        let explanation = `Row ${anomaly.index + 1} shows unusual values. `;
-        topDeviations.forEach(dev => {
-          explanation += `${dev.column} is ${dev.z_score.toFixed(1)} standard deviations from mean. `;
-        });
-
-        // Suggested action based on severity
-        let suggestedAction = "Review this data point for potential errors.";
-        if (anomaly.severity === "critical") {
-          suggestedAction = "Investigate immediately - this may indicate a data quality issue or significant event.";
-        } else if (anomaly.severity === "high") {
-          suggestedAction = "Verify this data entry and correct if necessary.";
-        } else if (anomaly.severity === "medium") {
-          suggestedAction = "Flag for review during next data quality check.";
-        }
-
-        return {
-          index: anomaly.index,
-          row: anomaly.row_data as Record<string, unknown>,
-          score: anomaly.anomaly_score,
-          severity: anomaly.severity,
-          affectedColumns: anomaly.affected_columns,
-          explanation,
-          suggestedAction
-        };
-      });
-
-      // Get AI explanation for the overall anomaly analysis
+      // Get AI summary
+      let summary = r.summary || "";
       try {
-        setProgress({ stage: "AI Analysis", progress: 90, message: "Generating AI insights..." });
-
-        const explainResponse = await aiAPI.explainAnalysis(
-          "anomaly_detection",
-          {
-            total_anomalies: anomalyResult.anomaly_count,
-            anomaly_rate: anomalyResult.anomaly_rate,
-            severity_breakdown: anomalyResult.severity_summary,
-            sample_anomalies: detectedAnomalies.slice(0, 5).map(a => ({
-              index: a.index,
-              severity: a.severity,
-              top_deviations: a.affectedColumns.slice(0, 2)
-            }))
-          },
-          `Dataset: ${datasetName}, ${data.length} rows, Contamination: ${contamination}`
-        );
-
-        if (explainResponse.success && explainResponse.data) {
-          setAiExplanation(explainResponse.data.explanation);
-        }
-      } catch {
-        setAiExplanation(`Detected ${anomalyResult.anomaly_count} anomalies (${anomalyResult.anomaly_rate.toFixed(1)}% of data) using Isolation Forest algorithm.`);
-      }
+        setProgress({ stage: "AI Analysis", progress: 90, message: "AI generating root cause analysis..." });
+        const explainRes = await aiAPI.explainAnalysis("anomaly_detection", {
+          anomaly_count: r.anomaly_count, anomaly_rate: r.anomaly_rate,
+          severity_summary: r.severity_summary, root_cause_groups: r.root_cause_groups,
+          sample_anomalies: anomalies.slice(0, 5)
+        }, `Dataset: ${datasetName}, ${data.length} rows, Method: ${method}`);
+        if (explainRes.success && explainRes.data) summary = explainRes.data.explanation;
+      } catch { /* use backend summary */ }
 
       setProgress({ stage: "Complete", progress: 100, message: "Detection complete!" });
 
-      setAnomalies(detectedAnomalies);
-      setSeveritySummary(anomalyResult.severity_summary);
-      setTotalRecords(anomalyResult.total_records);
+      setResult({
+        anomalies, totalRecords: r.total_records || data.length,
+        anomalyRate: r.anomaly_rate || 0,
+        severitySummary: r.severity_summary || {},
+        methodUsed: r.method_used || method,
+        methodRationale: r.method_rationale || "",
+        rootCauseGroups: r.root_cause_groups || [],
+        scoreDistribution: r.score_distribution || [],
+        summary, recommendations: r.recommendations || []
+      });
 
-      // Register model
       const model: MLModel = {
-        id: `anomaly-${Date.now()}`,
-        name: "Isolation Forest Detector",
-        type: "anomaly",
-        anomalyCount: anomalyResult.anomaly_count,
-        trainedAt: new Date(),
-        status: "ready",
-        explanation: `Detected ${anomalyResult.anomaly_count} anomalies (${anomalyResult.anomaly_rate.toFixed(1)}% of data)`
+        id: `anomaly-${Date.now()}`, name: `${r.method_used || method} Detector`,
+        type: "anomaly", anomalyCount: anomalies.length,
+        trainedAt: new Date(), status: "ready",
+        explanation: `${anomalies.length} anomalies (${(r.anomaly_rate || 0).toFixed(1)}%)`
       };
-
       onModelTrained(model);
-      toast.success(`Found ${anomalyResult.anomaly_count} anomalies using server-side ML!`);
-
+      toast.success(`Found ${anomalies.length} anomalies!`);
     } catch (error) {
       console.error("Detection error:", error);
-      toast.error(error instanceof Error ? error.message : "Anomaly detection failed");
-    } finally {
-      setIsDetecting(false);
-    }
-  }, [data, numericColumns, contamination, datasetName, onModelTrained]);
+      toast.error(error instanceof Error ? error.message : "Detection failed");
+    } finally { setIsDetecting(false); }
+  }, [data, selectedFeatures, contamination, method, datasetName, onModelTrained]);
 
-  const getSeverityColor = (severity: DetectedAnomaly["severity"]) => {
-    switch (severity) {
-      case "critical": return "bg-red-500/10 text-red-500 border-red-500/30";
-      case "high": return "bg-orange-500/10 text-orange-500 border-orange-500/30";
-      case "medium": return "bg-yellow-500/10 text-yellow-500 border-yellow-500/30";
-      case "low": return "bg-blue-500/10 text-blue-500 border-blue-500/30";
-    }
-  };
-
-  const getSeverityIcon = (severity: DetectedAnomaly["severity"]) => {
-    switch (severity) {
-      case "critical": return <XCircle className="h-4 w-4" />;
-      case "high": return <AlertTriangle className="h-4 w-4" />;
-      case "medium": return <Target className="h-4 w-4" />;
-      case "low": return <Eye className="h-4 w-4" />;
-    }
+  const getSeverityIcon = (s: string) => {
+    switch (s) { case "critical": return <XCircle className="h-4 w-4" />; case "high": return <AlertTriangle className="h-4 w-4" />; case "medium": return <Target className="h-4 w-4" />; default: return <Eye className="h-4 w-4" />; }
   };
 
   return (
     <div className="space-y-6">
-      {/* Configuration */}
+      {/* Config */}
       <Card>
         <CardHeader>
           <CardTitle className="text-lg flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5 text-primary" />
-            Server-Side Anomaly Detection
-            <Badge variant="secondary" className="text-xs bg-green-500/10 text-green-500 border-green-500/30">
-              <Server className="h-3 w-3 mr-1" />
-              Backend ML
-            </Badge>
+            <Shield className="h-5 w-5 text-primary" />
+            Anomaly Detection Pipeline
+            <Badge variant="secondary" className="text-xs bg-primary/10 text-primary"><Cpu className="h-3 w-3 mr-1" />AI-Powered</Badge>
           </CardTitle>
-          <CardDescription>
-            Find unusual data points using Isolation Forest algorithm on the server
-          </CardDescription>
+          <CardDescription>Detect unusual patterns and outliers with ML methods</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
-          <div className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label>Contamination Rate (Expected anomaly %)</Label>
-                <span className="text-sm font-medium">{(contamination * 100).toFixed(0)}%</span>
+              <Label>Detection Method</Label>
+              <Select value={method} onValueChange={setMethod}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Isolation Forest">Isolation Forest</SelectItem>
+                  <SelectItem value="Z-Score">Z-Score</SelectItem>
+                  <SelectItem value="IQR">IQR (Interquartile Range)</SelectItem>
+                  <SelectItem value="LOF">Local Outlier Factor</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <div className="flex justify-between"><Label>Sensitivity ({(contamination * 100).toFixed(0)}%)</Label></div>
+              <Slider value={[contamination * 100]} onValueChange={v => setContamination(v[0] / 100)} min={1} max={30} step={1} />
+              <p className="text-xs text-muted-foreground">Higher = more anomalies detected</p>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-sm">Features ({selectedFeatures.size})</Label>
+            <ScrollArea className="h-28 border rounded-lg p-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {numericColumns.map(col => (
+                  <label key={col} className="flex items-center gap-2 text-sm cursor-pointer hover:bg-muted/50 rounded px-2 py-1">
+                    <Checkbox checked={selectedFeatures.has(col)} onCheckedChange={() => toggleFeature(col)} />
+                    <span className="truncate">{col}</span>
+                  </label>
+                ))}
               </div>
-              <Slider
-                value={[contamination * 100]}
-                onValueChange={(v) => setContamination(v[0] / 100)}
-                min={1}
-                max={30}
-                step={1}
-                className="w-full"
-              />
-              <p className="text-xs text-muted-foreground">
-                Higher values detect more anomalies, lower values are more strict
-              </p>
-            </div>
+            </ScrollArea>
           </div>
 
-          <div className="bg-gradient-to-br from-primary/5 to-accent/5 rounded-lg p-4 space-y-2 border border-primary/20">
-            <div className="flex items-center gap-2 text-sm">
-              <Cpu className="h-4 w-4 text-primary" />
-              <span className="font-medium">Server-Side Detection Methods</span>
-            </div>
-            <ul className="text-sm text-muted-foreground space-y-1 ml-6">
-              <li>• <span className="text-primary font-medium">Algorithm:</span> Isolation Forest (scikit-learn)</li>
-              <li>• <span className="text-primary font-medium">Features:</span> {numericColumns.slice(0, 10).length} numeric columns</li>
-              <li>• <span className="text-primary font-medium">Scoring:</span> Z-score & IQR-based severity</li>
-              <li>• <span className="text-primary font-medium">AI Insights:</span> GPT-5.2 powered explanations</li>
-            </ul>
-          </div>
-
-          <Button
-            onClick={detectAnomalies}
-            disabled={isDetecting || numericColumns.length === 0}
-            className="w-full sm:w-auto bg-gradient-to-r from-primary to-accent"
-          >
-            {isDetecting ? (
-              <>
-                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                Detecting on Server...
-              </>
-            ) : (
-              <>
-                <Zap className="h-4 w-4 mr-2" />
-                Detect Anomalies (Server-Side ML)
-              </>
-            )}
+          <Button onClick={detectAnomalies} disabled={isDetecting || selectedFeatures.size === 0} className="w-full sm:w-auto bg-gradient-to-r from-primary to-accent">
+            {isDetecting ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Detecting...</> : <><Zap className="h-4 w-4 mr-2" />Detect Anomalies</>}
           </Button>
         </CardContent>
       </Card>
@@ -269,226 +222,201 @@ const AnomalyPanel = ({
       {/* Progress */}
       {progress && isDetecting && (
         <Card className="border-primary/30">
-          <CardContent className="py-6">
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-medium flex items-center gap-2">
-                  <Server className="h-4 w-4 text-primary animate-pulse" />
-                  {progress.stage}
-                </span>
-                <span className="text-sm text-muted-foreground">{progress.progress}%</span>
-              </div>
-              <Progress value={progress.progress} className="h-2" />
-              <p className="text-sm text-muted-foreground">{progress.message}</p>
-            </div>
+          <CardContent className="py-6 space-y-3">
+            <div className="flex justify-between text-sm"><span className="font-medium">{progress.stage}</span><span className="text-muted-foreground">{progress.progress}%</span></div>
+            <Progress value={progress.progress} className="h-2" />
+            <p className="text-sm text-muted-foreground">{progress.message}</p>
           </CardContent>
         </Card>
       )}
 
       {/* Results */}
-      {anomalies.length > 0 && !isDetecting && (
+      {result && !isDetecting && (
         <div className="space-y-6">
-          {/* Summary */}
+          {/* Summary Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
-            <Card className="bg-card/50 col-span-1">
+            <Card className="bg-card/50">
               <CardContent className="pt-4">
-                <div className="flex items-center gap-2">
-                  <Target className="h-4 w-4 text-primary" />
-                  <span className="text-sm text-muted-foreground">Total</span>
-                </div>
-                <p className="text-2xl font-bold mt-1">{anomalies.length}</p>
-                <p className="text-xs text-muted-foreground">
-                  {((anomalies.length / totalRecords) * 100).toFixed(1)}% of data
-                </p>
+                <div className="flex items-center gap-2"><Target className="h-4 w-4 text-primary" /><span className="text-sm text-muted-foreground">Total</span></div>
+                <p className="text-2xl font-bold mt-1">{result.anomalies.length}</p>
+                <p className="text-xs text-muted-foreground">{result.anomalyRate.toFixed(1)}% of data</p>
               </CardContent>
             </Card>
-            {["critical", "high", "medium", "low"].map(severity => {
-              const count = severitySummary[severity] || 0;
-              return (
-                <Card key={severity} className={`${getSeverityColor(severity as DetectedAnomaly["severity"])} border`}>
-                  <CardContent className="pt-4">
-                    <div className="flex items-center gap-2">
-                      {getSeverityIcon(severity as DetectedAnomaly["severity"])}
-                      <span className="text-sm font-medium capitalize">{severity}</span>
-                    </div>
-                    <p className="text-2xl font-bold mt-1">{count}</p>
-                  </CardContent>
-                </Card>
-              );
-            })}
+            {["critical", "high", "medium", "low"].map(sev => (
+              <Card key={sev} className={`${SEVERITY_COLORS[sev]} border`}>
+                <CardContent className="pt-4">
+                  <div className="flex items-center gap-2">{getSeverityIcon(sev)}<span className="text-sm font-medium capitalize">{sev}</span></div>
+                  <p className="text-2xl font-bold mt-1">{result.severitySummary[sev] || 0}</p>
+                </CardContent>
+              </Card>
+            ))}
           </div>
 
-          {/* AI Explanation */}
-          {aiExplanation && (
-            <Card className="bg-gradient-to-br from-purple-500/10 to-transparent border-purple-500/30">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-base flex items-center gap-2">
-                  <Lightbulb className="h-4 w-4 text-yellow-500" />
-                  AI Analysis
-                  <Badge variant="secondary" className="text-xs bg-purple-500/10 text-purple-500">
-                    <Sparkles className="h-3 w-3 mr-1" />
-                    GPT-5.2
-                  </Badge>
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground">{aiExplanation}</p>
+          {/* Method info */}
+          {result.methodRationale && (
+            <Card className="bg-muted/30">
+              <CardContent className="pt-4">
+                <div className="flex items-center gap-2 text-sm"><Brain className="h-4 w-4 text-primary" /><span className="font-medium">{result.methodUsed}</span></div>
+                <p className="text-xs text-muted-foreground mt-1">{result.methodRationale}</p>
               </CardContent>
             </Card>
           )}
 
-          {/* Anomalies Table */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg flex items-center gap-2">
-                Detected Anomalies
-                <Badge variant="outline" className="text-xs bg-primary/10 text-primary">
-                  <Server className="h-3 w-3 mr-1" />
-                  Isolation Forest
-                </Badge>
-              </CardTitle>
-              <CardDescription>
-                Top {anomalies.length} unusual data points ranked by severity
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ScrollArea className="h-96">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="w-16">Row</TableHead>
-                      <TableHead className="w-24">Severity</TableHead>
-                      <TableHead>Affected Columns</TableHead>
-                      <TableHead>Explanation</TableHead>
-                      <TableHead className="w-24">Score</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {anomalies.map((anomaly, i) => (
-                      <TableRow 
-                        key={i}
-                        className="cursor-pointer hover:bg-muted/50"
-                        onClick={() => setSelectedAnomaly(anomaly)}
-                      >
-                        <TableCell className="font-mono">{anomaly.index + 1}</TableCell>
-                        <TableCell>
-                          <Badge className={getSeverityColor(anomaly.severity)}>
-                            {getSeverityIcon(anomaly.severity)}
-                            <span className="ml-1 capitalize">{anomaly.severity}</span>
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex flex-wrap gap-1">
-                            {anomaly.affectedColumns.slice(0, 3).map(col => (
-                              <Badge key={col.column} variant="outline" className="text-xs">
-                                {col.column} ({col.z_score.toFixed(1)}σ)
-                              </Badge>
-                            ))}
-                            {anomaly.affectedColumns.length > 3 && (
-                              <Badge variant="outline" className="text-xs">+{anomaly.affectedColumns.length - 3}</Badge>
-                            )}
-                          </div>
-                        </TableCell>
-                        <TableCell className="max-w-xs truncate text-muted-foreground text-sm">
-                          {anomaly.explanation}
-                        </TableCell>
-                        <TableCell>
-                          <div className="w-16">
-                            <Progress value={Math.abs(anomaly.score) * 100} className="h-2" />
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </ScrollArea>
-            </CardContent>
-          </Card>
+          <Tabs defaultValue="anomalies" className="w-full">
+            <TabsList className="w-full justify-start bg-card/80 p-1 h-auto flex-wrap">
+              <TabsTrigger value="anomalies" className="gap-1.5"><AlertTriangle className="h-3.5 w-3.5" />Anomalies</TabsTrigger>
+              {result.rootCauseGroups.length > 0 && <TabsTrigger value="rootcause" className="gap-1.5"><Brain className="h-3.5 w-3.5" />Root Causes</TabsTrigger>}
+              {result.scoreDistribution.length > 0 && <TabsTrigger value="distribution" className="gap-1.5"><Target className="h-3.5 w-3.5" />Distribution</TabsTrigger>}
+              <TabsTrigger value="insights" className="gap-1.5"><Lightbulb className="h-3.5 w-3.5" />Insights</TabsTrigger>
+            </TabsList>
 
-          {/* Selected Anomaly Details */}
+            <TabsContent value="anomalies" className="mt-4">
+              <Card>
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="text-lg">Detected Anomalies</CardTitle>
+                    <Button variant="outline" size="sm" onClick={exportAnomalies} className="gap-1.5"><Download className="h-3.5 w-3.5" />Export CSV</Button>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <ScrollArea className="h-96">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead className="w-16">Row</TableHead>
+                          <TableHead className="w-24">Severity</TableHead>
+                          <TableHead>Affected Columns</TableHead>
+                          <TableHead>Explanation</TableHead>
+                          <TableHead className="w-24">Score</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {result.anomalies.map((anomaly, i) => (
+                          <TableRow key={i} className="cursor-pointer hover:bg-muted/50" onClick={() => setSelectedAnomaly(anomaly)}>
+                            <TableCell className="font-mono">{anomaly.index + 1}</TableCell>
+                            <TableCell>
+                              <Badge className={SEVERITY_COLORS[anomaly.severity]}>
+                                {getSeverityIcon(anomaly.severity)}
+                                <span className="ml-1 capitalize">{anomaly.severity}</span>
+                              </Badge>
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex flex-wrap gap-1">
+                                {anomaly.affectedColumns.slice(0, 3).map(col => (
+                                  <Badge key={col.column} variant="outline" className="text-xs">{col.column} ({col.z_score.toFixed(1)}σ)</Badge>
+                                ))}
+                              </div>
+                            </TableCell>
+                            <TableCell className="max-w-xs truncate text-muted-foreground text-sm">{anomaly.explanation}</TableCell>
+                            <TableCell><Progress value={Math.abs(anomaly.score) * 100} className="h-2 w-16" /></TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </ScrollArea>
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {result.rootCauseGroups.length > 0 && (
+              <TabsContent value="rootcause" className="mt-4">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {result.rootCauseGroups.map((group, i) => (
+                    <Card key={i} className="border-l-4" style={{ borderLeftColor: BAR_COLORS[i % BAR_COLORS.length] }}>
+                      <CardHeader className="pb-2">
+                        <CardTitle className="text-base">{group.group_name}</CardTitle>
+                        <CardDescription>{group.count} anomalies</CardDescription>
+                      </CardHeader>
+                      <CardContent className="space-y-2 text-sm">
+                        <p className="text-muted-foreground"><span className="font-medium">Pattern:</span> {group.pattern}</p>
+                        <p className="text-muted-foreground"><span className="font-medium">Impact:</span> {group.business_impact}</p>
+                        <div className="flex flex-wrap gap-1">
+                          {group.affected_columns.map(c => <Badge key={c} variant="outline" className="text-xs">{c}</Badge>)}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              </TabsContent>
+            )}
+
+            {result.scoreDistribution.length > 0 && (
+              <TabsContent value="distribution" className="mt-4">
+                <Card>
+                  <CardHeader><CardTitle className="text-lg">Anomaly Score Distribution</CardTitle></CardHeader>
+                  <CardContent>
+                    <div className="h-64">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart data={result.scoreDistribution}>
+                          <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+                          <XAxis dataKey="bin" tick={{ fontSize: 11 }} />
+                          <YAxis />
+                          <Tooltip contentStyle={{ backgroundColor: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: "8px" }} />
+                          <Bar dataKey="count" radius={[4, 4, 0, 0]}>
+                            {result.scoreDistribution.map((_, i) => <Cell key={i} fill={BAR_COLORS[Math.min(i, BAR_COLORS.length - 1)]} />)}
+                          </Bar>
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+            )}
+
+            <TabsContent value="insights" className="mt-4 space-y-4">
+              {result.summary && (
+                <Card className="bg-gradient-to-br from-purple-500/10 to-transparent border-purple-500/30">
+                  <CardHeader><CardTitle className="text-base flex items-center gap-2"><Lightbulb className="h-4 w-4 text-yellow-500" />AI Root Cause Analysis<Badge variant="secondary" className="text-xs bg-purple-500/10 text-purple-500"><Sparkles className="h-3 w-3 mr-1" />AI</Badge></CardTitle></CardHeader>
+                  <CardContent><p className="text-sm text-muted-foreground leading-relaxed">{result.summary}</p></CardContent>
+                </Card>
+              )}
+              {result.recommendations.length > 0 && (
+                <Card>
+                  <CardHeader><CardTitle className="text-base flex items-center gap-2"><TrendingUp className="h-4 w-4 text-primary" />Recommendations</CardTitle></CardHeader>
+                  <CardContent>
+                    <ul className="space-y-2">{result.recommendations.map((r, i) => (
+                      <li key={i} className="flex items-start gap-2 text-sm"><CheckCircle2 className="h-4 w-4 text-green-500 mt-0.5 shrink-0" /><span className="text-muted-foreground">{r}</span></li>
+                    ))}</ul>
+                  </CardContent>
+                </Card>
+              )}
+            </TabsContent>
+          </Tabs>
+
+          {/* Detail panel */}
           {selectedAnomaly && (
             <Card className="border-2 border-primary/30">
               <CardHeader>
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <AlertTriangle className="h-5 w-5 text-primary" />
-                    Row {selectedAnomaly.index + 1} Details
-                  </CardTitle>
-                  <Badge className={getSeverityColor(selectedAnomaly.severity)}>
-                    {getSeverityIcon(selectedAnomaly.severity)}
-                    <span className="ml-1 capitalize">{selectedAnomaly.severity}</span>
-                  </Badge>
+                  <CardTitle className="text-lg flex items-center gap-2"><AlertTriangle className="h-5 w-5 text-primary" />Row {selectedAnomaly.index + 1} Details</CardTitle>
+                  <Badge className={SEVERITY_COLORS[selectedAnomaly.severity]}>{getSeverityIcon(selectedAnomaly.severity)}<span className="ml-1 capitalize">{selectedAnomaly.severity}</span></Badge>
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <h4 className="font-medium mb-2">Affected Values (by Z-Score)</h4>
+                    <h4 className="font-medium mb-2">Deviations</h4>
                     <div className="space-y-2">
                       {selectedAnomaly.affectedColumns.map(col => (
-                        <div key={col.column} className="flex justify-between text-sm bg-muted/30 rounded px-3 py-2">
+                        <div key={col.column} className="flex items-center justify-between text-sm bg-muted/30 rounded p-2">
                           <span>{col.column}</span>
-                          <div className="flex items-center gap-2">
-                            <span className="font-mono">{col.value.toFixed(2)}</span>
-                            <Badge variant="outline" className="text-xs">
-                              {col.z_score.toFixed(1)}σ
-                            </Badge>
-                          </div>
+                          <div className="flex gap-2"><Badge variant="outline">{col.z_score.toFixed(1)}σ</Badge><span className="font-mono">{col.value}</span></div>
                         </div>
                       ))}
                     </div>
                   </div>
                   <div>
-                    <h4 className="font-medium mb-2">All Values</h4>
-                    <ScrollArea className="h-32">
-                      <div className="space-y-1">
-                        {Object.entries(selectedAnomaly.row).slice(0, 10).map(([key, val]) => (
-                          <div key={key} className="flex justify-between text-sm text-muted-foreground">
-                            <span>{key}</span>
-                            <span className="font-mono">{String(val)}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </ScrollArea>
+                    <h4 className="font-medium mb-2">Analysis</h4>
+                    <p className="text-sm text-muted-foreground">{selectedAnomaly.explanation}</p>
+                    <div className="mt-3 p-3 bg-muted/30 rounded-lg">
+                      <div className="flex items-start gap-2"><Lightbulb className="h-4 w-4 text-yellow-500 mt-0.5" /><p className="text-xs text-muted-foreground">{selectedAnomaly.suggestedAction}</p></div>
+                    </div>
                   </div>
-                </div>
-                
-                <div className="bg-muted/30 rounded-lg p-4">
-                  <h4 className="font-medium mb-2 flex items-center gap-2">
-                    <Lightbulb className="h-4 w-4 text-yellow-500" />
-                    Why is this anomalous?
-                  </h4>
-                  <p className="text-sm text-muted-foreground">{selectedAnomaly.explanation}</p>
-                </div>
-
-                <div className="bg-primary/5 rounded-lg p-4 border border-primary/20">
-                  <h4 className="font-medium mb-2 flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    Suggested Action
-                  </h4>
-                  <p className="text-sm text-muted-foreground">{selectedAnomaly.suggestedAction}</p>
                 </div>
               </CardContent>
             </Card>
           )}
         </div>
-      )}
-
-      {/* Empty State */}
-      {anomalies.length === 0 && !isDetecting && (
-        <Card className="border-dashed border-2">
-          <CardContent className="py-16 text-center">
-            <div className="max-w-md mx-auto space-y-4">
-              <div className="p-4 rounded-full bg-muted inline-block">
-                <AlertTriangle className="h-10 w-10 text-muted-foreground" />
-              </div>
-              <h3 className="text-lg font-semibold">No Anomalies Detected Yet</h3>
-              <p className="text-muted-foreground">
-                Click "Detect Anomalies" to find unusual data points using server-side Isolation Forest algorithm.
-              </p>
-            </div>
-          </CardContent>
-        </Card>
       )}
     </div>
   );

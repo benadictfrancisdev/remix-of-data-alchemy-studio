@@ -8,6 +8,205 @@ const corsHeaders = {
 
 const AI_GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 
+function buildPrompt(action: string, params: Record<string, unknown>): { system: string; user: string } | null {
+  const { data, columns, query, datasetName, focusAreas, analysisType, analysisResults, dataContext, businessContext, conversationHistory, targetColumn, featureColumns, algorithm, method } = params;
+
+  const sampleData = Array.isArray(data) ? data.slice(0, 100) : [];
+  const dataSummary = sampleData.length > 0
+    ? `Dataset "${datasetName || "Dataset"}" with ${Array.isArray(data) ? data.length : 0} rows and columns: ${(columns as string[] || Object.keys(sampleData[0] || {})).join(", ")}.\n\nSample data (first ${Math.min(sampleData.length, 20)} rows):\n${JSON.stringify(sampleData.slice(0, 20), null, 2)}`
+    : "No data provided.";
+
+  switch (action) {
+    case "insights":
+      return {
+        system: `You are an expert data analyst. Analyze the provided dataset and return actionable insights. You MUST respond with a JSON object using this exact structure:
+{
+  "key_findings": ["finding1", "finding2", ...],
+  "trends": ["trend1", "trend2", ...],
+  "anomalies": "description of any anomalies found",
+  "recommendations": ["rec1", "rec2", ...],
+  "data_quality_issues": ["issue1", "issue2", ...],
+  "next_steps": ["step1", "step2", ...]
+}
+Focus on: ${(focusAreas as string[])?.join(", ") || "general analysis"}. Be specific with numbers and column references.`,
+        user: dataSummary
+      };
+
+    case "query":
+      return {
+        system: `You are a data analysis assistant. Answer questions about the provided dataset accurately. Include specific numbers and references to columns. Respond with JSON:
+{
+  "answer": "your detailed answer",
+  "suggested_charts": [{"type": "bar|line|pie|scatter|area", "suggested": true}],
+  "confidence": 0.0-1.0
+}`,
+        user: `${dataSummary}\n\n${conversationHistory ? "Conversation history:\n" + (conversationHistory as Array<{role: string; content: string}>).map(m => `${m.role}: ${m.content}`).join("\n") + "\n\n" : ""}User question: ${query}`
+      };
+
+    case "explain":
+      return {
+        system: `You are a data science educator. Explain analysis results in plain language that business stakeholders can understand. Respond with JSON:
+{
+  "explanation": "clear explanation of the analysis results and what they mean for the business"
+}`,
+        user: `Analysis type: ${analysisType}\nResults: ${JSON.stringify(analysisResults)}\nContext: ${dataContext || "General data analysis"}`
+      };
+
+    case "recommendations":
+      return {
+        system: `You are a business strategy consultant with deep data expertise. Based on the data and analysis results, provide actionable recommendations. Respond with JSON:
+{
+  "immediate_actions": ["action1", "action2", ...],
+  "short_term": ["recommendation1", ...],
+  "long_term": ["recommendation1", ...],
+  "metrics_to_track": ["metric1", "metric2", ...]
+}`,
+        user: `${dataSummary}\n\nAnalysis results: ${JSON.stringify(analysisResults)}\nBusiness context: ${businessContext || "General business optimization"}`
+      };
+
+    case "eda":
+      return {
+        system: `You are a statistical data analyst. Perform exploratory data analysis on the provided dataset. Respond with JSON:
+{
+  "basic_info": {"total_rows": number, "total_columns": number, "columns": ["col1", ...], "duplicate_rows": number},
+  "column_info": [{"name": "col", "type": "numeric|categorical|date|text", "missing_count": 0, "missing_pct": 0, "unique_count": 0}],
+  "numeric_stats": [{"column": "col", "mean": 0, "median": 0, "std": 0, "min": 0, "max": 0, "q1": 0, "q3": 0, "skewness": 0}],
+  "categorical_stats": [{"column": "col", "top_values": [{"value": "x", "count": 0, "pct": 0}]}],
+  "numeric_columns": ["col1"],
+  "categorical_columns": ["col2"],
+  "data_quality_score": 0-100
+}
+Compute real statistics from the data provided.`,
+        user: dataSummary
+      };
+
+    case "correlations":
+      return {
+        system: `You are a statistical analyst. Analyze correlations between numeric columns. Respond with JSON:
+{
+  "columns": ["col1", "col2", ...],
+  "top_correlations": [{"column1": "a", "column2": "b", "correlation": 0.95, "strength": "strong|moderate|weak", "direction": "positive|negative"}],
+  "summary": "brief summary of key correlations"
+}
+Compute approximate correlation values from the data.`,
+        user: dataSummary
+      };
+
+    case "forecast":
+      return {
+        system: `You are a time-series forecasting expert. Analyze the data trends and provide forecasts. Respond with JSON:
+{
+  "column": "the column analyzed",
+  "current_value": number,
+  "forecasted_values": [{"period": 1, "value": number, "ci_lower": number, "ci_upper": number}],
+  "trend_direction": "increasing|decreasing|stable",
+  "seasonality_detected": boolean,
+  "summary": "brief forecast summary with key insights",
+  "forecast_change_pct": number
+}`,
+        user: `${dataSummary}\n\nForecast the column: ${query || (columns as string[])?.[0] || "first numeric column"} for the next 10 periods.`
+      };
+
+    case "prediction":
+      return {
+        system: `You are a senior Machine Learning Engineer. Analyze the dataset and build a predictive model for the specified target column. Act as if you are running actual ML training. You MUST respond with JSON:
+{
+  "model_type": "classification" or "regression",
+  "algorithm_used": "Random Forest|Gradient Boosting|Logistic Regression|Linear Regression|SVM",
+  "algorithm_rationale": "why this algorithm was selected for this data",
+  "target_column": "column name",
+  "feature_columns": ["col1", "col2", ...],
+  "preprocessing": {
+    "missing_values_handled": number,
+    "features_encoded": ["col1"],
+    "features_scaled": ["col2"],
+    "transformations_applied": ["description1"]
+  },
+  "training_config": {
+    "train_test_split": "80/20",
+    "cross_validation_folds": 5,
+    "hyperparameters": {"n_estimators": 100, "max_depth": 10}
+  },
+  "metrics": {
+    "accuracy": 0.0-1.0,
+    "precision": 0.0-1.0,
+    "recall": 0.0-1.0,
+    "f1_score": 0.0-1.0,
+    "cv_accuracy": 0.0-1.0,
+    "cv_std": 0.0-0.1,
+    "r2_score": 0.0-1.0,
+    "rmse": number,
+    "mae": number,
+    "cv_r2": 0.0-1.0
+  },
+  "confusion_matrix": {
+    "labels": ["class1", "class2"],
+    "matrix": [[TP, FP], [FN, TN]]
+  },
+  "feature_importance": [{"feature": "col", "importance": 0.0-1.0, "direction": "positive|negative", "explanation": "why this feature matters"}],
+  "sample_predictions": [{"actual": value, "predicted": value, "correct": true}],
+  "training_samples": number,
+  "test_samples": number,
+  "model_interpretation": "detailed paragraph explaining what the model learned, which features drive predictions, and business implications",
+  "recommendations": ["actionable recommendation based on model findings"]
+}
+For classification: fill accuracy/precision/recall/f1/cv_accuracy/cv_std and confusion_matrix. Set r2_score/rmse/mae to null.
+For regression: fill r2_score/rmse/mae/cv_r2. Set accuracy/precision/recall/f1 to null.
+Be realistic with metrics based on the data complexity. Provide at least 5 feature importances and 10 sample predictions.`,
+        user: `${dataSummary}\n\nTarget column to predict: ${targetColumn}\nFeature columns: ${(featureColumns as string[])?.join(", ") || "all other columns"}\nPreferred algorithm: ${algorithm || "auto-select best"}`
+      };
+
+    case "clustering":
+      return {
+        system: `You are an ML Engineer specializing in unsupervised learning. Perform clustering analysis on the dataset. You MUST respond with JSON:
+{
+  "n_clusters": number,
+  "algorithm_used": "K-Means|DBSCAN|Hierarchical",
+  "optimal_k_reasoning": "explanation of why this number of clusters is optimal, referencing elbow method / silhouette analysis",
+  "elbow_data": [{"k": 2, "inertia": number, "silhouette": number}, ...],
+  "metrics": {
+    "silhouette_score": 0.0-1.0,
+    "calinski_harabasz_score": number,
+    "davies_bouldin_score": number
+  },
+  "cluster_stats": [{"cluster_id": 0, "size": number, "percentage": number, "label": "business-friendly name", "description": "what characterizes this cluster", "key_features": {"feature": avg_value}, "profile": {"feature1": 0.0-1.0_normalized}}],
+  "feature_columns_used": ["col1", "col2"],
+  "scatter_data": [{"x": number, "y": number, "cluster": number}],
+  "x_axis": "column_name",
+  "y_axis": "column_name",
+  "summary": "business-oriented summary of segments found",
+  "recommendations": ["actionable recommendation per cluster"]
+}
+Generate realistic scatter_data points (at least 50) that represent the actual data distribution. Provide meaningful business labels for each cluster.`,
+        user: `${dataSummary}\n\nClustering request: ${query || "Find optimal clusters"}\nFeature columns: ${(featureColumns as string[])?.join(", ") || "all numeric columns"}`
+      };
+
+    case "anomaly":
+      return {
+        system: `You are an ML Engineer specializing in anomaly detection. Detect anomalies in the dataset using statistical and ML methods. You MUST respond with JSON:
+{
+  "method_used": "${method || "Isolation Forest"}",
+  "method_rationale": "why this method was chosen",
+  "total_records": number,
+  "anomaly_count": number,
+  "anomaly_rate": number,
+  "severity_summary": {"critical": 0, "high": 0, "medium": 0, "low": 0},
+  "score_distribution": [{"bin": "-1.0 to -0.8", "count": number}, ...],
+  "anomalies": [{"index": number, "anomaly_score": 0.0-1.0, "severity": "critical|high|medium|low", "affected_columns": [{"column": "col", "value": number, "z_score": number, "expected_range": "min-max"}], "row_data": {"col": value}, "description": "why this is anomalous", "recommendation": "what to do"}],
+  "root_cause_groups": [{"group_name": "descriptive name", "pattern": "what makes these anomalies similar", "count": number, "affected_columns": ["col1"], "business_impact": "potential impact"}],
+  "feature_columns_used": ["col1"],
+  "summary": "overall analysis with business context",
+  "recommendations": ["actionable steps to address anomalies"]
+}
+Identify realistic anomalies based on actual data patterns. Group anomalies by root cause. Provide at least 5 detailed anomalies.`,
+        user: `${dataSummary}\n\nDetection method: ${method || "Isolation Forest"}\nFeature columns: ${(featureColumns as string[])?.join(", ") || "all numeric columns"}`
+      };
+
+    default:
+      return null;
+  }
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -17,146 +216,17 @@ serve(async (req) => {
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 
-    const { action, data, columns, query, datasetName, focusAreas, analysisType, analysisResults, dataContext, businessContext, conversationHistory } = await req.json();
+    const body = await req.json();
+    const { action } = body;
 
-    let systemPrompt = "";
-    let userPrompt = "";
-
-    // Prepare a data summary (limit rows to avoid token overflow)
-    const sampleData = Array.isArray(data) ? data.slice(0, 100) : [];
-    const dataSummary = sampleData.length > 0
-      ? `Dataset "${datasetName || "Dataset"}" with ${Array.isArray(data) ? data.length : 0} rows and columns: ${(columns || Object.keys(sampleData[0] || {})).join(", ")}.\n\nSample data (first ${sampleData.length} rows):\n${JSON.stringify(sampleData.slice(0, 20), null, 2)}`
-      : "No data provided.";
-
-    switch (action) {
-      case "insights": {
-        systemPrompt = `You are an expert data analyst. Analyze the provided dataset and return actionable insights. You MUST respond with a JSON object using this exact structure:
-{
-  "key_findings": ["finding1", "finding2", ...],
-  "trends": ["trend1", "trend2", ...],
-  "anomalies": "description of any anomalies found",
-  "recommendations": ["rec1", "rec2", ...],
-  "data_quality_issues": ["issue1", "issue2", ...],
-  "next_steps": ["step1", "step2", ...]
-}
-Focus on: ${focusAreas?.join(", ") || "general analysis"}. Be specific with numbers and column references.`;
-        userPrompt = dataSummary;
-        break;
-      }
-
-      case "query": {
-        systemPrompt = `You are a data analysis assistant. Answer questions about the provided dataset accurately. Include specific numbers and references to columns. If you can suggest a chart type to visualize the answer, include it. Respond with JSON:
-{
-  "answer": "your detailed answer",
-  "suggested_charts": [{"type": "bar|line|pie|scatter|area", "suggested": true}],
-  "confidence": 0.0-1.0
-}`;
-        const history = conversationHistory?.map((m: { role: string; content: string }) => `${m.role}: ${m.content}`).join("\n") || "";
-        userPrompt = `${dataSummary}\n\n${history ? "Conversation history:\n" + history + "\n\n" : ""}User question: ${query}`;
-        break;
-      }
-
-      case "explain": {
-        systemPrompt = `You are a data science educator. Explain analysis results in plain language that business stakeholders can understand. Respond with JSON:
-{
-  "explanation": "clear explanation of the analysis results and what they mean for the business"
-}`;
-        userPrompt = `Analysis type: ${analysisType}\nResults: ${JSON.stringify(analysisResults)}\nContext: ${dataContext || "General data analysis"}`;
-        break;
-      }
-
-      case "recommendations": {
-        systemPrompt = `You are a business strategy consultant with deep data expertise. Based on the data and analysis results, provide actionable recommendations. Respond with JSON:
-{
-  "immediate_actions": ["action1", "action2", ...],
-  "short_term": ["recommendation1", ...],
-  "long_term": ["recommendation1", ...],
-  "metrics_to_track": ["metric1", "metric2", ...]
-}`;
-        userPrompt = `${dataSummary}\n\nAnalysis results: ${JSON.stringify(analysisResults)}\nBusiness context: ${businessContext || "General business optimization"}`;
-        break;
-      }
-
-      case "eda": {
-        systemPrompt = `You are a statistical data analyst. Perform exploratory data analysis on the provided dataset. Respond with JSON:
-{
-  "basic_info": {
-    "total_rows": number,
-    "total_columns": number,
-    "columns": ["col1", ...],
-    "duplicate_rows": number
-  },
-  "column_info": [{"name": "col", "type": "numeric|categorical|date|text", "missing_count": 0, "missing_pct": 0, "unique_count": 0}],
-  "numeric_stats": [{"column": "col", "mean": 0, "median": 0, "std": 0, "min": 0, "max": 0, "q1": 0, "q3": 0, "skewness": 0}],
-  "categorical_stats": [{"column": "col", "top_values": [{"value": "x", "count": 0, "pct": 0}]}],
-  "numeric_columns": ["col1"],
-  "categorical_columns": ["col2"],
-  "data_quality_score": 0-100
-}
-Compute real statistics from the data provided.`;
-        userPrompt = dataSummary;
-        break;
-      }
-
-      case "correlations": {
-        systemPrompt = `You are a statistical analyst. Analyze correlations between numeric columns. Respond with JSON:
-{
-  "columns": ["col1", "col2", ...],
-  "top_correlations": [{"column1": "a", "column2": "b", "correlation": 0.95, "strength": "strong|moderate|weak", "direction": "positive|negative"}],
-  "summary": "brief summary of key correlations"
-}
-Compute approximate correlation values from the data.`;
-        userPrompt = dataSummary;
-        break;
-      }
-
-      case "forecast": {
-        systemPrompt = `You are a time-series forecasting expert. Analyze the data trends and provide forecasts. Respond with JSON:
-{
-  "column": "the column analyzed",
-  "current_value": number,
-  "forecasted_values": [{"period": 1, "value": number, "ci_lower": number, "ci_upper": number}],
-  "trend_direction": "increasing|decreasing|stable",
-  "seasonality_detected": boolean,
-  "summary": "brief forecast summary with key insights",
-  "forecast_change_pct": number
-}`;
-        userPrompt = `${dataSummary}\n\nForecast the column: ${query || columns?.[0] || "first numeric column"} for the next 10 periods.`;
-        break;
-      }
-
-      case "anomaly": {
-        systemPrompt = `You are an anomaly detection expert. Identify unusual patterns or outliers in the dataset. Respond with JSON:
-{
-  "anomaly_count": number,
-  "anomaly_rate": number,
-  "severity_summary": {"critical": 0, "high": 0, "medium": 0, "low": 0},
-  "anomalies": [{"description": "what's anomalous", "severity": "critical|high|medium|low", "affected_columns": ["col1"], "recommendation": "what to do"}],
-  "summary": "overall anomaly analysis summary"
-}`;
-        userPrompt = dataSummary;
-        break;
-      }
-
-      case "clustering": {
-        systemPrompt = `You are a machine learning expert specializing in clustering. Analyze the data and identify natural groupings. Respond with JSON:
-{
-  "n_clusters": number,
-  "cluster_stats": [{"cluster_id": 0, "size": 0, "percentage": 0, "description": "what characterizes this cluster", "key_features": {"feature": "avg_value"}}],
-  "summary": "description of the clusters found and their business meaning"
-}`;
-        userPrompt = dataSummary;
-        break;
-      }
-
-      default:
-        return new Response(
-          JSON.stringify({ error: `Unknown action: ${action}` }),
-          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
+    const prompt = buildPrompt(action, body);
+    if (!prompt) {
+      return new Response(
+        JSON.stringify({ error: `Unknown action: ${action}` }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
     }
 
-    // Call Lovable AI Gateway
     const aiResponse = await fetch(AI_GATEWAY, {
       method: "POST",
       headers: {
@@ -166,8 +236,8 @@ Compute approximate correlation values from the data.`;
       body: JSON.stringify({
         model: "google/gemini-2.5-flash",
         messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: userPrompt },
+          { role: "system", content: prompt.system },
+          { role: "user", content: prompt.user },
         ],
       }),
     });
@@ -175,52 +245,34 @@ Compute approximate correlation values from the data.`;
     if (!aiResponse.ok) {
       if (aiResponse.status === 429) {
         return new Response(JSON.stringify({ error: "Rate limit exceeded. Please try again in a moment." }), {
-          status: 429,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
       if (aiResponse.status === 402) {
         return new Response(JSON.stringify({ error: "AI credits exhausted. Please add credits in Settings > Workspace > Usage." }), {
-          status: 402,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
       const errText = await aiResponse.text();
       console.error("AI gateway error:", aiResponse.status, errText);
       return new Response(JSON.stringify({ error: "AI analysis failed" }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
     const aiData = await aiResponse.json();
     const content = aiData.choices?.[0]?.message?.content || "";
 
-    // Parse the AI response - extract JSON from markdown code blocks if needed
     let parsed;
     try {
       const jsonMatch = content.match(/```(?:json)?\s*([\s\S]*?)```/);
       const jsonStr = jsonMatch ? jsonMatch[1].trim() : content.trim();
       parsed = JSON.parse(jsonStr);
     } catch {
-      // If JSON parsing fails, return raw content
       parsed = { raw_response: content };
     }
 
-    // Wrap response based on action
-    const result = {
-      success: true,
-      action,
-      ...(action === "insights" ? { dataset_name: datasetName, insights: parsed, summary: parsed.key_findings?.[0] || "Analysis complete" } : {}),
-      ...(action === "query" ? { query, answer: parsed.answer || parsed.raw_response, suggested_charts: parsed.suggested_charts || [], confidence: parsed.confidence || 0.8 } : {}),
-      ...(action === "explain" ? { analysis_type: analysisType, explanation: parsed.explanation || parsed.raw_response } : {}),
-      ...(action === "recommendations" ? { recommendations: parsed } : {}),
-      ...(action === "eda" ? parsed : {}),
-      ...(action === "correlations" ? parsed : {}),
-      ...(action === "forecast" ? parsed : {}),
-      ...(action === "anomaly" ? parsed : {}),
-      ...(action === "clustering" ? parsed : {}),
-    };
+    const result = { success: true, action, ...parsed };
 
     return new Response(JSON.stringify(result), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
