@@ -1,1 +1,4 @@
 project_id = "vebczmpouzpzzfalwsdm"
+
+[functions.data-agent]
+verify_jwt = false

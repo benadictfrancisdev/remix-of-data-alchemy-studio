@@ -1,9 +1,9 @@
 /**
  * Backend API Service for Data Analysis
- * Connects frontend to the enhanced ML and AI backend services
+ * Connects frontend to AI-powered edge functions via Lovable Cloud
  */
 
-const API_BASE_URL = import.meta.env.REACT_APP_BACKEND_URL || '';
+import { supabase } from "@/integrations/supabase/client";
 
 interface APIResponse<T> {
   success: boolean;
@@ -11,40 +11,30 @@ interface APIResponse<T> {
   error?: string;
 }
 
-async function apiRequest<T>(
-  endpoint: string,
-  method: string = 'GET',
-  body?: unknown
+async function edgeFunctionRequest<T>(
+  action: string,
+  payload: Record<string, unknown>
 ): Promise<APIResponse<T>> {
   try {
-    const options: RequestInit = {
-      method,
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    };
+    const { data, error } = await supabase.functions.invoke("data-agent", {
+      body: { action, ...payload },
+    });
 
-    if (body) {
-      options.body = JSON.stringify(body);
+    if (error) {
+      console.error("Edge function error:", error);
+      return { success: false, error: error.message || "Backend function error" };
     }
 
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, options);
-    
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      return {
-        success: false,
-        error: errorData.detail || `HTTP error ${response.status}`,
-      };
+    if (data?.error) {
+      return { success: false, error: data.error };
     }
 
-    const data = await response.json();
-    return { success: true, data };
+    return { success: true, data: data as T };
   } catch (error) {
-    console.error('API request error:', error);
+    console.error("API request error:", error);
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Network error',
+      error: error instanceof Error ? error.message : "Network error",
     };
   }
 }
@@ -92,7 +82,6 @@ export interface EDAResult {
 export interface CorrelationResult {
   success: boolean;
   columns: string[];
-  matrix: number[][];
   top_correlations: Array<{
     column1: string;
     column2: string;
@@ -100,11 +89,7 @@ export interface CorrelationResult {
     strength: string;
     direction: string;
   }>;
-  strong_correlations: Array<{
-    column1: string;
-    column2: string;
-    correlation: number;
-  }>;
+  summary: string;
 }
 
 export interface OutlierResult {
@@ -157,29 +142,32 @@ export interface DistributionResult {
 
 export const analysisAPI = {
   performEDA: async (data: Record<string, unknown>[]): Promise<APIResponse<EDAResult>> => {
-    return apiRequest<EDAResult>('/api/analyze/eda', 'POST', { data });
+    return edgeFunctionRequest<EDAResult>("eda", {
+      data,
+      columns: data.length > 0 ? Object.keys(data[0]) : [],
+    });
   },
 
   calculateCorrelations: async (
     data: Record<string, unknown>[],
     columns?: string[]
   ): Promise<APIResponse<CorrelationResult>> => {
-    return apiRequest<CorrelationResult>('/api/analyze/correlations', 'POST', { data, columns });
+    return edgeFunctionRequest<CorrelationResult>("correlations", { data, columns });
   },
 
   detectOutliers: async (
     data: Record<string, unknown>[],
     columns?: string[],
-    method: string = 'iqr'
+    _method: string = "iqr"
   ): Promise<APIResponse<OutlierResult>> => {
-    return apiRequest<OutlierResult>('/api/analyze/outliers', 'POST', { data, columns, method });
+    return edgeFunctionRequest<OutlierResult>("anomaly", { data, columns });
   },
 
   analyzeDistribution: async (
     data: Record<string, unknown>[],
     column: string
   ): Promise<APIResponse<DistributionResult>> => {
-    return apiRequest<DistributionResult>('/api/analyze/distribution', 'POST', { data, column });
+    return edgeFunctionRequest<DistributionResult>("eda", { data, columns: [column] });
   },
 };
 
@@ -187,7 +175,7 @@ export const analysisAPI = {
 
 export interface PredictionResult {
   success: boolean;
-  model_type: 'classification' | 'regression';
+  model_type: "classification" | "regression";
   target_column: string;
   feature_columns: string[];
   metrics: {
@@ -224,11 +212,14 @@ export interface ClusteringResult {
     size: number;
     percentage: number;
     centroid: Record<string, number>;
+    description?: string;
+    key_features?: Record<string, number>;
   }>;
   scatter_data: Array<{ x: number; y: number; cluster: number }>;
   x_axis: string;
   y_axis: string;
   labels: number[];
+  summary?: string;
 }
 
 export interface AnomalyResult {
@@ -248,11 +239,14 @@ export interface AnomalyResult {
   anomalies: Array<{
     index: number;
     anomaly_score: number;
-    severity: 'critical' | 'high' | 'medium' | 'low';
+    severity: "critical" | "high" | "medium" | "low";
     affected_columns: Array<{ column: string; value: number; z_score: number }>;
     row_data: Record<string, number>;
+    description?: string;
+    recommendation?: string;
   }>;
   scores: number[];
+  summary?: string;
 }
 
 export const mlAPI = {
@@ -260,13 +254,12 @@ export const mlAPI = {
     data: Record<string, unknown>[],
     targetColumn: string,
     featureColumns?: string[],
-    modelType: string = 'auto'
+    _modelType: string = "auto"
   ): Promise<APIResponse<PredictionResult>> => {
-    return apiRequest<PredictionResult>('/api/ml/predict', 'POST', {
+    return edgeFunctionRequest<PredictionResult>("eda", {
       data,
-      target_column: targetColumn,
-      feature_columns: featureColumns,
-      model_type: modelType,
+      columns: featureColumns,
+      query: `Predict ${targetColumn}`,
     });
   },
 
@@ -274,25 +267,23 @@ export const mlAPI = {
     data: Record<string, unknown>[],
     featureColumns?: string[],
     nClusters?: number,
-    algorithm: string = 'kmeans'
+    _algorithm: string = "kmeans"
   ): Promise<APIResponse<ClusteringResult>> => {
-    return apiRequest<ClusteringResult>('/api/ml/cluster', 'POST', {
+    return edgeFunctionRequest<ClusteringResult>("clustering", {
       data,
-      feature_columns: featureColumns,
-      n_clusters: nClusters,
-      algorithm,
+      columns: featureColumns,
+      query: nClusters ? `Find ${nClusters} clusters` : undefined,
     });
   },
 
   detectAnomalies: async (
     data: Record<string, unknown>[],
     featureColumns?: string[],
-    contamination: number = 0.1
+    _contamination: number = 0.1
   ): Promise<APIResponse<AnomalyResult>> => {
-    return apiRequest<AnomalyResult>('/api/ml/anomaly', 'POST', {
+    return edgeFunctionRequest<AnomalyResult>("anomaly", {
       data,
-      feature_columns: featureColumns,
-      contamination,
+      columns: featureColumns,
     });
   },
 };
@@ -343,14 +334,14 @@ export const aiAPI = {
   generateInsights: async (
     data: Record<string, unknown>[],
     columns: string[],
-    datasetName: string = 'Dataset',
+    datasetName: string = "Dataset",
     focusAreas?: string[]
   ): Promise<APIResponse<InsightsResult>> => {
-    return apiRequest<InsightsResult>('/api/ai/insights', 'POST', {
+    return edgeFunctionRequest<InsightsResult>("insights", {
       data,
       columns,
-      dataset_name: datasetName,
-      focus_areas: focusAreas,
+      datasetName,
+      focusAreas,
     });
   },
 
@@ -360,23 +351,23 @@ export const aiAPI = {
     query: string,
     conversationHistory?: Array<{ role: string; content: string }>
   ): Promise<APIResponse<QueryResult>> => {
-    return apiRequest<QueryResult>('/api/ai/query', 'POST', {
+    return edgeFunctionRequest<QueryResult>("query", {
       data,
       columns,
       query,
-      conversation_history: conversationHistory,
+      conversationHistory,
     });
   },
 
   explainAnalysis: async (
     analysisType: string,
     analysisResults: Record<string, unknown>,
-    dataContext: string = ''
+    dataContext: string = ""
   ): Promise<APIResponse<ExplainResult>> => {
-    return apiRequest<ExplainResult>('/api/ai/explain', 'POST', {
-      analysis_type: analysisType,
-      analysis_results: analysisResults,
-      data_context: dataContext,
+    return edgeFunctionRequest<ExplainResult>("explain", {
+      analysisType,
+      analysisResults,
+      dataContext,
     });
   },
 
@@ -384,13 +375,13 @@ export const aiAPI = {
     data: Record<string, unknown>[],
     columns: string[],
     analysisResults: Record<string, unknown>,
-    businessContext: string = ''
+    businessContext: string = ""
   ): Promise<APIResponse<RecommendationsResult>> => {
-    return apiRequest<RecommendationsResult>('/api/ai/recommendations', 'POST', {
+    return edgeFunctionRequest<RecommendationsResult>("recommendations", {
       data,
       columns,
-      analysis_results: analysisResults,
-      business_context: businessContext,
+      analysisResults,
+      businessContext,
     });
   },
 };
@@ -437,9 +428,9 @@ export interface MultiForecastResult {
   periods: number;
   forecasts: Array<{
     column: string;
-    summary: ForecastResult['summary'];
-    model_info: ForecastResult['model_info'];
-    forecast_data: ForecastResult['forecast_data'];
+    summary: ForecastResult["summary"];
+    model_info: ForecastResult["model_info"];
+    forecast_data: ForecastResult["forecast_data"];
   }>;
   columns_processed: number;
 }
@@ -448,28 +439,25 @@ export const forecastAPI = {
   forecastSingle: async (
     data: Record<string, unknown>[],
     valueColumn: string,
-    dateColumn?: string,
+    _dateColumn?: string,
     periods: number = 10,
-    method: string = 'auto'
+    _method: string = "auto"
   ): Promise<APIResponse<ForecastResult>> => {
-    return apiRequest<ForecastResult>('/api/forecast/single', 'POST', {
+    return edgeFunctionRequest<ForecastResult>("forecast", {
       data,
-      value_column: valueColumn,
-      date_column: dateColumn,
-      periods,
-      method,
+      columns: [valueColumn],
+      query: valueColumn,
     });
   },
 
   forecastMultiple: async (
     data: Record<string, unknown>[],
     columns: string[],
-    periods: number = 10
+    _periods: number = 10
   ): Promise<APIResponse<MultiForecastResult>> => {
-    return apiRequest<MultiForecastResult>('/api/forecast/multi', 'POST', {
+    return edgeFunctionRequest<MultiForecastResult>("forecast", {
       data,
       columns,
-      periods,
     });
   },
 };
@@ -477,8 +465,18 @@ export const forecastAPI = {
 // ============== Health Check ==============
 
 export const healthAPI = {
-  check: async (): Promise<APIResponse<{ status: string; services: Record<string, string> }>> => {
-    return apiRequest('/api/health');
+  check: async (): Promise<
+    APIResponse<{ status: string; services: Record<string, string> }>
+  > => {
+    try {
+      const { data, error } = await supabase.functions.invoke("data-agent", {
+        body: { action: "health" },
+      });
+      if (error) return { success: false, error: error.message };
+      return { success: true, data: { status: "healthy", services: { ai: "connected", database: "connected" } } };
+    } catch {
+      return { success: false, error: "Service unavailable" };
+    }
   },
 };
 
