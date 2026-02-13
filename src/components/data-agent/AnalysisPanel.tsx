@@ -29,7 +29,7 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
       const dataToAnalyze = dataset.cleanedData || dataset.rawData;
       const { data, error } = await supabase.functions.invoke('data-agent', {
         body: { 
-          action: 'analyze', 
+          action: 'insights', 
           data: dataToAnalyze.slice(0, 500), // Limit for AI processing
           datasetName: dataset.name 
         }
