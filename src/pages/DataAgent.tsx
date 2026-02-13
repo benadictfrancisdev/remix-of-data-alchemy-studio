@@ -59,6 +59,19 @@ const DataAgent = () => {
   
   const roomFromUrl = searchParams.get("room");
 
+  // Auto-join collaboration room from URL
+  useEffect(() => {
+    if (roomFromUrl && user) {
+      // Small delay to ensure CollaborationProvider is ready
+      const timer = setTimeout(() => {
+        try {
+          const event = new CustomEvent("join-collaboration-room", { detail: { roomId: roomFromUrl, datasetName: dataset?.name } });
+          window.dispatchEvent(event);
+        } catch {}
+      }, 500);
+      return () => clearTimeout(timer);
+    }
+  }, [roomFromUrl, user, dataset?.name]);
   useEffect(() => {
     // Allow demo access for testing - skip auth check if demo mode
     const isDemoMode = searchParams.get("demo") === "true";
