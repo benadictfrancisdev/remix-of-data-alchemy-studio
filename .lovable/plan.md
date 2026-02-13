@@ -1,44 +1,81 @@
 
-# Fix All Missing Edge Function Actions and End-to-End Testing
 
-## Problem
+# Chat Text Formatting Fix + Rename to "SpaceForge"
 
-The `data-agent` edge function only handles 11 actions, but the frontend calls 6 additional actions that return `400: Unknown action`. This causes errors across multiple features: Visualize (AI Report tab), Report Generator, Data Chat, Data Preview (validate/clean), and Data Profiling.
+## Overview
 
-### Missing Actions in Edge Function
+Two changes: (1) Make all AI chat responses display as clean, human-readable text without markdown symbols like `*`, `**`, `##`, or LaTeX formatting, and (2) rename the application from "DataSense" / "AIDataForge" to "SpaceForge" everywhere.
 
-| Action Called | Component | Purpose |
-|---|---|---|
-| `chat` | DataChat.tsx, useCollaboration.tsx | Conversational Q&A about data |
-| `validate` | DataPreview.tsx | Data quality validation |
-| `clean` | DataPreview.tsx | Data cleaning suggestions |
-| `generate-report` | ReportGenerator.tsx | Full business report generation |
-| `generate-visualization-report` | VisualizationReportGenerator.tsx | AI visualization report |
-| `nlp-query` | DataProfilingPanel.tsx | Natural language data queries |
+---
 
-## Plan
+## Part 1: Clean Chat Text Formatting
 
-### Step 1: Add all missing actions to the edge function
+### Problem
+AI responses from the edge function often contain markdown formatting (`**bold**`, `## headers`, `*italic*`, backticks) which renders as raw symbols in the chat UI since it uses plain `<p>` tags with `whitespace-pre-wrap`.
 
-Update `supabase/functions/data-agent/index.ts` to add 6 new cases in the `buildPrompt` switch:
+### Solution
+Update the edge function's `chat` system prompt to explicitly instruct the AI to never use markdown. Also add a client-side cleanup utility for any remaining markdown that slips through.
 
-- **`chat`**: System prompt as a conversational data analyst. Takes `question`, `conversationHistory`, returns `{ response: string, suggestedVisualization?: {...} }`.
-- **`validate`**: System prompt to validate data quality. Returns `{ isValid: boolean, validationReport: { errors: [], warnings: [], suggestions: [] }, columnStats: {...} }`.
-- **`clean`**: System prompt to suggest and apply cleaning. Returns `{ cleanedData: [...], changes: [...], summary: string }`.
-- **`generate-report`**: Comprehensive business report prompt. Returns structured report with `title`, `executiveSummary`, `introduction`, `objectives`, `findings`, `recommendations`, `conclusion`, etc.
-- **`generate-visualization-report`**: Visualization-focused report prompt. Returns `{ summary, insights: [...], recommendations: [...] }`.
-- **`nlp-query`**: Natural language to data query. Returns analysis results.
+### Files to Change
 
-### Step 2: Deploy and verify
+**`supabase/functions/data-agent/index.ts`** - Update the `chat` case system prompt to include: "Do NOT use any markdown formatting. No asterisks, no hashtags for headers, no backticks, no LaTeX. Use plain text only with line breaks for structure."
 
-Deploy the updated edge function. All tabs in the Data Agent should now work without 400 errors.
+Also update `insights`, `eda`, `prediction`, `clustering`, `anomaly`, `answer-query`, and other text-heavy prompts with the same "no markdown" instruction.
+
+**`src/components/data-agent/DataChat.tsx`** - Add a `cleanMarkdown` helper function before rendering `message.content` at line 672 that strips `**`, `*`, `##`, backticks, `__`, and normalizes whitespace.
+
+**`src/components/data-agent/charts/VisualizationAIChat.tsx`** - Same `cleanMarkdown` cleanup at line 241 where message content is rendered.
+
+**`src/components/data-agent/NaturalLanguageEngine.tsx`** - Same cleanup at line 514.
+
+---
+
+## Part 2: Rename to "SpaceForge"
+
+### Files to Change (all occurrences of "AIDataForge" and "DataSense")
+
+| File | Change |
+|---|---|
+| `index.html` | Title, meta tags, author, OG tags, Twitter tags: AIDataForge -> SpaceForge |
+| `frontend/index.html` | Same as above |
+| `src/components/Logo.tsx` | "Data" + "Sense" + "AI" -> "Space" + "Forge" + "AI" |
+| `frontend/src/components/Logo.tsx` | Same |
+| `src/pages/Auth.tsx` | "AIDataForge" -> "SpaceForge" |
+| `frontend/src/pages/Auth.tsx` | Same |
+| `src/components/CTASection.tsx` | "AIDataForge" -> "SpaceForge" |
+| `frontend/src/components/CTASection.tsx` | Same |
+| `src/components/DemoModal.tsx` | "DataSense AI" -> "SpaceForge AI" |
+| `frontend/src/components/DemoModal.tsx` | Same |
+| `src/components/Footer.tsx` | "AIDataForge" -> "SpaceForge" |
+| `frontend/src/components/Footer.tsx` | Same |
+| `src/components/DonateModal.tsx` | "AIDataForge" -> "SpaceForge" |
+| `frontend/src/components/DonateModal.tsx` | Same |
+| `src/hooks/usePdfExport.tsx` | All PDF footer references |
+| `frontend/src/hooks/usePdfExport.tsx` | Same |
+| `src/components/data-agent/charts/VisualizationReportGenerator.tsx` | PDF footer |
+| `frontend/src/components/data-agent/charts/VisualizationReportGenerator.tsx` | Same |
+
+---
 
 ## Technical Details
 
-### File Changes
+### cleanMarkdown utility (added to chat components)
+```text
+function cleanMarkdown(text: string): string {
+  return text
+    .replace(/\*\*/g, '')       // bold
+    .replace(/\*/g, '')         // italic
+    .replace(/#{1,6}\s*/g, '')  // headers
+    .replace(/`{1,3}/g, '')     // code
+    .replace(/__/g, '')         // underscores
+    .replace(/\n{3,}/g, '\n\n') // normalize breaks
+    .trim();
+}
+```
 
-**`supabase/functions/data-agent/index.ts`** -- Add 6 new cases to the `buildPrompt` function, each with appropriate system prompts and structured JSON output schemas matching what the frontend components expect.
+### Logo text change
+From: `Data` + `Sense` + `AI` badge
+To: `Space` + `Forge` + `AI` badge
 
-### No other file changes needed
+### No database changes required.
 
-The frontend components already handle responses correctly -- they just need the edge function to respond instead of returning 400.
