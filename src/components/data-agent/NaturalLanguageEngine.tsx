@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { aiAPI } from "@/services/api";
+import { cleanMarkdown } from "@/lib/cleanMarkdown";
 
 interface Message {
   id: string;
@@ -511,7 +512,7 @@ const NaturalLanguageEngine = ({
                     ? "bg-gradient-to-br from-primary to-primary/90 text-white"
                     : "bg-card border border-border/50"
                 }`}>
-                  <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+                  <p className="text-sm whitespace-pre-wrap">{cleanMarkdown(message.content)}</p>
                 </div>
 
                 {/* Message Metadata */}

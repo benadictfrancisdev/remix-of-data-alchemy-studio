@@ -27,7 +27,7 @@ const CTASection = () => {
 
           {/* Description */}
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-10">
-            Join thousands of data professionals who have streamlined their analytics with AIDataForge. 
+            Join thousands of data professionals who have streamlined their analytics with SpaceForge. 
             No credit card required to get started.
           </p>
 
