@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useCallback, ReactNode } from "react";
+import { createContext, useContext, useState, useCallback, useEffect, ReactNode } from "react";
 import { useCollaboration, CollaborationUser, ChatMessage, CollaborationEvent } from "@/hooks/useCollaboration";
 import { CollaborationPanel } from "./CollaborationPanel";
 import { LiveCursors } from "./LiveCursors";
@@ -60,6 +60,18 @@ export const CollaborationProvider = ({ children }: CollaborationProviderProps) 
     setDatasetName(newDatasetName);
     setIsPanelExpanded(true);
   }, []);
+
+  // Listen for custom event to auto-join from URL
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (detail?.roomId) {
+        joinRoom(detail.roomId, detail.datasetName);
+      }
+    };
+    window.addEventListener("join-collaboration-room", handler);
+    return () => window.removeEventListener("join-collaboration-room", handler);
+  }, [joinRoom]);
 
   const leaveRoom = useCallback(() => {
     leaveCollaboration();

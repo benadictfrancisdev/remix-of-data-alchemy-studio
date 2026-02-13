@@ -202,6 +202,31 @@ Identify realistic anomalies based on actual data patterns. Group anomalies by r
         user: `${dataSummary}\n\nDetection method: ${method || "Isolation Forest"}\nFeature columns: ${(featureColumns as string[])?.join(", ") || "all numeric columns"}`
       };
 
+    case "hyperparameter_tuning": {
+      const paramGrid = params.paramGrid as Record<string, string[]>;
+      return {
+        system: `You are a senior ML Engineer performing hyperparameter tuning via grid search. Given the dataset and parameter grid, simulate exhaustive grid search with cross-validation. You MUST respond with JSON:
+{
+  "algorithm": "${algorithm || "Random Forest"}",
+  "target_column": "${targetColumn || "target"}",
+  "model_type": "classification or regression",
+  "best_params": {"param1": "value1", ...},
+  "best_score": 0.0-1.0,
+  "scoring_metric": "accuracy or r2_score",
+  "improvement_over_default": 0.0-10.0,
+  "total_combinations": number,
+  "grid_results": [
+    {"rank": 1, "params": {"param1": "val"}, "metrics": {"score": 0.95}, "training_time_ms": number},
+    ... (generate one entry per combination, up to 30 results ranked by score descending)
+  ],
+  "convergence_analysis": "paragraph analyzing how parameters affect performance, which params matter most, and whether further tuning would help",
+  "recommendations": ["actionable recommendation 1", "recommendation 2", ...]
+}
+Use the actual data patterns to produce realistic, varied scores. The best score should be achievable but not perfect. Show clear performance differences between parameter configurations.`,
+        user: `${dataSummary}\n\nAlgorithm: ${algorithm || "Random Forest"}\nTarget: ${targetColumn}\nFeatures: ${(featureColumns as string[])?.join(", ") || "all"}\nParameter Grid:\n${JSON.stringify(paramGrid, null, 2)}`
+      };
+    }
+
     default:
       return null;
   }

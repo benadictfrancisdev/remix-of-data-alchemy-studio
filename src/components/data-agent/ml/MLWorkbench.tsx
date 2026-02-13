@@ -36,6 +36,7 @@ import PredictionPanel from "./PredictionPanel";
 import ClusteringPanel from "./ClusteringPanel";
 import AnomalyPanel from "./AnomalyPanel";
 import ModelComparison from "./ModelComparison";
+import HyperparameterTuning from "./HyperparameterTuning";
 
 interface MLWorkbenchProps {
   data: Record<string, unknown>[];
@@ -276,6 +277,10 @@ const MLWorkbench = ({ data, columns, columnTypes, datasetName }: MLWorkbenchPro
             <AlertTriangle className="h-4 w-4" />
             <span className="hidden sm:inline">Anomaly</span>
           </TabsTrigger>
+          <TabsTrigger value="tuning" className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+            <Gauge className="h-4 w-4" />
+            <span className="hidden sm:inline">Tuning</span>
+          </TabsTrigger>
           <TabsTrigger value="compare" className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" disabled={trainedModels.length === 0}>
             <BarChart3 className="h-4 w-4" />
             <span className="hidden sm:inline">Compare</span>
@@ -313,6 +318,17 @@ const MLWorkbench = ({ data, columns, columnTypes, datasetName }: MLWorkbenchPro
             columnTypes={columnTypes}
             datasetName={datasetName}
             onModelTrained={handleModelTrained}
+          />
+        </TabsContent>
+
+        <TabsContent value="tuning" className="mt-6">
+          <HyperparameterTuning
+            data={data}
+            columns={columns}
+            numericColumns={numericColumns}
+            categoricalColumns={categoricalColumns}
+            columnTypes={columnTypes}
+            datasetName={datasetName}
           />
         </TabsContent>
 
