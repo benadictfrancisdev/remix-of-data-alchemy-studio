@@ -93,7 +93,7 @@ const Logo = ({ className, size = "md", showText = true }: LogoProps) => {
 
       {showText && (
         <span className={cn("font-bold text-foreground tracking-tight", textSizeClasses[size])}>
-          Data<span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-indigo-500">Sense</span>
+          Space<span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-indigo-500">Forge</span>
           <span className="text-xs ml-1 px-1.5 py-0.5 rounded bg-gradient-to-r from-blue-500/10 to-indigo-500/10 text-blue-600 dark:text-blue-400 font-medium align-super">AI</span>
         </span>
       )}

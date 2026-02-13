@@ -17,7 +17,7 @@ const Footer = () => {
                 <Database className="w-5 h-5 text-primary-foreground" />
               </div>
               <span className="text-xl font-bold">
-                AI<span className="text-primary">DataForge</span>
+                <span className="text-primary">SpaceForge</span>
               </span>
             </div>
             <p className="text-muted-foreground text-sm leading-relaxed">
@@ -62,7 +62,7 @@ const Footer = () => {
         {/* Bottom */}
         <div className="flex flex-col md:flex-row items-center justify-between pt-8 border-t border-border/50">
           <p className="text-sm text-muted-foreground mb-4 md:mb-0">
-            © 2024 AIDataForge. All rights reserved.
+            © 2024 SpaceForge. All rights reserved.
           </p>
           <div className="flex items-center gap-4">
             <Button

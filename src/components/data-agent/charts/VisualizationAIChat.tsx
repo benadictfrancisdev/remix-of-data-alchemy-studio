@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { aiAPI } from "@/services/api";
+import { cleanMarkdown } from "@/lib/cleanMarkdown";
 
 interface Message {
   role: "user" | "assistant";
@@ -238,7 +239,7 @@ Sample stats: ${stats.slice(0, 3).map(s => `${s.column}(avg:${s.avg})`).join(", 
                     ? `bg-gradient-to-r ${selectedColor.value} text-white`
                     : "bg-muted"
                 }`}>
-                  <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+                  <p className="text-sm whitespace-pre-wrap">{cleanMarkdown(message.content)}</p>
                 </div>
                 {message.suggestions && message.suggestions.length > 0 && (
                   <div className="flex flex-wrap gap-2 mt-2">

@@ -70,7 +70,7 @@ const DemoModal = ({ open, onOpenChange }: DemoModalProps) => {
             </div>
           </div>
           <DialogTitle className="text-2xl sm:text-3xl font-bold">
-            How to Use <span className="gradient-text">DataSense AI</span>
+            How to Use <span className="gradient-text">SpaceForge AI</span>
           </DialogTitle>
           <DialogDescription className="text-muted-foreground text-base">
             Transform your raw data into actionable insights in minutes with our AI-powered analytics platform.

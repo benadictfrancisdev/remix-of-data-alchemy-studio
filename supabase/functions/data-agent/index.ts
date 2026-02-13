@@ -19,7 +19,7 @@ function buildPrompt(action: string, params: Record<string, unknown>): { system:
   switch (action) {
     case "insights":
       return {
-        system: `You are an expert data analyst. Analyze the provided dataset and return actionable insights. You MUST respond with a JSON object using this exact structure:
+        system: `You are an expert data analyst. Analyze the provided dataset and return actionable insights. Do NOT use any markdown formatting in text fields — no asterisks, no hashtags, no backticks, no LaTeX. Use plain text only. You MUST respond with a JSON object using this exact structure:
 {
   "key_findings": ["finding1", "finding2", ...],
   "trends": ["trend1", "trend2", ...],
@@ -34,7 +34,7 @@ Focus on: ${(focusAreas as string[])?.join(", ") || "general analysis"}. Be spec
 
     case "query":
       return {
-        system: `You are a data analysis assistant. Answer questions about the provided dataset accurately. Include specific numbers and references to columns. Respond with JSON:
+        system: `You are a data analysis assistant. Answer questions about the provided dataset accurately. Include specific numbers and references to columns. Do NOT use any markdown formatting — no asterisks, no hashtags, no backticks, no LaTeX. Use plain text only. Respond with JSON:
 {
   "answer": "your detailed answer",
   "suggested_charts": [{"type": "bar|line|pie|scatter|area", "suggested": true}],
@@ -229,7 +229,7 @@ Use the actual data patterns to produce realistic, varied scores. The best score
 
     case "chat":
       return {
-        system: `You are a conversational data analyst. Answer questions about the provided dataset in a helpful, concise way. Respond with JSON:
+        system: `You are a conversational data analyst. Answer questions about the provided dataset in a helpful, concise way. Do NOT use any markdown formatting in your response text — no asterisks, no hashtags for headers, no backticks, no LaTeX, no underscores for emphasis. Use plain text only with line breaks for structure. Respond with JSON:
 {
   "response": "your detailed answer to the user's question",
   "suggestedVisualization": {"type": "bar|line|pie|scatter|area", "title": "chart title", "columns": ["col1", "col2"]} or null

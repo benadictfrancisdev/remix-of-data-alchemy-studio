@@ -33,7 +33,7 @@ const DonateModal = ({ open, onOpenChange }: DonateModalProps) => {
             Support Our Project
           </DialogTitle>
           <DialogDescription className="text-base">
-            Love using AIDataForge? Your support helps us build amazing features and keep the service running!
+            Love using SpaceForge? Your support helps us build amazing features and keep the service running!
           </DialogDescription>
         </DialogHeader>
         
@@ -76,7 +76,7 @@ const DonateModal = ({ open, onOpenChange }: DonateModalProps) => {
           </div>
           
           <p className="text-xs text-muted-foreground text-center max-w-xs leading-relaxed">
-            Every contribution, big or small, helps us improve AIDataForge and bring more powerful analytics features to you. Thank you! 💜
+            Every contribution, big or small, helps us improve SpaceForge and bring more powerful analytics features to you. Thank you! 💜
           </p>
         </div>
       </DialogContent>

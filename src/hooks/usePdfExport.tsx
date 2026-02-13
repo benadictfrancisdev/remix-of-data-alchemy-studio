@@ -200,7 +200,7 @@ export const usePdfExport = () => {
         pdf.setFontSize(8);
         pdf.setTextColor(150, 150, 150);
         pdf.text(
-          `AIDataForge Report - Page ${i} of ${pageCount}`,
+          `SpaceForge Report - Page ${i} of ${pageCount}`,
           pageWidth / 2,
           pageHeight - 10,
           { align: "center" }
@@ -317,7 +317,7 @@ export const usePdfExport = () => {
         pdf.setFontSize(8);
         pdf.setTextColor(150, 150, 150);
         pdf.text(
-          `AIDataForge Chat Export - Page ${i} of ${pageCount}`,
+          `SpaceForge Chat Export - Page ${i} of ${pageCount}`,
           pageWidth / 2,
           pageHeight - 10,
           { align: "center" }
@@ -428,7 +428,7 @@ export const usePdfExport = () => {
         pdf.setFontSize(8);
         pdf.setTextColor(150, 150, 150);
         pdf.text(
-          `AIDataForge Visualization Export - Page ${i} of ${pageCount}`,
+          `SpaceForge Visualization Export - Page ${i} of ${pageCount}`,
           pageWidth / 2,
           pageHeight - 8,
           { align: "center" }

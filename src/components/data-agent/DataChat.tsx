@@ -19,6 +19,7 @@ import { useAuth } from "@/hooks/useAuth";
 import type { DatasetState } from "@/pages/DataAgent";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
+import { cleanMarkdown } from "@/lib/cleanMarkdown";
 import type { Json } from "@/integrations/supabase/types";
 
 interface DataChatProps {
@@ -669,7 +670,7 @@ const DataChat = ({ dataset }: DataChatProps) => {
                         : `${selectedColor.assistant} text-foreground border border-border/30`
                     )}
                   >
-                    <p className="text-sm whitespace-pre-wrap leading-relaxed">{message.content}</p>
+                    <p className="text-sm whitespace-pre-wrap leading-relaxed">{cleanMarkdown(message.content)}</p>
                   </div>
                   
                   {/* Sentiment indicator */}

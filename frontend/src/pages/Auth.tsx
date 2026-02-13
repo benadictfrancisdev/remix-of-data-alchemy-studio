@@ -112,7 +112,7 @@ const Auth = () => {
               <Sparkles className="w-8 h-8 text-primary" />
             </div>
             <CardTitle className="text-2xl font-bold bg-gradient-to-r from-primary to-cyan-400 bg-clip-text text-transparent">
-              AIDataForge
+              SpaceForge
             </CardTitle>
             <CardDescription className="text-base">
               {activeTab === "login" 
