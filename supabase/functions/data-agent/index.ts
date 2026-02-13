@@ -227,6 +227,85 @@ Use the actual data patterns to produce realistic, varied scores. The best score
       };
     }
 
+    case "chat":
+      return {
+        system: `You are a conversational data analyst. Answer questions about the provided dataset in a helpful, concise way. Respond with JSON:
+{
+  "response": "your detailed answer to the user's question",
+  "suggestedVisualization": {"type": "bar|line|pie|scatter|area", "title": "chart title", "columns": ["col1", "col2"]} or null
+}`,
+        user: `${dataSummary}\n\n${conversationHistory ? "Conversation history:\n" + (conversationHistory as Array<{role: string; content: string}>).map(m => `${m.role}: ${m.content}`).join("\n") + "\n\n" : ""}User question: ${query || (params as Record<string, unknown>).question || ""}`
+      };
+
+    case "validate":
+      return {
+        system: `You are a data quality engineer. Validate the provided dataset for quality issues. Respond with JSON:
+{
+  "isValid": boolean,
+  "validationReport": {
+    "errors": [{"column": "col", "issue": "description", "affectedRows": number}],
+    "warnings": [{"column": "col", "issue": "description", "affectedRows": number}],
+    "suggestions": ["suggestion1", "suggestion2"]
+  },
+  "columnStats": {"columnName": {"nullCount": 0, "uniqueCount": 0, "type": "string|number|date"}}
+}`,
+        user: dataSummary
+      };
+
+    case "clean":
+      return {
+        system: `You are a data cleaning specialist. Suggest cleaning operations for the dataset. Respond with JSON:
+{
+  "cleanedData": [],
+  "changes": [{"column": "col", "operation": "fill_missing|remove_duplicates|fix_types|trim_whitespace", "description": "what was done", "rowsAffected": number}],
+  "summary": "brief summary of all cleaning operations performed"
+}
+Do NOT return actual cleaned data rows — just return an empty array for cleanedData. Focus on the changes and summary.`,
+        user: dataSummary
+      };
+
+    case "generate-report":
+      return {
+        system: `You are a senior business analyst. Generate a comprehensive business report from the dataset. Respond with JSON:
+{
+  "title": "Report Title",
+  "executiveSummary": "2-3 paragraph executive summary",
+  "introduction": "introduction paragraph",
+  "objectives": ["objective1", "objective2"],
+  "methodology": "analysis methodology description",
+  "findings": [{"title": "Finding Title", "description": "detailed finding", "impact": "high|medium|low"}],
+  "recommendations": [{"title": "Rec Title", "description": "detailed recommendation", "priority": "high|medium|low"}],
+  "conclusion": "concluding paragraph",
+  "appendix": "any additional notes"
+}`,
+        user: `${dataSummary}\n\nBusiness context: ${businessContext || "General business analysis"}\nFocus areas: ${(focusAreas as string[])?.join(", ") || "all aspects"}`
+      };
+
+    case "generate-visualization-report":
+      return {
+        system: `You are a data visualization expert. Analyze the dataset and provided charts/analysis to generate an insightful visualization report. Respond with JSON:
+{
+  "summary": "overall summary of visualization insights",
+  "insights": [{"title": "Insight Title", "description": "detailed insight from the visualizations", "chartType": "bar|line|pie|scatter", "importance": "high|medium|low"}],
+  "recommendations": [{"title": "Rec Title", "description": "recommendation based on visual analysis"}],
+  "narrativeSummary": "a narrative paragraph tying all insights together"
+}`,
+        user: `${dataSummary}\n\nAnalysis results: ${JSON.stringify(analysisResults || {})}\nVisualization context: ${dataContext || "Dashboard visualizations"}`
+      };
+
+    case "nlp-query":
+      return {
+        system: `You are a natural language data query engine. Convert the user's natural language question into data analysis and return results. Respond with JSON:
+{
+  "interpretation": "how you interpreted the query",
+  "answer": "detailed answer with specific numbers",
+  "data": [{"label": "category", "value": number}],
+  "chartType": "bar|line|pie|table",
+  "summary": "one-line summary"
+}`,
+        user: `${dataSummary}\n\nUser query: ${query || ""}`
+      };
+
     default:
       return null;
   }
