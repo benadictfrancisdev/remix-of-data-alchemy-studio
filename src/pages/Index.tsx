@@ -4,14 +4,12 @@ import Features from "@/components/Features";
 import HowItWorks from "@/components/HowItWorks";
 import CTASection from "@/components/CTASection";
 import Footer from "@/components/Footer";
-import HeroBackground from "@/components/HeroBackground";
-import NetworkBackground from "@/components/NetworkBackground";
+import SpaceBackground from "@/components/SpaceBackground";
 
 const Index = () => {
   return (
     <div className="min-h-screen bg-background relative overflow-hidden">
-      <HeroBackground />
-      <NetworkBackground />
+      <SpaceBackground />
       <Navbar />
       <main className="relative z-10">
         <Hero />
