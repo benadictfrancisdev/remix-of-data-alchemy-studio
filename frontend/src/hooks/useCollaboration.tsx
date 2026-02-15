@@ -67,7 +67,7 @@ export const useCollaboration = ({ roomId, datasetName }: UseCollaborationOption
       id: user.id,
       email: user.email || "",
       displayName: user.user_metadata?.display_name || user.email?.split("@")[0] || "Anonymous",
-      avatarUrl: user.user_metadata?.avatar_url,
+      avatarUrl: (user.user_metadata as any)?.avatar_url,
       color: userColorRef.current,
       lastSeen: new Date().toISOString()
     };
