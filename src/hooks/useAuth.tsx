@@ -6,6 +6,8 @@ import {
   signInWithEmailAndPassword,
   signOut as firebaseSignOut,
   updateProfile,
+  GoogleAuthProvider,
+  signInWithPopup,
 } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { supabase } from "@/integrations/supabase/client";
@@ -22,6 +24,7 @@ interface AuthContextType {
   loading: boolean;
   signUp: (email: string, password: string, displayName?: string) => Promise<{ error: Error | null }>;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
+  signInWithGoogle: () => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
 }
 
@@ -79,6 +82,24 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  const signInWithGoogle = async () => {
+    try {
+      const provider = new GoogleAuthProvider();
+      const credential = await signInWithPopup(auth, provider);
+      try {
+        await supabase.from("profiles").upsert({
+          id: credential.user.uid,
+          display_name: credential.user.displayName || null,
+        });
+      } catch {
+        // Non-critical
+      }
+      return { error: null };
+    } catch (err: any) {
+      return { error: err as Error };
+    }
+  };
+
   const signOut = async () => {
     await firebaseSignOut(auth);
   };
@@ -86,7 +107,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const session = user ? { user } : null;
 
   return (
-    <AuthContext.Provider value={{ user, session, loading, signUp, signIn, signOut }}>
+    <AuthContext.Provider value={{ user, session, loading, signUp, signIn, signInWithGoogle, signOut }}>
       {children}
     </AuthContext.Provider>
   );
