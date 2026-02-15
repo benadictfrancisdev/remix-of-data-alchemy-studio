@@ -141,7 +141,7 @@ const DatabaseConnector = ({ onDataLoaded }: DatabaseConnectorProps) => {
     setIsTesting(true);
     try {
       const { data, error } = await supabase.functions.invoke('db-connect', {
-        body: { action: 'test', connection: form }
+        body: { action: 'test', connection: form, userId: user?.id }
       });
 
       if (error) throw error;
@@ -170,7 +170,7 @@ const DatabaseConnector = ({ onDataLoaded }: DatabaseConnectorProps) => {
     setIsLoading(true);
     try {
       const { data, error } = await supabase.functions.invoke('db-connect', {
-        body: { action: 'save', connection: form }
+        body: { action: 'save', connection: form, userId: user?.id }
       });
 
       if (error) throw error;
@@ -202,7 +202,7 @@ const DatabaseConnector = ({ onDataLoaded }: DatabaseConnectorProps) => {
   const handleDeleteConnection = async (id: string) => {
     try {
       const { error } = await supabase.functions.invoke('db-connect', {
-        body: { action: 'delete', connectionId: id }
+        body: { action: 'delete', connectionId: id, userId: user?.id }
       });
 
       if (error) throw error;
@@ -224,7 +224,7 @@ const DatabaseConnector = ({ onDataLoaded }: DatabaseConnectorProps) => {
     // Load tables for this connection
     try {
       const { data } = await supabase.functions.invoke('db-connect', {
-        body: { action: 'list-tables', connectionId: conn.id }
+        body: { action: 'list-tables', connectionId: conn.id, userId: user?.id }
       });
       
       if (data?.tables) {
@@ -254,6 +254,7 @@ const DatabaseConnector = ({ onDataLoaded }: DatabaseConnectorProps) => {
           connectionId: selectedConnection.id,
           naturalLanguageQuery: naturalQuery,
           tableContext: tables,
+          userId: user?.id,
         }
       });
 
@@ -286,6 +287,7 @@ const DatabaseConnector = ({ onDataLoaded }: DatabaseConnectorProps) => {
           action: 'query',
           connectionId: selectedConnection?.id,
           sql: generatedSQL,
+          userId: user?.id,
         }
       });
 
