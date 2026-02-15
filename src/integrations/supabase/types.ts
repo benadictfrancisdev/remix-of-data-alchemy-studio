@@ -651,15 +651,25 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      check_rate_limit: {
-        Args: {
-          p_endpoint: string
-          p_max_requests?: number
-          p_user_id: string
-          p_window_minutes?: number
-        }
-        Returns: boolean
-      }
+      check_rate_limit:
+        | {
+            Args: {
+              p_endpoint: string
+              p_max_requests?: number
+              p_user_id: string
+              p_window_minutes?: number
+            }
+            Returns: boolean
+          }
+        | {
+            Args: {
+              p_endpoint: string
+              p_max_requests?: number
+              p_user_id: string
+              p_window_minutes?: number
+            }
+            Returns: boolean
+          }
     }
     Enums: {
       [_ in never]: never
