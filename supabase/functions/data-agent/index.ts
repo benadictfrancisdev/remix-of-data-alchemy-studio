@@ -341,6 +341,23 @@ Analyze the dataset and provided charts/analysis to generate an insightful visua
         user: `${dataSummary}\n\nAnalysis results: ${JSON.stringify(analysisResults || {})}\nVisualization context: ${dataContext || "Dashboard visualizations"}`
       };
 
+    case "analyze":
+      return {
+        system: `You are a senior data analyst who delivers instant, plain-language findings. ${chainOfThought}
+
+Analyze the dataset and return structured insights that can be shown immediately after upload with NO user prompts needed. Focus on the most impactful findings with specific numbers, percentages, and column references. Do NOT use any markdown formatting — no asterisks, no hashtags, no backticks, no LaTeX. Use plain text only. You MUST respond with JSON:
+{
+  "summary": "one-sentence overview of the dataset and its most important characteristic",
+  "insights": [
+    {"title": "short title", "description": "plain-text finding referencing specific numbers and columns", "importance": "high|medium|low"}
+  ],
+  "patterns": [{"name": "pattern name", "description": "plain-text description of the pattern with specifics"}],
+  "recommendations": [{"action": "what to do", "reason": "why, backed by data"}]
+}
+Provide 3-6 insights ranked by importance. Every insight MUST reference at least one specific number or percentage from the data. Be concise and actionable.`,
+        user: dataSummary
+      };
+
     case "nlp-query":
       return {
         system: `You are a natural language data query engine with statistical expertise. ${chainOfThought}
