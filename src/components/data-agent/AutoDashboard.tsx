@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { usePdfExport } from "@/hooks/usePdfExport";
-import { aiAPI } from "@/services/api";
+import { supabase } from "@/integrations/supabase/client";
 
 interface DashboardSuggestion {
   id: string;
@@ -100,20 +100,22 @@ const AutoDashboard = ({ data, columns, columnTypes, datasetName, onDashboardCre
     setIsGenerating(true);
     
     try {
-      // Get AI insights for better suggestions
-      const insightsResponse = await aiAPI.generateInsights(
-        data.slice(0, 500),
-        columns,
-        datasetName,
-        ["visualization", "trends", "key metrics"]
-      );
+      // Get AI insights via edge function
+      const { data: insightsData, error } = await supabase.functions.invoke('data-agent', {
+        body: {
+          action: 'insights',
+          data: data.slice(0, 500),
+          columns,
+          datasetName,
+          focusAreas: ["visualization", "trends", "key metrics"]
+        }
+      });
 
       const newSuggestions: DashboardSuggestion[] = [];
       let aiReasons: string[] = [];
 
-      if (insightsResponse.success && insightsResponse.data?.insights) {
-        const insights = insightsResponse.data.insights;
-        aiReasons = insights.key_findings || insights.recommendations || [];
+      if (!error && insightsData?.success) {
+        aiReasons = insightsData.key_findings || insightsData.recommendations || [];
       }
 
       // KPI cards for top metrics with AI-enhanced descriptions

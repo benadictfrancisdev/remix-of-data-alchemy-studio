@@ -30,7 +30,7 @@ import {
   Server
 } from "lucide-react";
 import { toast } from "sonner";
-import { aiAPI } from "@/services/api";
+import { supabase } from "@/integrations/supabase/client";
 import { cleanMarkdown } from "@/lib/cleanMarkdown";
 
 interface Message {
@@ -142,38 +142,39 @@ const NaturalLanguageEngine = ({
     startTimeRef.current = performance.now();
 
     try {
-      // Use backend AI API
-      const response = await aiAPI.answerQuery(
-        data.slice(0, 500), // Limit data for API
-        columns,
-        query.trim(),
-        messages.slice(-6).map(m => ({ role: m.role, content: m.content }))
-      );
+      // Use edge function for AI query
+      const { data: responseData, error } = await supabase.functions.invoke('data-agent', {
+        body: {
+          action: 'query',
+          data: data.slice(0, 500),
+          columns,
+          query: query.trim(),
+          conversationHistory: messages.slice(-6).map(m => ({ role: m.role, content: m.content }))
+        }
+      });
 
       const responseTime = (performance.now() - startTimeRef.current) / 1000;
 
-      if (!response.success || !response.data) {
-        throw new Error(response.error || "Query failed");
-      }
+      if (error) throw new Error(error.message || "Query failed");
+      if (!responseData?.success) throw new Error(responseData?.error || "Query failed");
 
       // Parse AI response and clean markdown
-      let aiResponse = response.data.answer || "I've analyzed your data. Here's what I found...";
-      // Clean markdown formatting for readable text
-      aiResponse = aiResponse.replace(/\*\*/g, '');  // Remove bold
-      aiResponse = aiResponse.replace(/\*/g, '');    // Remove italic
-      aiResponse = aiResponse.replace(/#{1,6}\s*/g, '');  // Remove headers
-      aiResponse = aiResponse.replace(/`{1,3}/g, '');     // Remove code blocks
-      aiResponse = aiResponse.replace(/\n{3,}/g, '\n\n'); // Normalize line breaks
+      let aiResponse = responseData.answer || "I've analyzed your data. Here's what I found...";
+      aiResponse = aiResponse.replace(/\*\*/g, '');
+      aiResponse = aiResponse.replace(/\*/g, '');
+      aiResponse = aiResponse.replace(/#{1,6}\s*/g, '');
+      aiResponse = aiResponse.replace(/`{1,3}/g, '');
+      aiResponse = aiResponse.replace(/\n{3,}/g, '\n\n');
       aiResponse = aiResponse.trim();
       
-      const charts = response.data.suggested_charts?.map(c => ({
+      const charts = (responseData.suggested_charts || []).map((c: any) => ({
         type: c.type as ChartSuggestion["type"],
         title: `${c.type} chart`,
         xAxis: columns[0],
         yAxis: columns[1] || columns[0],
         description: c.type
-      })) || [];
-      const confidence = response.data.confidence * 100 || 95;
+      }));
+      const confidence = (responseData.confidence || 0.95) * 100;
 
       const assistantMessage: Message = {
         id: crypto.randomUUID(),
@@ -409,7 +410,7 @@ const NaturalLanguageEngine = ({
                 Natural Language Engine
                 <Badge variant="secondary" className="text-xs bg-purple-500/10 text-purple-500 border-purple-500/30">
                   <Server className="h-3 w-3 mr-1" />
-                  GPT-5.2
+                  Gemini 2.5
                 </Badge>
               </CardTitle>
               <CardDescription className="text-xs">

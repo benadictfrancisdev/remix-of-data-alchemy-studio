@@ -8,6 +8,15 @@ const corsHeaders = {
 
 const AI_GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 
+// Model selection based on task complexity
+function getModel(action: string): string {
+  const proActions = new Set([
+    "prediction", "clustering", "anomaly", "hyperparameter_tuning",
+    "correlations", "forecast"
+  ]);
+  return proActions.has(action) ? "google/gemini-2.5-pro" : "google/gemini-2.5-flash";
+}
+
 function buildPrompt(action: string, params: Record<string, unknown>): { system: string; user: string } | null {
   const { data, columns, query, datasetName, focusAreas, analysisType, analysisResults, dataContext, businessContext, conversationHistory, targetColumn, featureColumns, algorithm, method } = params;
 
@@ -16,10 +25,19 @@ function buildPrompt(action: string, params: Record<string, unknown>): { system:
     ? `Dataset "${datasetName || "Dataset"}" with ${Array.isArray(data) ? data.length : 0} rows and columns: ${(columns as string[] || Object.keys(sampleData[0] || {})).join(", ")}.\n\nSample data (first ${Math.min(sampleData.length, 20)} rows):\n${JSON.stringify(sampleData.slice(0, 20), null, 2)}`
     : "No data provided.";
 
+  const chainOfThought = `Think step-by-step before answering:
+1. First, identify the domain of this data (financial, healthcare, sales, HR, IoT, etc.)
+2. Consider statistical significance and sample size limitations
+3. Reference specific column names, exact values, and row counts
+4. Provide confidence levels where applicable
+5. Note any caveats or data quality concerns that affect your analysis`;
+
   switch (action) {
     case "insights":
       return {
-        system: `You are an expert data analyst. Analyze the provided dataset and return actionable insights. Do NOT use any markdown formatting in text fields — no asterisks, no hashtags, no backticks, no LaTeX. Use plain text only. You MUST respond with a JSON object using this exact structure:
+        system: `You are an expert data scientist. ${chainOfThought}
+
+Analyze the provided dataset and return actionable insights. Do NOT use any markdown formatting in text fields — no asterisks, no hashtags, no backticks, no LaTeX. Use plain text only. You MUST respond with a JSON object using this exact structure:
 {
   "key_findings": ["finding1", "finding2", ...],
   "trends": ["trend1", "trend2", ...],
@@ -28,15 +46,17 @@ function buildPrompt(action: string, params: Record<string, unknown>): { system:
   "data_quality_issues": ["issue1", "issue2", ...],
   "next_steps": ["step1", "step2", ...]
 }
-Focus on: ${(focusAreas as string[])?.join(", ") || "general analysis"}. Be specific with numbers and column references.`,
+Focus on: ${(focusAreas as string[])?.join(", ") || "general analysis"}. Be specific with numbers and column references. Include statistical measures (mean, median, std dev) where relevant.`,
         user: dataSummary
       };
 
     case "query":
       return {
-        system: `You are a data analysis assistant. Answer questions about the provided dataset accurately. Include specific numbers and references to columns. Do NOT use any markdown formatting — no asterisks, no hashtags, no backticks, no LaTeX. Use plain text only. Respond with JSON:
+        system: `You are a data analysis assistant with expertise in statistics and data science. ${chainOfThought}
+
+Answer questions about the provided dataset accurately. Include specific numbers, percentages, and references to columns. When relevant, mention statistical significance. Do NOT use any markdown formatting — no asterisks, no hashtags, no backticks, no LaTeX. Use plain text only. Respond with JSON:
 {
-  "answer": "your detailed answer",
+  "answer": "your detailed answer with specific data references",
   "suggested_charts": [{"type": "bar|line|pie|scatter|area", "suggested": true}],
   "confidence": 0.0-1.0
 }`,
@@ -45,16 +65,20 @@ Focus on: ${(focusAreas as string[])?.join(", ") || "general analysis"}. Be spec
 
     case "explain":
       return {
-        system: `You are a data science educator. Explain analysis results in plain language that business stakeholders can understand. Respond with JSON:
+        system: `You are a data science educator who bridges technical analysis with business understanding. ${chainOfThought}
+
+Explain analysis results clearly. Reference specific metrics, what they mean practically, and their business implications. Respond with JSON:
 {
-  "explanation": "clear explanation of the analysis results and what they mean for the business"
+  "explanation": "clear explanation of the analysis results, what they mean in practical terms, and their business implications"
 }`,
         user: `Analysis type: ${analysisType}\nResults: ${JSON.stringify(analysisResults)}\nContext: ${dataContext || "General data analysis"}`
       };
 
     case "recommendations":
       return {
-        system: `You are a business strategy consultant with deep data expertise. Based on the data and analysis results, provide actionable recommendations. Respond with JSON:
+        system: `You are a business strategy consultant with deep data expertise. ${chainOfThought}
+
+Based on the data and analysis results, provide actionable recommendations backed by the data. Respond with JSON:
 {
   "immediate_actions": ["action1", "action2", ...],
   "short_term": ["recommendation1", ...],
@@ -66,7 +90,9 @@ Focus on: ${(focusAreas as string[])?.join(", ") || "general analysis"}. Be spec
 
     case "eda":
       return {
-        system: `You are a statistical data analyst. Perform exploratory data analysis on the provided dataset. Respond with JSON:
+        system: `You are a statistical data analyst performing rigorous exploratory data analysis. ${chainOfThought}
+
+Respond with JSON:
 {
   "basic_info": {"total_rows": number, "total_columns": number, "columns": ["col1", ...], "duplicate_rows": number},
   "column_info": [{"name": "col", "type": "numeric|categorical|date|text", "missing_count": 0, "missing_pct": 0, "unique_count": 0}],
@@ -76,32 +102,36 @@ Focus on: ${(focusAreas as string[])?.join(", ") || "general analysis"}. Be spec
   "categorical_columns": ["col2"],
   "data_quality_score": 0-100
 }
-Compute real statistics from the data provided.`,
+Compute real statistics from the data provided. Flag any distributions that are highly skewed or have significant outliers.`,
         user: dataSummary
       };
 
     case "correlations":
       return {
-        system: `You are a statistical analyst. Analyze correlations between numeric columns. Respond with JSON:
+        system: `You are a statistical analyst specializing in multivariate analysis. ${chainOfThought}
+
+Analyze correlations between numeric columns. Consider both linear (Pearson) and non-linear relationships. Respond with JSON:
 {
   "columns": ["col1", "col2", ...],
   "top_correlations": [{"column1": "a", "column2": "b", "correlation": 0.95, "strength": "strong|moderate|weak", "direction": "positive|negative"}],
-  "summary": "brief summary of key correlations"
+  "summary": "brief summary of key correlations with potential causal hypotheses"
 }
-Compute approximate correlation values from the data.`,
+Compute approximate correlation values from the data. Note any potential confounding variables.`,
         user: dataSummary
       };
 
     case "forecast":
       return {
-        system: `You are a time-series forecasting expert. Analyze the data trends and provide forecasts. Respond with JSON:
+        system: `You are a time-series forecasting expert with statistical rigor. ${chainOfThought}
+
+Analyze the data trends and provide forecasts with confidence intervals. Respond with JSON:
 {
   "column": "the column analyzed",
   "current_value": number,
   "forecasted_values": [{"period": 1, "value": number, "ci_lower": number, "ci_upper": number}],
   "trend_direction": "increasing|decreasing|stable",
   "seasonality_detected": boolean,
-  "summary": "brief forecast summary with key insights",
+  "summary": "brief forecast summary with methodology and confidence assessment",
   "forecast_change_pct": number
 }`,
         user: `${dataSummary}\n\nForecast the column: ${query || (columns as string[])?.[0] || "first numeric column"} for the next 10 periods.`
@@ -109,11 +139,13 @@ Compute approximate correlation values from the data.`,
 
     case "prediction":
       return {
-        system: `You are a senior Machine Learning Engineer. Analyze the dataset and build a predictive model for the specified target column. Act as if you are running actual ML training. You MUST respond with JSON:
+        system: `You are a senior Machine Learning Engineer with expertise in predictive modeling. ${chainOfThought}
+
+Analyze the dataset and build a predictive model for the specified target column. Simulate rigorous ML training with proper validation. You MUST respond with JSON:
 {
   "model_type": "classification" or "regression",
   "algorithm_used": "Random Forest|Gradient Boosting|Logistic Regression|Linear Regression|SVM",
-  "algorithm_rationale": "why this algorithm was selected for this data",
+  "algorithm_rationale": "why this algorithm was selected based on data characteristics (cardinality, linearity, sample size)",
   "target_column": "column name",
   "feature_columns": ["col1", "col2", ...],
   "preprocessing": {
@@ -143,69 +175,75 @@ Compute approximate correlation values from the data.`,
     "labels": ["class1", "class2"],
     "matrix": [[TP, FP], [FN, TN]]
   },
-  "feature_importance": [{"feature": "col", "importance": 0.0-1.0, "direction": "positive|negative", "explanation": "why this feature matters"}],
+  "feature_importance": [{"feature": "col", "importance": 0.0-1.0, "direction": "positive|negative", "explanation": "why this feature matters for the prediction"}],
   "sample_predictions": [{"actual": value, "predicted": value, "correct": true}],
   "training_samples": number,
   "test_samples": number,
-  "model_interpretation": "detailed paragraph explaining what the model learned, which features drive predictions, and business implications",
+  "model_interpretation": "detailed paragraph explaining what the model learned, which features drive predictions, and business implications. Include confidence assessment.",
   "recommendations": ["actionable recommendation based on model findings"]
 }
 For classification: fill accuracy/precision/recall/f1/cv_accuracy/cv_std and confusion_matrix. Set r2_score/rmse/mae to null.
 For regression: fill r2_score/rmse/mae/cv_r2. Set accuracy/precision/recall/f1 to null.
-Be realistic with metrics based on the data complexity. Provide at least 5 feature importances and 10 sample predictions.`,
+Be realistic with metrics based on the data complexity and sample size. Provide at least 5 feature importances and 10 sample predictions.`,
         user: `${dataSummary}\n\nTarget column to predict: ${targetColumn}\nFeature columns: ${(featureColumns as string[])?.join(", ") || "all other columns"}\nPreferred algorithm: ${algorithm || "auto-select best"}`
       };
 
     case "clustering":
       return {
-        system: `You are an ML Engineer specializing in unsupervised learning. Perform clustering analysis on the dataset. You MUST respond with JSON:
+        system: `You are an ML Engineer specializing in unsupervised learning and customer segmentation. ${chainOfThought}
+
+Perform clustering analysis on the dataset. Consider the data distribution and scale when choosing parameters. You MUST respond with JSON:
 {
   "n_clusters": number,
   "algorithm_used": "K-Means|DBSCAN|Hierarchical",
-  "optimal_k_reasoning": "explanation of why this number of clusters is optimal, referencing elbow method / silhouette analysis",
+  "optimal_k_reasoning": "explanation referencing elbow method / silhouette analysis with specific metric values",
   "elbow_data": [{"k": 2, "inertia": number, "silhouette": number}, ...],
   "metrics": {
     "silhouette_score": 0.0-1.0,
     "calinski_harabasz_score": number,
     "davies_bouldin_score": number
   },
-  "cluster_stats": [{"cluster_id": 0, "size": number, "percentage": number, "label": "business-friendly name", "description": "what characterizes this cluster", "key_features": {"feature": avg_value}, "profile": {"feature1": 0.0-1.0_normalized}}],
+  "cluster_stats": [{"cluster_id": 0, "size": number, "percentage": number, "label": "business-friendly name", "description": "what characterizes this cluster with specific metric ranges", "key_features": {"feature": avg_value}, "profile": {"feature1": 0.0-1.0_normalized}}],
   "feature_columns_used": ["col1", "col2"],
   "scatter_data": [{"x": number, "y": number, "cluster": number}],
   "x_axis": "column_name",
   "y_axis": "column_name",
-  "summary": "business-oriented summary of segments found",
-  "recommendations": ["actionable recommendation per cluster"]
+  "summary": "business-oriented summary of segments found with actionable implications",
+  "recommendations": ["actionable recommendation per cluster segment"]
 }
-Generate realistic scatter_data points (at least 50) that represent the actual data distribution. Provide meaningful business labels for each cluster.`,
+Generate realistic scatter_data points (at least 50) that represent the actual data distribution. Provide meaningful, descriptive business labels for each cluster.`,
         user: `${dataSummary}\n\nClustering request: ${query || "Find optimal clusters"}\nFeature columns: ${(featureColumns as string[])?.join(", ") || "all numeric columns"}`
       };
 
     case "anomaly":
       return {
-        system: `You are an ML Engineer specializing in anomaly detection. Detect anomalies in the dataset using statistical and ML methods. You MUST respond with JSON:
+        system: `You are an ML Engineer specializing in anomaly detection and root cause analysis. ${chainOfThought}
+
+Detect anomalies using statistical and ML methods. Consider the data distribution and identify both point anomalies and contextual anomalies. You MUST respond with JSON:
 {
   "method_used": "${method || "Isolation Forest"}",
-  "method_rationale": "why this method was chosen",
+  "method_rationale": "why this method is appropriate for the data characteristics",
   "total_records": number,
   "anomaly_count": number,
   "anomaly_rate": number,
   "severity_summary": {"critical": 0, "high": 0, "medium": 0, "low": 0},
   "score_distribution": [{"bin": "-1.0 to -0.8", "count": number}, ...],
-  "anomalies": [{"index": number, "anomaly_score": 0.0-1.0, "severity": "critical|high|medium|low", "affected_columns": [{"column": "col", "value": number, "z_score": number, "expected_range": "min-max"}], "row_data": {"col": value}, "description": "why this is anomalous", "recommendation": "what to do"}],
-  "root_cause_groups": [{"group_name": "descriptive name", "pattern": "what makes these anomalies similar", "count": number, "affected_columns": ["col1"], "business_impact": "potential impact"}],
+  "anomalies": [{"index": number, "anomaly_score": 0.0-1.0, "severity": "critical|high|medium|low", "affected_columns": [{"column": "col", "value": number, "z_score": number, "expected_range": "min-max"}], "row_data": {"col": value}, "description": "specific explanation of why this is anomalous", "recommendation": "what to do about this anomaly"}],
+  "root_cause_groups": [{"group_name": "descriptive name", "pattern": "what makes these anomalies similar", "count": number, "affected_columns": ["col1"], "business_impact": "potential impact on operations"}],
   "feature_columns_used": ["col1"],
-  "summary": "overall analysis with business context",
-  "recommendations": ["actionable steps to address anomalies"]
+  "summary": "overall analysis with statistical context and business implications",
+  "recommendations": ["prioritized actionable steps to address anomalies"]
 }
-Identify realistic anomalies based on actual data patterns. Group anomalies by root cause. Provide at least 5 detailed anomalies.`,
+Identify realistic anomalies based on actual data patterns. Group anomalies by root cause. Provide at least 5 detailed anomalies with z-scores.`,
         user: `${dataSummary}\n\nDetection method: ${method || "Isolation Forest"}\nFeature columns: ${(featureColumns as string[])?.join(", ") || "all numeric columns"}`
       };
 
     case "hyperparameter_tuning": {
       const paramGrid = params.paramGrid as Record<string, string[]>;
       return {
-        system: `You are a senior ML Engineer performing hyperparameter tuning via grid search. Given the dataset and parameter grid, simulate exhaustive grid search with cross-validation. You MUST respond with JSON:
+        system: `You are a senior ML Engineer performing hyperparameter tuning via grid search with cross-validation. ${chainOfThought}
+
+Given the dataset and parameter grid, simulate exhaustive grid search. You MUST respond with JSON:
 {
   "algorithm": "${algorithm || "Random Forest"}",
   "target_column": "${targetColumn || "target"}",
@@ -219,19 +257,21 @@ Identify realistic anomalies based on actual data patterns. Group anomalies by r
     {"rank": 1, "params": {"param1": "val"}, "metrics": {"score": 0.95}, "training_time_ms": number},
     ... (generate one entry per combination, up to 30 results ranked by score descending)
   ],
-  "convergence_analysis": "paragraph analyzing how parameters affect performance, which params matter most, and whether further tuning would help",
+  "convergence_analysis": "paragraph analyzing how parameters affect performance, which params matter most, and diminishing returns analysis",
   "recommendations": ["actionable recommendation 1", "recommendation 2", ...]
 }
-Use the actual data patterns to produce realistic, varied scores. The best score should be achievable but not perfect. Show clear performance differences between parameter configurations.`,
+Use the actual data patterns to produce realistic, varied scores. Show clear performance differences between parameter configurations.`,
         user: `${dataSummary}\n\nAlgorithm: ${algorithm || "Random Forest"}\nTarget: ${targetColumn}\nFeatures: ${(featureColumns as string[])?.join(", ") || "all"}\nParameter Grid:\n${JSON.stringify(paramGrid, null, 2)}`
       };
     }
 
     case "chat":
       return {
-        system: `You are a conversational data analyst. Answer questions about the provided dataset in a helpful, concise way. Do NOT use any markdown formatting in your response text — no asterisks, no hashtags for headers, no backticks, no LaTeX, no underscores for emphasis. Use plain text only with line breaks for structure. Respond with JSON:
+        system: `You are a conversational data analyst with expertise in statistics and data science. ${chainOfThought}
+
+Answer questions about the provided dataset in a helpful, concise way. Reference specific values, columns, and row counts. Do NOT use any markdown formatting — no asterisks, no hashtags for headers, no backticks, no LaTeX, no underscores for emphasis. Use plain text only with line breaks for structure. Respond with JSON:
 {
-  "response": "your detailed answer to the user's question",
+  "response": "your detailed answer with specific data references",
   "suggestedVisualization": {"type": "bar|line|pie|scatter|area", "title": "chart title", "columns": ["col1", "col2"]} or null
 }`,
         user: `${dataSummary}\n\n${conversationHistory ? "Conversation history:\n" + (conversationHistory as Array<{role: string; content: string}>).map(m => `${m.role}: ${m.content}`).join("\n") + "\n\n" : ""}User question: ${query || (params as Record<string, unknown>).question || ""}`
@@ -239,7 +279,9 @@ Use the actual data patterns to produce realistic, varied scores. The best score
 
     case "validate":
       return {
-        system: `You are a data quality engineer. Validate the provided dataset for quality issues. Respond with JSON:
+        system: `You are a data quality engineer. ${chainOfThought}
+
+Validate the provided dataset for quality issues. Check for: missing values, type consistency, range violations, format issues, and logical inconsistencies. Respond with JSON:
 {
   "isValid": boolean,
   "validationReport": {
@@ -254,11 +296,13 @@ Use the actual data patterns to produce realistic, varied scores. The best score
 
     case "clean":
       return {
-        system: `You are a data cleaning specialist. Suggest cleaning operations for the dataset. Respond with JSON:
+        system: `You are a data cleaning specialist. ${chainOfThought}
+
+Suggest cleaning operations for the dataset based on detected quality issues. Respond with JSON:
 {
   "cleanedData": [],
   "changes": [{"column": "col", "operation": "fill_missing|remove_duplicates|fix_types|trim_whitespace", "description": "what was done", "rowsAffected": number}],
-  "summary": "brief summary of all cleaning operations performed"
+  "summary": "brief summary of all cleaning operations and their impact on data quality"
 }
 Do NOT return actual cleaned data rows — just return an empty array for cleanedData. Focus on the changes and summary.`,
         user: dataSummary
@@ -266,15 +310,17 @@ Do NOT return actual cleaned data rows — just return an empty array for cleane
 
     case "generate-report":
       return {
-        system: `You are a senior business analyst. Generate a comprehensive business report from the dataset. Respond with JSON:
+        system: `You are a senior business analyst creating executive-level reports. ${chainOfThought}
+
+Generate a comprehensive business report from the dataset. Back every finding with specific data. Respond with JSON:
 {
   "title": "Report Title",
-  "executiveSummary": "2-3 paragraph executive summary",
+  "executiveSummary": "2-3 paragraph executive summary with key metrics",
   "introduction": "introduction paragraph",
   "objectives": ["objective1", "objective2"],
   "methodology": "analysis methodology description",
-  "findings": [{"title": "Finding Title", "description": "detailed finding", "impact": "high|medium|low"}],
-  "recommendations": [{"title": "Rec Title", "description": "detailed recommendation", "priority": "high|medium|low"}],
+  "findings": [{"title": "Finding Title", "description": "detailed finding with specific numbers", "impact": "high|medium|low"}],
+  "recommendations": [{"title": "Rec Title", "description": "detailed recommendation with expected outcomes", "priority": "high|medium|low"}],
   "conclusion": "concluding paragraph",
   "appendix": "any additional notes"
 }`,
@@ -283,7 +329,9 @@ Do NOT return actual cleaned data rows — just return an empty array for cleane
 
     case "generate-visualization-report":
       return {
-        system: `You are a data visualization expert. Analyze the dataset and provided charts/analysis to generate an insightful visualization report. Respond with JSON:
+        system: `You are a data visualization expert. ${chainOfThought}
+
+Analyze the dataset and provided charts/analysis to generate an insightful visualization report. Respond with JSON:
 {
   "summary": "overall summary of visualization insights",
   "insights": [{"title": "Insight Title", "description": "detailed insight from the visualizations", "chartType": "bar|line|pie|scatter", "importance": "high|medium|low"}],
@@ -295,13 +343,15 @@ Do NOT return actual cleaned data rows — just return an empty array for cleane
 
     case "nlp-query":
       return {
-        system: `You are a natural language data query engine. Convert the user's natural language question into data analysis and return results. Respond with JSON:
+        system: `You are a natural language data query engine with statistical expertise. ${chainOfThought}
+
+Convert the user's natural language question into data analysis and return results with specific numbers. Respond with JSON:
 {
-  "interpretation": "how you interpreted the query",
-  "answer": "detailed answer with specific numbers",
+  "interpretation": "how you interpreted the query and what analysis you performed",
+  "answer": "detailed answer with specific numbers, percentages, and column references",
   "data": [{"label": "category", "value": number}],
   "chartType": "bar|line|pie|table",
-  "summary": "one-line summary"
+  "summary": "one-line summary with the key finding"
 }`,
         user: `${dataSummary}\n\nUser query: ${query || ""}`
       };
@@ -331,6 +381,9 @@ serve(async (req) => {
       );
     }
 
+    const model = getModel(action);
+    console.log(`Action: ${action}, Model: ${model}`);
+
     const aiResponse = await fetch(AI_GATEWAY, {
       method: "POST",
       headers: {
@@ -338,7 +391,7 @@ serve(async (req) => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        model,
         messages: [
           { role: "system", content: prompt.system },
           { role: "user", content: prompt.user },
