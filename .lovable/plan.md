@@ -1,51 +1,111 @@
 
 
-# Fix Light Mode Colors and Visibility
+# Auto Insight Generator -- Automatic Insights After Data Upload
 
-## Problem
-When switching to light mode, text and designs become invisible or unreadable because:
-1. The **SpaceBackground** always renders a deep dark space gradient -- it covers the entire page behind everything
-2. The **Hero** component uses hardcoded dark-theme colors like `text-white` and dark HSL values for text and card backgrounds
-3. Stat cards, subheadlines, and trust indicators all use colors designed only for dark backgrounds
+## Current State
 
-## Solution
+Right now, when a user uploads data:
+1. The data is parsed and saved
+2. The user is taken to the "Preview" tab
+3. Nothing else happens -- the user must manually navigate to "Analyze", "NLP Engine", or "Auto Dashboard" and click buttons to get any insights
 
-### 1. Make SpaceBackground theme-aware
-- In light mode: hide the dark space gradient, stars, nebulas, and moon entirely (or replace with a subtle light gradient)
-- In dark mode: keep the current space effect
-- Use the `useTheme()` hook to detect current mode
+There is **no automatic insight generation** after upload.
 
-### 2. Fix Hero text colors
-Replace hardcoded colors with Tailwind theme tokens:
+## What This Adds
 
-| Element | Current (broken in light) | Fixed |
-|---------|--------------------------|-------|
-| Headline | `text-white` | `text-foreground` |
-| Subheadline | `color: "hsla(215, 30%, 80%, 0.8)"` | `text-muted-foreground` (remove inline style) |
-| Stat card bg | `hsla(220, 40%, 15%, 0.35)` | Theme-aware: dark bg in dark mode, light bg in light mode |
-| Stat values | White gradient text | `text-foreground` in light, keep gradient in dark |
-| Stat labels | `hsla(215, 25%, 65%, 0.9)` | `text-muted-foreground` |
-| Trust indicators | `hsla(215, 20%, 60%, 0.8)` | `text-muted-foreground` |
-| Badge bg | `hsla(220, 70%, 50%, 0.1)` | Use `bg-primary/10 border-primary/20` |
-| Watch Demo btn | Dark glassmorphism | `bg-secondary border-border` |
+A new component that automatically triggers when data is loaded and displays plain-language insights like:
+- "Revenue increased 23% in Q3."
+- "Region A has 40% higher churn."
+- "Product X drives most profits."
 
-### 3. Files to modify
+These appear as a dismissible insight banner on the Preview tab, with no user action required.
 
-- **`src/components/SpaceBackground.tsx`** -- Wrap entire render in a dark-mode-only condition using `useTheme()`. In light mode, render a subtle light gradient or nothing.
-- **`src/components/Hero.tsx`** -- Replace all hardcoded HSL inline styles with Tailwind theme classes. Use `useTheme()` where conditional styling is needed.
+## Implementation
 
-### Technical Details
+### 1. Create `src/components/data-agent/AutoInsightGenerator.tsx`
 
-**SpaceBackground.tsx changes:**
-- Import `useTheme` from `@/hooks/useTheme`
-- If `theme === 'light'`, render a minimal light background (subtle gradient using CSS variables) instead of the full space scene
-- If `theme === 'dark'`, render the existing space background unchanged
+A new component that:
+- Accepts the dataset as a prop
+- On mount (or when dataset changes), automatically calls the `data-agent` edge function with action `"insights"`
+- Displays results as a card with animated insight items (bullet-point findings)
+- Shows a loading skeleton while the AI processes
+- Has a "Refresh Insights" button and a dismiss/collapse option
+- Handles errors gracefully with a retry button
 
-**Hero.tsx changes:**
-- Replace `text-white` with `text-foreground`
-- Replace inline `color` styles with `className="text-muted-foreground"`
-- Replace inline `background` styles on stat cards with conditional classes: `bg-card/80 border border-border` (works in both themes)
-- Replace inline gradient text on stat values with `text-foreground font-bold` (simpler, works in both)
-- Replace inline badge/button backgrounds with Tailwind classes like `bg-primary/10`, `bg-secondary`
-- Use `useTheme()` hook only where a simple class swap won't suffice
+The component will display:
+- Key findings as highlighted cards (e.g., "Revenue increased 23% in Q3")
+- Trends detected
+- Anomaly warnings
+- Data quality notes
+- A "Dive Deeper" button that navigates to the full Analyze tab
+
+### 2. Add the `"analyze"` action to the edge function
+
+The `data-agent` edge function currently has no `"analyze"` action (only `"insights"`, `"eda"`, etc.). Add an `"analyze"` case that returns a structured response optimized for the auto-insight format:
+
+```text
+Response format:
+{
+  "summary": "one-sentence dataset overview",
+  "insights": [
+    {"title": "Revenue Growth", "description": "Revenue increased 23% in Q3...", "importance": "high"},
+    ...
+  ],
+  "patterns": [{"name": "Seasonal Pattern", "description": "..."}],
+  "recommendations": [{"action": "...", "reason": "..."}]
+}
+```
+
+This uses `google/gemini-2.5-flash` for speed since it runs automatically.
+
+### 3. Integrate into DataAgent.tsx
+
+- When `handleDataLoaded` is called, the dataset state is set and the user goes to "preview"
+- The AutoInsightGenerator component will be rendered on the preview page (inside the preview tab area, above or beside DataPreview)
+- It triggers automatically via a `useEffect` on dataset change
+
+### 4. Update AnalysisPanel.tsx
+
+The existing AnalysisPanel also calls `data-agent` with action `"analyze"` but it currently just calls the edge function directly. Wire it to use the same `"analyze"` action added in step 2, so both auto-insights and manual analysis share the same backend logic.
+
+## Technical Details
+
+### Files to create:
+- `src/components/data-agent/AutoInsightGenerator.tsx` -- New auto-insight component
+
+### Files to modify:
+- `supabase/functions/data-agent/index.ts` -- Add `"analyze"` action case to `buildPrompt`
+- `src/pages/DataAgent.tsx` -- Render AutoInsightGenerator in the preview tab section
+- `src/components/data-agent/AnalysisPanel.tsx` -- Minor: ensure it also uses the `"analyze"` action consistently
+
+### Auto-trigger flow:
+
+```text
+User uploads CSV
+       |
+       v
+handleDataLoaded() sets dataset state
+       |
+       v
+Preview tab renders with AutoInsightGenerator
+       |
+       v
+AutoInsightGenerator useEffect detects dataset
+       |
+       v
+Calls data-agent edge function (action: "analyze")
+       |
+       v
+AI returns structured insights
+       |
+       v
+Insights display as animated cards -- no clicks needed
+```
+
+### Edge function prompt for "analyze" action:
+- System prompt instructs AI to act as a senior data analyst
+- Must return plain-text findings (no markdown)
+- Must reference specific numbers, column names, percentages
+- Must categorize findings by importance (high/medium/low)
+- Uses `google/gemini-2.5-flash` for fast response since it auto-triggers
 
