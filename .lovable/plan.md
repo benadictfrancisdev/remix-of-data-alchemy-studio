@@ -1,89 +1,51 @@
 
 
-# Fine-Tune AI for Data Analytics and Data Science
+# Fix Light Mode Colors and Visibility
 
-## Overview
+## Problem
+When switching to light mode, text and designs become invisible or unreadable because:
+1. The **SpaceBackground** always renders a deep dark space gradient -- it covers the entire page behind everything
+2. The **Hero** component uses hardcoded dark-theme colors like `text-white` and dark HSL values for text and card backgrounds
+3. Stat cards, subheadlines, and trust indicators all use colors designed only for dark backgrounds
 
-Your app has a powerful AI data analytics platform, but several components are calling a non-existent Python backend API instead of your working AI edge function. This plan fixes those broken connections and upgrades the AI models for better data science results.
+## Solution
 
-## Problems Found
+### 1. Make SpaceBackground theme-aware
+- In light mode: hide the dark space gradient, stars, nebulas, and moon entirely (or replace with a subtle light gradient)
+- In dark mode: keep the current space effect
+- Use the `useTheme()` hook to detect current mode
 
-1. **NLP Engine, AutoDashboard, ML Workbench panels** all call `aiAPI` from `src/services/api.ts`, which points to an empty `REACT_APP_BACKEND_URL` -- these calls always fail and fall back to basic local analysis
-2. The `analyze` edge function exists but is not registered in `supabase/config.toml`, so it cannot be called
-3. The `data-agent` edge function uses `google/gemini-2.5-flash` -- a fast but less precise model for complex data science tasks
-4. Model labels in the UI say "GPT-5.2" but the actual model used is different
+### 2. Fix Hero text colors
+Replace hardcoded colors with Tailwind theme tokens:
 
-## Plan
+| Element | Current (broken in light) | Fixed |
+|---------|--------------------------|-------|
+| Headline | `text-white` | `text-foreground` |
+| Subheadline | `color: "hsla(215, 30%, 80%, 0.8)"` | `text-muted-foreground` (remove inline style) |
+| Stat card bg | `hsla(220, 40%, 15%, 0.35)` | Theme-aware: dark bg in dark mode, light bg in light mode |
+| Stat values | White gradient text | `text-foreground` in light, keep gradient in dark |
+| Stat labels | `hsla(215, 25%, 65%, 0.9)` | `text-muted-foreground` |
+| Trust indicators | `hsla(215, 20%, 60%, 0.8)` | `text-muted-foreground` |
+| Badge bg | `hsla(220, 70%, 50%, 0.1)` | Use `bg-primary/10 border-primary/20` |
+| Watch Demo btn | Dark glassmorphism | `bg-secondary border-border` |
 
-### 1. Route all AI calls through the `data-agent` edge function
+### 3. Files to modify
 
-Replace all `aiAPI.*` calls in these components with `supabase.functions.invoke('data-agent', ...)`:
+- **`src/components/SpaceBackground.tsx`** -- Wrap entire render in a dark-mode-only condition using `useTheme()`. In light mode, render a subtle light gradient or nothing.
+- **`src/components/Hero.tsx`** -- Replace all hardcoded HSL inline styles with Tailwind theme classes. Use `useTheme()` where conditional styling is needed.
 
-- **NaturalLanguageEngine.tsx** -- change `aiAPI.answerQuery()` to call `data-agent` with action `"nlp-query"` or `"query"`
-- **AutoDashboard.tsx** -- change `aiAPI.generateInsights()` to call `data-agent` with action `"insights"`
-- **VisualizationAIChat.tsx** -- change `aiAPI.answerQuery()` to call `data-agent` with action `"query"`
-- **ClusteringPanel.tsx** -- change `aiAPI.explainAnalysis()` to call `data-agent` with action `"explain"`
-- **AnomalyPanel.tsx** -- change `aiAPI.explainAnalysis()` to call `data-agent` with action `"explain"`
-- **PredictionPanel.tsx** -- change `aiAPI.explainAnalysis()` to call `data-agent` with action `"explain"`
+### Technical Details
 
-### 2. Upgrade AI model for complex analysis
+**SpaceBackground.tsx changes:**
+- Import `useTheme` from `@/hooks/useTheme`
+- If `theme === 'light'`, render a minimal light background (subtle gradient using CSS variables) instead of the full space scene
+- If `theme === 'dark'`, render the existing space background unchanged
 
-Update the `data-agent` edge function to use smarter models based on task complexity:
-
-- **Complex tasks** (prediction, clustering, anomaly, correlations, hyperparameter tuning): Use `google/gemini-2.5-pro` for deeper reasoning
-- **Standard tasks** (insights, EDA, chat, query, reports): Keep `google/gemini-2.5-flash` for speed
-- **Simple tasks** (validate, clean, NLP query): Use `google/gemini-2.5-flash` for cost efficiency
-
-### 3. Improve system prompts for data science quality
-
-Enhance prompts in the `data-agent` edge function:
-- Add chain-of-thought reasoning instructions
-- Request statistical rigor (confidence intervals, p-values where applicable)
-- Require specific data references (exact numbers, column names, row counts)
-- Add domain-aware analysis (detect if data is financial, healthcare, sales, etc.)
-
-### 4. Register the `analyze` edge function in config
-
-Add the `analyze` function to `supabase/config.toml` so it can be deployed and called.
-
-### 5. Fix UI model labels
-
-Update badge text in NaturalLanguageEngine and DataChat to show the correct model name instead of "GPT-5.2".
-
-## Technical Details
-
-### Files to modify:
-- `supabase/functions/data-agent/index.ts` -- Add model selection logic and improve prompts
-- `supabase/config.toml` -- Register `analyze` function
-- `src/components/data-agent/NaturalLanguageEngine.tsx` -- Replace `aiAPI` with edge function calls
-- `src/components/data-agent/AutoDashboard.tsx` -- Replace `aiAPI` with edge function calls
-- `src/components/data-agent/charts/VisualizationAIChat.tsx` -- Replace `aiAPI` with edge function calls
-- `src/components/data-agent/ml/ClusteringPanel.tsx` -- Replace `aiAPI` with edge function calls
-- `src/components/data-agent/ml/AnomalyPanel.tsx` -- Replace `aiAPI` with edge function calls
-- `src/components/data-agent/ml/PredictionPanel.tsx` -- Replace `aiAPI` with edge function calls
-
-### Model selection logic (in data-agent):
-
-```text
-Action              | Model
---------------------|---------------------------
-prediction          | google/gemini-2.5-pro
-clustering          | google/gemini-2.5-pro
-anomaly             | google/gemini-2.5-pro
-hyperparameter      | google/gemini-2.5-pro
-correlations        | google/gemini-2.5-pro
-insights            | google/gemini-2.5-flash
-eda                 | google/gemini-2.5-flash
-chat / query        | google/gemini-2.5-flash
-validate / clean    | google/gemini-2.5-flash
-nlp-query           | google/gemini-2.5-flash
-forecast            | google/gemini-2.5-pro
-report              | google/gemini-2.5-flash
-```
-
-### What this achieves:
-- All AI features will actually work (no more silent failures)
-- Complex data science tasks get a more capable model for better accuracy
-- Simple queries stay fast and cost-effective
-- Consistent architecture -- everything goes through the same edge function
+**Hero.tsx changes:**
+- Replace `text-white` with `text-foreground`
+- Replace inline `color` styles with `className="text-muted-foreground"`
+- Replace inline `background` styles on stat cards with conditional classes: `bg-card/80 border border-border` (works in both themes)
+- Replace inline gradient text on stat values with `text-foreground font-bold` (simpler, works in both)
+- Replace inline badge/button backgrounds with Tailwind classes like `bg-primary/10`, `bg-secondary`
+- Use `useTheme()` hook only where a simple class swap won't suffice
 
