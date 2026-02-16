@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import type { MLModel } from "./MLWorkbench";
-import { mlAPI, aiAPI } from "@/services/api";
+import { supabase } from "@/integrations/supabase/client";
 import {
   ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, Legend, Cell, LineChart, Line,
@@ -72,21 +72,39 @@ const ClusteringPanel = ({ data, columns, numericColumns, columnTypes, datasetNa
     try {
       setProgress({ stage: "Clustering", progress: 40, message: `Running ${algorithm} clustering...` });
 
-      const response = await mlAPI.performClustering(data, features, autoDetectK ? undefined : numClusters, algorithm);
-      if (!response.success || !response.data) throw new Error(response.error || "Clustering failed");
+      const { data: responseData, error } = await supabase.functions.invoke('data-agent', {
+        body: {
+          action: 'clustering',
+          data: data.slice(0, 1000),
+          columns: features,
+          featureColumns: features,
+          query: `Find optimal clusters using ${algorithm}`,
+          algorithm,
+          datasetName,
+          ...(autoDetectK ? {} : { numClusters })
+        }
+      });
+      if (error || !responseData?.success) throw new Error(error?.message || responseData?.error || "Clustering failed");
 
-      const r = response.data as any;
+      const r = responseData;
       setProgress({ stage: "Analyzing", progress: 80, message: "Analyzing cluster profiles..." });
 
-      // Get AI explanation
       let summary = r.summary || "";
-      try {
-        setProgress({ stage: "AI Analysis", progress: 90, message: "AI interpreting segments..." });
-        const explainRes = await aiAPI.explainAnalysis("clustering", {
-          n_clusters: r.n_clusters, metrics: r.metrics, cluster_stats: r.cluster_stats
-        }, `Dataset: ${datasetName}, ${data.length} rows`);
-        if (explainRes.success && explainRes.data) summary = explainRes.data.explanation;
-      } catch { /* use backend summary */ }
+      // Get additional AI explanation if summary is short
+      if (summary.length < 50) {
+        try {
+          setProgress({ stage: "AI Analysis", progress: 90, message: "AI interpreting segments..." });
+          const { data: explainData } = await supabase.functions.invoke('data-agent', {
+            body: {
+              action: 'explain',
+              analysisType: 'clustering',
+              analysisResults: { n_clusters: r.n_clusters, metrics: r.metrics, cluster_stats: r.cluster_stats },
+              dataContext: `Dataset: ${datasetName}, ${data.length} rows`
+            }
+          });
+          if (explainData?.success && explainData.explanation) summary = explainData.explanation;
+        } catch { /* use existing summary */ }
+      }
 
       setProgress({ stage: "Complete", progress: 100, message: "Clustering complete!" });
 

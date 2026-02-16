@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import type { MLModel } from "./MLWorkbench";
-import { mlAPI, aiAPI } from "@/services/api";
+import { supabase } from "@/integrations/supabase/client";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, Cell, ScatterChart, Scatter
@@ -131,10 +131,20 @@ const PredictionPanel = ({
       setCurrentStage(2);
       setProgress({ stage: "Model Training", progress: 45, message: `Training ${algorithm === "auto" ? "best algorithm" : algorithm} with ${splitRatio} split...` });
 
-      const response = await mlAPI.trainPredictionModel(data, targetColumn, features, algorithm);
+      const { data: responseData, error } = await supabase.functions.invoke('data-agent', {
+        body: {
+          action: 'prediction',
+          data: data.slice(0, 1000),
+          columns,
+          targetColumn,
+          featureColumns: features,
+          algorithm,
+          datasetName
+        }
+      });
 
-      if (!response.success || !response.data) throw new Error(response.error || "Training failed");
-      const mlResult = response.data as any;
+      if (error || !responseData?.success) throw new Error(error?.message || responseData?.error || "Training failed");
+      const mlResult = responseData;
 
       // Stage 3: Evaluation
       setCurrentStage(3);
@@ -148,11 +158,15 @@ const PredictionPanel = ({
       let interpretation = mlResult.model_interpretation || "";
       if (!interpretation) {
         try {
-          const explainResponse = await aiAPI.explainAnalysis("prediction_model", {
-            model_type: mlResult.model_type, target: targetColumn,
-            metrics: mlResult.metrics, top_features: (mlResult.feature_importance || []).slice(0, 3)
-          }, `Dataset: ${datasetName}, ${data.length} rows`);
-          if (explainResponse.success && explainResponse.data) interpretation = explainResponse.data.explanation;
+          const { data: explainData } = await supabase.functions.invoke('data-agent', {
+            body: {
+              action: 'explain',
+              analysisType: 'prediction_model',
+              analysisResults: { model_type: mlResult.model_type, target: targetColumn, metrics: mlResult.metrics, top_features: (mlResult.feature_importance || []).slice(0, 3) },
+              dataContext: `Dataset: ${datasetName}, ${data.length} rows`
+            }
+          });
+          if (explainData?.success && explainData.explanation) interpretation = explainData.explanation;
         } catch { /* fallback below */ }
       }
 

@@ -19,7 +19,7 @@ import {
   Server
 } from "lucide-react";
 import { toast } from "sonner";
-import { aiAPI } from "@/services/api";
+import { supabase } from "@/integrations/supabase/client";
 import { cleanMarkdown } from "@/lib/cleanMarkdown";
 
 interface Message {
@@ -107,40 +107,42 @@ Sample stats: ${stats.slice(0, 3).map(s => `${s.column}(avg:${s.avg})`).join(", 
         content: m.content
       }));
 
-      // Use backend AI API
-      const response = await aiAPI.answerQuery(
-        data.slice(0, 500),
-        columns,
-        input.trim(),
-        conversationHistory
-      );
+      // Use edge function for AI query
+      const { data: responseData, error } = await supabase.functions.invoke('data-agent', {
+        body: {
+          action: 'query',
+          data: data.slice(0, 500),
+          columns,
+          query: input.trim(),
+          conversationHistory
+        }
+      });
 
-      if (!response.success || !response.data) {
-        throw new Error(response.error || "Failed to get AI response");
-      }
+      if (error) throw new Error(error.message || "Failed to get AI response");
+      if (!responseData?.success) throw new Error(responseData?.error || "Failed to get AI response");
 
-      // Clean markdown from response for readable text
-      let answerText = response.data.answer || "I analyzed your data and here are my insights...";
-      answerText = answerText.replace(/\*\*/g, '');  // Remove bold
-      answerText = answerText.replace(/\*/g, '');    // Remove italic  
-      answerText = answerText.replace(/#{1,6}\s*/g, '');  // Remove headers
-      answerText = answerText.replace(/`{1,3}/g, '');     // Remove code blocks
-      answerText = answerText.replace(/__/g, '');    // Remove underscores
-      answerText = answerText.replace(/\n{3,}/g, '\n\n'); // Normalize line breaks
+      // Clean markdown from response
+      let answerText = responseData.answer || "I analyzed your data and here are my insights...";
+      answerText = answerText.replace(/\*\*/g, '');
+      answerText = answerText.replace(/\*/g, '');
+      answerText = answerText.replace(/#{1,6}\s*/g, '');
+      answerText = answerText.replace(/`{1,3}/g, '');
+      answerText = answerText.replace(/__/g, '');
+      answerText = answerText.replace(/\n{3,}/g, '\n\n');
       answerText = answerText.trim();
 
       const assistantMessage: Message = {
         role: "assistant",
         content: answerText,
         timestamp: new Date(),
-        suggestions: response.data.suggested_charts?.map(c => `Create a ${c.type} chart`) || []
+        suggestions: (responseData.suggested_charts || []).map((c: any) => `Create a ${c.type} chart`)
       };
 
       setMessages(prev => [...prev, assistantMessage]);
 
       // Handle chart suggestions if available
-      if (response.data.suggested_charts?.length && onChartSuggestion) {
-        const chartType = response.data.suggested_charts[0].type;
+      if (responseData.suggested_charts?.length && onChartSuggestion) {
+        const chartType = responseData.suggested_charts[0].type;
         const numericCols = columns.filter(c => columnTypes[c] === "numeric");
         const categoricalCols = columns.filter(c => columnTypes[c] === "categorical");
         

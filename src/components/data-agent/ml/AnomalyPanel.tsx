@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import type { MLModel } from "./MLWorkbench";
-import { mlAPI, aiAPI } from "@/services/api";
+import { supabase } from "@/integrations/supabase/client";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, Cell
@@ -109,10 +109,19 @@ const AnomalyPanel = ({ data, columns, numericColumns, columnTypes, datasetName,
     try {
       setProgress({ stage: "Detecting", progress: 40, message: `Running ${method}...` });
 
-      const response = await mlAPI.detectAnomalies(data, features, contamination, method);
-      if (!response.success || !response.data) throw new Error(response.error || "Detection failed");
+      const { data: responseData, error } = await supabase.functions.invoke('data-agent', {
+        body: {
+          action: 'anomaly',
+          data: data.slice(0, 1000),
+          columns: features,
+          featureColumns: features,
+          method,
+          datasetName
+        }
+      });
+      if (error || !responseData?.success) throw new Error(error?.message || responseData?.error || "Detection failed");
 
-      const r = response.data as any;
+      const r = responseData;
       setProgress({ stage: "Analyzing", progress: 75, message: "Analyzing root causes..." });
 
       const anomalies: DetectedAnomaly[] = (r.anomalies || []).map((a: any) => ({
@@ -123,17 +132,22 @@ const AnomalyPanel = ({ data, columns, numericColumns, columnTypes, datasetName,
         suggestedAction: a.recommendation || "Review this data point"
       }));
 
-      // Get AI summary
       let summary = r.summary || "";
-      try {
-        setProgress({ stage: "AI Analysis", progress: 90, message: "AI generating root cause analysis..." });
-        const explainRes = await aiAPI.explainAnalysis("anomaly_detection", {
-          anomaly_count: r.anomaly_count, anomaly_rate: r.anomaly_rate,
-          severity_summary: r.severity_summary, root_cause_groups: r.root_cause_groups,
-          sample_anomalies: anomalies.slice(0, 5)
-        }, `Dataset: ${datasetName}, ${data.length} rows, Method: ${method}`);
-        if (explainRes.success && explainRes.data) summary = explainRes.data.explanation;
-      } catch { /* use backend summary */ }
+      // Get additional AI explanation if summary is short
+      if (summary.length < 50) {
+        try {
+          setProgress({ stage: "AI Analysis", progress: 90, message: "AI generating root cause analysis..." });
+          const { data: explainData } = await supabase.functions.invoke('data-agent', {
+            body: {
+              action: 'explain',
+              analysisType: 'anomaly_detection',
+              analysisResults: { anomaly_count: r.anomaly_count, anomaly_rate: r.anomaly_rate, severity_summary: r.severity_summary, root_cause_groups: r.root_cause_groups, sample_anomalies: anomalies.slice(0, 5) },
+              dataContext: `Dataset: ${datasetName}, ${data.length} rows, Method: ${method}`
+            }
+          });
+          if (explainData?.success && explainData.explanation) summary = explainData.explanation;
+        } catch { /* use existing summary */ }
+      }
 
       setProgress({ stage: "Complete", progress: 100, message: "Detection complete!" });
 
