@@ -5,6 +5,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import Navbar from "@/components/Navbar";
 import DataUpload from "@/components/data-agent/DataUpload";
 import DataPreview from "@/components/data-agent/DataPreview";
+import AutoInsightGenerator from "@/components/data-agent/AutoInsightGenerator";
 import { MobileBottomNav, ResponsiveSidebar, ResponsiveContainer } from "@/components/layout";
 import { CollaborationProvider, JoinCollaborationDialog } from "@/components/data-agent/collaboration";
 import { DashboardSkeleton } from "@/components/data-agent/skeletons";
@@ -236,10 +237,16 @@ const DataAgent = () => {
 
                 <div className={activeTab === "preview" ? "block" : "hidden"}>
                   {dataset && (
-                    <DataPreview 
-                      dataset={dataset} 
-                      onDataCleaned={handleDataCleaned}
-                    />
+                    <>
+                      <AutoInsightGenerator 
+                        dataset={dataset} 
+                        onNavigateToAnalyze={() => setActiveTab("analyze")} 
+                      />
+                      <DataPreview 
+                        dataset={dataset} 
+                        onDataCleaned={handleDataCleaned}
+                      />
+                    </>
                   )}
                 </div>
 
