@@ -401,20 +401,31 @@ serve(async (req) => {
     const model = getModel(action);
     console.log(`Action: ${action}, Model: ${model}`);
 
-    const aiResponse = await fetch(AI_GATEWAY, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model,
-        messages: [
-          { role: "system", content: prompt.system },
-          { role: "user", content: prompt.user },
-        ],
-      }),
-    });
+    const callAI = async (model: string) => {
+      return await fetch(AI_GATEWAY, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${LOVABLE_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model,
+          messages: [
+            { role: "system", content: prompt.system },
+            { role: "user", content: prompt.user },
+          ],
+        }),
+      });
+    };
+
+    let aiResponse = await callAI(model);
+
+    // Retry once with fallback model on 503/500
+    if (aiResponse.status === 503 || aiResponse.status === 500) {
+      console.log(`Model ${model} returned ${aiResponse.status}, retrying with fallback...`);
+      const fallback = model === "google/gemini-2.5-pro" ? "google/gemini-2.5-flash" : "google/gemini-3-flash-preview";
+      aiResponse = await callAI(fallback);
+    }
 
     if (!aiResponse.ok) {
       if (aiResponse.status === 429) {
@@ -429,7 +440,7 @@ serve(async (req) => {
       }
       const errText = await aiResponse.text();
       console.error("AI gateway error:", aiResponse.status, errText);
-      return new Response(JSON.stringify({ error: "AI analysis failed" }), {
+      return new Response(JSON.stringify({ error: "AI analysis failed. The model may be temporarily unavailable — please try again." }), {
         status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
