@@ -12,14 +12,7 @@ const Hero = () => {
       <div className="container mx-auto px-6 relative z-10">
         <div className="max-w-4xl mx-auto text-center">
           {/* Badge */}
-          <div
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full mb-8 animate-fade-in"
-            style={{
-              background: "hsla(220, 70%, 50%, 0.1)",
-              border: "1px solid hsla(220, 70%, 60%, 0.2)",
-              backdropFilter: "blur(12px)",
-            }}
-          >
+          <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full mb-8 animate-fade-in bg-primary/10 border border-primary/20 backdrop-blur-xl">
             <Sparkles className="w-4 h-4 text-primary" />
             <span className="text-sm font-medium text-primary">AI-Powered Data Analytics</span>
           </div>
@@ -29,9 +22,9 @@ const Hero = () => {
             className="text-4xl md:text-6xl lg:text-7xl font-bold mb-6 animate-slide-up"
             style={{ animationDelay: "0.1s" }}
           >
-            <span className="text-white">Transform Your Data Into</span>
+            <span className="text-foreground">Transform Your Data Into</span>
             <span
-              className="block mt-2"
+              className="block mt-2 bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent"
               style={{
                 background: "linear-gradient(135deg, hsl(210, 100%, 70%), hsl(260, 80%, 70%), hsl(200, 90%, 60%))",
                 WebkitBackgroundClip: "text",
@@ -44,8 +37,8 @@ const Hero = () => {
 
           {/* Subheadline */}
           <p
-            className="text-lg md:text-xl max-w-2xl mx-auto mb-10 animate-slide-up leading-relaxed"
-            style={{ animationDelay: "0.2s", color: "hsla(215, 30%, 80%, 0.8)" }}
+            className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 animate-slide-up leading-relaxed"
+            style={{ animationDelay: "0.2s" }}
           >
             Upload your data and let our AI agents clean, analyze, and visualize it. Generate Power BI dashboards,
             export PDF reports, and chat with your data in seconds.
@@ -56,7 +49,7 @@ const Hero = () => {
             <Link to="/data-agent">
               <Button
                 size="lg"
-                className="group w-full sm:w-auto text-white font-semibold px-8 py-6 text-base rounded-xl border-0"
+                className="group w-full sm:w-auto text-primary-foreground font-semibold px-8 py-6 text-base rounded-xl border-0"
                 style={{
                   background: "linear-gradient(135deg, hsl(212, 85%, 52%), hsl(260, 70%, 55%))",
                   boxShadow: "0 0 30px hsla(212, 85%, 52%, 0.3), 0 4px 15px hsla(0,0%,0%,0.3)",
@@ -70,12 +63,7 @@ const Hero = () => {
             <Button
               size="lg"
               onClick={() => setDemoOpen(true)}
-              className="gap-2 px-8 py-6 text-base rounded-xl text-white"
-              style={{
-                background: "hsla(220, 40%, 20%, 0.5)",
-                border: "1px solid hsla(220, 60%, 50%, 0.2)",
-                backdropFilter: "blur(16px)",
-              }}
+              className="gap-2 px-8 py-6 text-base rounded-xl text-foreground bg-secondary border border-border backdrop-blur-2xl"
             >
               <Play className="w-5 h-5" />
               Watch Demo
@@ -94,12 +82,7 @@ const Hero = () => {
             ].map((stat) => (
               <div
                 key={stat.label}
-                className="relative rounded-2xl p-6 overflow-hidden group transition-all duration-500"
-                style={{
-                  background: "hsla(220, 40%, 15%, 0.35)",
-                  border: "1px solid hsla(220, 50%, 40%, 0.15)",
-                  backdropFilter: "blur(20px)",
-                }}
+                className="relative rounded-2xl p-6 overflow-hidden group transition-all duration-500 bg-card/80 border border-border backdrop-blur-xl"
               >
                 {/* Card hover glow */}
                 <div
@@ -110,17 +93,10 @@ const Hero = () => {
                   }}
                 />
                 <div className="relative z-10">
-                  <div
-                    className="text-3xl md:text-4xl font-bold mb-1"
-                    style={{
-                      background: "linear-gradient(135deg, hsl(0, 0%, 100%), hsl(210, 50%, 85%))",
-                      WebkitBackgroundClip: "text",
-                      WebkitTextFillColor: "transparent",
-                    }}
-                  >
+                  <div className="text-3xl md:text-4xl font-bold mb-1 text-foreground">
                     {stat.value}
                   </div>
-                  <div className="text-sm" style={{ color: "hsla(215, 25%, 65%, 0.9)" }}>
+                  <div className="text-sm text-muted-foreground">
                     {stat.label}
                   </div>
                 </div>
@@ -130,8 +106,8 @@ const Hero = () => {
 
           {/* Trust Indicators */}
           <div
-            className="mt-10 flex flex-wrap justify-center gap-6 text-sm animate-slide-up"
-            style={{ animationDelay: "0.45s", color: "hsla(215, 20%, 60%, 0.8)" }}
+            className="mt-10 flex flex-wrap justify-center gap-6 text-sm text-muted-foreground animate-slide-up"
+            style={{ animationDelay: "0.45s" }}
           >
             {["Enterprise-grade security", "GDPR compliant", "99.9% uptime SLA"].map((text) => (
               <div key={text} className="flex items-center gap-2">
