@@ -7,10 +7,10 @@ const corsHeaders = {
 
 // Model configurations with their strengths
 const MODELS = {
-  'complex': 'google/gemini-2.5-pro',      // Complex reasoning, multi-step analysis
-  'balanced': 'openai/gpt-5-mini',          // Fast, balanced performance
-  'fast': 'google/gemini-2.5-flash',        // Cost-effective, quick responses
-  'lite': 'google/gemini-2.5-flash-lite',   // Fastest, simple queries
+  'complex': 'gemini-2.5-pro',              // Complex reasoning, multi-step analysis
+  'balanced': 'gemini-2.5-flash',           // Fast, balanced performance
+  'fast': 'gemini-2.5-flash',              // Cost-effective, quick responses
+  'lite': 'gemini-2.5-flash-lite',         // Fastest, simple queries
 } as const;
 
 type ModelType = keyof typeof MODELS;
@@ -171,15 +171,15 @@ async function callAI(
   userPrompt: string,
   streaming: boolean
 ): Promise<Response | AnalysisResult> {
-  const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
-  if (!LOVABLE_API_KEY) {
-    throw new Error('LOVABLE_API_KEY is not configured');
+  const GOOGLE_GEMINI_API_KEY = Deno.env.get('GOOGLE_GEMINI_API_KEY');
+  if (!GOOGLE_GEMINI_API_KEY) {
+    throw new Error('GOOGLE_GEMINI_API_KEY is not configured');
   }
 
-  const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+  const response = await fetch('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', {
     method: 'POST',
     headers: {
-      'Authorization': `Bearer ${LOVABLE_API_KEY}`,
+      'Authorization': `Bearer ${GOOGLE_GEMINI_API_KEY}`,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({

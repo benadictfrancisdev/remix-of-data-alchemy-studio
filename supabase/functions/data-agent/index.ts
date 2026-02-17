@@ -6,7 +6,7 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-const AI_GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
+const AI_GATEWAY = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
 
 // Model selection based on task complexity
 function getModel(action: string): string {
@@ -14,7 +14,7 @@ function getModel(action: string): string {
     "prediction", "clustering", "anomaly", "hyperparameter_tuning",
     "correlations", "forecast", "generate-report"
   ]);
-  return proActions.has(action) ? "google/gemini-2.5-pro" : "google/gemini-2.5-flash";
+  return proActions.has(action) ? "gemini-2.5-pro" : "gemini-2.5-flash";
 }
 
 function buildPrompt(action: string, params: Record<string, unknown>): { system: string; user: string } | null {
@@ -466,8 +466,8 @@ serve(async (req) => {
   }
 
   try {
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
+    const GOOGLE_GEMINI_API_KEY = Deno.env.get("GOOGLE_GEMINI_API_KEY");
+    if (!GOOGLE_GEMINI_API_KEY) throw new Error("GOOGLE_GEMINI_API_KEY is not configured");
 
     const body = await req.json();
     const { action } = body;
@@ -487,7 +487,7 @@ serve(async (req) => {
       return await fetch(AI_GATEWAY, {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${LOVABLE_API_KEY}`,
+          Authorization: `Bearer ${GOOGLE_GEMINI_API_KEY}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
@@ -505,7 +505,7 @@ serve(async (req) => {
     // Retry once with fallback model on 503/500
     if (aiResponse.status === 503 || aiResponse.status === 500) {
       console.log(`Model ${model} returned ${aiResponse.status}, retrying with fallback...`);
-      const fallback = model === "google/gemini-2.5-pro" ? "google/gemini-2.5-flash" : "google/gemini-3-flash-preview";
+      const fallback = model === "gemini-2.5-pro" ? "gemini-2.5-flash" : "gemini-2.5-flash-lite";
       aiResponse = await callAI(fallback);
     }
 
