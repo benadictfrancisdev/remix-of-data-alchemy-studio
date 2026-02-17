@@ -20,6 +20,7 @@ import {
   CheckCircle,
   AlertCircle,
   TrendingUp,
+  TrendingDown,
   BarChart3,
   Settings,
   FileDown,
@@ -31,6 +32,12 @@ import {
   Rocket,
   Eye,
   Palette,
+  Shield,
+  Activity,
+  Layers,
+  ArrowUpRight,
+  ArrowDownRight,
+  Minus,
 } from "lucide-react";
 import { toast } from "sonner";
 import jsPDF from "jspdf";
@@ -151,34 +158,64 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
     setLastDataHash(currentHash);
   }, [dataset, autoUpdate, report, lastDataHash, calculateDataHash]);
 
+  const [progressLabel, setProgressLabel] = useState("");
+
   const generateReport = async () => {
     setIsGenerating(true);
-    setGenerationProgress(10);
+    setGenerationProgress(5);
+    setProgressLabel("Preparing analysis...");
 
     try {
       const dataToAnalyze = dataset.cleanedData || dataset.rawData;
+      const sampleData = dataToAnalyze.slice(0, 200);
       
-      setGenerationProgress(20);
-      
-      // Simulate progressive loading
+      // Step 1: Run EDA, Insights, and Correlations in parallel
+      setGenerationProgress(10);
+      setProgressLabel("Running analysis dashboard (EDA, insights, correlations)...");
+
+      const [edaResult, insightsResult, correlationsResult] = await Promise.allSettled([
+        supabase.functions.invoke('data-agent', {
+          body: { action: 'eda', data: sampleData, columns: dataset.columns, datasetName: dataset.name }
+        }),
+        supabase.functions.invoke('data-agent', {
+          body: { action: 'insights', data: sampleData, columns: dataset.columns, datasetName: dataset.name }
+        }),
+        supabase.functions.invoke('data-agent', {
+          body: { action: 'correlations', data: sampleData, columns: dataset.columns, datasetName: dataset.name }
+        }),
+      ]);
+
+      setGenerationProgress(50);
+      setProgressLabel("Analysis complete. Generating enriched report...");
+
+      // Extract results, handling failures gracefully
+      const analysisResults = {
+        eda: edaResult.status === 'fulfilled' ? edaResult.value?.data : null,
+        insights: insightsResult.status === 'fulfilled' ? insightsResult.value?.data : null,
+        correlations: correlationsResult.status === 'fulfilled' ? correlationsResult.value?.data : null,
+      };
+
+      // Step 2: Generate the report with all analysis context
       const progressInterval = setInterval(() => {
-        setGenerationProgress(prev => Math.min(prev + 10, 70));
-      }, 500);
-      
+        setGenerationProgress(prev => Math.min(prev + 5, 85));
+      }, 800);
+
       const { data, error } = await supabase.functions.invoke('data-agent', {
         body: {
           action: 'generate-report',
-          data: dataToAnalyze.slice(0, 200),
+          data: sampleData,
           datasetName: dataset.name,
           projectDetails,
           projectGoals,
           projectStatus,
           columns: dataset.columns,
+          analysisResults,
         }
       });
 
       clearInterval(progressInterval);
-      setGenerationProgress(85);
+      setGenerationProgress(90);
+      setProgressLabel("Formatting report...");
 
       if (error) throw error;
 
@@ -461,6 +498,104 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
       yPos += 7;
     });
 
+    // Key Metrics table in PDF
+    if (report.keyMetrics && report.keyMetrics.length > 0) {
+      addSectionHeader("Key Metrics");
+      autoTable(doc, {
+        startY: yPos,
+        head: [["Metric", "Value", "Change", "Trend"]],
+        body: report.keyMetrics.map(m => [m.name || "", m.value || "", m.change || "", m.trend || ""]),
+        theme: template.style === "minimal" ? "plain" : "striped",
+        headStyles: { fillColor: [primary[0], primary[1], primary[2]], textColor: [255, 255, 255] },
+        alternateRowStyles: { fillColor: [background[0], background[1], background[2]] },
+        styles: { textColor: [text[0], text[1], text[2]], fontSize: 9 },
+      });
+      yPos = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 15;
+    }
+
+    // Pattern Analysis in PDF
+    if (report.patternAnalysis) {
+      addSectionHeader("Pattern Analysis");
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(text[0], text[1], text[2]);
+      if (report.patternAnalysis.trends?.length) {
+        checkPageBreak(15);
+        doc.setFont("helvetica", "bold");
+        doc.text("Trends:", 14, yPos); yPos += 6;
+        doc.setFont("helvetica", "normal");
+        report.patternAnalysis.trends.forEach(t => {
+          checkPageBreak(10);
+          const line = doc.splitTextToSize(`${t.name}: ${t.description} (${t.magnitude || t.trajectory || ""})`, pageWidth - 28);
+          doc.text(line, 18, yPos); yPos += line.length * 5 + 3;
+        });
+        yPos += 5;
+      }
+      if (report.patternAnalysis.correlations?.length) {
+        checkPageBreak(15);
+        doc.setFont("helvetica", "bold");
+        doc.text("Correlations:", 14, yPos); yPos += 6;
+        doc.setFont("helvetica", "normal");
+        report.patternAnalysis.correlations.forEach(c => {
+          checkPageBreak(10);
+          const line = doc.splitTextToSize(`${c.variables?.join(" <-> ")} (r=${c.strength}): ${c.interpretation}`, pageWidth - 28);
+          doc.text(line, 18, yPos); yPos += line.length * 5 + 3;
+        });
+        yPos += 5;
+      }
+    }
+
+    // Risk Assessment table in PDF
+    if (report.riskAssessment && report.riskAssessment.length > 0) {
+      addSectionHeader("Risk Assessment");
+      autoTable(doc, {
+        startY: yPos,
+        head: [["Risk", "Probability", "Impact", "Mitigation"]],
+        body: report.riskAssessment.map(r => [r.risk || "", r.probability || "", r.impact || "", r.mitigation || ""]),
+        theme: template.style === "minimal" ? "plain" : "striped",
+        headStyles: { fillColor: [primary[0], primary[1], primary[2]], textColor: [255, 255, 255] },
+        alternateRowStyles: { fillColor: [background[0], background[1], background[2]] },
+        styles: { textColor: [text[0], text[1], text[2]], fontSize: 9 },
+      });
+      yPos = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 15;
+    }
+
+    // Opportunities table in PDF
+    if (report.opportunities && report.opportunities.length > 0) {
+      addSectionHeader("Opportunities");
+      autoTable(doc, {
+        startY: yPos,
+        head: [["Opportunity", "Value", "Effort", "Timeline"]],
+        body: report.opportunities.map(o => [o.opportunity || "", o.value || "", o.effort || "", o.timeline || ""]),
+        theme: template.style === "minimal" ? "plain" : "striped",
+        headStyles: { fillColor: [primary[0], primary[1], primary[2]], textColor: [255, 255, 255] },
+        alternateRowStyles: { fillColor: [background[0], background[1], background[2]] },
+        styles: { textColor: [text[0], text[1], text[2]], fontSize: 9 },
+      });
+      yPos = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 15;
+    }
+
+    // Implementation Roadmap in PDF
+    if (report.implementationRoadmap) {
+      addSectionHeader("Implementation Roadmap");
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(text[0], text[1], text[2]);
+      [report.implementationRoadmap.phase1, report.implementationRoadmap.phase2, report.implementationRoadmap.phase3]
+        .filter(Boolean)
+        .forEach((phase, i) => {
+          checkPageBreak(20);
+          doc.setFont("helvetica", "bold");
+          doc.text(`Phase ${i + 1}: ${phase?.name || ""}`, 14, yPos); yPos += 6;
+          doc.setFont("helvetica", "normal");
+          phase?.actions?.forEach(a => {
+            checkPageBreak(8);
+            doc.text(`• ${a}`, 18, yPos); yPos += 5;
+          });
+          yPos += 5;
+        });
+    }
+
     // Footer on all pages with template styling
     const pageCount = doc.getNumberOfPages();
     for (let i = 1; i <= pageCount; i++) {
@@ -605,12 +740,12 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
               <div className="flex flex-col items-center justify-center py-4 gap-2">
                 <div className="flex items-center gap-2">
                   <Sparkles className="h-5 w-5 text-primary animate-pulse" />
-                  <span className="text-lg font-medium text-primary">We are creating a perfect report</span>
+                  <span className="text-lg font-medium text-primary">Creating your enriched report</span>
                 </div>
-                <span className="text-sm text-muted-foreground">Please wait a while...</span>
+                <span className="text-sm text-muted-foreground">{progressLabel || "Please wait..."}</span>
               </div>
               <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Processing your data...</span>
+                <span className="text-muted-foreground">{progressLabel || "Processing..."}</span>
                 <span className="font-medium">{generationProgress}%</span>
               </div>
               <Progress value={generationProgress} className="h-2" />
@@ -672,6 +807,51 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
                 </CardContent>
               </Card>
 
+              {/* Key Metrics */}
+              {report.keyMetrics && report.keyMetrics.length > 0 && (
+                <Card className="stat-card">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-base font-medium flex items-center gap-2">
+                      <Activity className="h-4 w-4 text-primary" />
+                      Key Metrics
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                      {report.keyMetrics.map((metric, idx) => (
+                        <div key={idx} className="p-3 rounded-lg border bg-muted/30 space-y-1">
+                          <p className="text-xs text-muted-foreground">{metric.name}</p>
+                          <p className="text-lg font-bold">{metric.value}</p>
+                          <div className="flex items-center gap-1 text-xs">
+                            {metric.trend === 'up' ? <ArrowUpRight className="h-3 w-3 text-green-500" /> :
+                             metric.trend === 'down' ? <ArrowDownRight className="h-3 w-3 text-red-500" /> :
+                             <Minus className="h-3 w-3 text-muted-foreground" />}
+                            <span className={metric.trend === 'up' ? 'text-green-500' : metric.trend === 'down' ? 'text-red-500' : 'text-muted-foreground'}>
+                              {metric.change || 'stable'}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Situation Analysis */}
+              {report.situationAnalysis && (
+                <Card className="stat-card">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-base font-medium flex items-center gap-2">
+                      <Layers className="h-4 w-4 text-primary" />
+                      Situation Analysis
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">{report.situationAnalysis}</p>
+                  </CardContent>
+                </Card>
+              )}
+
               {/* Methodology */}
               {report.methodology && (
                 <Card className="stat-card">
@@ -730,6 +910,176 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
                   </ul>
                 </CardContent>
               </Card>
+
+              {/* Pattern Analysis */}
+              {report.patternAnalysis && (
+                <Card className="stat-card">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-base font-medium flex items-center gap-2">
+                      <Activity className="h-4 w-4 text-primary" />
+                      Pattern Analysis
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    {report.patternAnalysis.trends && report.patternAnalysis.trends.length > 0 && (
+                      <div>
+                        <h4 className="text-sm font-medium mb-2 flex items-center gap-1.5"><TrendingUp className="h-3.5 w-3.5 text-primary" /> Trends</h4>
+                        <div className="space-y-2">
+                          {report.patternAnalysis.trends.map((t, i) => (
+                            <div key={i} className="p-2.5 rounded-md border bg-muted/30 text-sm">
+                              <span className="font-medium">{t.name}</span>
+                              <span className="text-muted-foreground"> — {t.description}</span>
+                              {t.magnitude && <Badge variant="outline" className="ml-2 text-xs">{t.magnitude}</Badge>}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {report.patternAnalysis.correlations && report.patternAnalysis.correlations.length > 0 && (
+                      <div>
+                        <h4 className="text-sm font-medium mb-2">Correlations</h4>
+                        <div className="space-y-2">
+                          {report.patternAnalysis.correlations.map((c, i) => (
+                            <div key={i} className="p-2.5 rounded-md border bg-muted/30 text-sm">
+                              <span className="font-medium">{c.variables?.join(" ↔ ")}</span>
+                              {c.strength != null && <Badge variant="outline" className="ml-2 text-xs">r = {c.strength}</Badge>}
+                              <p className="text-muted-foreground mt-1">{c.interpretation}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {report.patternAnalysis.anomalies && report.patternAnalysis.anomalies.length > 0 && (
+                      <div>
+                        <h4 className="text-sm font-medium mb-2 flex items-center gap-1.5"><AlertCircle className="h-3.5 w-3.5 text-destructive" /> Anomalies</h4>
+                        <div className="space-y-2">
+                          {report.patternAnalysis.anomalies.map((a, i) => (
+                            <div key={i} className="p-2.5 rounded-md border bg-muted/30 text-sm flex items-start gap-2">
+                              <Badge variant={a.severity === 'critical' || a.severity === 'high' ? 'destructive' : 'outline'} className="text-xs shrink-0">{a.severity}</Badge>
+                              <span className="text-muted-foreground">{a.description}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {report.patternAnalysis.segments && report.patternAnalysis.segments.length > 0 && (
+                      <div>
+                        <h4 className="text-sm font-medium mb-2">Segments</h4>
+                        <div className="space-y-2">
+                          {report.patternAnalysis.segments.map((s, i) => (
+                            <div key={i} className="p-2.5 rounded-md border bg-muted/30 text-sm">
+                              <span className="font-medium">{s.name}</span> <Badge variant="outline" className="text-xs ml-1">{s.size}</Badge>
+                              <p className="text-muted-foreground mt-1">{s.characteristics}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Risk Assessment */}
+              {report.riskAssessment && report.riskAssessment.length > 0 && (
+                <Card className="stat-card">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-base font-medium flex items-center gap-2">
+                      <Shield className="h-4 w-4 text-destructive" />
+                      Risk Assessment
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-sm">
+                        <thead>
+                          <tr className="border-b">
+                            <th className="text-left p-2 font-medium">Risk</th>
+                            <th className="text-left p-2 font-medium">Probability</th>
+                            <th className="text-left p-2 font-medium">Impact</th>
+                            <th className="text-left p-2 font-medium">Mitigation</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {report.riskAssessment.map((r, i) => (
+                            <tr key={i} className="border-b last:border-0">
+                              <td className="p-2 text-muted-foreground">{r.risk}</td>
+                              <td className="p-2"><Badge variant="outline" className="text-xs">{r.probability}</Badge></td>
+                              <td className="p-2"><Badge variant="outline" className="text-xs">{r.impact}</Badge></td>
+                              <td className="p-2 text-muted-foreground">{r.mitigation}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Opportunities */}
+              {report.opportunities && report.opportunities.length > 0 && (
+                <Card className="stat-card">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-base font-medium flex items-center gap-2">
+                      <Zap className="h-4 w-4 text-yellow-500" />
+                      Opportunities
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-3">
+                      {report.opportunities.map((opp, i) => (
+                        <div key={i} className="p-3 rounded-lg border bg-muted/30 space-y-1">
+                          <p className="text-sm font-medium">{opp.opportunity}</p>
+                          <div className="flex flex-wrap gap-2">
+                            {opp.value && <Badge variant="outline" className="text-xs">Value: {opp.value}</Badge>}
+                            {opp.effort && <Badge variant="outline" className="text-xs">Effort: {opp.effort}</Badge>}
+                            {opp.timeline && <Badge variant="outline" className="text-xs">{opp.timeline}</Badge>}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Implementation Roadmap */}
+              {report.implementationRoadmap && (
+                <Card className="stat-card">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-base font-medium flex items-center gap-2">
+                      <Rocket className="h-4 w-4 text-primary" />
+                      Implementation Roadmap
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-4">
+                      {[report.implementationRoadmap.phase1, report.implementationRoadmap.phase2, report.implementationRoadmap.phase3]
+                        .filter(Boolean)
+                        .map((phase, i) => (
+                          <div key={i} className="p-3 rounded-lg border bg-muted/30">
+                            <h4 className="text-sm font-medium mb-2">Phase {i + 1}: {phase?.name}</h4>
+                            {phase?.actions && (
+                              <ul className="space-y-1 mb-2">
+                                {phase.actions.map((a, j) => (
+                                  <li key={j} className="flex items-start gap-2 text-sm text-muted-foreground">
+                                    <div className="w-1.5 h-1.5 mt-2 rounded-full bg-primary flex-shrink-0" />
+                                    {a}
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                            {phase?.milestones && phase.milestones.length > 0 && (
+                              <div className="flex flex-wrap gap-1.5 mt-2">
+                                {phase.milestones.map((m, j) => (
+                                  <Badge key={j} variant="secondary" className="text-xs">{m}</Badge>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
 
               {/* Conclusion */}
               <Card className="stat-card">
