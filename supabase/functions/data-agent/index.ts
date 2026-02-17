@@ -12,7 +12,7 @@ const AI_GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 function getModel(action: string): string {
   const proActions = new Set([
     "prediction", "clustering", "anomaly", "hyperparameter_tuning",
-    "correlations", "forecast"
+    "correlations", "forecast", "generate-report"
   ]);
   return proActions.has(action) ? "google/gemini-2.5-pro" : "google/gemini-2.5-flash";
 }
@@ -308,24 +308,55 @@ Do NOT return actual cleaned data rows — just return an empty array for cleane
         user: dataSummary
       };
 
-    case "generate-report":
+    case "generate-report": {
+      const analysisContext = params.analysisResults
+        ? `\n\n=== PRE-COMPUTED ANALYSIS RESULTS ===\n\nEDA Results:\n${JSON.stringify((params.analysisResults as Record<string,unknown>)?.eda || {}, null, 2)}\n\nInsights Results:\n${JSON.stringify((params.analysisResults as Record<string,unknown>)?.insights || {}, null, 2)}\n\nCorrelation Results:\n${JSON.stringify((params.analysisResults as Record<string,unknown>)?.correlations || {}, null, 2)}\n\n=== END ANALYSIS RESULTS ===`
+        : "";
+      const projectInfo = params.projectDetails ? `\nProject Details: ${params.projectDetails}` : "";
+      const goalInfo = params.projectGoals ? `\nProject Goals: ${params.projectGoals}` : "";
       return {
-        system: `You are a senior business analyst creating executive-level reports. ${chainOfThought}
+        system: `You are a senior business analyst creating executive-level reports backed by rigorous data analysis. ${chainOfThought}
 
-Generate a comprehensive business report from the dataset. Back every finding with specific data. Respond with JSON:
+You have been given pre-computed analysis results (EDA statistics, correlation analysis, and AI-generated insights). USE THESE EXTENSIVELY to back every claim with specific numbers, column names, correlation coefficients, and statistical measures. Do NOT use any markdown formatting in text fields. Use plain text only.
+
+Generate a comprehensive business report. You MUST respond with JSON:
 {
   "title": "Report Title",
-  "executiveSummary": "2-3 paragraph executive summary with key metrics",
-  "introduction": "introduction paragraph",
-  "objectives": ["objective1", "objective2"],
-  "methodology": "analysis methodology description",
-  "findings": [{"title": "Finding Title", "description": "detailed finding with specific numbers", "impact": "high|medium|low"}],
-  "recommendations": [{"title": "Rec Title", "description": "detailed recommendation with expected outcomes", "priority": "high|medium|low"}],
-  "conclusion": "concluding paragraph",
-  "appendix": "any additional notes"
-}`,
-        user: `${dataSummary}\n\nBusiness context: ${businessContext || "General business analysis"}\nFocus areas: ${(focusAreas as string[])?.join(", ") || "all aspects"}`
+  "executiveSummary": "3-4 paragraph executive summary with specific metrics, key findings, and strategic implications. Reference exact numbers from the EDA results.",
+  "situationAnalysis": "1-2 paragraph contextual analysis of the current data landscape, referencing data quality score, completeness, and domain-specific context.",
+  "introduction": "introduction paragraph explaining the scope and purpose of this analysis",
+  "objectives": ["objective1 with measurable target", "objective2", ...],
+  "problemStatement": "clear problem statement backed by data patterns observed",
+  "methodology": "detailed methodology referencing specific techniques: EDA profiling, Pearson/Spearman correlations, statistical outlier detection, AI pattern recognition. Mention sample sizes and confidence levels.",
+  "toolsAndTechnologies": ["tool1", "tool2", ...],
+  "implementationSteps": ["step1", "step2", ...],
+  "keyFindings": ["finding1 with specific numbers and column references", "finding2", ...],
+  "patternAnalysis": {
+    "trends": [{"name": "trend name", "description": "specific trend with numbers", "trajectory": "increasing|decreasing|stable", "magnitude": "X% change or specific value"}],
+    "correlations": [{"variables": ["col1", "col2"], "strength": 0.85, "interpretation": "what this means practically"}],
+    "anomalies": [{"description": "specific anomaly with values", "severity": "critical|high|medium|low"}],
+    "segments": [{"name": "segment name", "characteristics": "defining features with numbers", "size": "N records or X%"}]
+  },
+  "rootCauseAnalysis": [{"finding": "what was found", "causes": ["cause1 backed by correlation data", "cause2"], "contributingFactors": ["factor1"]}],
+  "riskAssessment": [{"risk": "specific risk", "probability": "high|medium|low", "impact": "high|medium|low", "mitigation": "concrete mitigation step", "severity": 1-10}],
+  "opportunities": [{"opportunity": "specific opportunity", "value": "estimated value or impact", "effort": "low|medium|high", "timeline": "short-term|medium-term|long-term"}],
+  "recommendations": ["recommendation1 with expected outcome and timeline", "recommendation2", ...],
+  "implementationRoadmap": {
+    "phase1": {"name": "Phase 1 name", "actions": ["action1", "action2"], "milestones": ["milestone1"]},
+    "phase2": {"name": "Phase 2 name", "actions": ["action1"], "milestones": ["milestone1"]},
+    "phase3": {"name": "Phase 3 name", "actions": ["action1"], "milestones": ["milestone1"]}
+  },
+  "keyMetrics": [{"name": "Metric Name", "value": "specific value", "change": "+X% or -X%", "trend": "up|down|stable", "status": "good|warning|critical"}],
+  "conclusion": "concluding paragraph tying findings to business impact",
+  "futureScope": ["future direction1", "future direction2", ...],
+  "confidence": 0.0-1.0,
+  "wordCount": estimated_word_count
+}
+
+CRITICAL: Every finding, risk, and recommendation MUST reference specific numbers from the pre-computed analysis. Do not make generic statements.`,
+        user: `${dataSummary}${analysisContext}${projectInfo}${goalInfo}\n\nProject Status: ${params.projectStatus || "in-progress"}`
       };
+    }
 
     case "generate-visualization-report":
       return {
