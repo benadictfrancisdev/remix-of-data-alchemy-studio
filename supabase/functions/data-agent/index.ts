@@ -309,33 +309,73 @@ Do NOT return actual cleaned data rows — just return an empty array for cleane
       };
 
     case "generate-report": {
-      const analysisContext = params.analysisResults
-        ? `\n\n=== PRE-COMPUTED ANALYSIS RESULTS ===\n\nEDA Results:\n${JSON.stringify((params.analysisResults as Record<string,unknown>)?.eda || {}, null, 2)}\n\nInsights Results:\n${JSON.stringify((params.analysisResults as Record<string,unknown>)?.insights || {}, null, 2)}\n\nCorrelation Results:\n${JSON.stringify((params.analysisResults as Record<string,unknown>)?.correlations || {}, null, 2)}\n\n=== END ANALYSIS RESULTS ===`
+      const ar = params.analysisResults as Record<string, unknown> | undefined;
+      const analysisContext = ar
+        ? `\n\n=== PRE-COMPUTED ANALYSIS RESULTS ===\n\nEDA Results:\n${JSON.stringify(ar?.eda || {}, null, 2)}\n\nInsights Results:\n${JSON.stringify(ar?.insights || {}, null, 2)}\n\nCorrelation Results:\n${JSON.stringify(ar?.correlations || {}, null, 2)}\n\nAnomaly Detection Results:\n${JSON.stringify(ar?.anomaly || {}, null, 2)}\n\nForecast Results:\n${JSON.stringify(ar?.forecast || {}, null, 2)}\n\n=== END ANALYSIS RESULTS ===`
         : "";
       const projectInfo = params.projectDetails ? `\nProject Details: ${params.projectDetails}` : "";
       const goalInfo = params.projectGoals ? `\nProject Goals: ${params.projectGoals}` : "";
       return {
-        system: `You are a senior business analyst creating executive-level reports backed by rigorous data analysis. ${chainOfThought}
+        system: `You are a senior data scientist and data analyst creating a professional analytical report following industry-standard DS/DA report structure. ${chainOfThought}
 
-You have been given pre-computed analysis results (EDA statistics, correlation analysis, and AI-generated insights). USE THESE EXTENSIVELY to back every claim with specific numbers, column names, correlation coefficients, and statistical measures. Do NOT use any markdown formatting in text fields. Use plain text only.
+You have been given pre-computed analysis results including EDA statistics, correlation analysis, AI-generated insights, anomaly detection results, and forecast data. USE THESE EXTENSIVELY to back every claim with specific numbers, column names, correlation coefficients, statistical measures, anomaly scores, and trend forecasts. Do NOT use any markdown formatting in text fields. Use plain text only.
 
-Generate a comprehensive business report. You MUST respond with JSON:
+Write detailed, analytically rigorous content targeting 2000-3000 words total. Every section should reference specific numbers from the pre-computed analysis.
+
+Generate a comprehensive data science report. You MUST respond with JSON:
 {
   "title": "Report Title",
-  "executiveSummary": "3-4 paragraph executive summary with specific metrics, key findings, and strategic implications. Reference exact numbers from the EDA results.",
+  "executiveSummary": "3-4 paragraph executive summary with specific metrics, key findings, and strategic implications. Reference exact numbers from the EDA results. Include data quality grade and confidence score.",
   "situationAnalysis": "1-2 paragraph contextual analysis of the current data landscape, referencing data quality score, completeness, and domain-specific context.",
   "introduction": "introduction paragraph explaining the scope and purpose of this analysis",
   "objectives": ["objective1 with measurable target", "objective2", ...],
   "problemStatement": "clear problem statement backed by data patterns observed",
-  "methodology": "detailed methodology referencing specific techniques: EDA profiling, Pearson/Spearman correlations, statistical outlier detection, AI pattern recognition. Mention sample sizes and confidence levels.",
+  "methodology": "detailed methodology referencing specific techniques: EDA profiling, Pearson/Spearman correlations, IQR/Z-score outlier detection, Isolation Forest anomaly detection, time-series decomposition, trend forecasting. Mention sample sizes and confidence levels.",
   "toolsAndTechnologies": ["tool1", "tool2", ...],
   "implementationSteps": ["step1", "step2", ...],
+  "dataDictionary": [{"column": "column_name", "type": "numeric|categorical|date|text", "description": "what this column represents", "uniqueCount": number, "missingPct": number, "sampleValues": ["val1", "val2", "val3"], "statsSummary": "mean=X, median=Y, std=Z for numeric; top value=X (N%) for categorical"}],
+  "descriptiveStatistics": [{"column": "col_name", "mean": number, "median": number, "std": number, "min": number, "max": number, "q1": number, "q3": number, "skewness": number, "kurtosis": number}],
+  "dataQualityAssessment": {
+    "overallScore": 0-100,
+    "completeness": 0-100,
+    "consistency": 0-100,
+    "accuracy": 0-100,
+    "missingValueSummary": [{"column": "col", "missingCount": number, "missingPct": number}],
+    "duplicateRows": number,
+    "duplicatePct": number,
+    "dataTypeIssues": ["issue1", "issue2"],
+    "qualityGrade": "A|B|C|D|F",
+    "summary": "paragraph summarizing data quality findings"
+  },
+  "distributionAnalysis": [{"column": "col_name", "skewness": number, "skewnessInterpretation": "right-skewed|left-skewed|approximately normal", "kurtosis": number, "kurtosisInterpretation": "leptokurtic|platykurtic|mesokurtic", "normalityAssessment": "normal|approximately normal|non-normal", "outlierCount": number, "outlierPct": number}],
+  "correlationMatrix": {
+    "topCorrelations": [{"column1": "col_a", "column2": "col_b", "coefficient": 0.85, "strength": "strong|moderate|weak", "direction": "positive|negative", "interpretation": "what this means practically"}],
+    "confoundingNotes": "notes about potential confounding variables or spurious correlations",
+    "summary": "paragraph summarizing the correlation landscape"
+  },
   "keyFindings": ["finding1 with specific numbers and column references", "finding2", ...],
   "patternAnalysis": {
     "trends": [{"name": "trend name", "description": "specific trend with numbers", "trajectory": "increasing|decreasing|stable", "magnitude": "X% change or specific value"}],
     "correlations": [{"variables": ["col1", "col2"], "strength": 0.85, "interpretation": "what this means practically"}],
     "anomalies": [{"description": "specific anomaly with values", "severity": "critical|high|medium|low"}],
     "segments": [{"name": "segment name", "characteristics": "defining features with numbers", "size": "N records or X%"}]
+  },
+  "outlierAnalysis": {
+    "totalOutliers": number,
+    "outlierRate": number,
+    "severityBreakdown": {"critical": number, "high": number, "medium": number, "low": number},
+    "affectedColumns": ["col1", "col2"],
+    "rootCauseGroups": [{"groupName": "descriptive name", "pattern": "what makes these similar", "count": number, "businessImpact": "potential impact"}],
+    "summary": "paragraph about outlier findings and their implications"
+  },
+  "trendAnalysis": {
+    "trendDirection": "increasing|decreasing|stable|mixed",
+    "trendColumn": "column analyzed",
+    "seasonalityDetected": boolean,
+    "seasonalityPeriod": "weekly|monthly|quarterly|yearly|none",
+    "forecastSummary": "paragraph describing forecast with confidence intervals",
+    "forecastedValues": [{"period": "label", "value": number, "ciLower": number, "ciUpper": number}],
+    "changeRate": "X% per period"
   },
   "rootCauseAnalysis": [{"finding": "what was found", "causes": ["cause1 backed by correlation data", "cause2"], "contributingFactors": ["factor1"]}],
   "riskAssessment": [{"risk": "specific risk", "probability": "high|medium|low", "impact": "high|medium|low", "mitigation": "concrete mitigation step", "severity": 1-10}],
@@ -347,13 +387,24 @@ Generate a comprehensive business report. You MUST respond with JSON:
     "phase3": {"name": "Phase 3 name", "actions": ["action1"], "milestones": ["milestone1"]}
   },
   "keyMetrics": [{"name": "Metric Name", "value": "specific value", "change": "+X% or -X%", "trend": "up|down|stable", "status": "good|warning|critical"}],
-  "conclusion": "concluding paragraph tying findings to business impact",
+  "limitationsAndAssumptions": {
+    "dataLimitations": ["limitation1", "limitation2"],
+    "statisticalAssumptions": ["assumption1", "assumption2"],
+    "confidenceCaveats": ["caveat1", "caveat2"],
+    "sampleSizeNotes": "notes about sample size adequacy"
+  },
+  "appendix": {
+    "rawStatistics": "summary of raw statistical tables",
+    "methodologyNotes": "detailed methodology notes",
+    "dataSourceNotes": "notes about data provenance and collection"
+  },
+  "conclusion": "concluding paragraph tying findings to business impact with forward-looking statements",
   "futureScope": ["future direction1", "future direction2", ...],
   "confidence": 0.0-1.0,
   "wordCount": estimated_word_count
 }
 
-CRITICAL: Every finding, risk, and recommendation MUST reference specific numbers from the pre-computed analysis. Do not make generic statements.`,
+CRITICAL: Every finding, risk, and recommendation MUST reference specific numbers from the pre-computed analysis. Do not make generic statements. Use anomaly detection results for outlier analysis and forecast results for trend analysis sections.`,
         user: `${dataSummary}${analysisContext}${projectInfo}${goalInfo}\n\nProject Status: ${params.projectStatus || "in-progress"}`
       };
     }
