@@ -1,13 +1,21 @@
+import { useState } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { 
   GripVertical, 
   Maximize2, 
   Minimize2,
   TrendingUp, 
-  TrendingDown
+  TrendingDown,
+  Edit3,
+  Trash2,
+  Sparkles,
+  Loader2,
+  MessageSquare,
+  X,
 } from "lucide-react";
 import {
   BarChart,
@@ -45,19 +53,12 @@ export interface DashboardTile {
   secondaryData?: any[];
   width?: number;
   height?: number;
+  aiInsight?: string;
 }
 
 export const POWER_BI_COLORS = [
-  "#01B8AA", // Teal
-  "#374649", // Dark Gray
-  "#FD625E", // Red
-  "#F2C80F", // Yellow
-  "#5F6B6D", // Gray
-  "#8AD4EB", // Light Blue
-  "#FE9666", // Orange
-  "#A66999", // Purple
-  "#3599B8", // Blue
-  "#DFBFBF"  // Pink
+  "#01B8AA", "#374649", "#FD625E", "#F2C80F", "#5F6B6D",
+  "#8AD4EB", "#FE9666", "#A66999", "#3599B8", "#DFBFBF"
 ];
 
 interface DraggableTileProps {
@@ -66,7 +67,11 @@ interface DraggableTileProps {
   onSelect: () => void;
   viewMode: "grid" | "list";
   onResize?: (id: string, size: "small" | "medium" | "large") => void;
+  onEdit?: (tile: DashboardTile) => void;
+  onDelete?: (id: string) => void;
+  onAIExplain?: (tile: DashboardTile) => void;
   isDragging?: boolean;
+  isExplaining?: boolean;
 }
 
 export const DraggableTile = ({ 
@@ -75,8 +80,13 @@ export const DraggableTile = ({
   onSelect, 
   viewMode,
   onResize,
-  isDragging 
+  onEdit,
+  onDelete,
+  onAIExplain,
+  isDragging,
+  isExplaining,
 }: DraggableTileProps) => {
+  const [showInsight, setShowInsight] = useState(false);
   const {
     attributes,
     listeners,
@@ -106,22 +116,64 @@ export const DraggableTile = ({
   return (
     <div ref={setNodeRef} style={style} className={sizeClasses[tile.size]}>
       <Card 
-        className={`group cursor-pointer transition-all hover:shadow-xl hover:scale-[1.01] ${
-          isSelected ? "ring-2 ring-primary" : ""
-        } ${isDragging ? "opacity-50 scale-105 shadow-2xl" : ""}`}
+        className={`group relative cursor-pointer transition-all duration-200 hover:shadow-lg border-border/60 ${
+          isSelected ? "ring-2 ring-primary shadow-lg" : ""
+        } ${isDragging ? "opacity-50 scale-105 shadow-2xl z-50" : ""}`}
         onClick={onSelect}
       >
-        <CardHeader className="pb-2">
-          <div className="flex items-center justify-between gap-2">
+        {/* Power BI-style top color accent */}
+        <div 
+          className="absolute top-0 left-0 right-0 h-[3px] rounded-t-lg"
+          style={{ backgroundColor: tile.color || POWER_BI_COLORS[0] }}
+        />
+
+        <CardHeader className="pb-1 pt-3 px-3">
+          <div className="flex items-center justify-between gap-1">
             <div 
               {...attributes} 
               {...listeners}
-              className="cursor-grab active:cursor-grabbing p-1 -ml-1 rounded hover:bg-muted opacity-0 group-hover:opacity-100 transition-opacity"
+              className="cursor-grab active:cursor-grabbing p-0.5 rounded hover:bg-muted opacity-0 group-hover:opacity-100 transition-opacity"
             >
-              <GripVertical className="h-4 w-4 text-muted-foreground" />
+              <GripVertical className="h-3.5 w-3.5 text-muted-foreground" />
             </div>
-            <CardTitle className="text-sm font-medium truncate flex-1">{tile.title}</CardTitle>
-            <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+            <CardTitle className="text-xs font-semibold truncate flex-1 text-foreground/90">{tile.title}</CardTitle>
+            
+            {/* Action buttons - visible on hover */}
+            <div className="flex gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+              {onAIExplain && (
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  className="h-6 w-6 hover:bg-primary/10"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (tile.aiInsight) {
+                      setShowInsight(!showInsight);
+                    } else {
+                      onAIExplain(tile);
+                    }
+                  }}
+                >
+                  {isExplaining ? (
+                    <Loader2 className="h-3 w-3 animate-spin text-primary" />
+                  ) : (
+                    <Sparkles className="h-3 w-3 text-primary" />
+                  )}
+                </Button>
+              )}
+              {onEdit && (
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  className="h-6 w-6 hover:bg-muted"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onEdit(tile);
+                  }}
+                >
+                  <Edit3 className="h-3 w-3" />
+                </Button>
+              )}
               <Button 
                 variant="ghost" 
                 size="icon" 
@@ -137,20 +189,62 @@ export const DraggableTile = ({
                   <Maximize2 className="h-3 w-3" />
                 )}
               </Button>
+              {onDelete && (
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  className="h-6 w-6 hover:bg-destructive/10 text-destructive"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onDelete(tile.id);
+                  }}
+                >
+                  <Trash2 className="h-3 w-3" />
+                </Button>
+              )}
             </div>
           </div>
         </CardHeader>
-        <CardContent>
+
+        <CardContent className="px-3 pb-3 pt-0">
+          {/* AI Insight Badge */}
+          {tile.aiInsight && showInsight && (
+            <div className="mb-2 p-2 rounded-md bg-primary/5 border border-primary/20 text-xs text-foreground/80 relative">
+              <div className="flex items-start gap-1.5">
+                <MessageSquare className="h-3 w-3 text-primary mt-0.5 shrink-0" />
+                <p className="leading-relaxed pr-4">{tile.aiInsight}</p>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-4 w-4 absolute top-1 right-1"
+                onClick={(e) => { e.stopPropagation(); setShowInsight(false); }}
+              >
+                <X className="h-2.5 w-2.5" />
+              </Button>
+            </div>
+          )}
+          {tile.aiInsight && !showInsight && (
+            <button
+              onClick={(e) => { e.stopPropagation(); setShowInsight(true); }}
+              className="mb-1.5 flex items-center gap-1 text-[10px] text-primary/70 hover:text-primary transition-colors"
+            >
+              <Sparkles className="h-2.5 w-2.5" />
+              AI insight available
+            </button>
+          )}
+
+          {/* Chart Rendering */}
           {tile.type === "kpi" && (
-            <div className="space-y-2">
-              <div className="text-3xl font-bold" style={{ color: tile.color }}>
+            <div className="space-y-1 py-2">
+              <div className="text-2xl font-bold tracking-tight" style={{ color: tile.color }}>
                 {tile.value?.toLocaleString(undefined, { maximumFractionDigits: 2 })}
               </div>
               {tile.change !== undefined && (
-                <div className={`flex items-center text-sm ${
-                  tile.change >= 0 ? "text-green-500" : "text-red-500"
+                <div className={`flex items-center text-xs font-medium ${
+                  tile.change >= 0 ? "text-emerald-600" : "text-red-500"
                 }`}>
-                  {tile.change >= 0 ? <TrendingUp className="h-4 w-4 mr-1" /> : <TrendingDown className="h-4 w-4 mr-1" />}
+                  {tile.change >= 0 ? <TrendingUp className="h-3.5 w-3.5 mr-1" /> : <TrendingDown className="h-3.5 w-3.5 mr-1" />}
                   {tile.change >= 0 ? "+" : ""}{tile.change.toFixed(2)}%
                 </div>
               )}
@@ -164,14 +258,8 @@ export const DraggableTile = ({
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
                   <XAxis dataKey="name" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" />
                   <YAxis tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: "hsl(var(--card))",
-                      border: "1px solid hsl(var(--border))",
-                      borderRadius: "8px"
-                    }}
-                  />
-                  <Bar dataKey="value" fill={tile.color || POWER_BI_COLORS[0]} radius={[4, 4, 0, 0]} />
+                  <Tooltip contentStyle={{ backgroundColor: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: "8px", fontSize: 11 }} />
+                  <Bar dataKey="value" fill={tile.color || POWER_BI_COLORS[0]} radius={[3, 3, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -184,13 +272,7 @@ export const DraggableTile = ({
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
                   <XAxis dataKey="index" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" />
                   <YAxis tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: "hsl(var(--card))",
-                      border: "1px solid hsl(var(--border))",
-                      borderRadius: "8px"
-                    }}
-                  />
+                  <Tooltip contentStyle={{ backgroundColor: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: "8px", fontSize: 11 }} />
                   <Line type="monotone" dataKey="value" stroke={tile.color || POWER_BI_COLORS[2]} strokeWidth={2} dot={false} />
                 </RechartsLine>
               </ResponsiveContainer>
@@ -201,16 +283,7 @@ export const DraggableTile = ({
             <div className="h-48">
               <ResponsiveContainer width="100%" height="100%">
                 <RechartsPie>
-                  <Pie
-                    data={tile.data}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={30}
-                    outerRadius={60}
-                    dataKey="value"
-                    label={({ name }) => name}
-                    labelLine={false}
-                  >
+                  <Pie data={tile.data} cx="50%" cy="50%" innerRadius={30} outerRadius={60} dataKey="value" label={({ name }) => name} labelLine={false}>
                     {tile.data.map((_, index) => (
                       <Cell key={`cell-${index}`} fill={POWER_BI_COLORS[index % POWER_BI_COLORS.length]} />
                     ))}
@@ -277,10 +350,7 @@ export const DraggableTile = ({
                 <div className="absolute inset-0 rounded-t-full border-8 border-muted" />
                 <div 
                   className="absolute inset-0 rounded-t-full border-8 origin-bottom transition-transform duration-1000"
-                  style={{
-                    borderColor: tile.color || POWER_BI_COLORS[7],
-                    clipPath: `polygon(0 0, ${tile.value || 50}% 0, ${tile.value || 50}% 100%, 0 100%)`,
-                  }}
+                  style={{ borderColor: tile.color || POWER_BI_COLORS[7], clipPath: `polygon(0 0, ${tile.value || 50}% 0, ${tile.value || 50}% 100%, 0 100%)` }}
                 />
                 <div className="absolute bottom-0 left-1/2 -translate-x-1/2 text-center">
                   <span className="text-xl font-bold">{tile.value?.toFixed(0)}%</span>
@@ -309,15 +379,8 @@ export const DraggableTile = ({
                 const maxValue = Math.max(...tile.data!.map(d => d.value || 0));
                 const ratio = (item.value || 0) / maxValue;
                 return (
-                  <div
-                    key={idx}
-                    className="rounded flex items-center justify-center text-white text-xs font-medium p-1 truncate"
-                    style={{
-                      backgroundColor: POWER_BI_COLORS[idx % POWER_BI_COLORS.length],
-                      opacity: 0.5 + ratio * 0.5,
-                      gridColumn: ratio > 0.5 ? 'span 2' : 'span 1',
-                      gridRow: ratio > 0.7 ? 'span 2' : 'span 1'
-                    }}
+                  <div key={idx} className="rounded flex items-center justify-center text-white text-xs font-medium p-1 truncate"
+                    style={{ backgroundColor: POWER_BI_COLORS[idx % POWER_BI_COLORS.length], opacity: 0.5 + ratio * 0.5, gridColumn: ratio > 0.5 ? 'span 2' : 'span 1', gridRow: ratio > 0.7 ? 'span 2' : 'span 1' }}
                     title={`${item.name}: ${item.value?.toFixed(2)}`}
                   >
                     {item.name?.split('/')[1] || item.name}
@@ -334,13 +397,8 @@ export const DraggableTile = ({
                 const width = ((item.value || 0) / maxValue) * 100;
                 return (
                   <div key={idx} className="flex items-center gap-2">
-                    <div 
-                      className="h-6 rounded-r-full flex items-center justify-end pr-2 text-white text-xs font-medium transition-all"
-                      style={{
-                        width: `${width}%`,
-                        backgroundColor: POWER_BI_COLORS[idx % POWER_BI_COLORS.length],
-                        minWidth: '40px'
-                      }}
+                    <div className="h-6 rounded-r-full flex items-center justify-end pr-2 text-white text-xs font-medium transition-all"
+                      style={{ width: `${width}%`, backgroundColor: POWER_BI_COLORS[idx % POWER_BI_COLORS.length], minWidth: '40px' }}
                     >
                       {item.value?.toFixed(0)}
                     </div>
@@ -373,30 +431,10 @@ export const DraggableTile = ({
                 const scale = (val: number) => (val / maxVal) * 140;
                 return (
                   <div key={idx} className="flex flex-col items-center relative" style={{ height: '100%' }}>
-                    <div 
-                      className="absolute w-px bg-muted-foreground"
-                      style={{
-                        bottom: `${scale(item.min || 0)}px`,
-                        height: `${scale((item.max || 0) - (item.min || 0))}px`
-                      }}
-                    />
-                    <div 
-                      className="absolute w-8 rounded"
-                      style={{
-                        bottom: `${scale(item.q1 || 0)}px`,
-                        height: `${scale((item.q3 || 0) - (item.q1 || 0))}px`,
-                        backgroundColor: POWER_BI_COLORS[idx % POWER_BI_COLORS.length]
-                      }}
-                    />
-                    <div 
-                      className="absolute w-8 h-0.5 bg-white"
-                      style={{
-                        bottom: `${scale(item.median || 0)}px`
-                      }}
-                    />
-                    <span className="absolute -bottom-5 text-[10px] text-muted-foreground truncate max-w-12">
-                      {item.name}
-                    </span>
+                    <div className="absolute w-px bg-muted-foreground" style={{ bottom: `${scale(item.min || 0)}px`, height: `${scale((item.max || 0) - (item.min || 0))}px` }} />
+                    <div className="absolute w-8 rounded" style={{ bottom: `${scale(item.q1 || 0)}px`, height: `${scale((item.q3 || 0) - (item.q1 || 0))}px`, backgroundColor: POWER_BI_COLORS[idx % POWER_BI_COLORS.length] }} />
+                    <div className="absolute w-8 h-0.5 bg-white" style={{ bottom: `${scale(item.median || 0)}px` }} />
+                    <span className="absolute -bottom-5 text-[10px] text-muted-foreground truncate max-w-12">{item.name}</span>
                   </div>
                 );
               })}

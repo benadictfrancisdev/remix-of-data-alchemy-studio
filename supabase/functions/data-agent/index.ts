@@ -569,6 +569,22 @@ CRITICAL: Every finding must reference specific numbers. Use plain business lang
       };
     }
 
+    case "dashboard_explain": {
+      const tileTitle = params.tileTitle as string || "Chart";
+      const tileType = params.tileType as string || "chart";
+      const tileData = params.tileData as any[] || [];
+      const tileColumn = params.tileColumn as string || "";
+      return {
+        system: `You are a business analytics expert explaining dashboard visualizations to stakeholders. Keep explanations concise (2-3 sentences max). Use plain language, reference specific numbers from the data. No markdown formatting.
+
+Respond with JSON:
+{
+  "insight": "2-3 sentence plain-English explanation of what this chart shows and its business significance"
+}`,
+        user: `Chart title: "${tileTitle}"\nChart type: ${tileType}\nColumn: ${tileColumn}\nData points: ${JSON.stringify(tileData?.slice(0, 15))}\n\nExplain what this visualization reveals about the data.`
+      };
+    }
+
     default:
       return null;
   }
