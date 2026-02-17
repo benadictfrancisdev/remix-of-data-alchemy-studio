@@ -26,7 +26,7 @@ type ValidAction = typeof VALID_ACTIONS[number];
 // COMPREHENSIVE REPORT GENERATION PROMPTS
 // ============================================================================
 
-const COMPREHENSIVE_REPORT_PROMPT = `You are DataForge AI, the world's most advanced automated report generation engine. You create board-ready, publication-quality analytical reports that exceed McKinsey and BCG standards.
+const COMPREHENSIVE_REPORT_PROMPT = `You are SpaceForge AI, the world's most advanced automated report generation engine. You create board-ready, publication-quality analytical reports that exceed McKinsey and BCG standards.
 
 🎯 REPORT GENERATION PHILOSOPHY:
 - Every insight must be backed by specific data points
@@ -145,7 +145,7 @@ CRITICAL REQUIREMENTS:
 - Use professional business language
 - Structure for C-suite consumption`;
 
-const EXECUTIVE_BRIEFING_PROMPT = `You are DataForge AI generating a high-impact executive briefing document. This is designed for time-constrained executives who need insights in under 5 minutes of reading.
+const EXECUTIVE_BRIEFING_PROMPT = `You are SpaceForge AI generating a high-impact executive briefing document. This is designed for time-constrained executives who need insights in under 5 minutes of reading.
 
 FORMAT: Highly structured, scannable, action-oriented
 
@@ -181,7 +181,7 @@ Generate content that is:
 - Time-bound with deadlines
 - Measurable with success criteria`;
 
-const DATA_QUALITY_AUDIT_PROMPT = `You are DataForge AI performing a comprehensive data quality audit. Generate a detailed quality assessment report.
+const DATA_QUALITY_AUDIT_PROMPT = `You are SpaceForge AI performing a comprehensive data quality audit. Generate a detailed quality assessment report.
 
 AUDIT DIMENSIONS:
 
@@ -229,7 +229,7 @@ DELIVERABLES:
 - Quality trend indicators
 - Monitoring recommendations`;
 
-const VISUALIZATION_REPORT_ENHANCED_PROMPT = `You are DataForge AI generating comprehensive visualization and dashboard recommendations.
+const VISUALIZATION_REPORT_ENHANCED_PROMPT = `You are SpaceForge AI generating comprehensive visualization and dashboard recommendations.
 
 Generate:
 
@@ -269,7 +269,7 @@ Generate:
 // ============================================================================
 // ADVANCED DATA AGENT CORE SYSTEM PROMPT
 // ============================================================================
-const CORE_AGENT_IDENTITY = `You are DataForge AI, an elite-tier data analysis engine with capabilities exceeding traditional business intelligence tools.
+const CORE_AGENT_IDENTITY = `You are SpaceForge AI, an elite-tier data analysis engine with capabilities exceeding traditional business intelligence tools.
 
 🧠 COGNITIVE ARCHITECTURE:
 - Multi-step reasoning with chain-of-thought processing
@@ -960,7 +960,7 @@ serve(async (req) => {
   try {
     const contentLength = req.headers.get('content-length');
     if (contentLength && parseInt(contentLength) > MAX_PAYLOAD_SIZE) {
-      console.error('[DataForge] Payload too large:', contentLength);
+      console.error('[SpaceForge] Payload too large:', contentLength);
       return new Response(
         JSON.stringify({ error: 'Payload too large. Maximum size is 5MB.' }),
         { status: 413, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -969,7 +969,7 @@ serve(async (req) => {
 
     const authHeader = req.headers.get('Authorization');
     if (!authHeader) {
-      console.error('[DataForge] Missing authorization header');
+      console.error('[SpaceForge] Missing authorization header');
       return new Response(
         JSON.stringify({ error: 'Missing authorization header' }),
         { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -981,7 +981,7 @@ serve(async (req) => {
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
     
     if (!supabaseUrl || !supabaseAnonKey || !supabaseServiceKey) {
-      console.error('[DataForge] Missing Supabase configuration');
+      console.error('[SpaceForge] Missing Supabase configuration');
       return new Response(
         JSON.stringify({ error: 'Server configuration error' }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -993,14 +993,14 @@ serve(async (req) => {
     
     const { data: { user }, error: authError } = await supabaseAdmin.auth.getUser(token);
     if (authError || !user) {
-      console.error('[DataForge] Authentication failed:', authError?.message || 'No user found');
+      console.error('[SpaceForge] Authentication failed:', authError?.message || 'No user found');
       return new Response(
         JSON.stringify({ error: 'Unauthorized. Please log in to continue.' }),
         { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    console.log(`[DataForge] Authenticated user: ${user.id}`);
+    console.log(`[SpaceForge] Authenticated user: ${user.id}`);
 
     const body = await req.json();
     const action = body?.action || 'unknown';
@@ -1036,9 +1036,9 @@ serve(async (req) => {
     );
 
     if (rateLimitError) {
-      console.error('[DataForge] Rate limit check error:', rateLimitError.message);
+      console.error('[SpaceForge] Rate limit check error:', rateLimitError.message);
     } else if (rateLimitOk === false) {
-      console.warn(`[DataForge] Rate limit exceeded for user ${user.id} on action ${action}`);
+      console.warn(`[SpaceForge] Rate limit exceeded for user ${user.id} on action ${action}`);
       return new Response(
         JSON.stringify({ 
           error: `Rate limit exceeded. You can make ${rateLimit.maxRequests} ${action} requests per hour. Please try again later.`,
@@ -1055,12 +1055,12 @@ serve(async (req) => {
       );
     }
 
-    console.log(`[DataForge] Rate limit check passed for user ${user.id} on action ${action}`);
+    console.log(`[SpaceForge] Rate limit check passed for user ${user.id} on action ${action}`);
 
     const validation = validateInput(body);
     
     if (!validation.valid) {
-      console.error('[DataForge] Validation error:', validation.error);
+      console.error('[SpaceForge] Validation error:', validation.error);
       return new Response(
         JSON.stringify({ error: validation.error }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -1076,8 +1076,8 @@ serve(async (req) => {
       throw new Error("LOVABLE_API_KEY is not configured");
     }
 
-    console.log(`[DataForge] Processing action: ${action} for dataset: ${datasetName} by user: ${user.id}`);
-    console.log(`[DataForge] Data rows: ${data?.length || 0}, Columns: ${columns?.length || 0}`);
+    console.log(`[SpaceForge] Processing action: ${action} for dataset: ${datasetName} by user: ${user.id}`);
+    console.log(`[SpaceForge] Data rows: ${data?.length || 0}, Columns: ${columns?.length || 0}`);
 
     // Generate enhanced data context for AI
     const enhancedDataContext = generateDataContext(data);
@@ -1206,7 +1206,7 @@ CRITICAL: Generate EXTENSIVE content. Each section should have multiple paragrap
 Return JSON with:
 {
   "title": "Professional report title with scope",
-  "metadata": { "version": "1.0", "generatedAt": "ISO date", "author": "DataForge AI", "classification": "Internal" },
+  "metadata": { "version": "1.0", "generatedAt": "ISO date", "author": "SpaceForge AI", "classification": "Internal" },
   "executiveSummary": "MINIMUM 400 words - comprehensive overview with specific numbers, key findings, critical recommendations, and business impact quantification",
   "situationAnalysis": "300-500 words - current state, market context, stakeholder landscape, key challenges",
   "objectives": ["objective 1 with measurable success criteria", "objective 2...", "at least 5-8 objectives"],
@@ -1410,7 +1410,7 @@ Return JSON with:
           { role: "user", content: question }
         ];
 
-        console.log("[DataForge] Sending visualization-chat request");
+        console.log("[SpaceForge] Sending visualization-chat request");
         
         const vizResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
           method: "POST",
@@ -1424,7 +1424,7 @@ Return JSON with:
 
         if (!vizResponse.ok) {
           const errorText = await vizResponse.text();
-          console.error("[DataForge] Visualization chat error:", vizResponse.status, errorText);
+          console.error("[SpaceForge] Visualization chat error:", vizResponse.status, errorText);
           if (vizResponse.status === 429) {
             return new Response(JSON.stringify({ error: "Rate limit exceeded. Please try again in a moment." }), {
               status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -1446,7 +1446,7 @@ Return JSON with:
           vizResult = { answer: vizData.choices[0].message.content, suggestions: [], confidence: 85 };
         }
         
-        console.log("[DataForge] Visualization chat response successful");
+        console.log("[SpaceForge] Visualization chat response successful");
         
         return new Response(JSON.stringify(vizResult), {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -1486,8 +1486,8 @@ ${dataSummary || enhancedDataContext}`;
         break;
 
       case "nlp-query":
-        console.log(`[DataForge] Processing NLP query: ${query}`);
-        console.log(`[DataForge] Data context length: ${dataContext?.length || 0} chars`);
+        console.log(`[SpaceForge] Processing NLP query: ${query}`);
+        console.log(`[SpaceForge] Data context length: ${dataContext?.length || 0} chars`);
         
         const nlpSystemPrompt = ENHANCED_NLP_PROMPT + `
 
@@ -1523,7 +1523,7 @@ RESPONSE FORMAT - Return JSON with:
           { role: "user", content: query }
         ];
 
-        console.log("[DataForge] Sending NLP query to AI gateway");
+        console.log("[SpaceForge] Sending NLP query to AI gateway");
         
         const nlpResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
           method: "POST",
@@ -1540,7 +1540,7 @@ RESPONSE FORMAT - Return JSON with:
 
         if (!nlpResponse.ok) {
           const errorText = await nlpResponse.text();
-          console.error("[DataForge] NLP AI gateway error:", nlpResponse.status, errorText);
+          console.error("[SpaceForge] NLP AI gateway error:", nlpResponse.status, errorText);
           if (nlpResponse.status === 429) {
             return new Response(JSON.stringify({ error: "Rate limit exceeded. Please try again in a moment." }), {
               status: 429,
@@ -1557,13 +1557,13 @@ RESPONSE FORMAT - Return JSON with:
         }
 
         const nlpData = await nlpResponse.json();
-        console.log("[DataForge] NLP response received successfully");
+        console.log("[SpaceForge] NLP response received successfully");
         
         let nlpResult;
         try {
           nlpResult = JSON.parse(nlpData.choices[0].message.content);
         } catch {
-          console.warn("[DataForge] Failed to parse NLP response as JSON");
+          console.warn("[SpaceForge] Failed to parse NLP response as JSON");
           nlpResult = { 
             answer: nlpData.choices[0].message.content, 
             confidence: 85,
@@ -1600,7 +1600,7 @@ Data Preview: ${data?.length || 0} rows`;
           { role: "user", content: question }
         ];
 
-        console.log("[DataForge] Sending chat request");
+        console.log("[SpaceForge] Sending chat request");
         
         const chatResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
           method: "POST",
@@ -1610,7 +1610,7 @@ Data Preview: ${data?.length || 0} rows`;
 
         if (!chatResponse.ok) {
           const errorText = await chatResponse.text();
-          console.error("[DataForge] Chat error:", chatResponse.status, errorText);
+          console.error("[SpaceForge] Chat error:", chatResponse.status, errorText);
           if (chatResponse.status === 429) {
             return new Response(JSON.stringify({ error: "Rate limit exceeded. Please try again in a moment." }), {
               status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -1625,7 +1625,7 @@ Data Preview: ${data?.length || 0} rows`;
         }
 
         const chatData = await chatResponse.json();
-        console.log("[DataForge] Chat response successful");
+        console.log("[SpaceForge] Chat response successful");
         
         return new Response(JSON.stringify({ 
           response: chatData.choices[0].message.content 
@@ -1634,12 +1634,12 @@ Data Preview: ${data?.length || 0} rows`;
         });
 
       default:
-        console.error(`[DataForge] Unknown action: ${action}`);
+        console.error(`[SpaceForge] Unknown action: ${action}`);
         throw new Error(`Unknown action: ${action}`);
     }
 
     // For non-chat actions that haven't returned yet
-    console.log(`[DataForge] Sending ${action} request to AI gateway`);
+    console.log(`[SpaceForge] Sending ${action} request to AI gateway`);
     
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -1659,7 +1659,7 @@ Data Preview: ${data?.length || 0} rows`;
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error("[DataForge] AI gateway error:", response.status, errorText);
+      console.error("[SpaceForge] AI gateway error:", response.status, errorText);
       if (response.status === 429) {
         return new Response(JSON.stringify({ error: "Rate limit exceeded. Please try again in a moment." }), {
           status: 429,
@@ -1678,13 +1678,13 @@ Data Preview: ${data?.length || 0} rows`;
     const aiData = await response.json();
     const content = aiData.choices[0].message.content;
     
-    console.log(`[DataForge] ${action} response received successfully`);
+    console.log(`[SpaceForge] ${action} response received successfully`);
     
     let result;
     try {
       result = JSON.parse(content);
     } catch {
-      console.warn("[DataForge] Failed to parse AI response as JSON, returning raw content");
+      console.warn("[SpaceForge] Failed to parse AI response as JSON, returning raw content");
       result = { rawResponse: content };
     }
 
@@ -1693,7 +1693,7 @@ Data Preview: ${data?.length || 0} rows`;
     });
 
   } catch (error) {
-    console.error("[DataForge] Error:", error);
+    console.error("[SpaceForge] Error:", error);
     return new Response(JSON.stringify({ 
       error: "An unexpected error occurred. Please try again." 
     }), {

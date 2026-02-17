@@ -76,7 +76,7 @@ function analyzeQueryComplexity(query: string, dataSize: number): ModelType {
 
 // Build chain-of-thought system prompt
 function buildSystemPrompt(context?: string): string {
-  return `You are DataForge AI, an expert data analyst with deep expertise in statistics, business intelligence, and data visualization.
+  return `You are SpaceForge AI, an expert data analyst with deep expertise in statistics, business intelligence, and data visualization.
 
 ## Your Cognitive Architecture
 

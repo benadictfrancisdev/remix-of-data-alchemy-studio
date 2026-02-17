@@ -240,7 +240,7 @@ const InteractiveTutorial = () => {
                 Help & Tutorials
               </DialogTitle>
               <DialogDescription>
-                Learn how to use DataForge AI with step-by-step guides
+                Learn how to use SpaceForge AI with step-by-step guides
               </DialogDescription>
             </DialogHeader>
             
