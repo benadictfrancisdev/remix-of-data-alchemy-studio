@@ -17,6 +17,14 @@ const Hero = () => {
             <span className="text-sm font-medium text-primary">AI-Powered Data Analytics</span>
           </div>
 
+          {/* Brand Quote */}
+          <p
+            className="text-sm md:text-base uppercase tracking-[0.3em] font-medium text-muted-foreground mb-6 animate-fade-in"
+            style={{ animationDelay: "0.05s" }}
+          >
+            Ask. Understand. <span className="text-primary">Decide.</span>
+          </p>
+
           {/* Headline */}
           <h1
             className="text-4xl md:text-6xl lg:text-7xl font-bold mb-6 animate-slide-up"
