@@ -58,4 +58,5 @@ const CTASection = () => {
   );
 };
 
-export default CTASection;
+import { memo } from "react";
+export default memo(CTASection);

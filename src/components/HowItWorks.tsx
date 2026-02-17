@@ -81,4 +81,5 @@ const HowItWorks = () => {
   );
 };
 
-export default HowItWorks;
+import { memo } from "react";
+export default memo(HowItWorks);

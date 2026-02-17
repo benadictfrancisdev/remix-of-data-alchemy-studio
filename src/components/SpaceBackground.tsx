@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 import { useTheme } from "@/hooks/useTheme";
 
-const STAR_COUNT = 1200;
+const STAR_COUNT = 400;
 const SHOOTING_STAR_INTERVAL = 4000;
 
 interface Star {
@@ -9,29 +9,46 @@ interface Star {
   y: number;
   size: number;
   opacity: number;
-  twinkleSpeed: number;
+  twinkleClass: number;
   layer: number;
 }
 
-const generateStars = (): Star[] =>
-  Array.from({ length: STAR_COUNT }, () => ({
-    x: Math.random() * 100,
-    y: Math.random() * 100,
-    size: Math.random() * 2.5 + 0.3,
-    opacity: Math.random() * 0.7 + 0.3,
-    twinkleSpeed: Math.random() * 4 + 2,
-    layer: Math.random() < 0.6 ? 1 : Math.random() < 0.8 ? 2 : 3,
-  }));
-
 const SpaceBackground = () => {
   const { theme } = useTheme();
-  const [stars] = useState<Star[]>(generateStars);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [shootingStar, setShootingStar] = useState<{ x: number; y: number; angle: number } | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const isLight = theme === 'light';
 
-  // Parallax mouse tracking
+  const stars = useMemo<Star[]>(() =>
+    Array.from({ length: STAR_COUNT }, () => ({
+      x: Math.random() * 100,
+      y: Math.random() * 100,
+      size: Math.random() * 2.5 + 0.5,
+      opacity: Math.random() * 0.7 + 0.3,
+      twinkleClass: Math.floor(Math.random() * 3),
+      layer: Math.random() < 0.6 ? 1 : Math.random() < 0.8 ? 2 : 3,
+    })), []);
+
+  const accentStars = useMemo(() =>
+    Array.from({ length: 12 }, (_, i) => ({
+      x: Math.random() * 100,
+      y: Math.random() * 100,
+      hue: [200, 220, 260, 180][i % 4],
+      dur: 3 + Math.random() * 3,
+    })), []);
+
+  const dustParticles = useMemo(() =>
+    Array.from({ length: 15 }, () => ({
+      w: Math.random() * 3 + 1,
+      top: Math.random() * 100,
+      left: Math.random() * 100,
+      hue: 200 + Math.random() * 60,
+      alpha: Math.random() * 0.3 + 0.1,
+      dur: 8 + Math.random() * 12,
+      delay: Math.random() * 8,
+    })), []);
+
   useEffect(() => {
     if (isLight) return;
     const handleMouseMove = (e: MouseEvent) => {
@@ -39,11 +56,10 @@ const SpaceBackground = () => {
       const y = (e.clientY / window.innerHeight - 0.5) * 2;
       setMousePos({ x, y });
     };
-    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
     return () => window.removeEventListener("mousemove", handleMouseMove);
   }, [isLight]);
 
-  // Shooting stars
   useEffect(() => {
     if (isLight) return;
     const interval = setInterval(() => {
@@ -60,22 +76,15 @@ const SpaceBackground = () => {
   const parallax = (layer: number) => {
     const strength = layer * 4;
     return {
-      transform: `translate(${mousePos.x * strength}px, ${mousePos.y * strength}px)`,
-      transition: "transform 0.3s ease-out",
+      transform: `translate3d(${mousePos.x * strength}px, ${mousePos.y * strength}px, 0)`,
+      willChange: "transform" as const,
     };
   };
 
-  // Light mode: subtle gradient
   if (isLight) {
     return (
       <div className="fixed inset-0 -z-20 overflow-hidden pointer-events-none">
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(180deg, hsl(210 40% 96%) 0%, hsl(220 30% 94%) 30%, hsl(230 25% 92%) 60%, hsl(210 35% 95%) 100%)",
-          }}
-        />
+        <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, hsl(210 40% 96%) 0%, hsl(220 30% 94%) 30%, hsl(230 25% 92%) 60%, hsl(210 35% 95%) 100%)" }} />
         <div className="absolute bottom-0 inset-x-0 h-64 bg-gradient-to-t from-background via-background/60 to-transparent" />
       </div>
     );
@@ -83,43 +92,43 @@ const SpaceBackground = () => {
 
   return (
     <div ref={containerRef} className="fixed inset-0 -z-20 overflow-hidden pointer-events-none">
-      {/* Deep space gradient */}
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            "linear-gradient(180deg, hsl(240 30% 3%) 0%, hsl(230 40% 6%) 30%, hsl(220 45% 8%) 60%, hsl(250 35% 10%) 85%, hsl(240 30% 5%) 100%)",
-        }}
-      />
+      <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, hsl(240 30% 3%) 0%, hsl(230 40% 6%) 30%, hsl(220 45% 8%) 60%, hsl(250 35% 10%) 85%, hsl(240 30% 5%) 100%)" }} />
 
-      {/* Stars layers */}
+      {/* Stars layers — CSS twinkle classes instead of SVG <animate> */}
       {[1, 2, 3].map((layer) => (
         <div key={layer} className="absolute inset-0" style={parallax(layer)}>
           <svg className="absolute inset-0 w-full h-full" xmlns="http://www.w3.org/2000/svg">
             {stars
               .filter((s) => s.layer === layer)
               .map((star, i) => (
-                <circle key={i} cx={`${star.x}%`} cy={`${star.y}%`} r={star.size} fill="white" opacity={star.opacity}>
-                  <animate attributeName="opacity" values={`${star.opacity};${star.opacity * 0.3};${star.opacity}`} dur={`${star.twinkleSpeed}s`} repeatCount="indefinite" />
-                </circle>
+                <circle
+                  key={i}
+                  cx={`${star.x}%`}
+                  cy={`${star.y}%`}
+                  r={star.size}
+                  fill="white"
+                  className={`twinkle-${star.twinkleClass}`}
+                  style={{ opacity: star.opacity }}
+                />
               ))}
           </svg>
         </div>
       ))}
 
-      {/* Bright accent stars */}
+      {/* Accent stars (memoized) */}
       <div className="absolute inset-0" style={parallax(2)}>
         <svg className="absolute inset-0 w-full h-full" xmlns="http://www.w3.org/2000/svg">
-          {Array.from({ length: 15 }, (_, i) => {
-            const x = Math.random() * 100;
-            const y = Math.random() * 100;
-            const hue = [200, 220, 260, 180][i % 4];
-            return (
-              <circle key={`accent-${i}`} cx={`${x}%`} cy={`${y}%`} r={1.5} fill={`hsl(${hue}, 80%, 75%)`} opacity={0.8}>
-                <animate attributeName="opacity" values="0.8;0.2;0.8" dur={`${3 + Math.random() * 3}s`} repeatCount="indefinite" />
-              </circle>
-            );
-          })}
+          {accentStars.map((s, i) => (
+            <circle
+              key={i}
+              cx={`${s.x}%`}
+              cy={`${s.y}%`}
+              r={1.5}
+              fill={`hsl(${s.hue}, 80%, 75%)`}
+              className={`twinkle-${i % 3}`}
+              style={{ opacity: 0.8 }}
+            />
+          ))}
         </svg>
       </div>
 
@@ -136,7 +145,7 @@ const SpaceBackground = () => {
           <div className="absolute inset-0 rounded-full" style={{ background: "radial-gradient(circle, hsla(45, 20%, 90%, 0.25) 0%, hsla(45, 20%, 80%, 0.08) 50%, transparent 70%)", transform: "scale(2.5)", filter: "blur(20px)" }} />
           <div className="absolute inset-0 rounded-full" style={{ background: "radial-gradient(circle at 35% 35%, hsl(45, 10%, 88%) 0%, hsl(40, 8%, 75%) 40%, hsl(35, 6%, 60%) 70%, hsl(30, 5%, 45%) 100%)", boxShadow: "inset -8px -6px 20px hsla(0, 0%, 0%, 0.4), inset 4px 4px 15px hsla(45, 20%, 95%, 0.15)" }} />
           <div className="absolute rounded-full" style={{ top: "25%", left: "30%", width: "18%", height: "18%", background: "radial-gradient(circle, hsla(35, 5%, 55%, 0.6) 0%, hsla(35, 5%, 65%, 0.3) 100%)", boxShadow: "inset 1px 1px 3px hsla(0,0%,0%,0.3)" }} />
-          <div className="absolute rounded-full" style={{ top: "50%", left: "55%", width: "12%", height: "12%", background: "radial-gradient(circle, hsla(35, 5%, 55%, 0.5) 0%, hsla(35, 5%, 65%, 0.2) 100%)", boxShadow: "inset 1px 1px 2px hsla(0,0%,0%,0.25)" }} />
+          <div className="absolute rounded-full" style={{ top: "50%", left: "55%", width: "12%", height: "12%", background: "radial-gradient(circle, hsla(35, 5%, 55%, 0.5) 0%, hsla(35, 5%, 65%, 0.2) 100%)" }} />
           <div className="absolute rounded-full" style={{ top: "40%", left: "20%", width: "10%", height: "10%", background: "radial-gradient(circle, hsla(35, 5%, 55%, 0.4) 0%, hsla(35, 5%, 65%, 0.2) 100%)" }} />
           <div className="absolute inset-0 rounded-full" style={{ background: "linear-gradient(105deg, transparent 45%, hsla(0, 0%, 0%, 0.35) 65%, hsla(0, 0%, 0%, 0.6) 100%)" }} />
         </div>
@@ -149,17 +158,15 @@ const SpaceBackground = () => {
         </div>
       )}
 
-      {/* Floating dust */}
+      {/* Floating dust (memoized) */}
       <div className="absolute inset-0">
-        {Array.from({ length: 20 }, (_, i) => (
-          <div key={`dust-${i}`} className="absolute rounded-full" style={{ width: `${Math.random() * 3 + 1}px`, height: `${Math.random() * 3 + 1}px`, top: `${Math.random() * 100}%`, left: `${Math.random() * 100}%`, background: `hsla(${200 + Math.random() * 60}, 60%, 80%, ${Math.random() * 0.3 + 0.1})`, animation: `floatDust ${8 + Math.random() * 12}s ease-in-out infinite`, animationDelay: `${Math.random() * 8}s` }} />
+        {dustParticles.map((d, i) => (
+          <div key={i} className="absolute rounded-full" style={{ width: `${d.w}px`, height: `${d.w}px`, top: `${d.top}%`, left: `${d.left}%`, background: `hsla(${d.hue}, 60%, 80%, ${d.alpha})`, animation: `floatDust ${d.dur}s ease-in-out infinite`, animationDelay: `${d.delay}s` }} />
         ))}
       </div>
 
       {/* Vignette */}
       <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse at center, transparent 0%, transparent 40%, hsla(240, 30%, 3%, 0.5) 100%)" }} />
-
-      {/* Bottom fade */}
       <div className="absolute bottom-0 inset-x-0 h-64 bg-gradient-to-t from-background via-background/60 to-transparent" />
 
       <style>{`
@@ -174,6 +181,12 @@ const SpaceBackground = () => {
           50% { transform: translate(-10px, -35px); opacity: 0.15; }
           75% { transform: translate(20px, -15px); opacity: 0.25; }
         }
+        .twinkle-0 { animation: twinkle0 3s ease-in-out infinite; }
+        .twinkle-1 { animation: twinkle1 4.5s ease-in-out infinite; }
+        .twinkle-2 { animation: twinkle2 6s ease-in-out infinite; }
+        @keyframes twinkle0 { 0%,100% { opacity: inherit; } 50% { opacity: 0.15; } }
+        @keyframes twinkle1 { 0%,100% { opacity: inherit; } 50% { opacity: 0.1; } }
+        @keyframes twinkle2 { 0%,100% { opacity: inherit; } 50% { opacity: 0.2; } }
       `}</style>
     </div>
   );
