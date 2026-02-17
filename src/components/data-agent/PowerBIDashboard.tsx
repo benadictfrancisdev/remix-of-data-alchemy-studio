@@ -70,7 +70,9 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { toast } from "sonner";
 import { usePdfExport } from "@/hooks/usePdfExport";
 import { DraggableTile, DashboardTile, POWER_BI_COLORS } from "./powerbi/DraggableTile";
+import TileEditor from "./powerbi/TileEditor";
 import { DataProfilingPanel } from "./powerbi/DataProfilingPanel";
+import { supabase } from "@/integrations/supabase/client";
 import {
   BarChart,
   Bar,
@@ -234,6 +236,8 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
   const [showTemplateSelector, setShowTemplateSelector] = useState(false);
   const [showProfiling, setShowProfiling] = useState(false);
   const [activeDragId, setActiveDragId] = useState<string | null>(null);
+  const [editingTile, setEditingTile] = useState<DashboardTile | null>(null);
+  const [explainingTileId, setExplainingTileId] = useState<string | null>(null);
   const { exportToPdf } = usePdfExport();
 
   // DnD Kit sensors for drag-and-drop
@@ -277,6 +281,47 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
     );
     toast.success(`Tile resized to ${newSize}`);
   }, []);
+
+  // Handle tile update from editor
+  const handleTileUpdate = useCallback((updatedTile: DashboardTile) => {
+    setTiles(items => items.map(t => t.id === updatedTile.id ? updatedTile : t));
+    setEditingTile(null);
+    toast.success("Tile updated");
+  }, []);
+
+  // Handle tile deletion
+  const handleTileDelete = useCallback((id: string) => {
+    setTiles(items => items.filter(t => t.id !== id));
+    toast.success("Tile removed");
+  }, []);
+
+  // AI explain a tile
+  const handleAIExplain = useCallback(async (tile: DashboardTile) => {
+    setExplainingTileId(tile.id);
+    try {
+      const { data: result, error } = await supabase.functions.invoke('data-agent', {
+        body: {
+          action: 'dashboard_explain',
+          tileTitle: tile.title,
+          tileType: tile.type,
+          tileData: tile.data?.slice(0, 15),
+          tileColumn: tile.column || tile.yAxis || tile.xAxis || '',
+          datasetName,
+        }
+      });
+
+      if (error) throw error;
+
+      const insight = result?.insight || result?.raw_response || "Unable to generate insight.";
+      setTiles(items => items.map(t => t.id === tile.id ? { ...t, aiInsight: insight } : t));
+      toast.success("AI insight generated");
+    } catch (err) {
+      console.error("AI explain error:", err);
+      toast.error("Failed to generate AI insight");
+    } finally {
+      setExplainingTileId(null);
+    }
+  }, [datasetName]);
 
   const handleExportPdf = () => {
     exportToPdf({
@@ -1555,7 +1600,11 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
                   onSelect={() => setSelectedTile(tile.id === selectedTile ? null : tile.id)}
                   viewMode={viewMode}
                   onResize={handleTileResize}
+                  onEdit={(t) => setEditingTile(t)}
+                  onDelete={handleTileDelete}
+                  onAIExplain={handleAIExplain}
                   isDragging={activeDragId === tile.id}
+                  isExplaining={explainingTileId === tile.id}
                 />
               ))}
             </div>
@@ -1639,6 +1688,18 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
           </div>
         </DialogContent>
       </Dialog>
+      {/* Tile Editor Dialog */}
+      {editingTile && (
+        <TileEditor
+          tile={editingTile}
+          open={!!editingTile}
+          onOpenChange={(open) => { if (!open) setEditingTile(null); }}
+          onSave={handleTileUpdate}
+          columns={columns}
+          columnTypes={columnTypes}
+          data={processedData.length > 0 ? processedData : data}
+        />
+      )}
     </div>
   );
 };
