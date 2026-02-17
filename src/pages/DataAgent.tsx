@@ -25,6 +25,8 @@ import {
   Layers, 
   Link2, 
   Brain,
+  FlaskConical,
+  FileBarChart,
 } from "lucide-react";
 
 // Lazy load heavy components
@@ -39,6 +41,8 @@ const RealTimeStream = lazy(() => import("@/components/data-agent/RealTimeStream
 const PowerBIDashboard = lazy(() => import("@/components/data-agent/PowerBIDashboard"));
 const WorkflowBuilder = lazy(() => import("@/components/data-agent/WorkflowBuilder"));
 const MLWorkbench = lazy(() => import("@/components/data-agent/ml").then(m => ({ default: m.MLWorkbench })));
+const HypothesisTestingPanel = lazy(() => import("@/components/data-agent/HypothesisTestingPanel"));
+const StakeholderReport = lazy(() => import("@/components/data-agent/StakeholderReport"));
 
 export interface DatasetState {
   id?: string;
@@ -137,6 +141,7 @@ const DataAgent = () => {
       items: [
         { value: "nlp", label: "NLP Engine", icon: Zap, requiresData: true },
         { value: "analyze", label: "Analyze", icon: BarChart3, requiresData: true },
+        { value: "hypothesis", label: "Hypothesis", icon: FlaskConical, requiresData: true },
         { value: "predict", label: "Predict", icon: Activity, requiresData: true },
         { value: "ml", label: "ML Workbench", icon: Brain, requiresData: true },
       ]
@@ -153,7 +158,8 @@ const DataAgent = () => {
     {
       label: "Export",
       items: [
-        { value: "report", label: "Report", icon: FileText, requiresData: true },
+        { value: "stakeholder", label: "Stakeholder", icon: FileBarChart, requiresData: true },
+        { value: "report", label: "Full Report", icon: FileText, requiresData: true },
         { value: "chat", label: "Chat", icon: MessageSquare, requiresData: true },
       ]
     },
@@ -172,6 +178,8 @@ const DataAgent = () => {
       ml: "Train and deploy ML models",
       predict: "Generate predictive analytics",
       analyze: "Deep dive into your data",
+      hypothesis: "Validate assumptions with statistical tests",
+      stakeholder: "Executive summaries for stakeholders",
       report: "Generate and export reports",
       chat: "Chat with your data"
     };
@@ -340,6 +348,31 @@ const DataAgent = () => {
                   {dataset && (
                     <Suspense fallback={<DashboardSkeleton />}>
                       <AnalysisPanel dataset={dataset} />
+                    </Suspense>
+                  )}
+                </div>
+
+                <div className={activeTab === "hypothesis" ? "block" : "hidden"}>
+                  {dataset && (
+                    <Suspense fallback={<DashboardSkeleton />}>
+                      <HypothesisTestingPanel
+                        data={dataset.cleanedData || dataset.rawData}
+                        columns={dataset.columns}
+                        columnTypes={getColumnTypes()}
+                        datasetName={dataset.name}
+                      />
+                    </Suspense>
+                  )}
+                </div>
+
+                <div className={activeTab === "stakeholder" ? "block" : "hidden"}>
+                  {dataset && (
+                    <Suspense fallback={<DashboardSkeleton />}>
+                      <StakeholderReport
+                        data={dataset.cleanedData || dataset.rawData}
+                        columns={dataset.columns}
+                        datasetName={dataset.name}
+                      />
                     </Suspense>
                   )}
                 </div>

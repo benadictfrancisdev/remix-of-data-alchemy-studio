@@ -12,7 +12,8 @@ const AI_GATEWAY = "https://generativelanguage.googleapis.com/v1beta/openai/chat
 function getModel(action: string): string {
   const proActions = new Set([
     "prediction", "clustering", "anomaly", "hyperparameter_tuning",
-    "correlations", "forecast", "generate-report"
+    "correlations", "forecast", "generate-report", "hypothesis_testing",
+    "stakeholder_report"
   ]);
   return proActions.has(action) ? "gemini-2.5-pro" : "gemini-2.5-flash";
 }
@@ -454,6 +455,119 @@ Convert the user's natural language question into data analysis and return resul
 }`,
         user: `${dataSummary}\n\nUser query: ${query || ""}`
       };
+
+    case "hypothesis_testing": {
+      const testType = params.testType as string;
+      const groupColumn = params.groupColumn as string;
+      const valueColumn = params.valueColumn as string;
+      const hypothesisDescription = params.hypothesisDescription as string;
+      return {
+        system: `You are a senior statistician and data scientist specializing in hypothesis testing. ${chainOfThought}
+
+You must select the most appropriate statistical test based on the data characteristics, execute it rigorously, and explain results in plain business English. Do NOT use markdown formatting. Use plain text only.
+
+You MUST respond with JSON:
+{
+  "testSelected": "t-test|paired-t-test|welch-t-test|chi-square|mann-whitney-u|anova|kruskal-wallis|z-test",
+  "testSelectionReason": "why this test was chosen based on data characteristics (normality, sample size, variance equality, data type)",
+  "hypothesis": {
+    "null": "H0 statement in plain English",
+    "alternative": "H1 statement in plain English",
+    "significance_level": 0.05
+  },
+  "assumptions": {
+    "checked": ["assumption1: met/violated", "assumption2: met/violated"],
+    "normality": {"assessment": "normal|approximately normal|non-normal", "method": "Shapiro-Wilk approximation", "details": "specific observation"},
+    "equal_variance": {"assessment": "equal|unequal", "method": "Levene's test approximation", "details": "specific observation"},
+    "sample_size_adequate": true
+  },
+  "results": {
+    "test_statistic": number,
+    "test_statistic_name": "t|chi2|U|F|z",
+    "degrees_of_freedom": number,
+    "p_value": number,
+    "confidence_interval": {"lower": number, "upper": number, "level": 0.95},
+    "effect_size": {"value": number, "name": "Cohen's d|Cramer's V|eta-squared|r", "interpretation": "small|medium|large"},
+    "power": number
+  },
+  "groups": [
+    {"name": "group label", "n": number, "mean": number, "std": number, "median": number}
+  ],
+  "decision": "reject|fail to reject",
+  "interpretation": "2-3 paragraph plain-English interpretation explaining what this means for the business. Include effect size context, practical significance vs statistical significance, and confidence level. Reference specific numbers.",
+  "visualization": {
+    "type": "box|bar|histogram",
+    "title": "chart title",
+    "data": [{"label": "group", "values": [number]}]
+  },
+  "caveats": ["caveat1", "caveat2"],
+  "recommendations": ["what to do based on these results"],
+  "followUpTests": ["suggested additional tests to run"]
+}
+Be rigorous with statistics. Compute realistic test statistics and p-values based on the actual data patterns. Clearly distinguish between statistical significance and practical significance.`,
+        user: `${dataSummary}\n\n${hypothesisDescription ? "Hypothesis to test: " + hypothesisDescription + "\n" : ""}${testType ? "Requested test type: " + testType + "\n" : "Auto-select the best test.\n"}${groupColumn ? "Group/category column: " + groupColumn + "\n" : ""}${valueColumn ? "Value/measurement column: " + valueColumn + "\n" : ""}Analyze the data and perform the appropriate hypothesis test.`
+      };
+    }
+
+    case "stakeholder_report": {
+      const ar = params.analysisResults as Record<string, unknown> | undefined;
+      const audience = params.audience as string || "executive";
+      const focusArea = params.focusArea as string;
+      const analysisContext = ar
+        ? `\n\n=== PRE-COMPUTED ANALYSIS RESULTS ===\n${JSON.stringify(ar, null, 2)}\n=== END ===`
+        : "";
+      return {
+        system: `You are a senior business intelligence consultant who translates complex data science outputs into clear, compelling stakeholder reports. ${chainOfThought}
+
+Your audience is: ${audience} (adjust language complexity accordingly).
+Do NOT use any markdown formatting. Use plain text only.
+
+You MUST respond with JSON:
+{
+  "reportTitle": "compelling report title",
+  "executiveSummary": {
+    "headline": "one-line key takeaway",
+    "summary": "3-4 sentence executive summary with the most important findings and their business impact. Use specific numbers.",
+    "keyMetric": {"name": "most important metric", "value": "specific value", "change": "+X% or -X%", "context": "why this matters"}
+  },
+  "keyFindings": [
+    {
+      "finding": "clear finding statement with numbers",
+      "impact": "business impact in plain language",
+      "confidence": "high|medium|low",
+      "icon": "trending-up|trending-down|alert|check|info"
+    }
+  ],
+  "performanceSnapshot": {
+    "metrics": [
+      {"name": "metric name", "current": "value", "previous": "value", "change": "+X%", "status": "good|warning|critical", "explanation": "one-sentence context"}
+    ],
+    "overallHealth": "strong|moderate|needs attention",
+    "healthExplanation": "why this overall assessment"
+  },
+  "trendAnalysis": {
+    "summary": "paragraph describing key trends in business terms",
+    "trends": [
+      {"name": "trend name", "direction": "improving|declining|stable", "magnitude": "specific change", "implication": "what this means for the business"}
+    ]
+  },
+  "riskAndOpportunities": {
+    "risks": [{"risk": "specific risk", "severity": "high|medium|low", "mitigation": "suggested action"}],
+    "opportunities": [{"opportunity": "specific opportunity", "potentialValue": "estimated impact", "effort": "low|medium|high"}]
+  },
+  "actionItems": [
+    {"priority": 1, "action": "specific actionable step", "owner": "suggested team/role", "timeline": "immediate|this week|this month|this quarter", "expectedOutcome": "what success looks like"}
+  ],
+  "appendixNotes": "brief technical notes for analysts who want to dig deeper",
+  "generatedAt": "timestamp",
+  "confidenceScore": 0.0-1.0,
+  "dataQualityNote": "brief note on data quality and any limitations affecting conclusions"
+}
+
+CRITICAL: Every finding must reference specific numbers. Use plain business language - no jargon. Prioritize findings by business impact. Make action items specific and assignable.`,
+        user: `${dataSummary}${analysisContext}\n\n${focusArea ? "Focus area: " + focusArea + "\n" : ""}Generate a stakeholder-ready report for ${audience} audience.`
+      };
+    }
 
     default:
       return null;
