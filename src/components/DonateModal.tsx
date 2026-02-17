@@ -50,6 +50,7 @@ const DonateModal = ({ open, onOpenChange }: DonateModalProps) => {
               src={upiQrCode} 
               alt="UPI QR Code - Scan to donate" 
               className="w-56 h-56 object-contain rounded-lg"
+              loading="lazy"
             />
             <div className="absolute -bottom-2 -right-2 w-10 h-10 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 flex items-center justify-center shadow-lg">
               <Heart className="h-5 w-5 text-white animate-pulse" />

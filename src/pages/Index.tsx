@@ -1,10 +1,12 @@
+import { lazy, Suspense } from "react";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
-import Features from "@/components/Features";
-import HowItWorks from "@/components/HowItWorks";
-import CTASection from "@/components/CTASection";
-import Footer from "@/components/Footer";
 import SpaceBackground from "@/components/SpaceBackground";
+
+const Features = lazy(() => import("@/components/Features"));
+const HowItWorks = lazy(() => import("@/components/HowItWorks"));
+const CTASection = lazy(() => import("@/components/CTASection"));
+const Footer = lazy(() => import("@/components/Footer"));
 
 const Index = () => {
   return (
@@ -13,11 +15,15 @@ const Index = () => {
       <Navbar />
       <main className="relative z-10">
         <Hero />
-        <Features />
-        <HowItWorks />
-        <CTASection />
+        <Suspense fallback={null}>
+          <Features />
+          <HowItWorks />
+          <CTASection />
+        </Suspense>
       </main>
-      <Footer />
+      <Suspense fallback={null}>
+        <Footer />
+      </Suspense>
     </div>
   );
 };

@@ -78,4 +78,5 @@ const Features = () => {
   );
 };
 
-export default Features;
+import { memo } from "react";
+export default memo(Features);
