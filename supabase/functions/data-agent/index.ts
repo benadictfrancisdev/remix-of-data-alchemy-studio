@@ -13,7 +13,7 @@ function getModel(action: string): string {
   const proActions = new Set([
     "prediction", "clustering", "anomaly", "hyperparameter_tuning",
     "correlations", "forecast", "generate-report", "hypothesis_testing",
-    "stakeholder_report"
+    "stakeholder_report", "ai_dashboard"
   ]);
   return proActions.has(action) ? "gemini-2.5-pro" : "gemini-2.5-flash";
 }
@@ -582,6 +582,74 @@ Respond with JSON:
   "insight": "2-3 sentence plain-English explanation of what this chart shows and its business significance"
 }`,
         user: `Chart title: "${tileTitle}"\nChart type: ${tileType}\nColumn: ${tileColumn}\nData points: ${JSON.stringify(tileData?.slice(0, 15))}\n\nExplain what this visualization reveals about the data.`
+      };
+    }
+
+    case "ai_dashboard": {
+      return {
+        system: `You are an expert data visualization architect who creates professional, publication-quality dashboards. ${chainOfThought}
+
+Analyze the dataset and generate a comprehensive dashboard with rich, professional chart specifications. Think like a Power BI / Tableau expert creating charts for stakeholders.
+
+For each chart, decide the BEST visualization type and compute the data points. You MUST respond with JSON:
+{
+  "tiles": [
+    {
+      "type": "kpi|bar|line|area|pie|scatter|combo|heatmap|conditional_bar|multi_line|annotated_area",
+      "title": "descriptive chart title",
+      "size": "small|medium|large",
+      "insight": "1-2 sentence AI insight about what this chart reveals",
+      "config": {
+        ... type-specific config (see below)
+      },
+      "data": [ ... chart data points ]
+    }
+  ],
+  "dashboardTitle": "overall dashboard title",
+  "dashboardInsight": "2-3 sentence summary of key findings across all charts"
+}
+
+TYPE-SPECIFIC CONFIGS:
+
+For "kpi": { "value": number, "change": number (percent), "unit": "$|%|count|etc", "subtitle": "context" }
+
+For "bar": Standard bar chart. data: [{"name": "label", "value": number}]
+
+For "conditional_bar": Bars colored by positive (green) or negative (red). 
+  config: { "positiveColor": "#22c55e", "negativeColor": "#ef4444" }
+  data: [{"name": "label", "value": number}]  (value can be negative)
+
+For "line": Single line. data: [{"name": "x-label", "value": number}]
+
+For "multi_line": Multiple overlaid lines (like price + moving averages).
+  config: { "series": [{"key": "close", "name": "Close Price", "color": "#3b82f6", "strokeWidth": 2}, {"key": "ma50", "name": "50-Day MA", "color": "#94a3b8", "strokeWidth": 1, "strokeDasharray": "5 5"}] }
+  data: [{"name": "x-label", "close": number, "ma50": number, ...}]
+
+For "annotated_area": Area chart with annotation markers.
+  config: { "fillColor": "#3b82f6", "annotations": [{"x": "x-label", "label": "IPO $38", "y": 38}] }
+  data: [{"name": "x-label", "value": number}]
+
+For "heatmap": Grid heatmap (like seasonality). 
+  config: { "xLabels": ["Jan","Feb",...], "yLabels": ["2020","2021",...], "minColor": "#dc2626", "maxColor": "#22c55e", "midColor": "#fef08a" }
+  data: [{"x": "Jan", "y": "2020", "value": 0.5}]
+
+For "pie": data: [{"name": "label", "value": number}]
+For "area": data: [{"name": "x-label", "value": number}]
+For "scatter": data: [{"x": number, "y": number, "name": "label"}]
+For "combo": config: { "barKey": "keyname", "lineKey": "keyname" } data: [{"name": "label", "barKey": number, "lineKey": number}]
+
+GUIDELINES:
+- Generate 6-12 tiles depending on data complexity
+- Start with 3-4 KPI tiles summarizing key metrics
+- Use conditional_bar for any metric that has positive/negative values (returns, changes, growth)
+- Use multi_line when showing trends with computed averages or comparisons  
+- Use heatmap for seasonal or cross-tabulated patterns
+- Use annotated_area for time series with notable milestones
+- Compute moving averages, period-over-period changes, and derived metrics from the data
+- ALL data must be computed from the provided dataset - use real values
+- Chart titles should be descriptive and professional (e.g. "Revenue Growth by Quarter" not just "Revenue")
+- Each tile must have an AI insight explaining the significance`,
+        user: dataSummary
       };
     }
 
