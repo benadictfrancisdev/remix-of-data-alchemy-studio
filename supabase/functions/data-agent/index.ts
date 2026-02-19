@@ -681,7 +681,7 @@ serve(async (req) => {
     const model = getModel(action);
     console.log(`Action: ${action}, Model: ${model}`);
 
-    const callAI = async (model: string) => {
+    const callAI = async (selectedModel: string) => {
       return await fetch(AI_GATEWAY, {
         method: "POST",
         headers: {
@@ -689,7 +689,7 @@ serve(async (req) => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          model,
+          model: selectedModel,
           messages: [
             { role: "system", content: prompt.system },
             { role: "user", content: prompt.user },
@@ -698,28 +698,58 @@ serve(async (req) => {
       });
     };
 
-    let aiResponse = await callAI(model);
+    const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 
-    // Retry once with fallback model on 503/500
-    if (aiResponse.status === 503 || aiResponse.status === 500) {
-      console.log(`Model ${model} returned ${aiResponse.status}, retrying with fallback...`);
-      const fallback = model === "gemini-2.5-pro" ? "gemini-2.5-flash" : "gemini-2.5-flash-lite";
-      aiResponse = await callAI(fallback);
+    // Retry logic with backoff for 429/503/500
+    const modelsToTry = model === "gemini-2.5-pro"
+      ? ["gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.5-flash-lite"]
+      : ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+
+    let aiResponse: Response | null = null;
+    let lastStatus = 0;
+
+    for (const tryModel of modelsToTry) {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        aiResponse = await callAI(tryModel);
+        lastStatus = aiResponse.status;
+
+        if (aiResponse.ok) break;
+
+        if (lastStatus === 429) {
+          // Exponential backoff: 2s, 4s, 8s
+          const delay = Math.pow(2, attempt + 1) * 1000;
+          console.log(`Rate limited (429) on ${tryModel}, attempt ${attempt + 1}, waiting ${delay}ms...`);
+          await aiResponse.text(); // consume body
+          await sleep(delay);
+          continue;
+        }
+
+        if (lastStatus === 503 || lastStatus === 500) {
+          console.log(`${tryModel} returned ${lastStatus}, trying next model...`);
+          await aiResponse.text(); // consume body
+          break; // try next model
+        }
+
+        // Other error, stop retrying
+        break;
+      }
+
+      if (aiResponse?.ok) break;
     }
 
-    if (!aiResponse.ok) {
-      if (aiResponse.status === 429) {
-        return new Response(JSON.stringify({ error: "Rate limit exceeded. Please try again in a moment." }), {
+    if (!aiResponse || !aiResponse.ok) {
+      if (lastStatus === 429) {
+        return new Response(JSON.stringify({ error: "Google Gemini API rate limit reached. Please wait 30-60 seconds and try again, or check your API key quota at Google AI Studio." }), {
           status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
-      if (aiResponse.status === 402) {
+      if (lastStatus === 402) {
         return new Response(JSON.stringify({ error: "AI credits exhausted. Please add credits in Settings > Workspace > Usage." }), {
           status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
-      const errText = await aiResponse.text();
-      console.error("AI gateway error:", aiResponse.status, errText);
+      const errText = aiResponse ? await aiResponse.text() : "No response";
+      console.error("AI gateway error:", lastStatus, errText);
       return new Response(JSON.stringify({ error: "AI analysis failed. The model may be temporarily unavailable — please try again." }), {
         status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
