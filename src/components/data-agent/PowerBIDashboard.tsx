@@ -91,9 +91,11 @@ import {
   ScatterChart,
   Scatter,
   Legend,
-  ComposedChart
+  ComposedChart,
+  ReferenceLine,
+  ReferenceDot,
+  Label as RechartsLabel,
 } from "recharts";
-
 interface PowerBIDashboardProps {
   data: Record<string, unknown>[];
   columns: string[];
@@ -869,6 +871,55 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
     }, 2000);
   }, [data, processedData, selectedColumns, columns, columnTypes, selectedTemplate]);
 
+  // AI-Powered Dashboard Generation
+  const generateAIDashboard = useCallback(async () => {
+    setIsGenerating(true);
+    const dataToUse = processedData.length > 0 ? processedData : data;
+    
+    try {
+      const { data: result, error } = await supabase.functions.invoke('data-agent', {
+        body: {
+          action: 'ai_dashboard',
+          data: dataToUse.slice(0, 200),
+          columns,
+          datasetName,
+        }
+      });
+
+      if (error) throw error;
+
+      if (result?.tiles && Array.isArray(result.tiles)) {
+        const aiTiles: DashboardTile[] = result.tiles.map((t: any, i: number) => ({
+          id: `ai-${t.type}-${i}-${Date.now()}`,
+          type: t.type,
+          title: t.title,
+          size: t.size || "medium",
+          data: t.data,
+          value: t.config?.value,
+          change: t.config?.change,
+          color: POWER_BI_COLORS[i % POWER_BI_COLORS.length],
+          aiInsight: t.insight,
+          config: t.config,
+          column: t.config?.subtitle,
+        }));
+        setTiles(aiTiles);
+        toast.success(`AI generated ${aiTiles.length} professional dashboard tiles`);
+        if (result.dashboardInsight) {
+          toast.info(result.dashboardInsight, { duration: 8000 });
+        }
+      } else {
+        toast.error("AI returned unexpected format, falling back to auto-generation");
+        generateDashboard();
+      }
+    } catch (err) {
+      console.error("AI dashboard error:", err);
+      toast.error("AI dashboard generation failed, using auto-generation");
+      generateDashboard();
+    } finally {
+      setIsGenerating(false);
+    }
+  }, [data, processedData, columns, datasetName, generateDashboard]);
+
   const renderTile = (tile: DashboardTile) => {
     const sizeClasses = {
       small: "col-span-1",
@@ -1137,6 +1188,131 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
             </div>
           )}
 
+          {/* Conditional Bar (positive=green, negative=red) */}
+          {tile.type === "conditional_bar" && tile.data && (
+            <div className="h-48">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={tile.data}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
+                  <XAxis dataKey="name" tick={{ fontSize: 9 }} stroke="hsl(var(--muted-foreground))" />
+                  <YAxis tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" />
+                  <Tooltip contentStyle={{ backgroundColor: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: "8px", fontSize: 11 }} />
+                  <ReferenceLine y={0} stroke="hsl(var(--muted-foreground))" strokeWidth={1} />
+                  <Bar dataKey="value" radius={[3, 3, 0, 0]} label={{ position: 'top', fontSize: 9, fill: 'hsl(var(--muted-foreground))' }}>
+                    {tile.data.map((entry, index) => (
+                      <Cell 
+                        key={`cell-${index}`} 
+                        fill={entry.value >= 0 
+                          ? (tile.config?.positiveColor || "#22c55e") 
+                          : (tile.config?.negativeColor || "#ef4444")} 
+                      />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+
+          {/* Multi-Line Chart */}
+          {tile.type === "multi_line" && tile.data && tile.config?.series && (
+            <div className="h-52">
+              <ResponsiveContainer width="100%" height="100%">
+                <RechartsLine data={tile.data}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
+                  <XAxis dataKey="name" tick={{ fontSize: 9 }} stroke="hsl(var(--muted-foreground))" />
+                  <YAxis tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" />
+                  <Tooltip contentStyle={{ backgroundColor: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: "8px", fontSize: 11 }} />
+                  <Legend wrapperStyle={{ fontSize: 10 }} />
+                  {(tile.config.series as any[]).map((s: any, idx: number) => (
+                    <Line key={s.key} type="monotone" dataKey={s.key} name={s.name} stroke={s.color || POWER_BI_COLORS[idx]} strokeWidth={s.strokeWidth || 2} strokeDasharray={s.strokeDasharray || undefined} dot={false} />
+                  ))}
+                </RechartsLine>
+              </ResponsiveContainer>
+            </div>
+          )}
+
+          {/* Annotated Area Chart */}
+          {tile.type === "annotated_area" && tile.data && (
+            <div className="h-52">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={tile.data}>
+                  <defs>
+                    <linearGradient id={`ann-g-${tile.id}`} x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor={tile.config?.fillColor || "#3b82f6"} stopOpacity={0.3} />
+                      <stop offset="95%" stopColor={tile.config?.fillColor || "#3b82f6"} stopOpacity={0.02} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
+                  <XAxis dataKey="name" tick={{ fontSize: 9 }} stroke="hsl(var(--muted-foreground))" />
+                  <YAxis tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" />
+                  <Tooltip contentStyle={{ backgroundColor: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: "8px", fontSize: 11 }} />
+                  <Area type="monotone" dataKey="value" stroke={tile.config?.fillColor || "#3b82f6"} fill={`url(#ann-g-${tile.id})`} strokeWidth={2} dot={false} />
+                  {tile.config?.annotations?.map((ann: any, idx: number) => (
+                    <ReferenceDot key={idx} x={ann.x} y={ann.y} r={4} fill="#f97316" stroke="#fff" strokeWidth={2}>
+                      <RechartsLabel value={ann.label} position="top" fill="hsl(var(--foreground))" fontSize={9} />
+                    </ReferenceDot>
+                  ))}
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+
+          {/* Heatmap */}
+          {tile.type === "heatmap" && tile.data && tile.config && (
+            <div className="overflow-x-auto">
+              <div className="min-w-[300px]">
+                <div className="flex">
+                  <div className="w-12 shrink-0" />
+                  {(tile.config.xLabels || []).map((xl: string, i: number) => (
+                    <div key={i} className="flex-1 text-center text-[9px] text-muted-foreground font-medium truncate px-0.5">{xl}</div>
+                  ))}
+                </div>
+                {(tile.config.yLabels || []).map((yl: string, yi: number) => (
+                  <div key={yi} className="flex items-center">
+                    <div className="w-12 shrink-0 text-[9px] text-muted-foreground font-medium text-right pr-1 truncate">{yl}</div>
+                    {(tile.config.xLabels || []).map((xl: string, xi: number) => {
+                      const cell = tile.data!.find((d: any) => d.x === xl && d.y === yl);
+                      const val = cell?.value ?? 0;
+                      const allVals = tile.data!.map((d: any) => d.value || 0);
+                      const minVal = Math.min(...allVals);
+                      const maxVal = Math.max(...allVals);
+                      const range = maxVal - minVal || 1;
+                      const ratio = (val - minVal) / range;
+                      const bg = ratio > 0.5
+                        ? `color-mix(in srgb, ${tile.config?.maxColor || "#22c55e"} ${((ratio - 0.5) * 2 * 100).toFixed(0)}%, ${tile.config?.midColor || "#fef08a"})`
+                        : `color-mix(in srgb, ${tile.config?.midColor || "#fef08a"} ${(ratio * 2 * 100).toFixed(0)}%, ${tile.config?.minColor || "#dc2626"})`;
+                      return (
+                        <div key={`${yi}-${xi}`} className="flex-1 flex items-center justify-center text-[9px] font-medium border border-background/50 py-1.5 rounded-sm"
+                          style={{ backgroundColor: bg, color: ratio < 0.3 || ratio > 0.7 ? '#fff' : '#1a1a1a' }}
+                          title={`${yl} / ${xl}: ${val}`}
+                        >
+                          {typeof val === 'number' ? val.toFixed(1) : val}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Box Plot */}
+          {tile.type === "boxplot" && tile.data && (
+            <div className="h-48 flex items-end justify-around px-4 pb-6">
+              {tile.data.map((item, idx) => {
+                const maxVal = Math.max(...tile.data!.map(d => d.max || 0));
+                const scale = (val: number) => (val / maxVal) * 140;
+                return (
+                  <div key={idx} className="flex flex-col items-center relative" style={{ height: '100%' }}>
+                    <div className="absolute w-px bg-muted-foreground" style={{ bottom: `${scale(item.min || 0)}px`, height: `${scale((item.max || 0) - (item.min || 0))}px` }} />
+                    <div className="absolute w-8 rounded" style={{ bottom: `${scale(item.q1 || 0)}px`, height: `${scale((item.q3 || 0) - (item.q1 || 0))}px`, backgroundColor: POWER_BI_COLORS[idx % POWER_BI_COLORS.length] }} />
+                    <div className="absolute w-8 h-0.5 bg-white" style={{ bottom: `${scale(item.median || 0)}px` }} />
+                    <span className="absolute -bottom-5 text-[10px] text-muted-foreground truncate max-w-12">{item.name}</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
           {/* Box Plot */}
           {tile.type === "boxplot" && tile.data && (
             <div className="h-48 flex items-end justify-around px-4 pb-6">
@@ -1256,7 +1432,7 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
                 <span className="hidden sm:inline">Templates</span>
               </Button>
               <Button
-                onClick={() => generateDashboard()}
+                onClick={() => generateAIDashboard()}
                 disabled={isGenerating}
                 size="sm"
                 className="bg-gradient-to-r from-cyan-500 to-teal-600 shrink-0 text-xs sm:text-sm gap-1 sm:gap-2"
@@ -1264,14 +1440,24 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
                 {isGenerating ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    <span className="hidden sm:inline">Generating...</span>
+                    <span className="hidden sm:inline">AI Generating...</span>
                   </>
                 ) : (
                   <>
-                    <Zap className="h-4 w-4" />
-                    <span className="hidden xs:inline">Generate</span>
+                    <Sparkles className="h-4 w-4" />
+                    <span className="hidden xs:inline">AI Generate</span>
                   </>
                 )}
+              </Button>
+              <Button
+                onClick={() => generateDashboard()}
+                disabled={isGenerating}
+                variant="outline"
+                size="sm"
+                className="shrink-0 text-xs sm:text-sm gap-1 sm:gap-2"
+              >
+                <Zap className="h-4 w-4" />
+                <span className="hidden sm:inline">Quick</span>
               </Button>
             </div>
           </div>

@@ -35,12 +35,15 @@ import {
   ScatterChart,
   Scatter,
   Legend,
-  ComposedChart
+  ComposedChart,
+  ReferenceLine,
+  ReferenceDot,
+  Label as RechartsLabel,
 } from "recharts";
 
 export interface DashboardTile {
   id: string;
-  type: "kpi" | "bar" | "line" | "pie" | "area" | "scatter" | "combo" | "table" | "radar" | "funnel" | "waterfall" | "heatmap" | "gauge" | "treemap" | "histogram" | "boxplot";
+  type: "kpi" | "bar" | "line" | "pie" | "area" | "scatter" | "combo" | "table" | "radar" | "funnel" | "waterfall" | "heatmap" | "gauge" | "treemap" | "histogram" | "boxplot" | "conditional_bar" | "multi_line" | "annotated_area";
   title: string;
   size: "small" | "medium" | "large";
   column?: string;
@@ -54,6 +57,7 @@ export interface DashboardTile {
   width?: number;
   height?: number;
   aiInsight?: string;
+  config?: Record<string, any>;
 }
 
 export const POWER_BI_COLORS = [
@@ -421,6 +425,132 @@ export const DraggableTile = ({
                   <Bar dataKey="value" stackId="a" fill={tile.color || POWER_BI_COLORS[9]} radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
+            </div>
+          )}
+
+          {/* Conditional Bar (positive=green, negative=red) */}
+          {tile.type === "conditional_bar" && tile.data && (
+            <div className="h-48">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={tile.data}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
+                  <XAxis dataKey="name" tick={{ fontSize: 9 }} stroke="hsl(var(--muted-foreground))" />
+                  <YAxis tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" />
+                  <Tooltip contentStyle={{ backgroundColor: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: "8px", fontSize: 11 }} />
+                  <ReferenceLine y={0} stroke="hsl(var(--muted-foreground))" strokeWidth={1} />
+                  <Bar dataKey="value" radius={[3, 3, 0, 0]} label={{ position: 'top', fontSize: 9, fill: 'hsl(var(--muted-foreground))' }}>
+                    {tile.data.map((entry, index) => (
+                      <Cell 
+                        key={`cell-${index}`} 
+                        fill={entry.value >= 0 
+                          ? (tile.config?.positiveColor || "#22c55e") 
+                          : (tile.config?.negativeColor || "#ef4444")} 
+                      />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+
+          {/* Multi-Line Chart (overlaid series like price + moving averages) */}
+          {tile.type === "multi_line" && tile.data && tile.config?.series && (
+            <div className="h-52">
+              <ResponsiveContainer width="100%" height="100%">
+                <RechartsLine data={tile.data}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
+                  <XAxis dataKey="name" tick={{ fontSize: 9 }} stroke="hsl(var(--muted-foreground))" />
+                  <YAxis tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" />
+                  <Tooltip contentStyle={{ backgroundColor: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: "8px", fontSize: 11 }} />
+                  <Legend wrapperStyle={{ fontSize: 10 }} />
+                  {(tile.config.series as any[]).map((s: any, idx: number) => (
+                    <Line 
+                      key={s.key} 
+                      type="monotone" 
+                      dataKey={s.key} 
+                      name={s.name} 
+                      stroke={s.color || POWER_BI_COLORS[idx]} 
+                      strokeWidth={s.strokeWidth || 2} 
+                      strokeDasharray={s.strokeDasharray || undefined}
+                      dot={false} 
+                    />
+                  ))}
+                </RechartsLine>
+              </ResponsiveContainer>
+            </div>
+          )}
+
+          {/* Annotated Area Chart */}
+          {tile.type === "annotated_area" && tile.data && (
+            <div className="h-52">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={tile.data}>
+                  <defs>
+                    <linearGradient id={`ann-grad-${tile.id}`} x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor={tile.config?.fillColor || "#3b82f6"} stopOpacity={0.3} />
+                      <stop offset="95%" stopColor={tile.config?.fillColor || "#3b82f6"} stopOpacity={0.02} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
+                  <XAxis dataKey="name" tick={{ fontSize: 9 }} stroke="hsl(var(--muted-foreground))" />
+                  <YAxis tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" />
+                  <Tooltip contentStyle={{ backgroundColor: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: "8px", fontSize: 11 }} />
+                  <Area type="monotone" dataKey="value" stroke={tile.config?.fillColor || "#3b82f6"} fill={`url(#ann-grad-${tile.id})`} strokeWidth={2} dot={false} />
+                  {tile.config?.annotations?.map((ann: any, idx: number) => (
+                    <ReferenceDot key={idx} x={ann.x} y={ann.y} r={4} fill="#f97316" stroke="#fff" strokeWidth={2}>
+                      <RechartsLabel value={ann.label} position="top" fill="hsl(var(--foreground))" fontSize={9} />
+                    </ReferenceDot>
+                  ))}
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+
+          {/* Heatmap */}
+          {tile.type === "heatmap" && tile.data && tile.config && (
+            <div className="overflow-x-auto">
+              <div className="min-w-[300px]">
+                {/* X-axis labels */}
+                <div className="flex">
+                  <div className="w-12 shrink-0" />
+                  {(tile.config.xLabels || []).map((xl: string, i: number) => (
+                    <div key={i} className="flex-1 text-center text-[9px] text-muted-foreground font-medium truncate px-0.5">
+                      {xl}
+                    </div>
+                  ))}
+                </div>
+                {/* Rows */}
+                {(tile.config.yLabels || []).map((yl: string, yi: number) => (
+                  <div key={yi} className="flex items-center">
+                    <div className="w-12 shrink-0 text-[9px] text-muted-foreground font-medium text-right pr-1 truncate">
+                      {yl}
+                    </div>
+                    {(tile.config.xLabels || []).map((xl: string, xi: number) => {
+                      const cell = tile.data!.find((d: any) => d.x === xl && d.y === yl);
+                      const val = cell?.value ?? 0;
+                      // Color interpolation between min (red) through mid (yellow) to max (green)
+                      const allVals = tile.data!.map((d: any) => d.value || 0);
+                      const minVal = Math.min(...allVals);
+                      const maxVal = Math.max(...allVals);
+                      const range = maxVal - minVal || 1;
+                      const ratio = (val - minVal) / range;
+                      const bg = ratio > 0.5
+                        ? `color-mix(in srgb, ${tile.config.maxColor || "#22c55e"} ${((ratio - 0.5) * 2 * 100).toFixed(0)}%, ${tile.config.midColor || "#fef08a"})`
+                        : `color-mix(in srgb, ${tile.config.midColor || "#fef08a"} ${(ratio * 2 * 100).toFixed(0)}%, ${tile.config.minColor || "#dc2626"})`;
+                      return (
+                        <div 
+                          key={`${yi}-${xi}`} 
+                          className="flex-1 flex items-center justify-center text-[9px] font-medium border border-background/50 py-1.5 rounded-sm"
+                          style={{ backgroundColor: bg, color: ratio < 0.3 || ratio > 0.7 ? '#fff' : '#1a1a1a' }}
+                          title={`${yl} / ${xl}: ${val}`}
+                        >
+                          {typeof val === 'number' ? val.toFixed(1) : val}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
