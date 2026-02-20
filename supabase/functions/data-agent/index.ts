@@ -6,7 +6,7 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-const AI_GATEWAY = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
+const AI_GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 
 // Model selection based on task complexity
 function getModel(action: string): string {
@@ -15,7 +15,7 @@ function getModel(action: string): string {
     "correlations", "forecast", "generate-report", "hypothesis_testing",
     "stakeholder_report", "ai_dashboard"
   ]);
-  return proActions.has(action) ? "gemini-2.5-pro" : "gemini-2.5-flash";
+  return proActions.has(action) ? "google/gemini-2.5-pro" : "google/gemini-2.5-flash";
 }
 
 function buildPrompt(action: string, params: Record<string, unknown>): { system: string; user: string } | null {
@@ -664,8 +664,7 @@ serve(async (req) => {
   }
 
   try {
-    const GOOGLE_GEMINI_API_KEY = Deno.env.get("GOOGLE_GEMINI_API_KEY");
-    if (!GOOGLE_GEMINI_API_KEY) throw new Error("GOOGLE_GEMINI_API_KEY is not configured");
+    // Auth key fetched below before AI call
 
     const body = await req.json();
     const { action } = body;
@@ -681,11 +680,18 @@ serve(async (req) => {
     const model = getModel(action);
     console.log(`Action: ${action}, Model: ${model}`);
 
+    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+    if (!LOVABLE_API_KEY) {
+      return new Response(JSON.stringify({ error: "LOVABLE_API_KEY is not configured" }), {
+        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const callAI = async (selectedModel: string) => {
       return await fetch(AI_GATEWAY, {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${GOOGLE_GEMINI_API_KEY}`,
+          Authorization: `Bearer ${LOVABLE_API_KEY}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
@@ -701,9 +707,9 @@ serve(async (req) => {
     const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 
     // Retry logic with backoff for 429/503/500
-    const modelsToTry = model === "gemini-2.5-pro"
-      ? ["gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.5-flash-lite"]
-      : ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+    const modelsToTry = model === "google/gemini-2.5-pro"
+      ? ["google/gemini-2.5-pro", "google/gemini-2.5-flash", "google/gemini-2.5-flash-lite"]
+      : ["google/gemini-2.5-flash", "google/gemini-2.5-flash-lite"];
 
     let aiResponse: Response | null = null;
     let lastStatus = 0;
@@ -739,7 +745,7 @@ serve(async (req) => {
 
     if (!aiResponse || !aiResponse.ok) {
       if (lastStatus === 429) {
-        return new Response(JSON.stringify({ error: "Google Gemini API rate limit reached. Please wait 30-60 seconds and try again, or check your API key quota at Google AI Studio." }), {
+        return new Response(JSON.stringify({ error: "Rate limit exceeded. Please wait a moment and try again, or add credits in Settings > Workspace > Usage." }), {
           status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
