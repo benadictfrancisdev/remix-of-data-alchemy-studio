@@ -43,7 +43,7 @@ import {
 
 export interface DashboardTile {
   id: string;
-  type: "kpi" | "bar" | "line" | "pie" | "area" | "scatter" | "combo" | "table" | "radar" | "funnel" | "waterfall" | "heatmap" | "gauge" | "treemap" | "histogram" | "boxplot" | "conditional_bar" | "multi_line" | "annotated_area";
+  type: "kpi" | "bar" | "line" | "pie" | "area" | "scatter" | "combo" | "table" | "radar" | "funnel" | "waterfall" | "heatmap" | "gauge" | "treemap" | "histogram" | "boxplot" | "conditional_bar" | "multi_line" | "annotated_area" | "stock_chart";
   title: string;
   size: "small" | "medium" | "large";
   column?: string;
@@ -76,6 +76,7 @@ interface DraggableTileProps {
   onAIExplain?: (tile: DashboardTile) => void;
   isDragging?: boolean;
   isExplaining?: boolean;
+  editMode?: boolean;
 }
 
 export const DraggableTile = ({ 
@@ -89,6 +90,7 @@ export const DraggableTile = ({
   onAIExplain,
   isDragging,
   isExplaining,
+  editMode,
 }: DraggableTileProps) => {
   const [showInsight, setShowInsight] = useState(false);
   const {
@@ -117,12 +119,16 @@ export const DraggableTile = ({
     onResize?.(tile.id, nextSize);
   };
 
+  const showControls = editMode ? "opacity-100" : "opacity-0 group-hover:opacity-100";
+
   return (
     <div ref={setNodeRef} style={style} className={sizeClasses[tile.size]}>
       <Card 
         className={`group relative cursor-pointer transition-all duration-200 hover:shadow-lg border-border/60 ${
           isSelected ? "ring-2 ring-primary shadow-lg" : ""
-        } ${isDragging ? "opacity-50 scale-105 shadow-2xl z-50" : ""}`}
+        } ${isDragging ? "opacity-50 scale-105 shadow-2xl z-50" : ""} ${
+          editMode ? "ring-1 ring-primary/30" : ""
+        }`}
         onClick={onSelect}
       >
         {/* Power BI-style top color accent */}
@@ -136,14 +142,14 @@ export const DraggableTile = ({
             <div 
               {...attributes} 
               {...listeners}
-              className="cursor-grab active:cursor-grabbing p-0.5 rounded hover:bg-muted opacity-0 group-hover:opacity-100 transition-opacity"
+              className={`cursor-grab active:cursor-grabbing p-0.5 rounded hover:bg-muted ${showControls} transition-opacity`}
             >
               <GripVertical className="h-3.5 w-3.5 text-muted-foreground" />
             </div>
             <CardTitle className="text-xs font-semibold truncate flex-1 text-foreground/90">{tile.title}</CardTitle>
             
             {/* Action buttons - visible on hover */}
-            <div className="flex gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+            <div className={`flex gap-0.5 ${showControls} transition-opacity`}>
               {onAIExplain && (
                 <Button 
                   variant="ghost" 
@@ -208,6 +214,21 @@ export const DraggableTile = ({
               )}
             </div>
           </div>
+          {editMode && (
+            <div className="flex gap-1 mt-1">
+              {(["small", "medium", "large"] as const).map(s => (
+                <Button
+                  key={s}
+                  variant={tile.size === s ? "default" : "outline"}
+                  size="sm"
+                  className="h-5 text-[9px] px-2"
+                  onClick={(e) => { e.stopPropagation(); onResize?.(tile.id, s); }}
+                >
+                  {s[0].toUpperCase()}
+                </Button>
+              ))}
+            </div>
+          )}
         </CardHeader>
 
         <CardContent className="px-3 pb-3 pt-0">
@@ -568,6 +589,48 @@ export const DraggableTile = ({
                   </div>
                 );
               })}
+            </div>
+          )}
+
+          {/* Stock Chart: main line + moving averages + volume sub-chart */}
+          {tile.type === "stock_chart" && tile.data && (
+            <div className="space-y-1">
+              <div className="h-40">
+                <ResponsiveContainer width="100%" height="100%">
+                  <ComposedChart data={tile.data}>
+                    <defs>
+                      <linearGradient id={`stock-g-${tile.id}`} x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor={tile.color || POWER_BI_COLORS[8]} stopOpacity={0.2} />
+                        <stop offset="95%" stopColor={tile.color || POWER_BI_COLORS[8]} stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
+                    <XAxis dataKey="name" tick={{ fontSize: 8 }} stroke="hsl(var(--muted-foreground))" />
+                    <YAxis tick={{ fontSize: 9 }} stroke="hsl(var(--muted-foreground))" />
+                    <Tooltip contentStyle={{ backgroundColor: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: "8px", fontSize: 11 }} />
+                    <Legend wrapperStyle={{ fontSize: 9 }} />
+                    <Area type="monotone" dataKey="value" stroke={tile.color || POWER_BI_COLORS[8]} fill={`url(#stock-g-${tile.id})`} strokeWidth={2} name="Value" dot={false} />
+                    {tile.data[0]?.ma50 !== undefined && (
+                      <Line type="monotone" dataKey="ma50" stroke="#94a3b8" strokeWidth={1} strokeDasharray="5 5" dot={false} name="MA50" />
+                    )}
+                    {tile.data[0]?.ma200 !== undefined && (
+                      <Line type="monotone" dataKey="ma200" stroke="#f59e0b" strokeWidth={1} strokeDasharray="3 3" dot={false} name="MA200" />
+                    )}
+                  </ComposedChart>
+                </ResponsiveContainer>
+              </div>
+              {tile.data[0]?.volume !== undefined && (
+                <div className="h-16">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={tile.data}>
+                      <XAxis dataKey="name" tick={false} stroke="hsl(var(--muted-foreground))" />
+                      <YAxis tick={{ fontSize: 8 }} stroke="hsl(var(--muted-foreground))" />
+                      <Tooltip contentStyle={{ backgroundColor: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: "8px", fontSize: 10 }} />
+                      <Bar dataKey="volume" fill={POWER_BI_COLORS[5]} opacity={0.6} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
             </div>
           )}
         </CardContent>

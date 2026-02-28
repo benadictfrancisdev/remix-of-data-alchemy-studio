@@ -71,6 +71,8 @@ import { toast } from "sonner";
 import { usePdfExport } from "@/hooks/usePdfExport";
 import { DraggableTile, DashboardTile, POWER_BI_COLORS } from "./powerbi/DraggableTile";
 import TileEditor from "./powerbi/TileEditor";
+import AIDashboardEditor from "./powerbi/AIDashboardEditor";
+import RealtimeInsightsPanel from "./powerbi/RealtimeInsightsPanel";
 import { DataProfilingPanel } from "./powerbi/DataProfilingPanel";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -240,6 +242,8 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
   const [activeDragId, setActiveDragId] = useState<string | null>(null);
   const [editingTile, setEditingTile] = useState<DashboardTile | null>(null);
   const [explainingTileId, setExplainingTileId] = useState<string | null>(null);
+  const [editMode, setEditMode] = useState(false);
+  const [showInsights, setShowInsights] = useState(false);
   const { exportToPdf } = usePdfExport();
 
   // DnD Kit sensors for drag-and-drop
@@ -1385,6 +1389,28 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
             
             {/* Actions - scrollable on mobile */}
             <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide pb-1">
+              {tiles.length > 0 && (
+                <Button
+                  variant={editMode ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setEditMode(!editMode)}
+                  className={`shrink-0 text-xs sm:text-sm ${editMode ? "bg-gradient-to-r from-orange-500 to-red-500" : ""}`}
+                >
+                  <Edit3 className="h-4 w-4 sm:mr-2" />
+                  <span className="hidden sm:inline">{editMode ? "Done" : "Edit"}</span>
+                </Button>
+              )}
+              {tiles.length > 0 && (
+                <Button
+                  variant={showInsights ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setShowInsights(!showInsights)}
+                  className={`shrink-0 text-xs sm:text-sm ${showInsights ? "bg-gradient-to-r from-violet-500 to-purple-600" : ""}`}
+                >
+                  <Brain className="h-4 w-4 sm:mr-2" />
+                  <span className="hidden sm:inline">Insights</span>
+                </Button>
+              )}
               <Button
                 variant={showProfiling ? "default" : "outline"}
                 size="sm"
@@ -1392,7 +1418,7 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
                 className={`shrink-0 text-xs sm:text-sm ${showProfiling ? "bg-gradient-to-r from-indigo-500 to-purple-600" : ""}`}
               >
                 <Brain className="h-4 w-4 sm:mr-2" />
-                <span className="hidden sm:inline">Data Profiling</span>
+                <span className="hidden sm:inline">Profiling</span>
               </Button>
               <Button
                 variant={showDataEditor ? "default" : "outline"}
@@ -1404,60 +1430,23 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
                 <span className="hidden sm:inline">Edit Data</span>
               </Button>
               {tiles.length > 0 && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleExportPdf}
-                  className="gap-1 sm:gap-2 shrink-0 text-xs sm:text-sm"
-                >
+                <Button variant="outline" size="sm" onClick={handleExportPdf} className="gap-1 sm:gap-2 shrink-0 text-xs sm:text-sm">
                   <FileDown className="h-4 w-4" />
                   <span className="hidden sm:inline">Export</span>
                 </Button>
               )}
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setViewMode(viewMode === "grid" ? "list" : "grid")}
-                className="shrink-0"
-              >
+              <Button variant="outline" size="sm" onClick={() => setViewMode(viewMode === "grid" ? "list" : "grid")} className="shrink-0">
                 {viewMode === "grid" ? <List className="h-4 w-4" /> : <Grid3X3 className="h-4 w-4" />}
               </Button>
-              <Button
-                onClick={() => setShowTemplateSelector(true)}
-                variant="outline"
-                size="sm"
-                className="gap-1 sm:gap-2 shrink-0 text-xs sm:text-sm"
-              >
+              <Button onClick={() => setShowTemplateSelector(true)} variant="outline" size="sm" className="gap-1 sm:gap-2 shrink-0 text-xs sm:text-sm">
                 <LayoutTemplate className="h-4 w-4" />
                 <span className="hidden sm:inline">Templates</span>
               </Button>
-              <Button
-                onClick={() => generateAIDashboard()}
-                disabled={isGenerating}
-                size="sm"
-                className="bg-gradient-to-r from-cyan-500 to-teal-600 shrink-0 text-xs sm:text-sm gap-1 sm:gap-2"
-              >
-                {isGenerating ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    <span className="hidden sm:inline">AI Generating...</span>
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="h-4 w-4" />
-                    <span className="hidden xs:inline">AI Generate</span>
-                  </>
-                )}
+              <Button onClick={() => generateAIDashboard()} disabled={isGenerating} size="sm" className="bg-gradient-to-r from-cyan-500 to-teal-600 shrink-0 text-xs sm:text-sm gap-1 sm:gap-2">
+                {isGenerating ? <><Loader2 className="h-4 w-4 animate-spin" /><span className="hidden sm:inline">AI Generating...</span></> : <><Sparkles className="h-4 w-4" /><span className="hidden xs:inline">AI Generate</span></>}
               </Button>
-              <Button
-                onClick={() => generateDashboard()}
-                disabled={isGenerating}
-                variant="outline"
-                size="sm"
-                className="shrink-0 text-xs sm:text-sm gap-1 sm:gap-2"
-              >
-                <Zap className="h-4 w-4" />
-                <span className="hidden sm:inline">Quick</span>
+              <Button onClick={() => generateDashboard()} disabled={isGenerating} variant="outline" size="sm" className="shrink-0 text-xs sm:text-sm gap-1 sm:gap-2">
+                <Zap className="h-4 w-4" /><span className="hidden sm:inline">Quick</span>
               </Button>
             </div>
           </div>
@@ -1765,38 +1754,64 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
         </Card>
       )}
 
-      {tiles.length > 0 && !isGenerating && (
-        <DndContext
-          sensors={sensors}
-          collisionDetection={closestCenter}
-          onDragStart={(event) => setActiveDragId(String(event.active.id))}
-          onDragEnd={handleDragEnd}
-        >
-          <SortableContext items={tiles.map(t => t.id)} strategy={rectSortingStrategy}>
-            <div className={`grid gap-4 ${
-              viewMode === "grid" 
-                ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3" 
-                : "grid-cols-1"
-            }`}>
-              {tiles.map((tile) => (
-                <DraggableTile
-                  key={tile.id}
-                  tile={tile}
-                  isSelected={selectedTile === tile.id}
-                  onSelect={() => setSelectedTile(tile.id === selectedTile ? null : tile.id)}
-                  viewMode={viewMode}
-                  onResize={handleTileResize}
-                  onEdit={(t) => setEditingTile(t)}
-                  onDelete={handleTileDelete}
-                  onAIExplain={handleAIExplain}
-                  isDragging={activeDragId === tile.id}
-                  isExplaining={explainingTileId === tile.id}
-                />
-              ))}
-            </div>
-          </SortableContext>
-        </DndContext>
+      {tiles.length > 0 && !isGenerating && editMode && (
+        <AIDashboardEditor
+          tiles={tiles}
+          onTilesUpdate={setTiles}
+          data={processedData.length > 0 ? processedData : data}
+          columns={columns}
+          datasetName={datasetName}
+        />
       )}
+
+      <div className={`flex gap-4 ${showInsights && tiles.length > 0 ? "flex-col lg:flex-row" : ""}`}>
+        <div className="flex-1 min-w-0">
+          {tiles.length > 0 && !isGenerating && (
+            <DndContext
+              sensors={sensors}
+              collisionDetection={closestCenter}
+              onDragStart={(event) => setActiveDragId(String(event.active.id))}
+              onDragEnd={handleDragEnd}
+            >
+              <SortableContext items={tiles.map(t => t.id)} strategy={rectSortingStrategy}>
+                <div className={`grid gap-4 ${
+                  viewMode === "grid" 
+                    ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3" 
+                    : "grid-cols-1"
+                }`}>
+                  {tiles.map((tile) => (
+                    <DraggableTile
+                      key={tile.id}
+                      tile={tile}
+                      isSelected={selectedTile === tile.id}
+                      onSelect={() => setSelectedTile(tile.id === selectedTile ? null : tile.id)}
+                      viewMode={viewMode}
+                      onResize={handleTileResize}
+                      onEdit={(t) => setEditingTile(t)}
+                      onDelete={handleTileDelete}
+                      onAIExplain={handleAIExplain}
+                      isDragging={activeDragId === tile.id}
+                      isExplaining={explainingTileId === tile.id}
+                      editMode={editMode}
+                    />
+                  ))}
+                </div>
+              </SortableContext>
+            </DndContext>
+          )}
+        </div>
+
+        {showInsights && tiles.length > 0 && (
+          <div className="w-full lg:w-80 shrink-0">
+            <RealtimeInsightsPanel
+              tiles={tiles}
+              data={processedData.length > 0 ? processedData : data}
+              columns={columns}
+              datasetName={datasetName}
+            />
+          </div>
+        )}
+      </div>
 
       {/* Template Selector Dialog */}
       <Dialog open={showTemplateSelector} onOpenChange={setShowTemplateSelector}>
