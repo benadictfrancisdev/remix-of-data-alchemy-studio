@@ -595,13 +595,11 @@ For each chart, decide the BEST visualization type and compute the data points. 
 {
   "tiles": [
     {
-      "type": "kpi|bar|line|area|pie|scatter|combo|heatmap|conditional_bar|multi_line|annotated_area",
+      "type": "kpi|bar|line|area|pie|scatter|combo|heatmap|conditional_bar|multi_line|annotated_area|stock_chart",
       "title": "descriptive chart title",
       "size": "small|medium|large",
       "insight": "1-2 sentence AI insight about what this chart reveals",
-      "config": {
-        ... type-specific config (see below)
-      },
+      "config": { ... type-specific config },
       "data": [ ... chart data points ]
     }
   ],
@@ -610,46 +608,74 @@ For each chart, decide the BEST visualization type and compute the data points. 
 }
 
 TYPE-SPECIFIC CONFIGS:
-
 For "kpi": { "value": number, "change": number (percent), "unit": "$|%|count|etc", "subtitle": "context" }
-
-For "bar": Standard bar chart. data: [{"name": "label", "value": number}]
-
-For "conditional_bar": Bars colored by positive (green) or negative (red). 
-  config: { "positiveColor": "#22c55e", "negativeColor": "#ef4444" }
-  data: [{"name": "label", "value": number}]  (value can be negative)
-
-For "line": Single line. data: [{"name": "x-label", "value": number}]
-
-For "multi_line": Multiple overlaid lines (like price + moving averages).
-  config: { "series": [{"key": "close", "name": "Close Price", "color": "#3b82f6", "strokeWidth": 2}, {"key": "ma50", "name": "50-Day MA", "color": "#94a3b8", "strokeWidth": 1, "strokeDasharray": "5 5"}] }
-  data: [{"name": "x-label", "close": number, "ma50": number, ...}]
-
-For "annotated_area": Area chart with annotation markers.
-  config: { "fillColor": "#3b82f6", "annotations": [{"x": "x-label", "label": "IPO $38", "y": 38}] }
-  data: [{"name": "x-label", "value": number}]
-
-For "heatmap": Grid heatmap (like seasonality). 
-  config: { "xLabels": ["Jan","Feb",...], "yLabels": ["2020","2021",...], "minColor": "#dc2626", "maxColor": "#22c55e", "midColor": "#fef08a" }
-  data: [{"x": "Jan", "y": "2020", "value": 0.5}]
-
+For "bar": data: [{"name": "label", "value": number}]
+For "conditional_bar": config: { "positiveColor": "#22c55e", "negativeColor": "#ef4444" }, data: [{"name": "label", "value": number}]
+For "line": data: [{"name": "x-label", "value": number}]
+For "multi_line": config: { "series": [{"key": "close", "name": "Close Price", "color": "#3b82f6", "strokeWidth": 2}, {"key": "ma50", "name": "50-Day MA", "color": "#94a3b8", "strokeWidth": 1, "strokeDasharray": "5 5"}] }, data: [{"name": "x-label", "close": number, "ma50": number}]
+For "annotated_area": config: { "fillColor": "#3b82f6", "annotations": [{"x": "x-label", "label": "IPO $38", "y": 38}] }, data: [{"name": "x-label", "value": number}]
+For "heatmap": config: { "xLabels": ["Jan","Feb",...], "yLabels": ["2020","2021",...], "minColor": "#dc2626", "maxColor": "#22c55e", "midColor": "#fef08a" }, data: [{"x": "Jan", "y": "2020", "value": 0.5}]
+For "stock_chart": data: [{"name": "label", "value": number, "ma50": number, "ma200": number, "volume": number}]
 For "pie": data: [{"name": "label", "value": number}]
 For "area": data: [{"name": "x-label", "value": number}]
 For "scatter": data: [{"x": number, "y": number, "name": "label"}]
-For "combo": config: { "barKey": "keyname", "lineKey": "keyname" } data: [{"name": "label", "barKey": number, "lineKey": number}]
+For "combo": config: { "barKey": "keyname", "lineKey": "keyname" }, data: [{"name": "label", "barKey": number, "lineKey": number}]
 
 GUIDELINES:
 - Generate 6-12 tiles depending on data complexity
 - Start with 3-4 KPI tiles summarizing key metrics
-- Use conditional_bar for any metric that has positive/negative values (returns, changes, growth)
-- Use multi_line when showing trends with computed averages or comparisons  
-- Use heatmap for seasonal or cross-tabulated patterns
-- Use annotated_area for time series with notable milestones
-- Compute moving averages, period-over-period changes, and derived metrics from the data
-- ALL data must be computed from the provided dataset - use real values
-- Chart titles should be descriptive and professional (e.g. "Revenue Growth by Quarter" not just "Revenue")
-- Each tile must have an AI insight explaining the significance`,
+- Use stock_chart when time-series data with enough points is detected
+- ALL data must be computed from the provided dataset
+- Each tile must have an AI insight`,
         user: dataSummary
+      };
+    }
+
+    case "ai_edit_dashboard": {
+      const instruction = params.instruction as string;
+      const tilesConfig = params.tilesConfig as any[];
+      return {
+        system: `You are a dashboard editor AI. You receive the current dashboard tiles configuration and a user instruction describing changes. Apply the changes and return the modified tiles array.
+
+Current tiles config:
+${JSON.stringify(tilesConfig, null, 2)}
+
+Rules:
+- Preserve tile IDs when modifying existing tiles
+- You can change type, title, size, color of existing tiles
+- You can add new tiles (use id format "ai-edit-TYPE-TIMESTAMP")
+- You can remove tiles by not including them
+- For new tiles, compute data from the provided dataset
+- Return ONLY the tiles array as JSON: { "tiles": [...] }
+- Each tile needs: id, type, title, size, and optionally color, value, change, data, column, xAxis, yAxis`,
+        user: `Dataset summary: ${dataSummary}\n\nUser instruction: "${instruction}"\n\nApply changes and return modified tiles.`
+      };
+    }
+
+    case "realtime_insights": {
+      const tileSummary = params.tiles as any[];
+      return {
+        system: `You are a real-time data scientist providing instant analytical insights about a dashboard. Analyze the dashboard tiles and underlying data to generate actionable insights.
+
+You MUST respond with JSON:
+{
+  "insights": [
+    {
+      "type": "trend|anomaly|correlation|summary",
+      "title": "short title",
+      "description": "1-2 sentence insight with specific numbers",
+      "severity": "high|medium|low"
+    }
+  ]
+}
+
+Generate 4-8 insights covering:
+- Key trends visible in the data
+- Anomalies or outliers worth investigating
+- Correlations between metrics
+- Summary observations a data scientist would highlight
+Be specific with numbers. No markdown formatting.`,
+        user: `Dashboard tiles: ${JSON.stringify(tileSummary)}\n\n${dataSummary}`
       };
     }
 
