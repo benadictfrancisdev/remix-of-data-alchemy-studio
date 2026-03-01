@@ -1,71 +1,117 @@
+## Plan: Cognitive Lens Architecture — Analyst / Founder / Scientist Modes
 
+### What Changes
 
-## Plan: Enhanced Dashboard Editor with AI Edit, Real-Time Insights, and Advanced Charting
+**Remove**: BusinessContextMemory and CrossSystemAutomation components + their sidebar entries + their tabs in DataAgent.tsx. Remove the "automation" and "memory" tab panels, lazy imports, and nav items.
 
-### Current State
-The Power BI Dashboard already has:
-- Drag-and-drop tile reordering (via dnd-kit)
-- Tile Editor dialog (change chart type, columns, size, color)
-- AI Generate and AI Explain per-tile
-- Quick generation with templates
-- Data Editor panel with transformations
+**Add**: A mode selector (Analyst / Founder / Scientist) that dynamically reconfigures the sidebar navigation, AI system prompts, and available features based on the selected cognitive lens.
 
-What's missing based on the request:
-1. **Edit Mode toggle** — a clear "Edit Dashboard" mode where tiles show resize handles, move handles, and inline edit controls persistently (not just on hover)
-2. **AI Edit command** — a text input where users describe dashboard changes in natural language (e.g., "add a moving average line to the trend chart", "make the KPI cards smaller")
-3. **Real-time data scientist insights** — auto-generated AI insights panel that streams live analysis as data changes, similar to having a data scientist watching the dashboard
-4. **Advanced chart types** inspired by the reference image — stock-chart-style with moving averages, annotations, and volume sub-charts
+### Architecture
+
+```text
+┌─────────────────────────────────────────────┐
+│  Mode Selector (top of sidebar)             │
+│  [📊 Analyst] [🚀 Founder] [🔬 Scientist]  │
+└──────────────┬──────────────────────────────┘
+               │
+    ┌──────────┼──────────┐
+    ▼          ▼          ▼
+ Analyst    Founder    Scientist
+ ─ Upload   ─ Upload   ─ Upload
+ ─ Preview  ─ Preview  ─ Preview
+ ─ Profile  ─ Biz KPIs ─ Hypothesis
+ ─ Stats    ─ Risk     ─ Experiment
+ ─ Charts   ─ Actions  ─ Features
+ ─ NLP      ─ Simulate ─ ML Arena
+ ─ Dashboard─ Investor ─ Research
+ ─ Report   ─ Narrative─ Paper
+```
 
 ### Implementation Steps
 
-#### 1. Add Dashboard Edit Mode with persistent controls
-- Add an `editMode` boolean state to `PowerBIDashboard.tsx`
-- When `editMode` is true: show persistent drag handles, resize controls (S/M/L buttons), edit/delete buttons on every tile without requiring hover
-- Add a floating toolbar at the top with "Edit Mode" toggle, "Add Tile" button, and "Done" button
-- Update `DraggableTile.tsx` to accept `editMode` prop and always show action buttons when active
+#### 1. Remove Memory & Automation
 
-#### 2. Add AI Dashboard Edit feature
-- Create a new component `src/components/data-agent/powerbi/AIDashboardEditor.tsx`
-- Shows a text input + "Apply" button where users type natural language instructions like "add moving averages to the line chart" or "change bar chart to show top 5 only"
-- Calls the `data-agent` edge function with a new action `ai_edit_dashboard`
-- The AI receives current tiles config + user instruction, returns modified tiles array
-- Add the `ai_edit_dashboard` action to `supabase/functions/data-agent/index.ts` with a prompt that understands the tile schema
+- Delete `src/components/data-agent/autonomous/BusinessContextMemory.tsx`
+- Delete `src/components/data-agent/autonomous/CrossSystemAutomation.tsx`
+- Update `autonomous/index.ts` to remove those exports
+- Remove their lazy imports, nav items, tab panels, and descriptions from `DataAgent.tsx`
 
-#### 3. Add Real-Time AI Insights Panel
-- Create `src/components/data-agent/powerbi/RealtimeInsightsPanel.tsx`
-- A collapsible side panel that auto-generates data scientist-style insights when dashboard is generated or data changes
-- Calls `data-agent` with action `realtime_insights` passing current tiles and data
-- Displays streaming insights: trend observations, anomaly alerts, correlation findings, statistical summaries
-- Add auto-refresh capability (on data change, on tile edit) with debouncing
-- Add the `realtime_insights` action to the edge function
+#### 2. Create Mode Selector Component
 
-#### 4. Add Advanced Stock-Chart Style Tile Type
-- Add `stock_chart` to the `DashboardTile` type union
-- Implements a ComposedChart with: main price/value line, 50-period and 200-period moving averages, area fill, reference annotations (like "ATH", "Low" markers), and a volume sub-chart below
-- Add rendering in both `DraggableTile.tsx` and the main `renderTile` in `PowerBIDashboard.tsx`
-- AI Generate can produce this type when time-series data is detected
+- New file: `src/components/data-agent/CognitiveModeSelector.tsx`
+- Three-button toggle: Analyst (BarChart3 icon), Founder (Rocket icon), Scientist (FlaskConical icon)
+- Stores selected mode in state, lifted to DataAgent via prop
+- Each mode has a short tagline and color accent
 
-#### 5. Wire everything together in PowerBIDashboard.tsx
-- Add the Edit Mode toggle button to the header toolbar
-- Add the AI Edit input bar (visible in edit mode)
-- Add the Real-Time Insights panel as a collapsible right sidebar or bottom panel
-- Ensure responsive layout: on mobile the insights panel stacks below, edit controls remain accessible
+#### 3. Create Founder Mode Components
 
-### Files to Create
-- `src/components/data-agent/powerbi/AIDashboardEditor.tsx`
-- `src/components/data-agent/powerbi/RealtimeInsightsPanel.tsx`
+- `src/components/data-agent/founder/BusinessHealthDashboard.tsx` — Auto-calculates CAC, LTV, churn, burn rate, runway from data. Calls edge function with `founder_health` action.
+- `src/components/data-agent/founder/RiskEngine.tsx` — Highlights churn segments, revenue concentration, declining retention. Color-coded threat levels. Uses `founder_risk` action.
+- `src/components/data-agent/founder/ActionRecommendationEngine.tsx` — Converts insights into strategic moves with predicted impact. Uses `founder_actions` action.
+- `src/components/data-agent/founder/ScenarioSimulation.tsx` — "What if pricing +10%?" simulation UI with sliders. Uses `founder_simulate` action.
+- `src/components/data-agent/founder/InvestorReport.tsx` — One-click investor deck: metrics summary, growth narrative, traction charts, SWOT. Uses `founder_investor` action.
+
+#### 4. Create Scientist Mode Components
+
+- `src/components/data-agent/scientist/HypothesisBuilder.tsx` — User writes hypothesis, system suggests test, runs simulation, shows p-value and CI. Uses `scientist_hypothesis` action.
+- `src/components/data-agent/scientist/ExperimentDesign.tsx` — A/B test setup, sample size calculator, power analysis, bias detection. Uses `scientist_experiment` action.
+- `src/components/data-agent/scientist/FeatureEngineering.tsx` — Auto feature suggestions, PCA, dimensionality reduction, SHAP explanation. Uses `scientist_features` action.
+- `src/components/data-agent/scientist/ModelArena.tsx` — Train multiple models, auto leaderboard with accuracy/precision/recall/F1/ROC. Uses `scientist_arena` action.
+- `src/components/data-agent/scientist/ResearchPaperGenerator.tsx` — Generates Abstract, Methodology, Results, Conclusion from analysis. Uses `scientist_paper` action.
+
+#### 5. Enhance Analyst Mode (existing features, reorganized)
+
+- Existing components already cover most Analyst needs: DataPreview (profiling), AnalysisPanel (stats), VisualizationDashboard (charts), NLP Engine, PowerBI Dashboard, ReportGenerator
+- Add a "Data Health Score" card to the preview tab — aggregate null %, duplicates, outlier count into a single 0-100 score
+- Add "Explain this chart" button integration (already exists in PowerBI tiles)
+- The Analyst mode sidebar groups: Data → Profile → Statistics → Visualize → Export
+
+#### 6. Mode-Aware Sidebar in DataAgent.tsx
+
+- Replace static `navGroups` with a function `getNavGroups(mode)` that returns different sidebar items per mode
+- All modes share Data group (Upload, Connect, Preview)
+- Each mode gets its own middle sections
+- Mode state stored in DataAgent, passed to sidebar and components
+
+#### 7. Edge Function Updates
+
+- Add new actions to `supabase/functions/data-agent/index.ts`:
+  - `founder_health`, `founder_risk`, `founder_actions`, `founder_simulate`, `founder_investor`
+  - `scientist_hypothesis`, `scientist_experiment`, `scientist_features`, `scientist_arena`, `scientist_paper`
+- Each action gets a tailored system prompt matching the cognitive lens tone
+
+#### 8. Mode-Specific AI Tone
+
+- Analyst prompts: "You are a precise, neutral data analyst. Present facts with statistical backing."
+- Founder prompts: "You are a strategic business advisor. Focus on actionable decisions, growth levers, and survival metrics."
+- Scientist prompts: "You are a rigorous research scientist. Focus on hypothesis testing, statistical validity, and reproducibility."
+
+### Files to Create (13 new files)
+
+- `src/components/data-agent/CognitiveModeSelector.tsx`
+- `src/components/data-agent/founder/BusinessHealthDashboard.tsx`
+- `src/components/data-agent/founder/RiskEngine.tsx`
+- `src/components/data-agent/founder/ActionRecommendationEngine.tsx`
+- `src/components/data-agent/founder/ScenarioSimulation.tsx`
+- `src/components/data-agent/founder/InvestorReport.tsx`
+- `src/components/data-agent/founder/index.ts`
+- `src/components/data-agent/scientist/HypothesisBuilder.tsx`
+- `src/components/data-agent/scientist/ExperimentDesign.tsx`
+- `src/components/data-agent/scientist/FeatureEngineering.tsx`
+- `src/components/data-agent/scientist/ModelArena.tsx`
+- `src/components/data-agent/scientist/ResearchPaperGenerator.tsx`
+- `src/components/data-agent/scientist/index.ts`
+
+### Files to Delete
+
+- `src/components/data-agent/autonomous/BusinessContextMemory.tsx`
+- `src/components/data-agent/autonomous/CrossSystemAutomation.tsx`
 
 ### Files to Modify
-- `src/components/data-agent/PowerBIDashboard.tsx` — add edit mode, AI edit bar, insights panel, stock chart rendering
-- `src/components/data-agent/powerbi/DraggableTile.tsx` — add `editMode` prop, stock chart rendering, persistent controls
-- `src/components/data-agent/powerbi/TileEditor.tsx` — add stock_chart to CHART_TYPES
-- `supabase/functions/data-agent/index.ts` — add `ai_edit_dashboard` and `realtime_insights` actions
 
-### Technical Details
-
-**AI Edit Dashboard prompt** receives the current tiles config (type, title, size, columns) and the user's instruction. Returns a modified tiles array with the same schema. This allows operations like: rearranging, resizing, changing chart types, adding computed fields (moving averages), adding/removing tiles.
-
-**Real-Time Insights** uses `google/gemini-2.5-flash` for speed, called with debounce (2s after last change). Returns structured insights: `{ insights: [{ type: "trend"|"anomaly"|"correlation"|"summary", title, description, severity }] }`.
-
-**Stock Chart** uses Recharts `ComposedChart` with multiple `Line` components for moving averages, `Area` for the fill, `ReferenceDot` for annotations, and a second small `BarChart` for volume — stacked vertically using flexbox.
-
+- `src/components/data-agent/autonomous/index.ts` — remove deleted exports
+- `src/pages/DataAgent.tsx` — add mode state, mode selector, dynamic navGroups, new lazy imports, new tab panels, remove memory/automation
+- `supabase/functions/data-agent/index.ts` — add 10 new action prompts
+- `src/components/layout/ResponsiveSidebar.tsx` — add mode selector slot at top  
+  
+where add report generation to all the modes and there is full options in mode and name as Organization
