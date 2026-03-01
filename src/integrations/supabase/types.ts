@@ -82,6 +82,90 @@ export type Database = {
         }
         Relationships: []
       }
+      automation_actions: {
+        Row: {
+          action_config: Json
+          action_type: string
+          created_at: string
+          dataset_name: string | null
+          id: string
+          is_active: boolean | null
+          last_triggered_at: string | null
+          trigger_condition: Json
+          trigger_count: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          action_config: Json
+          action_type: string
+          created_at?: string
+          dataset_name?: string | null
+          id?: string
+          is_active?: boolean | null
+          last_triggered_at?: string | null
+          trigger_condition: Json
+          trigger_count?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          action_config?: Json
+          action_type?: string
+          created_at?: string
+          dataset_name?: string | null
+          id?: string
+          is_active?: boolean | null
+          last_triggered_at?: string | null
+          trigger_condition?: Json
+          trigger_count?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      business_context_memory: {
+        Row: {
+          content: Json
+          context_type: string
+          created_at: string
+          dataset_name: string | null
+          expires_at: string | null
+          id: string
+          importance: string | null
+          tags: string[] | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          content: Json
+          context_type: string
+          created_at?: string
+          dataset_name?: string | null
+          expires_at?: string | null
+          id?: string
+          importance?: string | null
+          tags?: string[] | null
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          content?: Json
+          context_type?: string
+          created_at?: string
+          dataset_name?: string | null
+          expires_at?: string | null
+          id?: string
+          importance?: string | null
+          tags?: string[] | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       chat_messages: {
         Row: {
           chart_suggestion: Json | null
