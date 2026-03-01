@@ -265,7 +265,7 @@ export const DraggableTile = ({
               <div className="text-2xl font-bold tracking-tight" style={{ color: tile.color }}>
                 {tile.value?.toLocaleString(undefined, { maximumFractionDigits: 2 })}
               </div>
-              {tile.change !== undefined && (
+              {tile.change != null && (
                 <div className={`flex items-center text-xs font-medium ${
                   tile.change >= 0 ? "text-emerald-600" : "text-red-500"
                 }`}>
