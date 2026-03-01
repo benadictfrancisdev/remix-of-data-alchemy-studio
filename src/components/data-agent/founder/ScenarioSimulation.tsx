@@ -4,9 +4,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
-import { Loader2, Play, TrendingUp, TrendingDown, Minus } from "lucide-react";
+import { Loader2, Play, TrendingUp, TrendingDown, Minus, Download } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { usePdfExport } from "@/hooks/usePdfExport";
 
 interface Props {
   data: Record<string, unknown>[];
@@ -20,6 +21,7 @@ const ScenarioSimulation = ({ data, columns, columnTypes, datasetName }: Props) 
   const [variable, setVariable] = useState("");
   const [changePct, setChangePct] = useState([10]);
   const [results, setResults] = useState<any>(null);
+  const { exportToPdf } = usePdfExport();
 
   const simulate = async () => {
     if (!variable) { toast.error("Select a variable"); return; }
@@ -44,11 +46,36 @@ const ScenarioSimulation = ({ data, columns, columnTypes, datasetName }: Props) 
     }
   };
 
+  const handleDownloadPdf = () => {
+    if (!results?.scenarios) return;
+    exportToPdf({
+      title: "Scenario Simulation Results",
+      subtitle: `Variable: ${variable} | Change: ${changePct[0] > 0 ? "+" : ""}${changePct[0]}%`,
+      datasetName,
+      sections: [{
+        title: "Scenarios",
+        content: "",
+        type: "table",
+        tableData: {
+          headers: ["Scenario", "Outcome", "Probability"],
+          rows: results.scenarios.map((s: any) => [s.scenario || "", s.outcome || "", `${Math.round((s.probability ?? 0) * 100)}%`]),
+        },
+      }],
+    });
+  };
+
   return (
     <div className="space-y-4">
-      <div>
-        <h2 className="text-lg font-semibold text-foreground">Scenario Simulation</h2>
-        <p className="text-sm text-muted-foreground">"What if?" analysis with predicted outcomes</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-lg font-semibold text-foreground">Scenario Simulation</h2>
+          <p className="text-sm text-muted-foreground">"What if?" analysis with predicted outcomes</p>
+        </div>
+        {results?.scenarios && (
+          <Button variant="outline" size="sm" onClick={handleDownloadPdf}>
+            <Download className="w-4 h-4 mr-2" />PDF
+          </Button>
+        )}
       </div>
 
       <Card>
@@ -90,9 +117,9 @@ const ScenarioSimulation = ({ data, columns, columnTypes, datasetName }: Props) 
         <Card key={i}>
           <CardContent className="pt-4">
             <div className="flex items-start gap-3">
-              {s.probability > 0.6 ? (
+              {(s.probability ?? 0) > 0.6 ? (
                 <TrendingUp className="w-5 h-5 text-green-500 mt-0.5" />
-              ) : s.probability < 0.3 ? (
+              ) : (s.probability ?? 0) < 0.3 ? (
                 <TrendingDown className="w-5 h-5 text-red-500 mt-0.5" />
               ) : (
                 <Minus className="w-5 h-5 text-yellow-500 mt-0.5" />
@@ -100,7 +127,7 @@ const ScenarioSimulation = ({ data, columns, columnTypes, datasetName }: Props) 
               <div>
                 <p className="text-sm font-medium text-foreground">{s.scenario}</p>
                 <p className="text-sm text-muted-foreground mt-1">{s.outcome}</p>
-                <p className="text-xs text-muted-foreground mt-1">Probability: {Math.round(s.probability * 100)}%</p>
+                <p className="text-xs text-muted-foreground mt-1">Probability: {Math.round((s.probability ?? 0) * 100)}%</p>
               </div>
             </div>
           </CardContent>

@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Loader2, FileText, BookOpen } from "lucide-react";
+import { Loader2, FileText, BookOpen, Download } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { usePdfExport } from "@/hooks/usePdfExport";
 
 interface Props {
   data: Record<string, unknown>[];
@@ -15,6 +16,7 @@ interface Props {
 const ResearchPaperGenerator = ({ data, columns, columnTypes, datasetName }: Props) => {
   const [loading, setLoading] = useState(false);
   const [paper, setPaper] = useState<any>(null);
+  const { exportToPdf } = usePdfExport();
 
   const generate = async () => {
     setLoading(true);
@@ -31,6 +33,30 @@ const ResearchPaperGenerator = ({ data, columns, columnTypes, datasetName }: Pro
     }
   };
 
+  const handleDownloadPdf = () => {
+    if (!paper) return;
+    const sectionKeys = [
+      { key: "abstract", title: "Abstract" },
+      { key: "introduction", title: "1. Introduction" },
+      { key: "methodology", title: "2. Methodology" },
+      { key: "results", title: "3. Results" },
+      { key: "discussion", title: "4. Discussion" },
+      { key: "conclusion", title: "5. Conclusion" },
+    ];
+    const sections = sectionKeys
+      .filter(({ key }) => paper[key])
+      .map(({ key, title }) => ({ title, content: paper[key], type: "text" as const }));
+    if (paper.references) {
+      sections.push({ title: "References", content: paper.references.map((r: string, i: number) => `[${i + 1}] ${r}`), type: "list" as any });
+    }
+    exportToPdf({
+      title: paper.title || "Research Paper",
+      subtitle: paper.authors || "",
+      datasetName,
+      sections,
+    });
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
@@ -38,10 +64,17 @@ const ResearchPaperGenerator = ({ data, columns, columnTypes, datasetName }: Pro
           <h2 className="text-lg font-semibold text-foreground">Research Paper Generator</h2>
           <p className="text-sm text-muted-foreground">Generate Abstract, Methodology, Results, Conclusion</p>
         </div>
-        <Button onClick={generate} disabled={loading}>
-          {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <BookOpen className="w-4 h-4 mr-2" />}
-          {loading ? "Writing..." : "Generate Paper"}
-        </Button>
+        <div className="flex gap-2">
+          {paper && (
+            <Button variant="outline" size="sm" onClick={handleDownloadPdf}>
+              <Download className="w-4 h-4 mr-2" />PDF
+            </Button>
+          )}
+          <Button onClick={generate} disabled={loading}>
+            {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <BookOpen className="w-4 h-4 mr-2" />}
+            {loading ? "Writing..." : "Generate Paper"}
+          </Button>
+        </div>
       </div>
 
       {paper && (

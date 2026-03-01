@@ -2,9 +2,10 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, TrendingUp, TrendingDown, DollarSign, Users, Clock, Flame } from "lucide-react";
+import { Loader2, TrendingUp, TrendingDown, DollarSign, Users, Clock, Flame, Download } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { usePdfExport } from "@/hooks/usePdfExport";
 
 interface Props {
   data: Record<string, unknown>[];
@@ -16,6 +17,7 @@ interface Props {
 const BusinessHealthDashboard = ({ data, columns, columnTypes, datasetName }: Props) => {
   const [loading, setLoading] = useState(false);
   const [metrics, setMetrics] = useState<any>(null);
+  const { exportToPdf } = usePdfExport();
 
   const analyze = async () => {
     setLoading(true);
@@ -32,6 +34,31 @@ const BusinessHealthDashboard = ({ data, columns, columnTypes, datasetName }: Pr
     }
   };
 
+  const handleDownloadPdf = () => {
+    if (!metrics) return;
+    const sections: any[] = [];
+    if (metrics.kpis) {
+      sections.push({
+        title: "Key Performance Indicators",
+        content: "",
+        type: "table",
+        tableData: {
+          headers: ["KPI", "Value", "Change", "Trend"],
+          rows: metrics.kpis.map((k: any) => [k.name || "", k.value || "", k.change || "", k.trend || ""]),
+        },
+      });
+    }
+    if (metrics.health_score != null) {
+      sections.push({ title: "Overall Business Health", content: `Score: ${metrics.health_score}/100\n\n${metrics.summary || ""}`, type: "text" });
+    }
+    exportToPdf({
+      title: "Business Health Dashboard",
+      datasetName,
+      sections,
+      recommendations: metrics.recommendations || [],
+    });
+  };
+
   const kpiIcons: Record<string, any> = {
     cac: DollarSign, ltv: DollarSign, churn: Users, burn_rate: Flame, runway: Clock,
   };
@@ -43,10 +70,17 @@ const BusinessHealthDashboard = ({ data, columns, columnTypes, datasetName }: Pr
           <h2 className="text-lg font-semibold text-foreground">Business Health Dashboard</h2>
           <p className="text-sm text-muted-foreground">Auto-calculates CAC, LTV, churn, burn rate, runway</p>
         </div>
-        <Button onClick={analyze} disabled={loading}>
-          {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
-          {loading ? "Analyzing..." : "Run Health Check"}
-        </Button>
+        <div className="flex gap-2">
+          {metrics && (
+            <Button variant="outline" size="sm" onClick={handleDownloadPdf}>
+              <Download className="w-4 h-4 mr-2" />PDF
+            </Button>
+          )}
+          <Button onClick={analyze} disabled={loading}>
+            {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+            {loading ? "Analyzing..." : "Run Health Check"}
+          </Button>
+        </div>
       </div>
 
       {metrics && (

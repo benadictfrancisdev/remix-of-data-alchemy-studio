@@ -2,9 +2,10 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Zap, ArrowRight } from "lucide-react";
+import { Loader2, Zap, ArrowRight, Download } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { usePdfExport } from "@/hooks/usePdfExport";
 
 interface Props {
   data: Record<string, unknown>[];
@@ -16,6 +17,7 @@ interface Props {
 const ActionRecommendationEngine = ({ data, columns, columnTypes, datasetName }: Props) => {
   const [loading, setLoading] = useState(false);
   const [actions, setActions] = useState<any>(null);
+  const { exportToPdf } = usePdfExport();
 
   const analyze = async () => {
     setLoading(true);
@@ -32,6 +34,24 @@ const ActionRecommendationEngine = ({ data, columns, columnTypes, datasetName }:
     }
   };
 
+  const handleDownloadPdf = () => {
+    if (!actions?.actions) return;
+    exportToPdf({
+      title: "Action Recommendations",
+      datasetName,
+      sections: [{
+        title: "Recommended Actions",
+        content: "",
+        type: "table",
+        tableData: {
+          headers: ["Action", "Priority", "Predicted Impact", "Timeline"],
+          rows: actions.actions.map((a: any) => [a.action || "", a.priority || "", a.predicted_impact || "", a.timeline || ""]),
+        },
+      }],
+      recommendations: actions.actions.map((a: any) => `[${a.priority}] ${a.action}: ${a.reasoning}`),
+    });
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
@@ -39,10 +59,17 @@ const ActionRecommendationEngine = ({ data, columns, columnTypes, datasetName }:
           <h2 className="text-lg font-semibold text-foreground">Action Recommendations</h2>
           <p className="text-sm text-muted-foreground">Data-driven strategic moves with predicted impact</p>
         </div>
-        <Button onClick={analyze} disabled={loading}>
-          {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Zap className="w-4 h-4 mr-2" />}
-          {loading ? "Analyzing..." : "Get Actions"}
-        </Button>
+        <div className="flex gap-2">
+          {actions?.actions && (
+            <Button variant="outline" size="sm" onClick={handleDownloadPdf}>
+              <Download className="w-4 h-4 mr-2" />PDF
+            </Button>
+          )}
+          <Button onClick={analyze} disabled={loading}>
+            {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Zap className="w-4 h-4 mr-2" />}
+            {loading ? "Analyzing..." : "Get Actions"}
+          </Button>
+        </div>
       </div>
 
       {actions?.actions?.map((action: any, i: number) => (

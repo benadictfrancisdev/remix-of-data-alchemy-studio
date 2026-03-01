@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Loader2, FileText, Download } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { usePdfExport } from "@/hooks/usePdfExport";
 
 interface Props {
   data: Record<string, unknown>[];
@@ -16,6 +17,7 @@ interface Props {
 const InvestorReport = ({ data, columns, columnTypes, datasetName }: Props) => {
   const [loading, setLoading] = useState(false);
   const [report, setReport] = useState<any>(null);
+  const { exportToPdf } = usePdfExport();
 
   const generate = async () => {
     setLoading(true);
@@ -32,6 +34,35 @@ const InvestorReport = ({ data, columns, columnTypes, datasetName }: Props) => {
     }
   };
 
+  const handleDownloadPdf = () => {
+    if (!report) return;
+    const sections: any[] = [
+      { title: "Executive Summary", content: report.executive_summary || "", type: "text" },
+    ];
+    if (report.metrics_summary) {
+      sections.push({
+        title: "Key Metrics",
+        content: "",
+        type: "table",
+        tableData: {
+          headers: ["Metric", "Value", "Change"],
+          rows: report.metrics_summary.map((m: any) => [m.name || "", m.value || "", m.change || ""]),
+        },
+      });
+    }
+    if (report.swot) {
+      for (const key of ["strengths", "weaknesses", "opportunities", "threats"]) {
+        if (report.swot[key]) {
+          sections.push({ title: key.charAt(0).toUpperCase() + key.slice(1), content: report.swot[key], type: "list" });
+        }
+      }
+    }
+    if (report.growth_narrative) {
+      sections.push({ title: "Growth Narrative", content: report.growth_narrative, type: "text" });
+    }
+    exportToPdf({ title: report.title || "Investor Report", subtitle: "Investor Report", datasetName, sections });
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
@@ -39,10 +70,17 @@ const InvestorReport = ({ data, columns, columnTypes, datasetName }: Props) => {
           <h2 className="text-lg font-semibold text-foreground">Investor Report</h2>
           <p className="text-sm text-muted-foreground">One-click investor deck with metrics, narrative, SWOT</p>
         </div>
-        <Button onClick={generate} disabled={loading}>
-          {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <FileText className="w-4 h-4 mr-2" />}
-          {loading ? "Generating..." : "Generate Report"}
-        </Button>
+        <div className="flex gap-2">
+          {report && (
+            <Button variant="outline" size="sm" onClick={handleDownloadPdf}>
+              <Download className="w-4 h-4 mr-2" />PDF
+            </Button>
+          )}
+          <Button onClick={generate} disabled={loading}>
+            {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <FileText className="w-4 h-4 mr-2" />}
+            {loading ? "Generating..." : "Generate Report"}
+          </Button>
+        </div>
       </div>
 
       {report && (

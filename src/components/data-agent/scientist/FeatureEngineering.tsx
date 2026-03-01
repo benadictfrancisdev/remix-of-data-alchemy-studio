@@ -2,9 +2,10 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Layers } from "lucide-react";
+import { Loader2, Layers, Download } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { usePdfExport } from "@/hooks/usePdfExport";
 
 interface Props {
   data: Record<string, unknown>[];
@@ -16,6 +17,7 @@ interface Props {
 const FeatureEngineering = ({ data, columns, columnTypes, datasetName }: Props) => {
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<any>(null);
+  const { exportToPdf } = usePdfExport();
 
   const analyze = async () => {
     setLoading(true);
@@ -32,6 +34,37 @@ const FeatureEngineering = ({ data, columns, columnTypes, datasetName }: Props) 
     }
   };
 
+  const handleDownloadPdf = () => {
+    if (!results) return;
+    const sections: any[] = [];
+    if (results.suggested_features) {
+      sections.push({
+        title: "Suggested Features",
+        content: "",
+        type: "table",
+        tableData: {
+          headers: ["Name", "Type", "Description", "Expected Impact"],
+          rows: results.suggested_features.map((f: any) => [f.name || "", f.type || "", f.description || "", f.impact || ""]),
+        },
+      });
+    }
+    if (results.pca) {
+      sections.push({ title: "PCA Analysis", content: results.pca.summary || "", type: "text" });
+    }
+    if (results.shap_explanation) {
+      sections.push({
+        title: "SHAP Feature Importance",
+        content: "",
+        type: "table",
+        tableData: {
+          headers: ["Feature", "Importance"],
+          rows: results.shap_explanation.map((s: any) => [s.feature || "", `${((s.importance ?? 0) * 100).toFixed(0)}%`]),
+        },
+      });
+    }
+    exportToPdf({ title: "Feature Engineering Report", datasetName, sections });
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
@@ -39,10 +72,17 @@ const FeatureEngineering = ({ data, columns, columnTypes, datasetName }: Props) 
           <h2 className="text-lg font-semibold text-foreground">Feature Engineering</h2>
           <p className="text-sm text-muted-foreground">Auto features, PCA, dimensionality reduction, SHAP</p>
         </div>
-        <Button onClick={analyze} disabled={loading}>
-          {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Layers className="w-4 h-4 mr-2" />}
-          {loading ? "Analyzing..." : "Engineer Features"}
-        </Button>
+        <div className="flex gap-2">
+          {results && (
+            <Button variant="outline" size="sm" onClick={handleDownloadPdf}>
+              <Download className="w-4 h-4 mr-2" />PDF
+            </Button>
+          )}
+          <Button onClick={analyze} disabled={loading}>
+            {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Layers className="w-4 h-4 mr-2" />}
+            {loading ? "Analyzing..." : "Engineer Features"}
+          </Button>
+        </div>
       </div>
 
       {results && (
@@ -76,7 +116,7 @@ const FeatureEngineering = ({ data, columns, columnTypes, datasetName }: Props) 
                   {results.pca.components?.map((c: any, i: number) => (
                     <div key={i}>
                       <p className="text-xs text-muted-foreground">PC{i + 1}</p>
-                      <p className="text-sm font-medium text-foreground">{(c.variance_explained * 100).toFixed(1)}%</p>
+                      <p className="text-sm font-medium text-foreground">{((c.variance_explained ?? 0) * 100).toFixed(1)}%</p>
                     </div>
                   ))}
                 </div>
@@ -93,9 +133,9 @@ const FeatureEngineering = ({ data, columns, columnTypes, datasetName }: Props) 
                     <div key={i} className="flex items-center gap-2">
                       <span className="text-xs text-muted-foreground w-24 truncate">{s.feature}</span>
                       <div className="flex-1 bg-secondary rounded-full h-2">
-                        <div className="bg-primary rounded-full h-2" style={{ width: `${s.importance * 100}%` }} />
+                        <div className="bg-primary rounded-full h-2" style={{ width: `${(s.importance ?? 0) * 100}%` }} />
                       </div>
-                      <span className="text-xs text-foreground w-12 text-right">{(s.importance * 100).toFixed(0)}%</span>
+                      <span className="text-xs text-foreground w-12 text-right">{((s.importance ?? 0) * 100).toFixed(0)}%</span>
                     </div>
                   ))}
                 </div>

@@ -6,8 +6,9 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { FileBarChart, Loader2, TrendingUp, TrendingDown, AlertTriangle, CheckCircle, Info, ArrowRight, Minus } from "lucide-react";
+import { FileBarChart, Loader2, TrendingUp, TrendingDown, AlertTriangle, CheckCircle, Info, ArrowRight, Minus, Download } from "lucide-react";
 import { toast } from "sonner";
+import { usePdfExport } from "@/hooks/usePdfExport";
 
 interface StakeholderReportProps {
   data: Record<string, unknown>[];
@@ -83,6 +84,7 @@ const StakeholderReport = ({ data, columns, datasetName }: StakeholderReportProp
   const [report, setReport] = useState<ReportData | null>(null);
   const [audience, setAudience] = useState("executive");
   const [focusArea, setFocusArea] = useState("");
+  const { exportToPdf } = usePdfExport();
 
   const handleGenerate = async () => {
     setIsGenerating(true);
@@ -105,6 +107,45 @@ const StakeholderReport = ({ data, columns, datasetName }: StakeholderReportProp
     } finally {
       setIsGenerating(false);
     }
+  };
+
+  const handleDownloadPdf = () => {
+    if (!report) return;
+    exportToPdf({
+      title: report.reportTitle,
+      subtitle: `Stakeholder Report — ${audience}`,
+      datasetName,
+      sections: [
+        { title: "Executive Summary", content: `${report.executiveSummary.headline}\n\n${report.executiveSummary.summary}\n\nKey Metric: ${report.executiveSummary.keyMetric.name} = ${report.executiveSummary.keyMetric.value} (${report.executiveSummary.keyMetric.change})`, type: "text" },
+        { title: "Key Findings", content: report.keyFindings.map(f => `${f.finding} — Impact: ${f.impact} (Confidence: ${f.confidence})`), type: "list" },
+        {
+          title: "Performance Snapshot",
+          content: `Overall Health: ${report.performanceSnapshot.overallHealth}`,
+          type: "table",
+          tableData: {
+            headers: ["Metric", "Current", "Previous", "Change", "Status"],
+            rows: report.performanceSnapshot.metrics.map(m => [m.name, m.current, m.previous, m.change, m.status]),
+          },
+        },
+        ...(report.trendAnalysis ? [{
+          title: "Trend Analysis",
+          content: [report.trendAnalysis.summary, ...report.trendAnalysis.trends.map(t => `${t.name}: ${t.direction} (${t.magnitude}) — ${t.implication}`)],
+          type: "list" as const,
+        }] : []),
+        { title: "Risks", content: report.riskAndOpportunities.risks.map(r => `[${r.severity}] ${r.risk} — Mitigation: ${r.mitigation}`), type: "list" },
+        { title: "Opportunities", content: report.riskAndOpportunities.opportunities.map(o => `${o.opportunity} — Value: ${o.potentialValue}, Effort: ${o.effort}`), type: "list" },
+        {
+          title: "Action Items",
+          content: "",
+          type: "table",
+          tableData: {
+            headers: ["#", "Action", "Owner", "Timeline", "Expected Outcome"],
+            rows: report.actionItems.map(a => [String(a.priority), a.action, a.owner, a.timeline, a.expectedOutcome]),
+          },
+        },
+      ],
+      footer: report.dataQualityNote,
+    });
   };
 
   if (!report) {
@@ -170,7 +211,7 @@ const StakeholderReport = ({ data, columns, datasetName }: StakeholderReportProp
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-bold">{report.reportTitle}</h2>
         <Badge variant="outline" className="text-xs">
-          Confidence: {(report.confidenceScore * 100).toFixed(0)}%
+          Confidence: {((report.confidenceScore ?? 0) * 100).toFixed(0)}%
         </Badge>
       </div>
 
@@ -184,7 +225,7 @@ const StakeholderReport = ({ data, columns, datasetName }: StakeholderReportProp
               <p className="text-xs text-muted-foreground">{report.executiveSummary.keyMetric.name}</p>
               <p className="text-2xl font-bold">{report.executiveSummary.keyMetric.value}</p>
             </div>
-            <Badge className={report.executiveSummary.keyMetric.change.startsWith("+") ? statusColor.good : statusColor.critical}>
+            <Badge className={report.executiveSummary.keyMetric.change?.startsWith("+") ? statusColor.good : statusColor.critical}>
               {report.executiveSummary.keyMetric.change}
             </Badge>
           </div>
@@ -315,9 +356,12 @@ const StakeholderReport = ({ data, columns, datasetName }: StakeholderReportProp
       {/* Data Quality Note */}
       <p className="text-xs text-muted-foreground text-center">{report.dataQualityNote}</p>
 
-      <div className="flex justify-center">
+      <div className="flex justify-center gap-3">
         <Button variant="outline" onClick={() => setReport(null)}>
           <FileBarChart className="w-4 h-4 mr-2" />Generate New Report
+        </Button>
+        <Button variant="outline" onClick={handleDownloadPdf}>
+          <Download className="w-4 h-4 mr-2" />Download PDF
         </Button>
       </div>
     </div>
