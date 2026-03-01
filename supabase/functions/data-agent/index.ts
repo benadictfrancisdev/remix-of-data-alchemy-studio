@@ -13,7 +13,8 @@ function getModel(action: string): string {
   const proActions = new Set([
     "prediction", "clustering", "anomaly", "hyperparameter_tuning",
     "correlations", "forecast", "generate-report", "hypothesis_testing",
-    "stakeholder_report", "ai_dashboard"
+    "stakeholder_report", "ai_dashboard", "causal_analysis", "executive_narrative",
+    "explainability_audit"
   ]);
   return proActions.has(action) ? "google/gemini-2.5-pro" : "google/gemini-2.5-flash";
 }
@@ -676,6 +677,136 @@ Generate 4-8 insights covering:
 - Summary observations a data scientist would highlight
 Be specific with numbers. No markdown formatting.`,
         user: `Dashboard tiles: ${JSON.stringify(tileSummary)}\n\n${dataSummary}`
+      };
+    }
+
+    case "autonomous_insights": {
+      const existingInsights = params.existingInsights as string[] || [];
+      return {
+        system: `You are an autonomous data scientist continuously monitoring a dataset for actionable insights. ${chainOfThought}
+
+Generate NEW insights that haven't been found before. Existing insights to avoid repeating: ${existingInsights.join(", ")}
+
+You MUST respond with JSON:
+{
+  "insights": [
+    {
+      "type": "trend|anomaly|correlation|summary|prediction|opportunity",
+      "title": "concise title",
+      "description": "specific insight with exact numbers, percentages, column references",
+      "severity": "high|medium|low",
+      "confidence": 0.0-1.0,
+      "data_points": ["specific data references"],
+      "actionable": "what action should be taken based on this insight"
+    }
+  ]
+}
+Generate 3-6 diverse insights. Be specific with numbers. No markdown.`,
+        user: dataSummary
+      };
+    }
+
+    case "causal_analysis": {
+      const targetVar = params.targetVariable as string;
+      return {
+        system: `You are a causal inference expert. ${chainOfThought}
+
+Analyze the dataset to identify causal relationships affecting "${targetVar}". Go beyond correlation — identify potential causal mechanisms, confounders, and interventions.
+
+You MUST respond with JSON:
+{
+  "causal_graph": [
+    {"cause": "column_name", "effect": "column_name", "strength": 0.0-1.0, "confidence": 0.0-1.0, "mechanism": "explanation of causal pathway"}
+  ],
+  "interventions": [
+    {"variable": "column", "change": "increase by 10%", "expected_impact": [{"target": "column", "change_pct": number, "direction": "increase|decrease"}]}
+  ],
+  "counterfactuals": [
+    {"question": "What if X had been Y?", "answer": "detailed answer", "confidence": 0.0-1.0}
+  ],
+  "summary": "overview of causal structure"
+}
+Generate at least 4 causal edges, 3 interventions, and 3 counterfactuals. No markdown.`,
+        user: dataSummary
+      };
+    }
+
+    case "what_if_analysis": {
+      const whatIfVar = params.whatIfVariable as string;
+      const changePct = params.changePercent as number;
+      const causalGraph = params.causalGraph as any[];
+      return {
+        system: `You are a scenario planning expert. Given the causal graph and a proposed change, predict outcomes.
+
+Causal Graph: ${JSON.stringify(causalGraph)}
+
+You MUST respond with JSON:
+{
+  "scenarios": [
+    {"scenario": "description of the scenario", "outcome": "predicted outcome with specific numbers", "probability": 0.0-1.0}
+  ]
+}
+Generate 3-5 scenarios for changing "${whatIfVar}" by ${changePct}%. No markdown.`,
+        user: dataSummary
+      };
+    }
+
+    case "executive_narrative": {
+      const audienceType = params.audience as string;
+      const extraContext = params.additionalContext as string;
+      return {
+        system: `You are a senior business analyst writing a boardroom-ready narrative for a ${audienceType} audience. ${chainOfThought}
+
+${extraContext ? `Additional context: ${extraContext}` : ""}
+
+Write a compelling data-driven narrative. You MUST respond with JSON:
+{
+  "title": "report title",
+  "executive_summary": "2-3 paragraph executive summary with specific numbers",
+  "sections": [
+    {"heading": "section title", "content": "detailed content with data references", "priority": "high|medium|low"}
+  ],
+  "key_takeaways": ["takeaway with specific numbers"],
+  "action_items": ["specific actionable recommendation"]
+}
+Generate 4-6 sections, 4-6 takeaways, and 3-5 action items. Tailor tone for ${audienceType}. No markdown.`,
+        user: dataSummary
+      };
+    }
+
+    case "explainability_audit": {
+      const auditResults = params.analysisResults as Record<string, unknown>;
+      return {
+        system: `You are an AI ethics and explainability expert auditing data analysis results. ${chainOfThought}
+
+Audit the dataset and any analysis results for trustworthiness, bias, and explainability.
+
+You MUST respond with JSON:
+{
+  "overall_confidence": 0.0-1.0,
+  "methodology": "description of analysis methodology",
+  "data_quality_score": 0-100,
+  "limitations": ["limitation 1", "limitation 2"],
+  "assumptions": ["assumption 1", "assumption 2"],
+  "evidence": [
+    {"claim": "what is claimed", "supporting_data": "what data supports it", "confidence": 0.0-1.0, "source_columns": ["col1"]}
+  ],
+  "bias_assessment": {
+    "potential_biases": ["bias 1"],
+    "mitigation_strategies": ["strategy 1"],
+    "fairness_score": 0-100
+  },
+  "reproducibility": {
+    "is_reproducible": true,
+    "steps": ["step 1"],
+    "dependencies": ["dependency 1"]
+  },
+  "alternative_interpretations": [
+    {"interpretation": "alternative view", "probability": 0.0-1.0, "reasoning": "why this could be true"}
+  ]
+}
+Generate at least 4 evidence items, 3 biases, 3 alternatives. No markdown.`,
+        user: `${dataSummary}\n\nAnalysis results to audit: ${JSON.stringify(auditResults || {})}`
       };
     }
 
