@@ -3,9 +3,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
-import { Loader2, Trophy, Medal } from "lucide-react";
+import { Loader2, Trophy, Medal, Download } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { usePdfExport } from "@/hooks/usePdfExport";
 
 interface Props {
   data: Record<string, unknown>[];
@@ -18,6 +19,7 @@ const ModelArena = ({ data, columns, columnTypes, datasetName }: Props) => {
   const [loading, setLoading] = useState(false);
   const [targetColumn, setTargetColumn] = useState("");
   const [results, setResults] = useState<any>(null);
+  const { exportToPdf } = usePdfExport();
 
   const train = async () => {
     if (!targetColumn) { toast.error("Select a target column"); return; }
@@ -35,13 +37,44 @@ const ModelArena = ({ data, columns, columnTypes, datasetName }: Props) => {
     }
   };
 
+  const handleDownloadPdf = () => {
+    if (!results?.leaderboard) return;
+    exportToPdf({
+      title: "Model Arena Leaderboard",
+      subtitle: `Target: ${targetColumn}`,
+      datasetName,
+      sections: [{
+        title: "Leaderboard",
+        content: "",
+        type: "table",
+        tableData: {
+          headers: ["#", "Model", "Accuracy", "F1", "Precision", "Recall"],
+          rows: results.leaderboard.map((m: any, i: number) => [
+            String(i + 1), m.name || "",
+            `${((m.accuracy ?? 0) * 100).toFixed(1)}%`,
+            `${((m.f1 ?? 0) * 100).toFixed(1)}%`,
+            `${((m.precision ?? 0) * 100).toFixed(1)}%`,
+            `${((m.recall ?? 0) * 100).toFixed(1)}%`,
+          ]),
+        },
+      }],
+    });
+  };
+
   const rankColors = ["text-yellow-500", "text-gray-400", "text-orange-600"];
 
   return (
     <div className="space-y-4">
-      <div>
-        <h2 className="text-lg font-semibold text-foreground">Model Arena</h2>
-        <p className="text-sm text-muted-foreground">Train multiple models, auto-leaderboard with metrics</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-lg font-semibold text-foreground">Model Arena</h2>
+          <p className="text-sm text-muted-foreground">Train multiple models, auto-leaderboard with metrics</p>
+        </div>
+        {results?.leaderboard && (
+          <Button variant="outline" size="sm" onClick={handleDownloadPdf}>
+            <Download className="w-4 h-4 mr-2" />PDF
+          </Button>
+        )}
       </div>
 
       <Card>
@@ -93,10 +126,10 @@ const ModelArena = ({ data, columns, columnTypes, datasetName }: Props) => {
                         )}
                       </td>
                       <td className="py-2 font-medium text-foreground">{m.name}</td>
-                      <td className="py-2 text-right text-foreground">{(m.accuracy * 100).toFixed(1)}%</td>
-                      <td className="py-2 text-right text-foreground">{(m.f1 * 100).toFixed(1)}%</td>
-                      <td className="py-2 text-right text-muted-foreground">{(m.precision * 100).toFixed(1)}%</td>
-                      <td className="py-2 text-right text-muted-foreground">{(m.recall * 100).toFixed(1)}%</td>
+                      <td className="py-2 text-right text-foreground">{((m.accuracy ?? 0) * 100).toFixed(1)}%</td>
+                      <td className="py-2 text-right text-foreground">{((m.f1 ?? 0) * 100).toFixed(1)}%</td>
+                      <td className="py-2 text-right text-muted-foreground">{((m.precision ?? 0) * 100).toFixed(1)}%</td>
+                      <td className="py-2 text-right text-muted-foreground">{((m.recall ?? 0) * 100).toFixed(1)}%</td>
                     </tr>
                   ))}
                 </tbody>

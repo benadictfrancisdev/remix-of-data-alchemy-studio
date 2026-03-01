@@ -2,9 +2,10 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, AlertTriangle, Shield, ShieldAlert } from "lucide-react";
+import { Loader2, AlertTriangle, Shield, ShieldAlert, Download } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { usePdfExport } from "@/hooks/usePdfExport";
 
 interface Props {
   data: Record<string, unknown>[];
@@ -23,6 +24,7 @@ const severityColors: Record<string, string> = {
 const RiskEngine = ({ data, columns, columnTypes, datasetName }: Props) => {
   const [loading, setLoading] = useState(false);
   const [risks, setRisks] = useState<any>(null);
+  const { exportToPdf } = usePdfExport();
 
   const analyze = async () => {
     setLoading(true);
@@ -39,6 +41,26 @@ const RiskEngine = ({ data, columns, columnTypes, datasetName }: Props) => {
     }
   };
 
+  const handleDownloadPdf = () => {
+    if (!risks) return;
+    const sections: any[] = [];
+    if (risks.threat_level) {
+      sections.push({ title: "Threat Assessment", content: `Threat Level: ${risks.threat_level.toUpperCase()}\n\n${risks.threat_summary || ""}`, type: "text" });
+    }
+    if (risks.risks) {
+      sections.push({
+        title: "Identified Risks",
+        content: "",
+        type: "table",
+        tableData: {
+          headers: ["Severity", "Risk", "Description", "Mitigation"],
+          rows: risks.risks.map((r: any) => [r.severity || "", r.title || "", r.description || "", r.mitigation || ""]),
+        },
+      });
+    }
+    exportToPdf({ title: "Risk Analysis Report", datasetName, sections });
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
@@ -46,10 +68,17 @@ const RiskEngine = ({ data, columns, columnTypes, datasetName }: Props) => {
           <h2 className="text-lg font-semibold text-foreground">Risk Engine</h2>
           <p className="text-sm text-muted-foreground">Identify churn segments, revenue concentration, declining retention</p>
         </div>
-        <Button onClick={analyze} disabled={loading}>
-          {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <ShieldAlert className="w-4 h-4 mr-2" />}
-          {loading ? "Scanning..." : "Scan Risks"}
-        </Button>
+        <div className="flex gap-2">
+          {risks && (
+            <Button variant="outline" size="sm" onClick={handleDownloadPdf}>
+              <Download className="w-4 h-4 mr-2" />PDF
+            </Button>
+          )}
+          <Button onClick={analyze} disabled={loading}>
+            {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <ShieldAlert className="w-4 h-4 mr-2" />}
+            {loading ? "Scanning..." : "Scan Risks"}
+          </Button>
+        </div>
       </div>
 
       {risks && (

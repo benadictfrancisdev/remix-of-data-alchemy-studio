@@ -3,9 +3,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Loader2, Beaker } from "lucide-react";
+import { Loader2, Beaker, Download } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { usePdfExport } from "@/hooks/usePdfExport";
 
 interface Props {
   data: Record<string, unknown>[];
@@ -18,6 +19,7 @@ const ExperimentDesign = ({ data, columns, columnTypes, datasetName }: Props) =>
   const [loading, setLoading] = useState(false);
   const [description, setDescription] = useState("");
   const [results, setResults] = useState<any>(null);
+  const { exportToPdf } = usePdfExport();
 
   const design = async () => {
     if (!description.trim()) { toast.error("Describe the experiment"); return; }
@@ -35,11 +37,55 @@ const ExperimentDesign = ({ data, columns, columnTypes, datasetName }: Props) =>
     }
   };
 
+  const handleDownloadPdf = () => {
+    if (!results) return;
+    const sections: any[] = [
+      { title: "Experiment Design", content: results.design_summary || "", type: "text" },
+    ];
+    if (results.sample_size || results.power || results.duration) {
+      sections.push({
+        title: "Parameters",
+        content: "",
+        type: "table",
+        tableData: {
+          headers: ["Parameter", "Value"],
+          rows: [
+            ...(results.sample_size ? [["Sample Size", String(results.sample_size)]] : []),
+            ...(results.power ? [["Statistical Power", `${((results.power ?? 0) * 100).toFixed(0)}%`]] : []),
+            ...(results.duration ? [["Duration", results.duration]] : []),
+          ],
+        },
+      });
+    }
+    if (results.groups) {
+      sections.push({
+        title: "Groups",
+        content: "",
+        type: "table",
+        tableData: {
+          headers: ["Group", "Description", "Size"],
+          rows: results.groups.map((g: any) => [g.name || "", g.description || "", g.size || ""]),
+        },
+      });
+    }
+    if (results.biases) {
+      sections.push({ title: "Potential Biases", content: results.biases, type: "list" });
+    }
+    exportToPdf({ title: "Experiment Design Plan", subtitle: description, datasetName, sections });
+  };
+
   return (
     <div className="space-y-4">
-      <div>
-        <h2 className="text-lg font-semibold text-foreground">Experiment Design</h2>
-        <p className="text-sm text-muted-foreground">A/B test setup, sample size calculator, power analysis</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-lg font-semibold text-foreground">Experiment Design</h2>
+          <p className="text-sm text-muted-foreground">A/B test setup, sample size calculator, power analysis</p>
+        </div>
+        {results && (
+          <Button variant="outline" size="sm" onClick={handleDownloadPdf}>
+            <Download className="w-4 h-4 mr-2" />PDF
+          </Button>
+        )}
       </div>
 
       <Card>
@@ -71,7 +117,7 @@ const ExperimentDesign = ({ data, columns, columnTypes, datasetName }: Props) =>
                   <div><p className="text-xs text-muted-foreground">Sample Size</p><p className="text-sm font-bold text-foreground">{results.sample_size}</p></div>
                 )}
                 {results.power && (
-                  <div><p className="text-xs text-muted-foreground">Statistical Power</p><p className="text-sm font-bold text-foreground">{(results.power * 100).toFixed(0)}%</p></div>
+                  <div><p className="text-xs text-muted-foreground">Statistical Power</p><p className="text-sm font-bold text-foreground">{((results.power ?? 0) * 100).toFixed(0)}%</p></div>
                 )}
                 {results.duration && (
                   <div><p className="text-xs text-muted-foreground">Duration</p><p className="text-sm font-bold text-foreground">{results.duration}</p></div>
