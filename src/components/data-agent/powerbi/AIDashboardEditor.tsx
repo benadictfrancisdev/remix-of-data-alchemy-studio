@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Sparkles, Loader2, Send } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Sparkles, Loader2, Send, RotateCcw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import type { DashboardTile } from "./DraggableTile";
@@ -14,12 +15,23 @@ interface AIDashboardEditorProps {
   datasetName: string;
 }
 
+const SUGGESTED_COMMANDS = [
+  "Add churn by region",
+  "Compare with last quarter",
+  "Change to cumulative",
+  "Make KPI cards smaller",
+  "Add a moving average line",
+  "Show top 5 only",
+];
+
 const AIDashboardEditor = ({ tiles, onTilesUpdate, data, columns, datasetName }: AIDashboardEditorProps) => {
   const [instruction, setInstruction] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
+  const [commandHistory, setCommandHistory] = useState<string[]>([]);
 
-  const handleApply = async () => {
-    if (!instruction.trim() || tiles.length === 0) return;
+  const handleApply = async (cmd?: string) => {
+    const command = cmd || instruction.trim();
+    if (!command || tiles.length === 0) return;
     setIsProcessing(true);
 
     try {
@@ -39,7 +51,7 @@ const AIDashboardEditor = ({ tiles, onTilesUpdate, data, columns, datasetName }:
       const { data: result, error } = await supabase.functions.invoke('data-agent', {
         body: {
           action: 'ai_edit_dashboard',
-          instruction,
+          instruction: command,
           tilesConfig,
           data: data.slice(0, 100),
           columns,
@@ -50,17 +62,11 @@ const AIDashboardEditor = ({ tiles, onTilesUpdate, data, columns, datasetName }:
       if (error) throw error;
 
       if (result?.tiles && Array.isArray(result.tiles)) {
-        // Merge AI-returned config back onto existing tiles, preserving data
         const updatedTiles: DashboardTile[] = result.tiles.map((aiTile: any) => {
           const existing = tiles.find(t => t.id === aiTile.id);
           if (existing) {
-            return {
-              ...existing,
-              ...aiTile,
-              data: aiTile.data || existing.data,
-            };
+            return { ...existing, ...aiTile, data: aiTile.data || existing.data };
           }
-          // New tile from AI
           return {
             id: aiTile.id || `ai-edit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
             type: aiTile.type || "kpi",
@@ -76,6 +82,9 @@ const AIDashboardEditor = ({ tiles, onTilesUpdate, data, columns, datasetName }:
           };
         });
         onTilesUpdate(updatedTiles);
+
+        // Add to history
+        setCommandHistory(prev => [command, ...prev.filter(c => c !== command)].slice(0, 5));
         toast.success("Dashboard updated by AI");
         setInstruction("");
       } else {
@@ -90,25 +99,58 @@ const AIDashboardEditor = ({ tiles, onTilesUpdate, data, columns, datasetName }:
   };
 
   return (
-    <div className="flex items-center gap-2 p-3 rounded-lg bg-gradient-to-r from-primary/5 to-accent/5 border border-primary/20">
-      <Sparkles className="h-4 w-4 text-primary shrink-0" />
-      <Input
-        value={instruction}
-        onChange={(e) => setInstruction(e.target.value)}
-        placeholder="Describe changes... e.g. 'make KPI cards smaller', 'add a moving average line'"
-        className="h-8 text-sm border-none bg-transparent focus-visible:ring-0"
-        onKeyDown={(e) => e.key === "Enter" && !isProcessing && handleApply()}
-        disabled={isProcessing}
-      />
-      <Button
-        size="sm"
-        onClick={handleApply}
-        disabled={isProcessing || !instruction.trim() || tiles.length === 0}
-        className="shrink-0 gap-1"
-      >
-        {isProcessing ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />}
-        Apply
-      </Button>
+    <div className="space-y-2">
+      <div className="flex items-center gap-2 p-3 rounded-lg bg-gradient-to-r from-primary/5 to-accent/5 border border-primary/20">
+        <Sparkles className="h-4 w-4 text-primary shrink-0" />
+        <Input
+          value={instruction}
+          onChange={(e) => setInstruction(e.target.value)}
+          placeholder="Describe changes... e.g. 'make KPI cards smaller', 'add a moving average line'"
+          className="h-8 text-sm border-none bg-transparent focus-visible:ring-0"
+          onKeyDown={(e) => e.key === "Enter" && !isProcessing && handleApply()}
+          disabled={isProcessing}
+        />
+        <Button
+          size="sm"
+          onClick={() => handleApply()}
+          disabled={isProcessing || !instruction.trim() || tiles.length === 0}
+          className="shrink-0 gap-1"
+        >
+          {isProcessing ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />}
+          Apply
+        </Button>
+      </div>
+
+      {/* Suggested commands */}
+      <div className="flex flex-wrap gap-1.5">
+        {SUGGESTED_COMMANDS.map((cmd) => (
+          <Badge
+            key={cmd}
+            variant="outline"
+            className="cursor-pointer hover:bg-primary/10 hover:border-primary/40 transition-colors text-[10px] px-2 py-0.5"
+            onClick={() => !isProcessing && handleApply(cmd)}
+          >
+            {cmd}
+          </Badge>
+        ))}
+      </div>
+
+      {/* Command history */}
+      {commandHistory.length > 0 && (
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <RotateCcw className="h-3 w-3 text-muted-foreground shrink-0" />
+          {commandHistory.map((cmd, i) => (
+            <Badge
+              key={`${cmd}-${i}`}
+              variant="secondary"
+              className="cursor-pointer hover:bg-primary/10 text-[10px] px-2 py-0.5"
+              onClick={() => { setInstruction(cmd); }}
+            >
+              {cmd.length > 30 ? cmd.slice(0, 30) + "…" : cmd}
+            </Badge>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

@@ -6,6 +6,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { SAMPLE_DATASETS, getSampleDataset } from "@/data/sampleDatasets";
 import type { DatasetState } from "@/pages/DataAgent";
+import { encodeDataset, encodeColumns } from "@/lib/dataEncoding";
 import * as XLSX from "xlsx";
 
 interface DataUploadProps {
@@ -84,14 +85,17 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
       const columns = Object.keys(data[0]);
       const datasetName = file.name.replace(/\.(csv|json)$/i, '');
 
-      // Save to database
+      // Save to database with Base64 encoding for security
+      const encodedRawData = encodeDataset(data);
+      const encodedColumns = encodeColumns(columns);
+
       const { data: savedDataset, error } = await supabase
         .from('datasets')
         .insert([{
           name: datasetName,
           original_filename: file.name,
-          raw_data: JSON.parse(JSON.stringify(data)),
-          columns: JSON.parse(JSON.stringify(columns)),
+          raw_data: encodedRawData,
+          columns: encodedColumns,
           row_count: data.length,
           column_count: columns.length,
           file_size: file.size,
@@ -165,14 +169,17 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
         return;
       }
 
-      // Save to database (authenticated mode)
+      // Save to database (authenticated mode) with Base64 encoding
+      const encodedSampleData = encodeDataset(sample.data);
+      const encodedSampleColumns = encodeColumns(sample.columns);
+
       const { data: savedDataset, error } = await supabase
         .from('datasets')
         .insert([{
           name: sample.name,
           original_filename: `${sample.id}-sample.json`,
-          raw_data: JSON.parse(JSON.stringify(sample.data)),
-          columns: JSON.parse(JSON.stringify(sample.columns)),
+          raw_data: encodedSampleData,
+          columns: encodedSampleColumns,
           row_count: sample.data.length,
           column_count: sample.columns.length,
           file_size: JSON.stringify(sample.data).length,

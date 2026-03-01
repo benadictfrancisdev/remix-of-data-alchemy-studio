@@ -74,6 +74,13 @@ import TileEditor from "./powerbi/TileEditor";
 import AIDashboardEditor from "./powerbi/AIDashboardEditor";
 import RealtimeInsightsPanel from "./powerbi/RealtimeInsightsPanel";
 import { DataProfilingPanel } from "./powerbi/DataProfilingPanel";
+import IntentDashboardBuilder from "./powerbi/IntentDashboardBuilder";
+import KPIDependencyGraph from "./powerbi/KPIDependencyGraph";
+import PredictiveOverlay from "./powerbi/PredictiveOverlay";
+import DashboardVersionHistory, { type DashboardSnapshot } from "./powerbi/DashboardVersionHistory";
+import SensitivityControls from "./powerbi/SensitivityControls";
+import DecisionLog from "./powerbi/DecisionLog";
+import DashboardScore from "./powerbi/DashboardScore";
 import { supabase } from "@/integrations/supabase/client";
 import {
   BarChart,
@@ -244,6 +251,8 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
   const [explainingTileId, setExplainingTileId] = useState<string | null>(null);
   const [editMode, setEditMode] = useState(false);
   const [showInsights, setShowInsights] = useState(false);
+  const [isBlurred, setIsBlurred] = useState(false);
+  const [snapshots, setSnapshots] = useState<DashboardSnapshot[]>([]);
   const { exportToPdf } = usePdfExport();
 
   // DnD Kit sensors for drag-and-drop
@@ -869,6 +878,8 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
       }
 
       setTiles(newTiles);
+      // Auto-save snapshot
+      setSnapshots(prev => [{ id: `snap-${Date.now()}`, timestamp: new Date(), label: templateToUse ? templateToUse.name : "Auto Generated", tiles: newTiles, tileCount: newTiles.length }, ...prev].slice(0, 20));
       setIsGenerating(false);
       const templateName = templateToUse ? ` with "${templateToUse.name}" template` : "";
       toast.success(`Generated ${newTiles.length} dashboard tiles${templateName} using ${dataToUse.length} rows`);
@@ -907,6 +918,8 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
           column: t.config?.subtitle,
         }));
         setTiles(aiTiles);
+        // Auto-save snapshot
+        setSnapshots(prev => [{ id: `snap-${Date.now()}`, timestamp: new Date(), label: "AI Generated", tiles: aiTiles, tileCount: aiTiles.length }, ...prev].slice(0, 20));
         toast.success(`AI generated ${aiTiles.length} professional dashboard tiles`);
         if (result.dashboardInsight) {
           toast.info(result.dashboardInsight, { duration: 8000 });
@@ -1411,6 +1424,13 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
                   <span className="hidden sm:inline">Insights</span>
                 </Button>
               )}
+              <IntentDashboardBuilder data={data} columns={columns} datasetName={datasetName} onTilesGenerated={(t) => { setTiles(t); setSnapshots(prev => [{ id: `snap-${Date.now()}`, timestamp: new Date(), label: "Intent Build", tiles: t, tileCount: t.length }, ...prev].slice(0, 20)); }} />
+              <KPIDependencyGraph data={data} columns={columns} datasetName={datasetName} />
+              <PredictiveOverlay tiles={tiles} data={data} columns={columns} datasetName={datasetName} onTilesUpdate={setTiles} />
+              <DashboardVersionHistory snapshots={snapshots} currentTiles={tiles} onRestore={setTiles} onFork={(label, t) => setSnapshots(prev => [{ id: `fork-${Date.now()}`, timestamp: new Date(), label, tiles: t, tileCount: t.length }, ...prev].slice(0, 20))} />
+              <SensitivityControls isBlurred={isBlurred} onToggleBlur={() => setIsBlurred(!isBlurred)} />
+              <DecisionLog datasetName={datasetName} />
+              <DashboardScore tiles={tiles} data={data} columns={columns} datasetName={datasetName} />
               <Button
                 variant={showProfiling ? "default" : "outline"}
                 size="sm"
