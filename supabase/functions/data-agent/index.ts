@@ -16,7 +16,8 @@ function getModel(action: string): string {
     "stakeholder_report", "ai_dashboard", "causal_analysis", "executive_narrative",
     "explainability_audit",
     "founder_health", "founder_risk", "founder_actions", "founder_simulate", "founder_investor",
-    "scientist_hypothesis", "scientist_experiment", "scientist_features", "scientist_arena", "scientist_paper"
+    "scientist_hypothesis", "scientist_experiment", "scientist_features", "scientist_arena", "scientist_paper",
+    "intent_dashboard", "kpi_dependency", "dashboard_score"
   ]);
   return proActions.has(action) ? "google/gemini-2.5-pro" : "google/gemini-2.5-flash";
 }
@@ -578,11 +579,15 @@ CRITICAL: Every finding must reference specific numbers. Use plain business lang
       const tileData = params.tileData as any[] || [];
       const tileColumn = params.tileColumn as string || "";
       return {
-        system: `You are a business analytics expert explaining dashboard visualizations to stakeholders. Keep explanations concise (2-3 sentences max). Use plain language, reference specific numbers from the data. No markdown formatting.
+        system: `You are a business analytics expert explaining dashboard visualizations to stakeholders. Provide structured insight. No markdown formatting. Use plain text only.
 
 Respond with JSON:
 {
-  "insight": "2-3 sentence plain-English explanation of what this chart shows and its business significance"
+  "insight": "2-3 sentence plain-English explanation",
+  "trend": "What trend does this data show?",
+  "drivers": "What are the key drivers behind this metric?",
+  "confidence": "How statistically confident are we? (high/medium/low with reasoning)",
+  "risk": "What risks or concerns does this metric surface?"
 }`,
         user: `Chart title: "${tileTitle}"\nChart type: ${tileType}\nColumn: ${tileColumn}\nData points: ${JSON.stringify(tileData?.slice(0, 15))}\n\nExplain what this visualization reveals about the data.`
       };
@@ -1028,6 +1033,86 @@ You MUST respond with JSON:
   "references": ["reference 1", "reference 2"]
 }
 Write rigorous, publication-quality content. No markdown.`,
+        user: dataSummary
+      };
+    }
+
+    case "intent_dashboard": {
+      const intent = params.intent as string;
+      const cogMode = params.cognitiveMode as string || "analyst";
+      return {
+        system: `You are an expert data visualization architect. Generate a dashboard optimized for the intent: "${intent}" in ${cogMode} mode. ${chainOfThought}
+
+Mode-specific focus:
+- analyst: Data distributions, statistical summaries, anomaly detection
+- founder: Revenue, burn rate, runway, growth metrics (large KPIs first)
+- scientist: Model accuracy, p-values, experiment results
+
+You MUST respond with JSON:
+{
+  "tiles": [
+    {
+      "type": "kpi|bar|line|area|pie|scatter|combo|heatmap|conditional_bar|multi_line",
+      "title": "descriptive title",
+      "size": "small|medium|large",
+      "insight": "1-2 sentence insight",
+      "priority": 1,
+      "config": { "value": number, "change": number },
+      "data": [...]
+    }
+  ],
+  "dashboardTitle": "title",
+  "dashboardInsight": "2-3 sentence summary"
+}
+Generate 6-10 tiles. Sort by priority (1=highest). Compute data from the provided dataset. No markdown.`,
+        user: dataSummary
+      };
+    }
+
+    case "kpi_dependency": {
+      return {
+        system: `You are a business metrics expert analyzing KPI relationships. ${chainOfThought}
+
+Analyze column relationships and build a dependency graph showing how metrics influence each other.
+
+You MUST respond with JSON:
+{
+  "graph": [
+    {
+      "name": "Revenue",
+      "impact": 1.0,
+      "description": "Primary business outcome",
+      "children": [
+        {"name": "Conversion Rate", "impact": 0.8, "description": "Key driver", "children": [
+          {"name": "Traffic", "impact": 0.6, "description": "Top of funnel"}
+        ]}
+      ]
+    }
+  ],
+  "summary": "Brief summary of KPI relationships"
+}
+Build a realistic hierarchy from the actual columns. Generate 2-4 top-level KPIs with 2-3 children each. No markdown.`,
+        user: dataSummary
+      };
+    }
+
+    case "dashboard_score": {
+      const tileSummary = params.tiles as any[];
+      return {
+        system: `You are a dashboard quality auditor. Score this dashboard on 4 axes: coverage, redundancy (inverse - high=less redundant), clarity, actionability. Each 0-100.
+
+Dashboard tiles: ${JSON.stringify(tileSummary)}
+
+You MUST respond with JSON:
+{
+  "overall": 0-100,
+  "coverage": 0-100,
+  "redundancy": 0-100,
+  "clarity": 0-100,
+  "actionability": 0-100,
+  "suggestions": ["suggestion1", "suggestion2", "suggestion3"]
+}
+Be specific in suggestions. No markdown.`,
         user: dataSummary
       };
     }

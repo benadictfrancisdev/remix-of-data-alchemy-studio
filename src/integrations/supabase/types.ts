@@ -374,6 +374,51 @@ export type Database = {
         }
         Relationships: []
       }
+      decision_log: {
+        Row: {
+          actual_outcome: string | null
+          created_at: string | null
+          dataset_name: string | null
+          decision: string
+          expected_outcome: string | null
+          id: string
+          reasoning: string | null
+          resolved_at: string | null
+          status: string | null
+          tile_id: string | null
+          tile_title: string | null
+          user_id: string
+        }
+        Insert: {
+          actual_outcome?: string | null
+          created_at?: string | null
+          dataset_name?: string | null
+          decision: string
+          expected_outcome?: string | null
+          id?: string
+          reasoning?: string | null
+          resolved_at?: string | null
+          status?: string | null
+          tile_id?: string | null
+          tile_title?: string | null
+          user_id: string
+        }
+        Update: {
+          actual_outcome?: string | null
+          created_at?: string | null
+          dataset_name?: string | null
+          decision?: string
+          expected_outcome?: string | null
+          id?: string
+          reasoning?: string | null
+          resolved_at?: string | null
+          status?: string | null
+          tile_id?: string | null
+          tile_title?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       job_history: {
         Row: {
           completed_at: string | null
