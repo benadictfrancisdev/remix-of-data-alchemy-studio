@@ -6,6 +6,7 @@ import Navbar from "@/components/Navbar";
 import DataUpload from "@/components/data-agent/DataUpload";
 import DataPreview from "@/components/data-agent/DataPreview";
 import AutoInsightGenerator from "@/components/data-agent/AutoInsightGenerator";
+import CognitiveModeSelector, { type CognitiveMode } from "@/components/data-agent/CognitiveModeSelector";
 import { MobileBottomNav, ResponsiveSidebar, ResponsiveContainer } from "@/components/layout";
 import { CollaborationProvider, JoinCollaborationDialog } from "@/components/data-agent/collaboration";
 import { DashboardSkeleton } from "@/components/data-agent/skeletons";
@@ -30,7 +31,16 @@ import {
   Sparkles,
   GitBranch,
   Shield,
-  Database,
+  Rocket,
+  HeartPulse,
+  ShieldAlert,
+  Target,
+  Play,
+  Briefcase,
+  Beaker,
+  Wrench,
+  Trophy,
+  BookOpen,
 } from "lucide-react";
 
 // Lazy load heavy components
@@ -50,11 +60,23 @@ const StakeholderReport = lazy(() => import("@/components/data-agent/Stakeholder
 
 // Autonomous AI features
 const AutonomousInsightEngine = lazy(() => import("@/components/data-agent/autonomous/AutonomousInsightEngine"));
-const CrossSystemAutomation = lazy(() => import("@/components/data-agent/autonomous/CrossSystemAutomation"));
 const PredictiveCausalModeling = lazy(() => import("@/components/data-agent/autonomous/PredictiveCausalModeling"));
 const ExecutiveNarrativeGenerator = lazy(() => import("@/components/data-agent/autonomous/ExecutiveNarrativeGenerator"));
 const ExplainabilityTrustLayer = lazy(() => import("@/components/data-agent/autonomous/ExplainabilityTrustLayer"));
-const BusinessContextMemory = lazy(() => import("@/components/data-agent/autonomous/BusinessContextMemory"));
+
+// Founder mode
+const BusinessHealthDashboard = lazy(() => import("@/components/data-agent/founder/BusinessHealthDashboard"));
+const RiskEngine = lazy(() => import("@/components/data-agent/founder/RiskEngine"));
+const ActionRecommendationEngine = lazy(() => import("@/components/data-agent/founder/ActionRecommendationEngine"));
+const ScenarioSimulation = lazy(() => import("@/components/data-agent/founder/ScenarioSimulation"));
+const InvestorReport = lazy(() => import("@/components/data-agent/founder/InvestorReport"));
+
+// Scientist mode
+const HypothesisBuilder = lazy(() => import("@/components/data-agent/scientist/HypothesisBuilder"));
+const ExperimentDesign = lazy(() => import("@/components/data-agent/scientist/ExperimentDesign"));
+const FeatureEngineering = lazy(() => import("@/components/data-agent/scientist/FeatureEngineering"));
+const ModelArena = lazy(() => import("@/components/data-agent/scientist/ModelArena"));
+const ResearchPaperGenerator = lazy(() => import("@/components/data-agent/scientist/ResearchPaperGenerator"));
 
 export interface DatasetState {
   id?: string;
@@ -65,6 +87,145 @@ export interface DatasetState {
   status: string;
 }
 
+const getNavGroups = (mode: CognitiveMode) => {
+  const dataGroup = {
+    label: "Data",
+    items: [
+      { value: "upload", label: "Upload", icon: Upload },
+      { value: "connect", label: "Connect", icon: Link2 },
+      { value: "preview", label: "Preview", icon: Table, requiresData: true },
+    ]
+  };
+
+  const sharedExport = {
+    label: "Export",
+    items: [
+      { value: "stakeholder", label: "Stakeholder", icon: FileBarChart, requiresData: true },
+      { value: "report", label: "Full Report", icon: FileText, requiresData: true },
+      { value: "chat", label: "Chat", icon: MessageSquare, requiresData: true },
+    ]
+  };
+
+  if (mode === "analyst") {
+    return [
+      dataGroup,
+      {
+        label: "Analysis",
+        items: [
+          { value: "nlp", label: "NLP Engine", icon: Zap, requiresData: true },
+          { value: "analyze", label: "Statistics", icon: BarChart3, requiresData: true },
+          { value: "hypothesis", label: "Hypothesis", icon: FlaskConical, requiresData: true },
+          { value: "predict", label: "Predict", icon: Activity, requiresData: true },
+          { value: "ml", label: "ML Workbench", icon: Brain, requiresData: true },
+          { value: "causal", label: "Causal Model", icon: GitBranch, requiresData: true },
+        ]
+      },
+      {
+        label: "Visualize",
+        items: [
+          { value: "powerbi", label: "Dashboard", icon: Layers, requiresData: true },
+          { value: "visualize", label: "Charts", icon: PieChart, requiresData: true },
+          { value: "dashboard", label: "Auto Dashboard", icon: LayoutDashboard, requiresData: true },
+          { value: "stream", label: "Live Stream", icon: Radio, requiresData: true },
+        ]
+      },
+      {
+        label: "AI Engine",
+        items: [
+          { value: "autonomous", label: "Insight Engine", icon: Sparkles, requiresData: true },
+          { value: "narrative", label: "Narratives", icon: FileText, requiresData: true },
+          { value: "explainability", label: "Trust Layer", icon: Shield, requiresData: true },
+        ]
+      },
+      sharedExport,
+    ];
+  }
+
+  if (mode === "founder") {
+    return [
+      dataGroup,
+      {
+        label: "Business Intelligence",
+        items: [
+          { value: "biz_health", label: "Biz KPIs", icon: HeartPulse, requiresData: true },
+          { value: "risk", label: "Risk Engine", icon: ShieldAlert, requiresData: true },
+          { value: "actions", label: "Actions", icon: Target, requiresData: true },
+          { value: "simulate", label: "Simulate", icon: Play, requiresData: true },
+          { value: "investor", label: "Investor Report", icon: Briefcase, requiresData: true },
+        ]
+      },
+      {
+        label: "Analysis",
+        items: [
+          { value: "nlp", label: "NLP Engine", icon: Zap, requiresData: true },
+          { value: "powerbi", label: "Dashboard", icon: Layers, requiresData: true },
+          { value: "narrative", label: "Narratives", icon: FileText, requiresData: true },
+        ]
+      },
+      sharedExport,
+    ];
+  }
+
+  // scientist
+  return [
+    dataGroup,
+    {
+      label: "Research",
+      items: [
+        { value: "sci_hypothesis", label: "Hypothesis", icon: FlaskConical, requiresData: true },
+        { value: "experiment", label: "Experiment", icon: Beaker, requiresData: true },
+        { value: "features", label: "Features", icon: Wrench, requiresData: true },
+        { value: "arena", label: "ML Arena", icon: Trophy, requiresData: true },
+        { value: "paper", label: "Research Paper", icon: BookOpen, requiresData: true },
+      ]
+    },
+    {
+      label: "Analysis",
+      items: [
+        { value: "analyze", label: "Statistics", icon: BarChart3, requiresData: true },
+        { value: "causal", label: "Causal Model", icon: GitBranch, requiresData: true },
+        { value: "explainability", label: "Trust Layer", icon: Shield, requiresData: true },
+      ]
+    },
+    sharedExport,
+  ];
+};
+
+const getPageDescription = (tab: string) => {
+  const descriptions: Record<string, string> = {
+    upload: "Upload your data files to get started",
+    connect: "Connect to external data sources",
+    preview: "Preview and clean your dataset",
+    nlp: "Query your data using natural language",
+    powerbi: "Build interactive dashboards",
+    stream: "Monitor real-time data streams",
+    visualize: "Create custom visualizations",
+    dashboard: "Auto-generate insights dashboard",
+    ml: "Train and deploy ML models",
+    predict: "Generate predictive analytics",
+    analyze: "Deep dive into your data",
+    hypothesis: "Validate assumptions with statistical tests",
+    causal: "Discover causal relationships and what-if scenarios",
+    autonomous: "AI continuously monitors and generates insights",
+    narrative: "Generate boardroom-ready executive narratives",
+    explainability: "Audit AI reasoning, bias, and trustworthiness",
+    stakeholder: "Executive summaries for stakeholders",
+    report: "Generate and export reports",
+    chat: "Chat with your data",
+    biz_health: "Auto-calculate CAC, LTV, churn, burn rate, runway",
+    risk: "Identify churn segments, revenue risks, declining retention",
+    actions: "Data-driven strategic moves with predicted impact",
+    simulate: "What-if scenario simulation with predicted outcomes",
+    investor: "One-click investor deck with metrics and SWOT",
+    sci_hypothesis: "Write a hypothesis, get statistical validation",
+    experiment: "A/B test setup, sample size, power analysis",
+    features: "Auto features, PCA, dimensionality reduction, SHAP",
+    arena: "Train multiple models, auto leaderboard",
+    paper: "Generate Abstract, Methodology, Results, Conclusion",
+  };
+  return descriptions[tab] || "";
+};
+
 const DataAgent = () => {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
@@ -73,13 +234,12 @@ const DataAgent = () => {
   const [dataset, setDataset] = useState<DatasetState | null>(null);
   const [activeTab, setActiveTab] = useState("upload");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [cognitiveMode, setCognitiveMode] = useState<CognitiveMode>("analyst");
   
   const roomFromUrl = searchParams.get("room");
 
-  // Auto-join collaboration room from URL
   useEffect(() => {
     if (roomFromUrl && user) {
-      // Small delay to ensure CollaborationProvider is ready
       const timer = setTimeout(() => {
         try {
           const event = new CustomEvent("join-collaboration-room", { detail: { roomId: roomFromUrl, datasetName: dataset?.name } });
@@ -89,16 +249,11 @@ const DataAgent = () => {
       return () => clearTimeout(timer);
     }
   }, [roomFromUrl, user, dataset?.name]);
+
   useEffect(() => {
-    // Allow demo access for testing - skip auth check if demo mode
     const isDemoMode = searchParams.get("demo") === "true";
-    if (isDemoMode) {
-      return; // Skip auth check for demo mode
-    }
-    
-    if (!loading && !user) {
-      navigate("/auth");
-    }
+    if (isDemoMode) return;
+    if (!loading && !user) navigate("/auth");
   }, [user, loading, navigate, searchParams]);
 
   const handleDataLoaded = (data: DatasetState) => {
@@ -107,9 +262,7 @@ const DataAgent = () => {
   };
 
   const handleDataCleaned = (cleanedData: Record<string, unknown>[]) => {
-    if (dataset) {
-      setDataset({ ...dataset, cleanedData, status: "cleaned" });
-    }
+    if (dataset) setDataset({ ...dataset, cleanedData, status: "cleaned" });
   };
 
   const getColumnTypes = () => {
@@ -133,86 +286,26 @@ const DataAgent = () => {
     );
   }
 
-  // Allow demo access - skip auth check if demo mode
   const isDemoMode = searchParams.get("demo") === "true";
-  if (!user && !isDemoMode) {
-    return null;
-  }
+  if (!user && !isDemoMode) return null;
 
-  const navGroups = [
-    {
-      label: "Data",
-      items: [
-        { value: "upload", label: "Upload", icon: Upload },
-        { value: "connect", label: "Connect", icon: Link2 },
-        { value: "preview", label: "Preview", icon: Table, requiresData: true },
-      ]
-    },
-    {
-      label: "Analysis",
-      items: [
-        { value: "nlp", label: "NLP Engine", icon: Zap, requiresData: true },
-        { value: "analyze", label: "Analyze", icon: BarChart3, requiresData: true },
-        { value: "hypothesis", label: "Hypothesis", icon: FlaskConical, requiresData: true },
-        { value: "predict", label: "Predict", icon: Activity, requiresData: true },
-        { value: "ml", label: "ML Workbench", icon: Brain, requiresData: true },
-        { value: "causal", label: "Causal Model", icon: GitBranch, requiresData: true },
-      ]
-    },
-    {
-      label: "Visualize",
-      items: [
-        { value: "powerbi", label: "Dashboard", icon: Layers, requiresData: true },
-        { value: "visualize", label: "Charts", icon: PieChart, requiresData: true },
-        { value: "dashboard", label: "Auto Dashboard", icon: LayoutDashboard, requiresData: true },
-        { value: "stream", label: "Live Stream", icon: Radio, requiresData: true },
-      ]
-    },
-    {
-      label: "AI Engine",
-      items: [
-        { value: "autonomous", label: "Insight Engine", icon: Sparkles, requiresData: true },
-        { value: "automation", label: "Automation", icon: Zap, requiresData: true },
-        { value: "narrative", label: "Narratives", icon: FileText, requiresData: true },
-        { value: "explainability", label: "Trust Layer", icon: Shield, requiresData: true },
-        { value: "memory", label: "Memory", icon: Database, requiresData: false },
-      ]
-    },
-    {
-      label: "Export",
-      items: [
-        { value: "stakeholder", label: "Stakeholder", icon: FileBarChart, requiresData: true },
-        { value: "report", label: "Full Report", icon: FileText, requiresData: true },
-        { value: "chat", label: "Chat", icon: MessageSquare, requiresData: true },
-      ]
-    },
-  ];
+  const navGroups = getNavGroups(cognitiveMode);
 
-  const getPageDescription = (tab: string) => {
-    const descriptions: Record<string, string> = {
-      upload: "Upload your data files to get started",
-      connect: "Connect to external data sources",
-      preview: "Preview and clean your dataset",
-      nlp: "Query your data using natural language",
-      powerbi: "Build interactive dashboards",
-      stream: "Monitor real-time data streams",
-      visualize: "Create custom visualizations",
-      dashboard: "Auto-generate insights dashboard",
-      ml: "Train and deploy ML models",
-      predict: "Generate predictive analytics",
-      analyze: "Deep dive into your data",
-      hypothesis: "Validate assumptions with statistical tests",
-      causal: "Discover causal relationships and what-if scenarios",
-      autonomous: "AI continuously monitors and generates insights",
-      automation: "Trigger actions across systems automatically",
-      narrative: "Generate boardroom-ready executive narratives",
-      explainability: "Audit AI reasoning, bias, and trustworthiness",
-      memory: "View persistent business context across sessions",
-      stakeholder: "Executive summaries for stakeholders",
-      report: "Generate and export reports",
-      chat: "Chat with your data"
-    };
-    return descriptions[tab] || "";
+  // When mode changes, reset to upload if current tab doesn't exist in new mode
+  const handleModeChange = (newMode: CognitiveMode) => {
+    const newGroups = getNavGroups(newMode);
+    const allTabs = newGroups.flatMap(g => g.items).map(i => i.value);
+    if (!allTabs.includes(activeTab)) {
+      setActiveTab("upload");
+    }
+    setCognitiveMode(newMode);
+  };
+
+  const dataProps = {
+    data: dataset?.cleanedData || dataset?.rawData || [],
+    columns: dataset?.columns || [],
+    columnTypes: getColumnTypes(),
+    datasetName: dataset?.name || "",
   };
 
   return (
@@ -221,7 +314,6 @@ const DataAgent = () => {
         <Navbar />
         
         <div className="flex-1 flex pt-16">
-          {/* Responsive Sidebar - hidden on mobile */}
           <ResponsiveSidebar
             navGroups={navGroups}
             activeTab={activeTab}
@@ -234,23 +326,26 @@ const DataAgent = () => {
             } : undefined}
             collapsed={sidebarCollapsed}
             onCollapsedChange={setSidebarCollapsed}
+            modeSelector={
+              <CognitiveModeSelector
+                mode={cognitiveMode}
+                onModeChange={handleModeChange}
+                collapsed={sidebarCollapsed}
+              />
+            }
           >
             <JoinCollaborationDialog datasetName={dataset?.name} />
           </ResponsiveSidebar>
 
-          {/* Main Content */}
           <main 
             className={cn(
               "flex-1 transition-all duration-200",
-              // Mobile: full width with bottom padding for nav
               "pb-20 md:pb-0",
-              // Desktop: margin for sidebar
               "md:ml-56",
               sidebarCollapsed && "lg:ml-16"
             )}
           >
             <ResponsiveContainer maxWidth="xl" className="py-4 sm:py-6">
-              {/* Page Header */}
               <div className="mb-4 sm:mb-6">
                 <h1 className="text-lg sm:text-xl font-semibold text-foreground tracking-tight">
                   {navGroups.flatMap(g => g.items).find(t => t.value === activeTab)?.label || "Data Agent"}
@@ -260,241 +355,115 @@ const DataAgent = () => {
                 </p>
               </div>
 
-              {/* Content Panels with Suspense for lazy loading */}
               <div className="animate-fade-in">
+                {/* Shared tabs */}
                 <div className={activeTab === "upload" ? "block" : "hidden"}>
                   <DataUpload onDataLoaded={handleDataLoaded} />
                 </div>
-
                 <div className={activeTab === "connect" ? "block" : "hidden"}>
                   <Suspense fallback={<DashboardSkeleton />}>
                     <WorkflowBuilder onDataLoaded={handleDataLoaded} />
                   </Suspense>
                 </div>
-
                 <div className={activeTab === "preview" ? "block" : "hidden"}>
                   {dataset && (
                     <>
-                      <AutoInsightGenerator 
-                        dataset={dataset} 
-                        onNavigateToAnalyze={() => setActiveTab("analyze")} 
-                      />
-                      <DataPreview 
-                        dataset={dataset} 
-                        onDataCleaned={handleDataCleaned}
-                      />
+                      <AutoInsightGenerator dataset={dataset} onNavigateToAnalyze={() => setActiveTab("analyze")} />
+                      <DataPreview dataset={dataset} onDataCleaned={handleDataCleaned} />
                     </>
                   )}
                 </div>
 
+                {/* Analyst mode tabs */}
                 <div className={activeTab === "nlp" ? "block" : "hidden"}>
-                  {dataset && (
-                    <Suspense fallback={<DashboardSkeleton />}>
-                      <NaturalLanguageEngine
-                        data={dataset.cleanedData || dataset.rawData}
-                        columns={dataset.columns}
-                        columnTypes={getColumnTypes()}
-                        datasetName={dataset.name}
-                      />
-                    </Suspense>
-                  )}
+                  {dataset && <Suspense fallback={<DashboardSkeleton />}><NaturalLanguageEngine {...dataProps} /></Suspense>}
                 </div>
-
                 <div className={activeTab === "powerbi" ? "block" : "hidden"}>
-                  {dataset && (
-                    <Suspense fallback={<DashboardSkeleton />}>
-                      <PowerBIDashboard
-                        data={dataset.cleanedData || dataset.rawData}
-                        columns={dataset.columns}
-                        columnTypes={getColumnTypes()}
-                        datasetName={dataset.name}
-                      />
-                    </Suspense>
-                  )}
+                  {dataset && <Suspense fallback={<DashboardSkeleton />}><PowerBIDashboard {...dataProps} /></Suspense>}
                 </div>
-
                 <div className={activeTab === "stream" ? "block" : "hidden"}>
-                  {dataset && (
-                    <Suspense fallback={<DashboardSkeleton />}>
-                      <RealTimeStream
-                        data={dataset.cleanedData || dataset.rawData}
-                        columns={dataset.columns}
-                        columnTypes={getColumnTypes()}
-                        datasetName={dataset.name}
-                      />
-                    </Suspense>
-                  )}
+                  {dataset && <Suspense fallback={<DashboardSkeleton />}><RealTimeStream {...dataProps} /></Suspense>}
                 </div>
-
                 <div className={activeTab === "visualize" ? "block" : "hidden"}>
-                  {dataset && (
-                    <Suspense fallback={<DashboardSkeleton />}>
-                      <VisualizationDashboard dataset={dataset} />
-                    </Suspense>
-                  )}
+                  {dataset && <Suspense fallback={<DashboardSkeleton />}><VisualizationDashboard dataset={dataset} /></Suspense>}
                 </div>
-
                 <div className={activeTab === "dashboard" ? "block" : "hidden"}>
-                  {dataset && (
-                    <Suspense fallback={<DashboardSkeleton />}>
-                      <AutoDashboard
-                        data={dataset.cleanedData || dataset.rawData}
-                        columns={dataset.columns}
-                        columnTypes={getColumnTypes()}
-                        datasetName={dataset.name}
-                      />
-                    </Suspense>
-                  )}
+                  {dataset && <Suspense fallback={<DashboardSkeleton />}><AutoDashboard {...dataProps} /></Suspense>}
                 </div>
-
                 <div className={activeTab === "ml" ? "block" : "hidden"}>
-                  {dataset && (
-                    <Suspense fallback={<DashboardSkeleton />}>
-                      <MLWorkbench
-                        data={dataset.cleanedData || dataset.rawData}
-                        columns={dataset.columns}
-                        columnTypes={getColumnTypes()}
-                        datasetName={dataset.name}
-                      />
-                    </Suspense>
-                  )}
+                  {dataset && <Suspense fallback={<DashboardSkeleton />}><MLWorkbench {...dataProps} /></Suspense>}
                 </div>
-
                 <div className={activeTab === "predict" ? "block" : "hidden"}>
-                  {dataset && (
-                    <Suspense fallback={<DashboardSkeleton />}>
-                      <PredictiveAnalytics
-                        data={dataset.cleanedData || dataset.rawData}
-                        columns={dataset.columns}
-                        columnTypes={getColumnTypes()}
-                        datasetName={dataset.name}
-                      />
-                    </Suspense>
-                  )}
+                  {dataset && <Suspense fallback={<DashboardSkeleton />}><PredictiveAnalytics {...dataProps} /></Suspense>}
                 </div>
-
                 <div className={activeTab === "analyze" ? "block" : "hidden"}>
-                  {dataset && (
-                    <Suspense fallback={<DashboardSkeleton />}>
-                      <AnalysisPanel dataset={dataset} />
-                    </Suspense>
-                  )}
+                  {dataset && <Suspense fallback={<DashboardSkeleton />}><AnalysisPanel dataset={dataset} /></Suspense>}
                 </div>
-
                 <div className={activeTab === "hypothesis" ? "block" : "hidden"}>
-                  {dataset && (
-                    <Suspense fallback={<DashboardSkeleton />}>
-                      <HypothesisTestingPanel
-                        data={dataset.cleanedData || dataset.rawData}
-                        columns={dataset.columns}
-                        columnTypes={getColumnTypes()}
-                        datasetName={dataset.name}
-                      />
-                    </Suspense>
-                  )}
+                  {dataset && <Suspense fallback={<DashboardSkeleton />}><HypothesisTestingPanel {...dataProps} /></Suspense>}
                 </div>
-
                 <div className={activeTab === "causal" ? "block" : "hidden"}>
-                  {dataset && (
-                    <Suspense fallback={<DashboardSkeleton />}>
-                      <PredictiveCausalModeling
-                        data={dataset.cleanedData || dataset.rawData}
-                        columns={dataset.columns}
-                        columnTypes={getColumnTypes()}
-                        datasetName={dataset.name}
-                      />
-                    </Suspense>
-                  )}
+                  {dataset && <Suspense fallback={<DashboardSkeleton />}><PredictiveCausalModeling {...dataProps} /></Suspense>}
                 </div>
-
                 <div className={activeTab === "autonomous" ? "block" : "hidden"}>
-                  {dataset && (
-                    <Suspense fallback={<DashboardSkeleton />}>
-                      <AutonomousInsightEngine
-                        data={dataset.cleanedData || dataset.rawData}
-                        columns={dataset.columns}
-                        columnTypes={getColumnTypes()}
-                        datasetName={dataset.name}
-                      />
-                    </Suspense>
-                  )}
+                  {dataset && <Suspense fallback={<DashboardSkeleton />}><AutonomousInsightEngine {...dataProps} /></Suspense>}
                 </div>
-
-                <div className={activeTab === "automation" ? "block" : "hidden"}>
-                  {dataset && (
-                    <Suspense fallback={<DashboardSkeleton />}>
-                      <CrossSystemAutomation
-                        data={dataset.cleanedData || dataset.rawData}
-                        columns={dataset.columns}
-                        datasetName={dataset.name}
-                      />
-                    </Suspense>
-                  )}
-                </div>
-
                 <div className={activeTab === "narrative" ? "block" : "hidden"}>
-                  {dataset && (
-                    <Suspense fallback={<DashboardSkeleton />}>
-                      <ExecutiveNarrativeGenerator
-                        data={dataset.cleanedData || dataset.rawData}
-                        columns={dataset.columns}
-                        datasetName={dataset.name}
-                      />
-                    </Suspense>
-                  )}
+                  {dataset && <Suspense fallback={<DashboardSkeleton />}><ExecutiveNarrativeGenerator data={dataProps.data} columns={dataProps.columns} datasetName={dataProps.datasetName} /></Suspense>}
                 </div>
-
                 <div className={activeTab === "explainability" ? "block" : "hidden"}>
-                  {dataset && (
-                    <Suspense fallback={<DashboardSkeleton />}>
-                      <ExplainabilityTrustLayer
-                        data={dataset.cleanedData || dataset.rawData}
-                        columns={dataset.columns}
-                        datasetName={dataset.name}
-                      />
-                    </Suspense>
-                  )}
+                  {dataset && <Suspense fallback={<DashboardSkeleton />}><ExplainabilityTrustLayer data={dataProps.data} columns={dataProps.columns} datasetName={dataProps.datasetName} /></Suspense>}
                 </div>
 
-                <div className={activeTab === "memory" ? "block" : "hidden"}>
-                  <Suspense fallback={<DashboardSkeleton />}>
-                    <BusinessContextMemory datasetName={dataset?.name} />
-                  </Suspense>
+                {/* Founder mode tabs */}
+                <div className={activeTab === "biz_health" ? "block" : "hidden"}>
+                  {dataset && <Suspense fallback={<DashboardSkeleton />}><BusinessHealthDashboard {...dataProps} /></Suspense>}
+                </div>
+                <div className={activeTab === "risk" ? "block" : "hidden"}>
+                  {dataset && <Suspense fallback={<DashboardSkeleton />}><RiskEngine {...dataProps} /></Suspense>}
+                </div>
+                <div className={activeTab === "actions" ? "block" : "hidden"}>
+                  {dataset && <Suspense fallback={<DashboardSkeleton />}><ActionRecommendationEngine {...dataProps} /></Suspense>}
+                </div>
+                <div className={activeTab === "simulate" ? "block" : "hidden"}>
+                  {dataset && <Suspense fallback={<DashboardSkeleton />}><ScenarioSimulation {...dataProps} /></Suspense>}
+                </div>
+                <div className={activeTab === "investor" ? "block" : "hidden"}>
+                  {dataset && <Suspense fallback={<DashboardSkeleton />}><InvestorReport {...dataProps} /></Suspense>}
                 </div>
 
+                {/* Scientist mode tabs */}
+                <div className={activeTab === "sci_hypothesis" ? "block" : "hidden"}>
+                  {dataset && <Suspense fallback={<DashboardSkeleton />}><HypothesisBuilder {...dataProps} /></Suspense>}
+                </div>
+                <div className={activeTab === "experiment" ? "block" : "hidden"}>
+                  {dataset && <Suspense fallback={<DashboardSkeleton />}><ExperimentDesign {...dataProps} /></Suspense>}
+                </div>
+                <div className={activeTab === "features" ? "block" : "hidden"}>
+                  {dataset && <Suspense fallback={<DashboardSkeleton />}><FeatureEngineering {...dataProps} /></Suspense>}
+                </div>
+                <div className={activeTab === "arena" ? "block" : "hidden"}>
+                  {dataset && <Suspense fallback={<DashboardSkeleton />}><ModelArena {...dataProps} /></Suspense>}
+                </div>
+                <div className={activeTab === "paper" ? "block" : "hidden"}>
+                  {dataset && <Suspense fallback={<DashboardSkeleton />}><ResearchPaperGenerator {...dataProps} /></Suspense>}
+                </div>
+
+                {/* Shared export tabs */}
                 <div className={activeTab === "stakeholder" ? "block" : "hidden"}>
-                  {dataset && (
-                    <Suspense fallback={<DashboardSkeleton />}>
-                      <StakeholderReport
-                        data={dataset.cleanedData || dataset.rawData}
-                        columns={dataset.columns}
-                        datasetName={dataset.name}
-                      />
-                    </Suspense>
-                  )}
+                  {dataset && <Suspense fallback={<DashboardSkeleton />}><StakeholderReport data={dataProps.data} columns={dataProps.columns} datasetName={dataProps.datasetName} /></Suspense>}
                 </div>
-
                 <div className={activeTab === "report" ? "block" : "hidden"}>
-                  {dataset && (
-                    <Suspense fallback={<DashboardSkeleton />}>
-                      <ReportGenerator dataset={dataset} />
-                    </Suspense>
-                  )}
+                  {dataset && <Suspense fallback={<DashboardSkeleton />}><ReportGenerator dataset={dataset} /></Suspense>}
                 </div>
-
                 <div className={activeTab === "chat" ? "block" : "hidden"}>
-                  {dataset && (
-                    <Suspense fallback={<DashboardSkeleton />}>
-                      <DataChat dataset={dataset} />
-                    </Suspense>
-                  )}
+                  {dataset && <Suspense fallback={<DashboardSkeleton />}><DataChat dataset={dataset} /></Suspense>}
                 </div>
               </div>
             </ResponsiveContainer>
           </main>
         </div>
 
-        {/* Mobile Bottom Navigation */}
         <MobileBottomNav
           activeTab={activeTab}
           onTabChange={setActiveTab}

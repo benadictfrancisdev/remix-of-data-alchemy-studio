@@ -14,7 +14,9 @@ function getModel(action: string): string {
     "prediction", "clustering", "anomaly", "hyperparameter_tuning",
     "correlations", "forecast", "generate-report", "hypothesis_testing",
     "stakeholder_report", "ai_dashboard", "causal_analysis", "executive_narrative",
-    "explainability_audit"
+    "explainability_audit",
+    "founder_health", "founder_risk", "founder_actions", "founder_simulate", "founder_investor",
+    "scientist_hypothesis", "scientist_experiment", "scientist_features", "scientist_arena", "scientist_paper"
   ]);
   return proActions.has(action) ? "google/gemini-2.5-pro" : "google/gemini-2.5-flash";
 }
@@ -807,6 +809,226 @@ You MUST respond with JSON:
 }
 Generate at least 4 evidence items, 3 biases, 3 alternatives. No markdown.`,
         user: `${dataSummary}\n\nAnalysis results to audit: ${JSON.stringify(auditResults || {})}`
+      };
+    }
+
+    // ===== FOUNDER MODE ACTIONS =====
+    case "founder_health": {
+      return {
+        system: `You are a strategic business advisor analyzing company health metrics. ${chainOfThought}
+
+Analyze the dataset and estimate key business health metrics. Even if data is messy, approximate.
+
+You MUST respond with JSON:
+{
+  "kpis": [
+    {"key": "cac", "name": "Customer Acquisition Cost", "value": "$X", "change": "+X%", "trend": "up|down"},
+    {"key": "ltv", "name": "Lifetime Value", "value": "$X", "change": "+X%", "trend": "up|down"},
+    {"key": "churn", "name": "Churn Rate", "value": "X%", "change": "-X%", "trend": "up|down"},
+    {"key": "burn_rate", "name": "Burn Rate", "value": "$X/mo", "change": "+X%", "trend": "up|down"},
+    {"key": "runway", "name": "Runway", "value": "X months", "change": "", "trend": "down"}
+  ],
+  "health_score": 0-100,
+  "summary": "2-3 sentence health assessment",
+  "recommendations": ["actionable recommendation 1", "recommendation 2"]
+}
+Approximate from available data. Be specific with numbers. No markdown.`,
+        user: dataSummary
+      };
+    }
+
+    case "founder_risk": {
+      return {
+        system: `You are a business risk analyst identifying threats to company survival. ${chainOfThought}
+
+Analyze for churn segments, revenue concentration, declining retention, unit economics instability.
+
+You MUST respond with JSON:
+{
+  "threat_level": "critical|high|medium|low",
+  "threat_summary": "one-line overall risk assessment",
+  "risks": [
+    {"title": "risk name", "severity": "critical|high|medium|low", "description": "specific risk with numbers", "mitigation": "suggested action"}
+  ],
+  "recommendations": ["prioritized action 1"]
+}
+Generate 3-6 risks. Be specific. No markdown.`,
+        user: dataSummary
+      };
+    }
+
+    case "founder_actions": {
+      return {
+        system: `You are a strategic business advisor converting data insights into actionable moves. ${chainOfThought}
+
+Instead of "Segment A churned 20%", say "Reduce pricing friction in Segment A. Predicted impact: +8% retention."
+
+You MUST respond with JSON:
+{
+  "actions": [
+    {"action": "specific strategic move", "reasoning": "data-backed explanation", "predicted_impact": "+X% metric improvement", "priority": "critical|high|medium", "timeline": "immediate|this week|this month|this quarter"}
+  ]
+}
+Generate 4-8 actions ranked by impact. No markdown.`,
+        user: dataSummary
+      };
+    }
+
+    case "founder_simulate": {
+      const simVar = params.variable as string;
+      const simPct = params.changePercent as number;
+      return {
+        system: `You are a scenario planning expert. Simulate the impact of changing "${simVar}" by ${simPct}%.
+
+You MUST respond with JSON:
+{
+  "scenarios": [
+    {"scenario": "description", "outcome": "predicted outcome with specific numbers", "probability": 0.0-1.0}
+  ]
+}
+Generate 3-5 scenarios. Be specific. No markdown.`,
+        user: dataSummary
+      };
+    }
+
+    case "founder_investor": {
+      return {
+        system: `You are a startup advisor creating an investor-ready report. ${chainOfThought}
+
+You MUST respond with JSON:
+{
+  "title": "Company Data Report - Investor Summary",
+  "executive_summary": "2-3 paragraph investor-focused summary",
+  "metrics_summary": [{"name": "metric", "value": "X", "change": "+X%"}],
+  "growth_narrative": "compelling growth story backed by data",
+  "swot": {
+    "strengths": ["strength1"],
+    "weaknesses": ["weakness1"],
+    "opportunities": ["opportunity1"],
+    "threats": ["threat1"]
+  },
+  "traction_highlights": ["highlight with numbers"],
+  "ask": "suggested next steps for the company"
+}
+Be compelling but data-honest. No markdown.`,
+        user: dataSummary
+      };
+    }
+
+    // ===== SCIENTIST MODE ACTIONS =====
+    case "scientist_hypothesis": {
+      const hyp = params.hypothesis as string;
+      return {
+        system: `You are a rigorous research scientist performing hypothesis testing. ${chainOfThought}
+
+Test the hypothesis: "${hyp}"
+
+You MUST respond with JSON:
+{
+  "test_selected": "t-test|chi-square|mann-whitney|anova|correlation test",
+  "null_hypothesis": "H0 statement",
+  "alternative_hypothesis": "H1 statement",
+  "p_value": number,
+  "test_statistic": number,
+  "effect_size": {"value": number, "interpretation": "small|medium|large"},
+  "confidence_interval": {"lower": number, "upper": number},
+  "decision": "reject|fail to reject",
+  "interpretation": "2-3 paragraph plain-English interpretation",
+  "recommendations": ["follow-up suggestion"],
+  "caveats": ["statistical caveat"]
+}
+Be rigorous. Compute realistic statistics. No markdown.`,
+        user: dataSummary
+      };
+    }
+
+    case "scientist_experiment": {
+      const expDesc = params.description as string;
+      return {
+        system: `You are an experimental design expert. Design an experiment for: "${expDesc}". ${chainOfThought}
+
+You MUST respond with JSON:
+{
+  "design_summary": "experiment design overview",
+  "sample_size": number,
+  "power": 0.0-1.0,
+  "duration": "estimated duration",
+  "groups": [{"name": "group name", "description": "what this group does", "size": number}],
+  "primary_metric": "what to measure",
+  "secondary_metrics": ["metric1"],
+  "biases": ["potential bias"],
+  "recommendations": ["design recommendation"]
+}
+No markdown.`,
+        user: dataSummary
+      };
+    }
+
+    case "scientist_features": {
+      return {
+        system: `You are an ML feature engineering expert. ${chainOfThought}
+
+Analyze the dataset and suggest engineered features, PCA analysis, and SHAP-style importance.
+
+You MUST respond with JSON:
+{
+  "suggested_features": [
+    {"name": "feature_name", "type": "interaction|polynomial|ratio|binning|encoding", "description": "what this feature captures", "impact": "expected impact on model performance"}
+  ],
+  "pca": {
+    "summary": "PCA analysis summary",
+    "components": [{"variance_explained": 0.0-1.0, "top_features": ["feature1"]}]
+  },
+  "shap_explanation": [
+    {"feature": "column_name", "importance": 0.0-1.0, "direction": "positive|negative"}
+  ],
+  "dimensionality_recommendation": "keep N features based on analysis"
+}
+Generate at least 5 feature suggestions and 5 SHAP entries. No markdown.`,
+        user: dataSummary
+      };
+    }
+
+    case "scientist_arena": {
+      const arenaTarget = params.targetColumn as string;
+      return {
+        system: `You are an ML engineer running a model comparison arena for predicting "${arenaTarget}". ${chainOfThought}
+
+Train and compare: Random Forest, XGBoost, SVM, Linear/Logistic Regression, KNN.
+
+You MUST respond with JSON:
+{
+  "task_type": "classification|regression",
+  "leaderboard": [
+    {"name": "Random Forest", "accuracy": 0.0-1.0, "f1": 0.0-1.0, "precision": 0.0-1.0, "recall": 0.0-1.0, "training_time_ms": number}
+  ],
+  "best_model": "model name",
+  "summary": "analysis of why the best model won and what features matter most",
+  "recommendations": ["model selection recommendation"]
+}
+Rank by F1 score. Be realistic with metrics. No markdown.`,
+        user: dataSummary
+      };
+    }
+
+    case "scientist_paper": {
+      return {
+        system: `You are a research scientist writing an academic paper based on data analysis. ${chainOfThought}
+
+You MUST respond with JSON:
+{
+  "title": "paper title",
+  "authors": "SpaceForge AI Research",
+  "abstract": "200-word abstract",
+  "introduction": "introduction with background and objectives",
+  "methodology": "detailed methodology section",
+  "results": "results with specific numbers and statistical findings",
+  "discussion": "interpretation and comparison with expected outcomes",
+  "conclusion": "conclusion with implications and future work",
+  "references": ["reference 1", "reference 2"]
+}
+Write rigorous, publication-quality content. No markdown.`,
+        user: dataSummary
       };
     }
 

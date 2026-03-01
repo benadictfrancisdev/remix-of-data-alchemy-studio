@@ -4,7 +4,6 @@ import {
   ChevronRight
 } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { useState } from "react";
 import ThemeToggle from "@/components/ThemeToggle";
 
 interface NavGroup {
@@ -29,7 +28,8 @@ interface ResponsiveSidebarProps {
   };
   collapsed: boolean;
   onCollapsedChange: (collapsed: boolean) => void;
-  children?: React.ReactNode; // For collaboration panel
+  children?: React.ReactNode;
+  modeSelector?: React.ReactNode;
 }
 
 const ResponsiveSidebar = ({
@@ -40,7 +40,8 @@ const ResponsiveSidebar = ({
   datasetInfo,
   collapsed,
   onCollapsedChange,
-  children
+  children,
+  modeSelector
 }: ResponsiveSidebarProps) => {
   const isMobile = useIsMobile();
 
@@ -71,11 +72,18 @@ const ResponsiveSidebar = ({
         </button>
       </div>
 
+      {/* Mode Selector */}
+      {modeSelector && (
+        <div className="px-3 py-2 border-b border-border">
+          {modeSelector}
+        </div>
+      )}
+
       {/* Dataset Badge */}
       {datasetInfo && !collapsed && (
         <div className="px-3 py-2 border-b border-border">
           <div className="flex items-center gap-2 px-2 py-1.5 bg-secondary/50 rounded-md">
-            <div className="w-2 h-2 rounded-full bg-success animate-pulse" />
+            <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
             <div className="flex-1 min-w-0">
               <p className="text-xs font-medium text-foreground truncate">{datasetInfo.name}</p>
               <p className="text-[10px] text-muted-foreground">
@@ -148,19 +156,15 @@ const ResponsiveSidebar = ({
     </>
   );
 
-  // Mobile: Use Sheet drawer
-  if (isMobile) {
-    return null; // Mobile uses bottom nav instead
-  }
+  if (isMobile) return null;
 
-  // Tablet/Desktop: Fixed sidebar
   return (
     <aside 
       data-onboarding="sidebar"
       className={cn(
         "fixed left-0 top-16 h-[calc(100vh-4rem)] bg-card border-r border-border z-40",
         "transition-all duration-200 flex flex-col",
-        "hidden md:flex", // Hide on mobile
+        "hidden md:flex",
         collapsed ? "w-16" : "w-56"
       )}
     >
