@@ -1,117 +1,166 @@
-## Plan: Cognitive Lens Architecture — Analyst / Founder / Scientist Modes
 
-### What Changes
 
-**Remove**: BusinessContextMemory and CrossSystemAutomation components + their sidebar entries + their tabs in DataAgent.tsx. Remove the "automation" and "memory" tab panels, lazy imports, and nav items.
+## Plan: Secure Data Upload + Deep Dashboard Intelligence System
 
-**Add**: A mode selector (Analyst / Founder / Scientist) that dynamically reconfigures the sidebar navigation, AI system prompts, and available features based on the selected cognitive lens.
+This is a large-scope enhancement covering two pillars: (1) secure data encoding on upload, and (2) a deeply intelligent dashboard system with intent-based generation, KPI dependency graphs, predictive layers, smart layout, NL editing, version history, decision logging, and more.
 
-### Architecture
+### Pillar 1: Secure Data Upload Encoding
 
-```text
-┌─────────────────────────────────────────────┐
-│  Mode Selector (top of sidebar)             │
-│  [📊 Analyst] [🚀 Founder] [🔬 Scientist]  │
-└──────────────┬──────────────────────────────┘
-               │
-    ┌──────────┼──────────┐
-    ▼          ▼          ▼
- Analyst    Founder    Scientist
- ─ Upload   ─ Upload   ─ Upload
- ─ Preview  ─ Preview  ─ Preview
- ─ Profile  ─ Biz KPIs ─ Hypothesis
- ─ Stats    ─ Risk     ─ Experiment
- ─ Charts   ─ Actions  ─ Features
- ─ NLP      ─ Simulate ─ ML Arena
- ─ Dashboard─ Investor ─ Research
- ─ Report   ─ Narrative─ Paper
+**Problem**: Data is currently stored as plain JSONB in the `datasets` table with no encoding or encryption.
+
+**Solution**: Add client-side Base64 encoding before storing `raw_data` and `cleaned_data`, then decode on retrieval. This prevents raw data exposure in database logs/queries while keeping it usable.
+
+**Files to modify**:
+- `src/components/data-agent/DataUpload.tsx` — encode `raw_data` and `columns` before saving to DB
+- `src/pages/DataAgent.tsx` — add a decode utility when loading datasets
+- Create `src/lib/dataEncoding.ts` — utility functions `encodeDataset(data)` and `decodeDataset(encoded)` using Base64 + JSON serialization
+
+### Pillar 2: Deep Dashboard Intelligence
+
+Given the scale (25+ features requested), I'll group into implementation phases and build them as composable additions to the existing `PowerBIDashboard.tsx`.
+
+#### Phase A: Intent-Based Dashboard Builder
+
+**New component**: `src/components/data-agent/powerbi/IntentDashboardBuilder.tsx`
+- Modal/dialog that asks "What outcome are you optimizing?" with options: Revenue Growth, Retention, Cost Reduction, Operational Efficiency, Model Performance
+- Passes intent + cognitive mode to a new `intent_dashboard` edge function action
+- AI returns mode-aware tile configurations (Founder → revenue/runway focus, Analyst → distributions, Scientist → model metrics)
+- Replaces/extends the existing template selector
+
+#### Phase B: KPI Dependency Graph
+
+**New component**: `src/components/data-agent/powerbi/KPIDependencyGraph.tsx`
+- Interactive tree/graph view showing how KPIs influence each other (e.g., Revenue → Conversion Rate → Traffic → Pricing)
+- Click a KPI node → see contributing variables and their impact
+- Uses a new `kpi_dependency` edge function action that analyzes column relationships and builds the graph
+- Rendered as an interactive SVG/div-based tree with expand/collapse
+
+#### Phase C: Widget-Level Auto Insights ("Explain This Metric")
+
+**Enhancement to existing**: Already partially implemented via `onAIExplain` in `DraggableTile.tsx`
+- Extend the AI insight format to include: trend explanation, drivers, statistical confidence, risk prediction
+- Update `dashboard_explain` edge function prompt to return structured insight with those 4 sections
+- Update insight display in `DraggableTile.tsx` to show sectioned insight (Trend, Drivers, Confidence, Risk)
+
+#### Phase D: Predictive Layer
+
+**New component**: `src/components/data-agent/powerbi/PredictiveOverlay.tsx`
+- Toggle button "Show Predictions" in dashboard header
+- When enabled, each KPI tile gets a 30-day forecast badge, and line/area charts get projection bands (dashed lines with confidence intervals)
+- Uses existing `forecast` edge function action for each numeric column
+- Overlays forecast data onto existing tile data without modifying the tile
+
+#### Phase E: Smart Layout AI
+
+**Enhancement to AI Generate**: Update `ai_dashboard` edge function prompt to accept cognitive mode and optimize layout:
+- Founder → Top tiles: Revenue, Burn Rate, Runway (large), supporting charts below
+- Analyst → Top: Data quality score, variance analysis, distribution charts
+- Scientist → Top: Model accuracy, p-values, experiment results
+- AI returns `priority` field per tile; frontend sorts tiles by priority
+
+#### Phase F: Enhanced Natural Language Editing
+
+**Enhancement to existing `AIDashboardEditor.tsx`**:
+- Add suggested command chips: "Add churn by region", "Compare with last quarter", "Change to cumulative"
+- Add command history (last 5 commands)
+- Show a preview diff before applying (what tiles will change/be added/removed)
+
+#### Phase G: Version History + Scenario Forking
+
+**New component**: `src/components/data-agent/powerbi/DashboardVersionHistory.tsx`
+- Store dashboard snapshots in state (array of `{timestamp, tiles, label}`)
+- Auto-save on each generate/edit action
+- UI: timeline sidebar showing versions, click to restore, "Fork" button creates a named branch
+- Compare mode: side-by-side tile counts and KPI differences
+
+#### Phase H: Data Sensitivity Mode
+
+**New component**: `src/components/data-agent/powerbi/SensitivityControls.tsx`
+- Toggle to blur sensitive KPI values (CSS blur filter on `.kpi-value`)
+- Lock individual widgets (prevent editing/deletion)
+- "Investor View" mode: read-only dashboard with blurred sensitive data and clean export
+
+#### Phase I: Decision Log
+
+**New component**: `src/components/data-agent/powerbi/DecisionLog.tsx`
+- "Take Action" button on each tile
+- Opens a form: What decision? Why? Expected outcome?
+- Stores in a new `decision_log` DB table
+- Later: system measures if decision worked by comparing before/after metrics
+
+#### Phase J: Smart Alerts
+
+**Enhancement to `RealtimeInsightsPanel.tsx`**:
+- Upgrade insight format to include context-aware alerts like "Revenue dropped but traffic increased — conversion issue likely"
+- Add severity levels and notification badges
+- Alert counter in dashboard header
+
+#### Phase K: Dashboard Intelligence Score
+
+**New component**: `src/components/data-agent/powerbi/DashboardScore.tsx`
+- Score dashboard on: metric coverage, redundancy, clarity, actionability (0-100)
+- Uses a new `dashboard_score` edge function action
+- Shows as a small badge/card in the header area
+
+### Database Changes
+
+New migration for:
+```sql
+CREATE TABLE public.decision_log (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id TEXT NOT NULL,
+  dataset_name TEXT,
+  tile_id TEXT,
+  tile_title TEXT,
+  decision TEXT NOT NULL,
+  reasoning TEXT,
+  expected_outcome TEXT,
+  actual_outcome TEXT,
+  status TEXT DEFAULT 'pending',
+  created_at TIMESTAMPTZ DEFAULT now(),
+  resolved_at TIMESTAMPTZ
+);
+ALTER TABLE public.decision_log ENABLE ROW LEVEL SECURITY;
+-- RLS: users see own decisions
 ```
 
-### Implementation Steps
+### Edge Function Updates
 
-#### 1. Remove Memory & Automation
+Add to `supabase/functions/data-agent/index.ts`:
+- `intent_dashboard` — mode-aware, intent-driven tile generation
+- `kpi_dependency` — analyze column relationships, return graph structure
+- `dashboard_score` — score dashboard quality on 4 axes
+- Update `dashboard_explain` — richer structured insight format
+- Update `ai_dashboard` — accept `cognitiveMode` parameter for smart layout
 
-- Delete `src/components/data-agent/autonomous/BusinessContextMemory.tsx`
-- Delete `src/components/data-agent/autonomous/CrossSystemAutomation.tsx`
-- Update `autonomous/index.ts` to remove those exports
-- Remove their lazy imports, nav items, tab panels, and descriptions from `DataAgent.tsx`
+### Files to Create (8 new)
+- `src/lib/dataEncoding.ts`
+- `src/components/data-agent/powerbi/IntentDashboardBuilder.tsx`
+- `src/components/data-agent/powerbi/KPIDependencyGraph.tsx`
+- `src/components/data-agent/powerbi/PredictiveOverlay.tsx`
+- `src/components/data-agent/powerbi/DashboardVersionHistory.tsx`
+- `src/components/data-agent/powerbi/SensitivityControls.tsx`
+- `src/components/data-agent/powerbi/DecisionLog.tsx`
+- `src/components/data-agent/powerbi/DashboardScore.tsx`
 
-#### 2. Create Mode Selector Component
+### Files to Modify (5)
+- `src/components/data-agent/DataUpload.tsx` — encode data before DB save
+- `src/components/data-agent/PowerBIDashboard.tsx` — integrate all new components, version history state, sensitivity mode, decision log, score badge, predictive toggle
+- `src/components/data-agent/powerbi/DraggableTile.tsx` — structured AI insight display, lock indicator, blur mode, "Take Action" button
+- `src/components/data-agent/powerbi/AIDashboardEditor.tsx` — command chips, history, preview diff
+- `supabase/functions/data-agent/index.ts` — new action prompts
 
-- New file: `src/components/data-agent/CognitiveModeSelector.tsx`
-- Three-button toggle: Analyst (BarChart3 icon), Founder (Rocket icon), Scientist (FlaskConical icon)
-- Stores selected mode in state, lifted to DataAgent via prop
-- Each mode has a short tagline and color accent
+### Priority Order
+1. Secure data encoding (quick win, security)
+2. Intent-Based Dashboard Builder (highest UX impact)
+3. Widget-level rich insights (extends existing)
+4. KPI Dependency Graph (unique differentiator)
+5. Predictive Layer (future-aware dashboards)
+6. Smart Layout AI (mode-aware)
+7. NL Editing enhancements
+8. Version History + Forking
+9. Decision Log + DB table
+10. Sensitivity Mode
+11. Smart Alerts upgrade
+12. Dashboard Intelligence Score
 
-#### 3. Create Founder Mode Components
-
-- `src/components/data-agent/founder/BusinessHealthDashboard.tsx` — Auto-calculates CAC, LTV, churn, burn rate, runway from data. Calls edge function with `founder_health` action.
-- `src/components/data-agent/founder/RiskEngine.tsx` — Highlights churn segments, revenue concentration, declining retention. Color-coded threat levels. Uses `founder_risk` action.
-- `src/components/data-agent/founder/ActionRecommendationEngine.tsx` — Converts insights into strategic moves with predicted impact. Uses `founder_actions` action.
-- `src/components/data-agent/founder/ScenarioSimulation.tsx` — "What if pricing +10%?" simulation UI with sliders. Uses `founder_simulate` action.
-- `src/components/data-agent/founder/InvestorReport.tsx` — One-click investor deck: metrics summary, growth narrative, traction charts, SWOT. Uses `founder_investor` action.
-
-#### 4. Create Scientist Mode Components
-
-- `src/components/data-agent/scientist/HypothesisBuilder.tsx` — User writes hypothesis, system suggests test, runs simulation, shows p-value and CI. Uses `scientist_hypothesis` action.
-- `src/components/data-agent/scientist/ExperimentDesign.tsx` — A/B test setup, sample size calculator, power analysis, bias detection. Uses `scientist_experiment` action.
-- `src/components/data-agent/scientist/FeatureEngineering.tsx` — Auto feature suggestions, PCA, dimensionality reduction, SHAP explanation. Uses `scientist_features` action.
-- `src/components/data-agent/scientist/ModelArena.tsx` — Train multiple models, auto leaderboard with accuracy/precision/recall/F1/ROC. Uses `scientist_arena` action.
-- `src/components/data-agent/scientist/ResearchPaperGenerator.tsx` — Generates Abstract, Methodology, Results, Conclusion from analysis. Uses `scientist_paper` action.
-
-#### 5. Enhance Analyst Mode (existing features, reorganized)
-
-- Existing components already cover most Analyst needs: DataPreview (profiling), AnalysisPanel (stats), VisualizationDashboard (charts), NLP Engine, PowerBI Dashboard, ReportGenerator
-- Add a "Data Health Score" card to the preview tab — aggregate null %, duplicates, outlier count into a single 0-100 score
-- Add "Explain this chart" button integration (already exists in PowerBI tiles)
-- The Analyst mode sidebar groups: Data → Profile → Statistics → Visualize → Export
-
-#### 6. Mode-Aware Sidebar in DataAgent.tsx
-
-- Replace static `navGroups` with a function `getNavGroups(mode)` that returns different sidebar items per mode
-- All modes share Data group (Upload, Connect, Preview)
-- Each mode gets its own middle sections
-- Mode state stored in DataAgent, passed to sidebar and components
-
-#### 7. Edge Function Updates
-
-- Add new actions to `supabase/functions/data-agent/index.ts`:
-  - `founder_health`, `founder_risk`, `founder_actions`, `founder_simulate`, `founder_investor`
-  - `scientist_hypothesis`, `scientist_experiment`, `scientist_features`, `scientist_arena`, `scientist_paper`
-- Each action gets a tailored system prompt matching the cognitive lens tone
-
-#### 8. Mode-Specific AI Tone
-
-- Analyst prompts: "You are a precise, neutral data analyst. Present facts with statistical backing."
-- Founder prompts: "You are a strategic business advisor. Focus on actionable decisions, growth levers, and survival metrics."
-- Scientist prompts: "You are a rigorous research scientist. Focus on hypothesis testing, statistical validity, and reproducibility."
-
-### Files to Create (13 new files)
-
-- `src/components/data-agent/CognitiveModeSelector.tsx`
-- `src/components/data-agent/founder/BusinessHealthDashboard.tsx`
-- `src/components/data-agent/founder/RiskEngine.tsx`
-- `src/components/data-agent/founder/ActionRecommendationEngine.tsx`
-- `src/components/data-agent/founder/ScenarioSimulation.tsx`
-- `src/components/data-agent/founder/InvestorReport.tsx`
-- `src/components/data-agent/founder/index.ts`
-- `src/components/data-agent/scientist/HypothesisBuilder.tsx`
-- `src/components/data-agent/scientist/ExperimentDesign.tsx`
-- `src/components/data-agent/scientist/FeatureEngineering.tsx`
-- `src/components/data-agent/scientist/ModelArena.tsx`
-- `src/components/data-agent/scientist/ResearchPaperGenerator.tsx`
-- `src/components/data-agent/scientist/index.ts`
-
-### Files to Delete
-
-- `src/components/data-agent/autonomous/BusinessContextMemory.tsx`
-- `src/components/data-agent/autonomous/CrossSystemAutomation.tsx`
-
-### Files to Modify
-
-- `src/components/data-agent/autonomous/index.ts` — remove deleted exports
-- `src/pages/DataAgent.tsx` — add mode state, mode selector, dynamic navGroups, new lazy imports, new tab panels, remove memory/automation
-- `supabase/functions/data-agent/index.ts` — add 10 new action prompts
-- `src/components/layout/ResponsiveSidebar.tsx` — add mode selector slot at top  
-  
-where add report generation to all the modes and there is full options in mode and name as Organization
