@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, useMemo } from "react";
 import { useTheme } from "@/hooks/useTheme";
 
-const STAR_COUNT = 400;
-const SHOOTING_STAR_INTERVAL = 4000;
+const STAR_COUNT = 350;
+const SHOOTING_STAR_INTERVAL = 5000;
 
 interface Star {
   x: number;
@@ -24,29 +24,17 @@ const SpaceBackground = () => {
     Array.from({ length: STAR_COUNT }, () => ({
       x: Math.random() * 100,
       y: Math.random() * 100,
-      size: Math.random() * 2.5 + 0.5,
-      opacity: Math.random() * 0.7 + 0.3,
+      size: Math.random() * 2 + 0.4,
+      opacity: Math.random() * 0.6 + 0.2,
       twinkleClass: Math.floor(Math.random() * 3),
       layer: Math.random() < 0.6 ? 1 : Math.random() < 0.8 ? 2 : 3,
     })), []);
 
   const accentStars = useMemo(() =>
-    Array.from({ length: 12 }, (_, i) => ({
+    Array.from({ length: 10 }, (_, i) => ({
       x: Math.random() * 100,
       y: Math.random() * 100,
-      hue: [215, 230, 250, 200][i % 4],
-      dur: 3 + Math.random() * 3,
-    })), []);
-
-  const dustParticles = useMemo(() =>
-    Array.from({ length: 15 }, () => ({
-      w: Math.random() * 3 + 1,
-      top: Math.random() * 100,
-      left: Math.random() * 100,
-      hue: 210 + Math.random() * 50,
-      alpha: Math.random() * 0.3 + 0.1,
-      dur: 8 + Math.random() * 12,
-      delay: Math.random() * 8,
+      hue: [215, 235, 250, 200][i % 4],
     })), []);
 
   useEffect(() => {
@@ -74,26 +62,56 @@ const SpaceBackground = () => {
   }, [isLight]);
 
   const parallax = (layer: number) => {
-    const strength = layer * 4;
+    const strength = layer * 3;
     return {
       transform: `translate3d(${mousePos.x * strength}px, ${mousePos.y * strength}px, 0)`,
       willChange: "transform" as const,
     };
   };
 
+  // ─── Light mode ───
   if (isLight) {
     return (
       <div className="fixed inset-0 -z-20 overflow-hidden pointer-events-none">
-        <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, hsl(220 25% 96%) 0%, hsl(225 20% 94%) 30%, hsl(230 20% 92%) 60%, hsl(220 25% 95%) 100%)" }} />
-        <div className="absolute bottom-0 inset-x-0 h-64 bg-gradient-to-t from-background via-background/60 to-transparent" />
+        {/* Soft gradient sky */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background: "linear-gradient(180deg, hsl(220 30% 96%) 0%, hsl(225 25% 94%) 40%, hsl(230 20% 92%) 70%, hsl(220 30% 95%) 100%)",
+          }}
+        />
+        {/* Subtle blue horizon glow at bottom */}
+        <div
+          className="absolute bottom-0 left-0 right-0 h-[35%]"
+          style={{
+            background: "radial-gradient(ellipse 120% 80% at 50% 100%, hsl(215 70% 85% / 0.4) 0%, hsl(230 50% 90% / 0.2) 40%, transparent 70%)",
+          }}
+        />
+        {/* Light arc line */}
+        <div
+          className="absolute bottom-[12%] left-0 right-0 h-px mx-auto"
+          style={{
+            width: "80%",
+            marginLeft: "10%",
+            background: "linear-gradient(90deg, transparent 0%, hsl(215 60% 75% / 0.3) 20%, hsl(215 70% 70% / 0.5) 50%, hsl(215 60% 75% / 0.3) 80%, transparent 100%)",
+            filter: "blur(1px)",
+          }}
+        />
+        <div className="absolute bottom-0 inset-x-0 h-48 bg-gradient-to-t from-background via-background/60 to-transparent" />
       </div>
     );
   }
 
+  // ─── Dark mode — ASTERU-style deep navy with glowing blue arc ───
   return (
     <div ref={containerRef} className="fixed inset-0 -z-20 overflow-hidden pointer-events-none">
-      {/* Deep navy base — #060B18 */}
-      <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, hsl(220 50% 3%) 0%, hsl(225 45% 5%) 30%, hsl(220 40% 7%) 60%, hsl(240 35% 8%) 85%, hsl(220 50% 4%) 100%)" }} />
+      {/* Deep navy base */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background: "linear-gradient(180deg, hsl(230 55% 4%) 0%, hsl(225 50% 5%) 25%, hsl(220 45% 6%) 50%, hsl(230 50% 8%) 75%, hsl(235 55% 10%) 100%)",
+        }}
+      />
 
       {/* Star layers */}
       {[1, 2, 3].map((layer) => (
@@ -127,60 +145,113 @@ const SpaceBackground = () => {
               r={1.5}
               fill={`hsl(${s.hue}, 80%, 75%)`}
               className={`twinkle-${i % 3}`}
-              style={{ opacity: 0.8 }}
+              style={{ opacity: 0.7 }}
             />
           ))}
         </svg>
       </div>
 
-      {/* Nebula clouds — blue/violet tones */}
-      <div className="absolute inset-0" style={parallax(1)}>
-        <div className="absolute -top-20 right-0 w-[900px] h-[700px]" style={{ background: "radial-gradient(ellipse at 60% 40%, hsl(250 60% 30% / 0.12) 0%, hsl(240 50% 20% / 0.06) 40%, transparent 70%)", filter: "blur(80px)" }} />
-        <div className="absolute top-1/3 -left-32 w-[800px] h-[600px]" style={{ background: "radial-gradient(ellipse at 50% 50%, hsl(215 70% 35% / 0.1) 0%, hsl(220 60% 25% / 0.05) 40%, transparent 70%)", filter: "blur(90px)" }} />
-        <div className="absolute bottom-10 left-1/3 w-[700px] h-[500px]" style={{ background: "radial-gradient(ellipse at 50% 50%, hsl(230 65% 35% / 0.08) 0%, hsl(250 50% 25% / 0.04) 40%, transparent 70%)", filter: "blur(100px)" }} />
+      {/* ═══ Glowing blue arc / horizon — signature ASTERU element ═══ */}
+      {/* Wide diffuse glow behind the arc */}
+      <div
+        className="absolute bottom-0 left-0 right-0 h-[45%]"
+        style={{
+          background: "radial-gradient(ellipse 140% 70% at 50% 105%, hsl(225 80% 50% / 0.2) 0%, hsl(240 70% 40% / 0.08) 35%, transparent 65%)",
+        }}
+      />
+      {/* Tighter bright glow */}
+      <div
+        className="absolute bottom-0 left-0 right-0 h-[30%]"
+        style={{
+          background: "radial-gradient(ellipse 100% 60% at 50% 110%, hsl(225 90% 60% / 0.25) 0%, hsl(235 80% 50% / 0.1) 40%, transparent 70%)",
+        }}
+      />
+      {/* The arc line itself */}
+      <div
+        className="absolute bottom-[15%] left-0 right-0"
+        style={{ height: "2px" }}
+      >
+        <div
+          className="mx-auto"
+          style={{
+            width: "85%",
+            height: "2px",
+            background: "linear-gradient(90deg, transparent 0%, hsl(220 90% 55% / 0.3) 10%, hsl(225 90% 60% / 0.7) 30%, hsl(230 95% 65% / 1) 50%, hsl(225 90% 60% / 0.7) 70%, hsl(220 90% 55% / 0.3) 90%, transparent 100%)",
+            borderRadius: "50%",
+            boxShadow: "0 0 15px hsl(225 90% 60% / 0.6), 0 0 40px hsl(225 90% 60% / 0.3), 0 0 80px hsl(230 80% 55% / 0.15)",
+          }}
+        />
+      </div>
+      {/* Secondary softer arc */}
+      <div
+        className="absolute bottom-[14.5%] left-0 right-0"
+        style={{ height: "1px" }}
+      >
+        <div
+          className="mx-auto"
+          style={{
+            width: "70%",
+            height: "1px",
+            background: "linear-gradient(90deg, transparent 0%, hsl(250 80% 65% / 0.2) 20%, hsl(250 80% 70% / 0.4) 50%, hsl(250 80% 65% / 0.2) 80%, transparent 100%)",
+            filter: "blur(2px)",
+          }}
+        />
       </div>
 
-      {/* Moon */}
-      <div className="absolute" style={{ top: "8%", right: "12%", ...parallax(3) }}>
-        <div className="relative w-32 h-32 md:w-44 md:h-44">
-          <div className="absolute inset-0 rounded-full" style={{ background: "radial-gradient(circle, hsl(220 30% 90% / 0.2) 0%, hsl(220 30% 80% / 0.06) 50%, transparent 70%)", transform: "scale(2.5)", filter: "blur(20px)" }} />
-          <div className="absolute inset-0 rounded-full" style={{ background: "radial-gradient(circle at 35% 35%, hsl(220 10% 88%) 0%, hsl(220 8% 75%) 40%, hsl(220 6% 60%) 70%, hsl(220 5% 45%) 100%)", boxShadow: "inset -8px -6px 20px hsl(0 0% 0% / 0.4), inset 4px 4px 15px hsl(220 20% 95% / 0.15)" }} />
-          <div className="absolute rounded-full" style={{ top: "25%", left: "30%", width: "18%", height: "18%", background: "radial-gradient(circle, hsl(220 5% 55% / 0.6) 0%, hsl(220 5% 65% / 0.3) 100%)", boxShadow: "inset 1px 1px 3px hsl(0 0% 0% / 0.3)" }} />
-          <div className="absolute rounded-full" style={{ top: "50%", left: "55%", width: "12%", height: "12%", background: "radial-gradient(circle, hsl(220 5% 55% / 0.5) 0%, hsl(220 5% 65% / 0.2) 100%)" }} />
-          <div className="absolute rounded-full" style={{ top: "40%", left: "20%", width: "10%", height: "10%", background: "radial-gradient(circle, hsl(220 5% 55% / 0.4) 0%, hsl(220 5% 65% / 0.2) 100%)" }} />
-          <div className="absolute inset-0 rounded-full" style={{ background: "linear-gradient(105deg, transparent 45%, hsl(0 0% 0% / 0.35) 65%, hsl(0 0% 0% / 0.6) 100%)" }} />
-        </div>
+      {/* Subtle nebula patches */}
+      <div className="absolute inset-0" style={parallax(1)}>
+        <div
+          className="absolute -top-10 right-0 w-[700px] h-[500px]"
+          style={{
+            background: "radial-gradient(ellipse at 60% 40%, hsl(245 50% 25% / 0.08) 0%, transparent 60%)",
+            filter: "blur(80px)",
+          }}
+        />
+        <div
+          className="absolute top-1/3 -left-20 w-[600px] h-[400px]"
+          style={{
+            background: "radial-gradient(ellipse at 50% 50%, hsl(220 60% 30% / 0.06) 0%, transparent 60%)",
+            filter: "blur(90px)",
+          }}
+        />
       </div>
 
       {/* Shooting star */}
       {shootingStar && (
-        <div className="absolute" style={{ top: `${shootingStar.y}%`, left: `${shootingStar.x}%`, transform: `rotate(${shootingStar.angle}deg)` }}>
-          <div style={{ width: "120px", height: "2px", background: "linear-gradient(90deg, hsl(215 90% 90% / 0.9) 0%, hsl(215 80% 80% / 0.3) 50%, transparent 100%)", borderRadius: "2px", animation: "shootingStarMove 1.2s ease-out forwards" }} />
+        <div
+          className="absolute"
+          style={{
+            top: `${shootingStar.y}%`,
+            left: `${shootingStar.x}%`,
+            transform: `rotate(${shootingStar.angle}deg)`,
+          }}
+        >
+          <div
+            style={{
+              width: "100px",
+              height: "1.5px",
+              background: "linear-gradient(90deg, hsl(215 90% 92% / 0.9) 0%, hsl(215 80% 80% / 0.3) 50%, transparent 100%)",
+              borderRadius: "2px",
+              animation: "shootingStarMove 1.2s ease-out forwards",
+            }}
+          />
         </div>
       )}
 
-      {/* Floating dust */}
-      <div className="absolute inset-0">
-        {dustParticles.map((d, i) => (
-          <div key={i} className="absolute rounded-full" style={{ width: `${d.w}px`, height: `${d.w}px`, top: `${d.top}%`, left: `${d.left}%`, background: `hsl(${d.hue} 60% 80% / ${d.alpha})`, animation: `floatDust ${d.dur}s ease-in-out infinite`, animationDelay: `${d.delay}s` }} />
-        ))}
-      </div>
-
       {/* Vignette */}
-      <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse at center, transparent 0%, transparent 40%, hsl(220 50% 3% / 0.5) 100%)" }} />
-      <div className="absolute bottom-0 inset-x-0 h-64 bg-gradient-to-t from-background via-background/60 to-transparent" />
+      <div
+        className="absolute inset-0"
+        style={{
+          background: "radial-gradient(ellipse at center, transparent 0%, transparent 50%, hsl(230 55% 4% / 0.6) 100%)",
+        }}
+      />
+      <div className="absolute bottom-0 inset-x-0 h-48 bg-gradient-to-t from-background via-background/50 to-transparent" />
 
       <style>{`
         @keyframes shootingStarMove {
           0% { opacity: 0; transform: translateX(-60px) scaleX(0.3); }
           20% { opacity: 1; }
           100% { opacity: 0; transform: translateX(200px) scaleX(1); }
-        }
-        @keyframes floatDust {
-          0%, 100% { transform: translate(0, 0); opacity: 0.15; }
-          25% { transform: translate(15px, -20px); opacity: 0.3; }
-          50% { transform: translate(-10px, -35px); opacity: 0.15; }
-          75% { transform: translate(20px, -15px); opacity: 0.25; }
         }
         .twinkle-0 { animation: twinkle0 3s ease-in-out infinite; }
         .twinkle-1 { animation: twinkle1 4.5s ease-in-out infinite; }
