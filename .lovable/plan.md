@@ -1,55 +1,59 @@
-## Plan: Add PDF Download to All Report Types + Fix Errors
+## Plan: Fix Sidebar Navigation, Dashboard Layout, PDF Alignment, KPI Fullscreen & Enhanced Templates
 
-### Issues Found
+### Issues Identified
 
-1. **Badge ref warning in StakeholderReport** (line 172, 187, 207, 219, 231, 268, 282): Badge component is a plain `div` but StakeholderReport passes `className` with statusColor that includes borders — this is a non-breaking warning, not a crash. The ref warning comes from Badge being used inside layouts that try to pass refs. Fix: wrap Badge with `React.forwardRef`.
-2. **Null-safety in multiple components**: Several components call `.toFixed()`, `.toUpperCase()`, or access nested properties on AI-returned data without null guards (HypothesisBuilder lines 81/85/89, ModelArena lines 96-99, ExplainabilityTrustLayer line 140). These will crash if the AI returns incomplete data.
-3. **Missing PDF export**: StakeholderReport, ExecutiveNarrativeGenerator (already has it), ExplainabilityTrustLayer, InvestorReport, ResearchPaperGenerator, BusinessHealthDashboard, RiskEngine, ActionRecommendationEngine, ScenarioSimulation, HypothesisBuilder, ExperimentDesign, FeatureEngineering, ModelArena — most lack a "Download PDF" button.
+1. **Sidebar tab resets on click** — The main content margin class `md:ml-56` uses wrong breakpoint logic. When collapsed is true, it only applies `lg:ml-16` but doesn't remove `md:ml-56`, causing layout shifts that may trigger re-renders. More critically, the `handleModeChange` resets `activeTab` to "upload" when switching modes even when the tab exists in the new mode.
+2. **Dashboard toolbar overflow** — The PowerBI Dashboard header has ~15+ buttons in a single horizontal `overflow-x-auto` row (lines 1404-1471). On smaller screens many buttons are hidden. Need to wrap into two rows.
+3. **PDF header text overflow** — In `usePdfExport.tsx`, the title is rendered with `pdf.text(options.title, margin, 25)` at font size 22 without `splitTextToSize()`, causing long titles to overflow the header bar.
+4. **Biz KPIs small screen** — BusinessHealthDashboard renders in a constrained container. Need to make it use full available width with wider grid and larger KPI cards.
+5. **More PDF templates** — Currently 8 templates. Will add 4 more: "Financial Navy", "Healthcare", "Startup Pitch", "Data Science".
+6. **Enhanced PDF content** — The `exportToPdf` function needs richer formatting: section dividers, summary statistics box, methodology notes, and professional data analyst/scientist framing.
 
 ### Changes
 
-#### 1. Fix Badge ref warning
+#### 1. Fix sidebar tab persistence (`src/pages/DataAgent.tsx`)
 
-- `**src/components/ui/badge.tsx**`: Wrap Badge with `React.forwardRef` so it can accept refs from parent components.
+- Fix the main content margin: use `md:ml-56` only when NOT collapsed, and `md:ml-16` when collapsed (currently uses `lg` breakpoint for collapsed)
+- The sidebar toggle / tab click issue: tabs use `hidden`/`block` pattern which is correct, but verify no re-mount is happening due to margin class changes
 
-#### 2. Add PDF export to all report-generating components
+#### 2. Dashboard toolbar two-row layout (`src/components/data-agent/PowerBIDashboard.tsx`)
 
-Each component that generates results will get a "Download PDF" button using the existing `usePdfExport` hook's `exportToPdf()` function. Components to update:
+- Split the toolbar into two rows: Row 1 = primary actions (Edit, Insights, AI Generate, Quick, Templates), Row 2 = secondary actions (Intent Build, KPI Graph, Predictive, History, Sensitivity, Decision Log, Score, Profiling, Edit Data, Export, View toggle)
+- Use `flex-wrap` with gap so it naturally flows into 2 lines
 
-- **StakeholderReport.tsx** — Add Download PDF button next to "Generate New Report", export all sections (executive summary, key findings, performance, trends, risks/opportunities, action items)
-- **InvestorReport.tsx** — Add Download PDF button, export title, executive summary, metrics, SWOT, growth narrative
-- **ResearchPaperGenerator.tsx** — Add Download PDF, export abstract through conclusion + references
-- **BusinessHealthDashboard.tsx** — Add Download PDF, export KPIs, health score, recommendations
-- **RiskEngine.tsx** — Add Download PDF, export threat level + all risks with severity/mitigation
-- **ActionRecommendationEngine.tsx** — Add Download PDF, export all actions with priority/impact
-- **ScenarioSimulation.tsx** — Add Download PDF, export scenario results
-- **ExplainabilityTrustLayer.tsx** — Add Download PDF, export trust scores, evidence, bias assessment
-- **HypothesisBuilder.tsx** — Add Download PDF, export test results with p-value/effect size
-- **ExperimentDesign.tsx** — Add Download PDF, export experiment plan, groups, biases
-- **FeatureEngineering.tsx** — Add Download PDF, export suggested features, PCA, SHAP
-- **ModelArena.tsx** — Add Download PDF, export leaderboard table
+#### 3. Fix PDF header text overflow (`src/hooks/usePdfExport.tsx`)
 
-#### 3. Add null-safety guards
+- Use `pdf.splitTextToSize(options.title, pageWidth - margin * 2)` for the title in the header
+- Adjust header height dynamically based on title line count
+- Apply same fix to subtitle
 
-- **HypothesisBuilder.tsx** line 81: `results.p_value?.toFixed(4)` — already safe. Line 85: `results.effect_size?.value?.toFixed(3)` — already safe. Line 89: `results.confidence_interval` has ternary guard — already safe.
-- **ModelArena.tsx** lines 96-99: Add optional chaining `m.accuracy?.toFixed`, `m.f1?.toFixed`, etc.
-- **ExplainabilityTrustLayer.tsx** line 140: `result.bias_assessment.fairness_score` — add null guard for `bias_assessment`
+#### 4. Biz KPIs full width (`src/components/data-agent/founder/BusinessHealthDashboard.tsx`)
 
-### Files to Modify (13 files)
+- Change KPI grid from `lg:grid-cols-3` to `lg:grid-cols-4 xl:grid-cols-5`
+- Make health score card use full width with larger text
+- Add a progress bar visualization for the health score
 
-- `src/components/ui/badge.tsx` — forwardRef
-- `src/components/data-agent/StakeholderReport.tsx` — add PDF export
-- `src/components/data-agent/founder/InvestorReport.tsx` — add PDF export
-- `src/components/data-agent/founder/BusinessHealthDashboard.tsx` — add PDF export
-- `src/components/data-agent/founder/RiskEngine.tsx` — add PDF export
-- `src/components/data-agent/founder/ActionRecommendationEngine.tsx` — add PDF export
-- `src/components/data-agent/founder/ScenarioSimulation.tsx` — add PDF export
-- `src/components/data-agent/scientist/ResearchPaperGenerator.tsx` — add PDF export
-- `src/components/data-agent/scientist/HypothesisBuilder.tsx` — add PDF export
-- `src/components/data-agent/scientist/ExperimentDesign.tsx` — add PDF export
-- `src/components/data-agent/scientist/FeatureEngineering.tsx` — add PDF export
-- `src/components/data-agent/scientist/ModelArena.tsx` — add PDF export + null guards
-- `src/components/data-agent/autonomous/ExplainabilityTrustLayer.tsx` — add PDF export + null guards  
+#### 5. Add 4 more PDF templates (`src/components/data-agent/PDFTemplateSelector.tsx`)
+
+- "Financial Navy" — dark navy with gold accents for finance
+- "Healthcare Blue" — soft blue/white for medical/health reports
+- "Startup Pitch" — bold gradient for pitch decks
+- "Data Science" — dark theme with neon accents for technical reports
+
+#### 6. Enhanced PDF content structure (`src/hooks/usePdfExport.tsx`)
+
+- Add horizontal divider lines between sections
+- Add a "Methodology" section with data analyst framing (sample size, data quality, analysis approach)
+- Add page-level section headers with colored sidebar stripe
+- Add executive summary box at the top with key metrics highlighted
+- Use professional report language templates (Data Analyst / Data Scientist style)
+
+### Files to Modify (5 files)
+
+- `src/pages/DataAgent.tsx` — fix sidebar margin classes
+- `src/components/data-agent/PowerBIDashboard.tsx` — two-row toolbar layout
+- `src/hooks/usePdfExport.tsx` — fix header overflow, enhance content formatting
+- `src/components/data-agent/founder/BusinessHealthDashboard.tsx` — full-width KPIs
+- `src/components/data-agent/PDFTemplateSelector.tsx` — add 4 new templates  
   
-run and check that all functions are working without any error
-- full application test and provide report
+where in the report generation add more impressive dashboard content and deep explanation 
