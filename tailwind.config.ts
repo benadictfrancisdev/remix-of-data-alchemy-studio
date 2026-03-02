@@ -120,6 +120,7 @@ export default {
       },
       boxShadow: {
         'glow': 'var(--shadow-glow)',
+        'glow-strong': 'var(--shadow-glow-strong)',
         'card': 'var(--shadow-card)',
         'button': 'var(--shadow-button)',
       },

@@ -12,7 +12,13 @@ const Hero = () => {
       <div className="container mx-auto px-6 relative z-10">
         <div className="max-w-4xl mx-auto text-center">
           {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full mb-8 animate-fade-in bg-primary/10 border border-primary/20 backdrop-blur-xl">
+          <div
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full mb-8 animate-fade-in border border-primary/20 backdrop-blur-xl"
+            style={{
+              background: "linear-gradient(135deg, hsl(215 90% 55% / 0.1) 0%, hsl(250 80% 60% / 0.08) 100%)",
+              boxShadow: "0 0 20px hsl(215 90% 55% / 0.1)",
+            }}
+          >
             <Sparkles className="w-4 h-4 text-primary" />
             <span className="text-sm font-medium text-primary">AI-Powered Data Analytics</span>
           </div>
@@ -32,9 +38,9 @@ const Hero = () => {
           >
             <span className="text-foreground">Transform Your Data Into</span>
             <span
-              className="block mt-2 bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent"
+              className="block mt-2"
               style={{
-                background: "linear-gradient(135deg, hsl(210, 100%, 70%), hsl(260, 80%, 70%), hsl(200, 90%, 60%))",
+                background: "linear-gradient(135deg, hsl(215, 90%, 65%), hsl(250, 80%, 70%), hsl(200, 90%, 60%))",
                 WebkitBackgroundClip: "text",
                 WebkitTextFillColor: "transparent",
               }}
@@ -55,30 +61,23 @@ const Hero = () => {
           {/* CTA Buttons */}
           <div className="flex flex-col sm:flex-row gap-4 justify-center animate-slide-up" style={{ animationDelay: "0.3s" }}>
             <Link to="/data-agent">
-              <Button
-                size="lg"
-                className="group w-full sm:w-auto text-primary-foreground font-semibold px-8 py-6 text-base rounded-xl border-0"
-                style={{
-                  background: "linear-gradient(135deg, hsl(212, 85%, 52%), hsl(260, 70%, 55%))",
-                  boxShadow: "0 0 30px hsla(212, 85%, 52%, 0.3), 0 4px 15px hsla(0,0%,0%,0.3)",
-                }}
-              >
+              <Button variant="hero" size="xl" className="group w-full sm:w-auto">
                 <Upload className="w-5 h-5" />
                 Upload Your Data
                 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
               </Button>
             </Link>
             <Button
-              size="lg"
+              variant="glass"
+              size="xl"
               onClick={() => setDemoOpen(true)}
-              className="gap-2 px-8 py-6 text-base rounded-xl text-foreground bg-secondary border border-border backdrop-blur-2xl"
             >
               <Play className="w-5 h-5" />
               Watch Demo
             </Button>
           </div>
 
-          {/* Glassmorphism stat cards */}
+          {/* Stat cards */}
           <div
             className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-16 animate-slide-up"
             style={{ animationDelay: "0.4s" }}
@@ -90,23 +89,18 @@ const Hero = () => {
             ].map((stat) => (
               <div
                 key={stat.label}
-                className="relative rounded-2xl p-6 overflow-hidden group transition-all duration-500 bg-card/80 border border-border backdrop-blur-xl"
+                className="relative rounded-2xl p-6 overflow-hidden group transition-all duration-300 bg-card/60 border border-border/50 backdrop-blur-xl hover:border-primary/30"
+                style={{ boxShadow: "var(--shadow-card)" }}
               >
-                {/* Card hover glow */}
                 <div
                   className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
                   style={{
-                    background:
-                      "radial-gradient(circle at 50% 50%, hsla(212, 85%, 52%, 0.08) 0%, transparent 70%)",
+                    background: "radial-gradient(circle at 50% 50%, hsl(215 90% 55% / 0.08) 0%, transparent 70%)",
                   }}
                 />
                 <div className="relative z-10">
-                  <div className="text-3xl md:text-4xl font-bold mb-1 text-foreground">
-                    {stat.value}
-                  </div>
-                  <div className="text-sm text-muted-foreground">
-                    {stat.label}
-                  </div>
+                  <div className="text-3xl md:text-4xl font-bold mb-1 text-foreground">{stat.value}</div>
+                  <div className="text-sm text-muted-foreground">{stat.label}</div>
                 </div>
               </div>
             ))}
@@ -119,7 +113,10 @@ const Hero = () => {
           >
             {["Enterprise-grade security", "GDPR compliant", "99.9% uptime SLA"].map((text) => (
               <div key={text} className="flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full" style={{ background: "hsl(160, 84%, 39%)", boxShadow: "0 0 6px hsla(160, 84%, 39%, 0.5)" }} />
+                <div
+                  className="w-2 h-2 rounded-full"
+                  style={{ background: "hsl(160, 84%, 39%)", boxShadow: "0 0 8px hsl(160, 84%, 39% / 0.6)" }}
+                />
                 {text}
               </div>
             ))}
