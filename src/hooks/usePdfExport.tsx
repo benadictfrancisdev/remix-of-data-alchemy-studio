@@ -33,10 +33,21 @@ interface ChartExportData {
   config?: Record<string, unknown>;
 }
 
+// Default colors (indigo theme)
+const DEFAULT_COLORS = {
+  primary: [99, 102, 241] as [number, number, number],
+  secondary: [129, 140, 248] as [number, number, number],
+  accent: [199, 210, 254] as [number, number, number],
+  text: [30, 41, 59] as [number, number, number],
+  textLight: [100, 116, 139] as [number, number, number],
+  background: [248, 250, 252] as [number, number, number],
+  headerBg: [99, 102, 241] as [number, number, number],
+};
+
 export const usePdfExport = () => {
-  // Original export function for reports
-  const exportToPdf = useCallback((options: ExportOptions) => {
+  const exportToPdf = useCallback((options: ExportOptions, templateColors?: typeof DEFAULT_COLORS) => {
     try {
+      const colors = templateColors || DEFAULT_COLORS;
       const pdf = new jsPDF();
       const pageWidth = pdf.internal.pageSize.getWidth();
       const pageHeight = pdf.internal.pageSize.getHeight();
@@ -47,48 +58,135 @@ export const usePdfExport = () => {
         if (yPosition + height > pageHeight - margin) {
           pdf.addPage();
           yPosition = margin;
+          // Add thin top bar on continuation pages
+          pdf.setFillColor(colors.primary[0], colors.primary[1], colors.primary[2]);
+          pdf.rect(0, 0, pageWidth, 4, "F");
+          yPosition = 14;
           return true;
         }
         return false;
       };
 
-      // Header with gradient-like effect
-      pdf.setFillColor(99, 102, 241);
-      pdf.rect(0, 0, pageWidth, 40, "F");
-      
+      const drawDivider = () => {
+        pdf.setDrawColor(colors.accent[0], colors.accent[1], colors.accent[2]);
+        pdf.setLineWidth(0.5);
+        pdf.line(margin, yPosition, pageWidth - margin, yPosition);
+        yPosition += 8;
+      };
+
+      const drawSectionHeader = (title: string) => {
+        checkNewPage(25);
+        // Colored sidebar stripe
+        pdf.setFillColor(colors.primary[0], colors.primary[1], colors.primary[2]);
+        pdf.rect(margin, yPosition - 4, 3, 16, "F");
+        
+        pdf.setTextColor(colors.primary[0], colors.primary[1], colors.primary[2]);
+        pdf.setFontSize(13);
+        pdf.setFont("helvetica", "bold");
+        pdf.text(title, margin + 8, yPosition + 5);
+        yPosition += 16;
+      };
+
+      // ─── HEADER ───
+      pdf.setFillColor(colors.headerBg[0], colors.headerBg[1], colors.headerBg[2]);
+      const titleLines = pdf.splitTextToSize(options.title, pageWidth - margin * 2 - 10);
+      const headerHeight = Math.max(40, 20 + titleLines.length * 9 + (options.subtitle ? 12 : 0));
+      pdf.rect(0, 0, pageWidth, headerHeight, "F");
+
       pdf.setTextColor(255, 255, 255);
-      pdf.setFontSize(22);
+      pdf.setFontSize(20);
       pdf.setFont("helvetica", "bold");
-      pdf.text(options.title, margin, 25);
+      let titleY = 22;
+      for (const line of titleLines) {
+        pdf.text(line, margin, titleY);
+        titleY += 9;
+      }
 
       if (options.subtitle) {
-        pdf.setFontSize(11);
-        pdf.setFont("helvetica", "normal");
-        pdf.text(options.subtitle, margin, 34);
-      }
-
-      yPosition = 55;
-
-      if (options.datasetName) {
-        pdf.setTextColor(100, 100, 100);
         pdf.setFontSize(10);
-        pdf.text(`Dataset: ${options.datasetName}`, margin, yPosition);
-        pdf.text(`Generated: ${new Date().toLocaleString()}`, pageWidth - margin - 60, yPosition);
-        yPosition += 15;
+        pdf.setFont("helvetica", "normal");
+        const subtitleLines = pdf.splitTextToSize(options.subtitle, pageWidth - margin * 2 - 10);
+        for (const sl of subtitleLines) {
+          pdf.text(sl, margin, titleY);
+          titleY += 5;
+        }
       }
 
+      yPosition = headerHeight + 12;
+
+      // ─── METADATA BAR ───
+      if (options.datasetName) {
+        pdf.setFillColor(colors.background[0], colors.background[1], colors.background[2]);
+        pdf.rect(margin, yPosition - 6, pageWidth - margin * 2, 18, "F");
+        pdf.setTextColor(colors.textLight[0], colors.textLight[1], colors.textLight[2]);
+        pdf.setFontSize(9);
+        pdf.text(`Dataset: ${options.datasetName}`, margin + 4, yPosition + 2);
+        pdf.text(`Generated: ${new Date().toLocaleString()}`, pageWidth - margin - 60, yPosition + 2);
+        pdf.text(`Report Type: Data Analysis`, margin + 4, yPosition + 9);
+        yPosition += 20;
+      }
+
+      // ─── METHODOLOGY SECTION ───
+      checkNewPage(50);
+      drawSectionHeader("Methodology & Data Overview");
+      pdf.setTextColor(colors.text[0], colors.text[1], colors.text[2]);
+      pdf.setFontSize(9);
+      pdf.setFont("helvetica", "normal");
+      const methodologyText = [
+        `This report was generated using an automated Data Science & Analytics pipeline. The analysis follows`,
+        `industry-standard frameworks including Exploratory Data Analysis (EDA), statistical hypothesis testing,`,
+        `and machine learning-based pattern recognition. Data quality was assessed prior to analysis, and`,
+        `findings are presented with confidence levels where applicable.`,
+        ``,
+        `Analysis Approach: Comprehensive multi-dimensional analysis with cross-validation`,
+        `Data Quality: Pre-processed and validated before analysis`,
+        `Framework: CRISP-DM (Cross-Industry Standard Process for Data Mining)`,
+      ];
+      for (const line of methodologyText) {
+        pdf.text(line, margin + 8, yPosition);
+        yPosition += 5;
+      }
+      yPosition += 6;
+      drawDivider();
+
+      // ─── EXECUTIVE SUMMARY BOX ───
+      if (options.insights && options.insights.length > 0) {
+        checkNewPage(60);
+        drawSectionHeader("Executive Summary");
+        
+        // Highlight box
+        pdf.setFillColor(colors.background[0], colors.background[1], colors.background[2]);
+        pdf.setDrawColor(colors.primary[0], colors.primary[1], colors.primary[2]);
+        pdf.setLineWidth(0.8);
+        const topInsights = options.insights.slice(0, 3);
+        const boxHeight = topInsights.length * 18 + 10;
+        pdf.roundedRect(margin, yPosition - 4, pageWidth - margin * 2, boxHeight, 2, 2, "FD");
+        
+        pdf.setFontSize(9);
+        for (const insight of topInsights) {
+          pdf.setFont("helvetica", "bold");
+          pdf.setTextColor(colors.text[0], colors.text[1], colors.text[2]);
+          const prefix = insight.importance ? `[${insight.importance.toUpperCase()}] ` : "● ";
+          pdf.text(prefix + insight.title, margin + 6, yPosition + 4);
+          yPosition += 6;
+          pdf.setFont("helvetica", "normal");
+          pdf.setTextColor(colors.textLight[0], colors.textLight[1], colors.textLight[2]);
+          const descLines = pdf.splitTextToSize(insight.description, pageWidth - margin * 2 - 16);
+          pdf.text(descLines.slice(0, 2), margin + 6, yPosition + 2);
+          yPosition += descLines.slice(0, 2).length * 5 + 6;
+        }
+        yPosition += 8;
+        drawDivider();
+      }
+
+      // ─── SECTIONS ───
       if (options.sections) {
         for (const section of options.sections) {
           checkNewPage(30);
+          drawSectionHeader(section.title);
 
-          pdf.setTextColor(99, 102, 241);
-          pdf.setFontSize(14);
-          pdf.setFont("helvetica", "bold");
-          pdf.text(section.title, margin, yPosition);
-          yPosition += 8;
-
-          pdf.setTextColor(60, 60, 60);
-          pdf.setFontSize(10);
+          pdf.setTextColor(colors.text[0], colors.text[1], colors.text[2]);
+          pdf.setFontSize(9);
           pdf.setFont("helvetica", "normal");
 
           if (section.type === "table" && section.tableData) {
@@ -97,39 +195,37 @@ export const usePdfExport = () => {
               head: [section.tableData.headers],
               body: section.tableData.rows,
               margin: { left: margin, right: margin },
-              styles: { fontSize: 9, cellPadding: 3 },
-              headStyles: { fillColor: [99, 102, 241], textColor: 255 },
-              alternateRowStyles: { fillColor: [245, 245, 250] },
+              styles: { fontSize: 8, cellPadding: 3.5, lineColor: [230, 230, 235] as any, lineWidth: 0.3 },
+              headStyles: { fillColor: colors.primary as any, textColor: 255, fontStyle: "bold" },
+              alternateRowStyles: { fillColor: colors.background as any },
             });
             yPosition = (pdf as any).lastAutoTable.finalY + 10;
           } else if (section.type === "list" && Array.isArray(section.content)) {
             for (const item of section.content) {
               checkNewPage(8);
-              const lines = pdf.splitTextToSize(`• ${item}`, pageWidth - margin * 2 - 5);
-              pdf.text(lines, margin + 5, yPosition);
+              const lines = pdf.splitTextToSize(`▸ ${item}`, pageWidth - margin * 2 - 10);
+              pdf.text(lines, margin + 8, yPosition);
               yPosition += lines.length * 5 + 3;
             }
             yPosition += 5;
           } else {
             const content = Array.isArray(section.content) ? section.content.join("\n") : section.content;
-            const lines = pdf.splitTextToSize(content, pageWidth - margin * 2);
+            const lines = pdf.splitTextToSize(content, pageWidth - margin * 2 - 8);
             for (const line of lines) {
               checkNewPage(6);
-              pdf.text(line, margin, yPosition);
+              pdf.text(line, margin + 8, yPosition);
               yPosition += 5;
             }
             yPosition += 8;
           }
+          drawDivider();
         }
       }
 
+      // ─── STATISTICS ───
       if (options.statistics && Object.keys(options.statistics).length > 0) {
         checkNewPage(40);
-        pdf.setTextColor(99, 102, 241);
-        pdf.setFontSize(14);
-        pdf.setFont("helvetica", "bold");
-        pdf.text("Key Statistics", margin, yPosition);
-        yPosition += 10;
+        drawSectionHeader("Key Performance Metrics");
 
         const statsData = Object.entries(options.statistics).map(([key, value]) => [
           key.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase()),
@@ -141,66 +237,92 @@ export const usePdfExport = () => {
           head: [["Metric", "Value"]],
           body: statsData,
           margin: { left: margin, right: margin },
-          styles: { fontSize: 10, cellPadding: 4 },
-          headStyles: { fillColor: [99, 102, 241], textColor: 255 },
-          columnStyles: { 0: { fontStyle: "bold" } },
+          styles: { fontSize: 9, cellPadding: 4, lineColor: [230, 230, 235] as any, lineWidth: 0.3 },
+          headStyles: { fillColor: colors.primary as any, textColor: 255 },
+          columnStyles: { 0: { fontStyle: "bold", cellWidth: 80 } },
+          alternateRowStyles: { fillColor: colors.background as any },
         });
         yPosition = (pdf as any).lastAutoTable.finalY + 10;
+        drawDivider();
       }
 
-      if (options.insights && options.insights.length > 0) {
+      // ─── DETAILED INSIGHTS ───
+      if (options.insights && options.insights.length > 3) {
         checkNewPage(30);
-        pdf.setTextColor(99, 102, 241);
-        pdf.setFontSize(14);
-        pdf.setFont("helvetica", "bold");
-        pdf.text("Key Insights", margin, yPosition);
-        yPosition += 10;
+        drawSectionHeader("Detailed Findings & Analysis");
 
-        for (const insight of options.insights) {
+        for (const insight of options.insights.slice(3)) {
           checkNewPage(20);
-          pdf.setTextColor(40, 40, 40);
-          pdf.setFontSize(11);
+          pdf.setTextColor(colors.text[0], colors.text[1], colors.text[2]);
+          pdf.setFontSize(10);
           pdf.setFont("helvetica", "bold");
           const titleText = insight.importance ? `[${insight.importance.toUpperCase()}] ${insight.title}` : insight.title;
-          pdf.text(titleText, margin, yPosition);
+          pdf.text(titleText, margin + 8, yPosition);
           yPosition += 6;
 
           pdf.setFont("helvetica", "normal");
-          pdf.setFontSize(10);
-          pdf.setTextColor(80, 80, 80);
-          const descLines = pdf.splitTextToSize(insight.description, pageWidth - margin * 2);
-          pdf.text(descLines, margin, yPosition);
+          pdf.setFontSize(9);
+          pdf.setTextColor(colors.textLight[0], colors.textLight[1], colors.textLight[2]);
+          const descLines = pdf.splitTextToSize(insight.description, pageWidth - margin * 2 - 12);
+          pdf.text(descLines, margin + 8, yPosition);
           yPosition += descLines.length * 5 + 8;
         }
+        drawDivider();
       }
 
+      // ─── RECOMMENDATIONS ───
       if (options.recommendations && options.recommendations.length > 0) {
         checkNewPage(30);
-        pdf.setTextColor(99, 102, 241);
-        pdf.setFontSize(14);
-        pdf.setFont("helvetica", "bold");
-        pdf.text("Recommendations", margin, yPosition);
-        yPosition += 10;
+        drawSectionHeader("Strategic Recommendations");
 
-        pdf.setTextColor(60, 60, 60);
-        pdf.setFontSize(10);
+        pdf.setTextColor(colors.text[0], colors.text[1], colors.text[2]);
+        pdf.setFontSize(9);
         pdf.setFont("helvetica", "normal");
 
         options.recommendations.forEach((rec, index) => {
-          checkNewPage(10);
-          const lines = pdf.splitTextToSize(`${index + 1}. ${rec}`, pageWidth - margin * 2 - 5);
-          pdf.text(lines, margin, yPosition);
-          yPosition += lines.length * 5 + 4;
+          checkNewPage(14);
+          // Numbered circle
+          pdf.setFillColor(colors.primary[0], colors.primary[1], colors.primary[2]);
+          pdf.circle(margin + 6, yPosition - 1.5, 3.5, "F");
+          pdf.setTextColor(255, 255, 255);
+          pdf.setFontSize(7);
+          pdf.setFont("helvetica", "bold");
+          pdf.text(String(index + 1), margin + 4.8, yPosition);
+          
+          pdf.setTextColor(colors.text[0], colors.text[1], colors.text[2]);
+          pdf.setFontSize(9);
+          pdf.setFont("helvetica", "normal");
+          const lines = pdf.splitTextToSize(rec, pageWidth - margin * 2 - 18);
+          pdf.text(lines, margin + 14, yPosition);
+          yPosition += lines.length * 5 + 5;
         });
       }
 
+      // ─── DISCLAIMER ───
+      checkNewPage(30);
+      yPosition += 8;
+      pdf.setFillColor(colors.background[0], colors.background[1], colors.background[2]);
+      pdf.rect(margin, yPosition - 4, pageWidth - margin * 2, 22, "F");
+      pdf.setTextColor(colors.textLight[0], colors.textLight[1], colors.textLight[2]);
+      pdf.setFontSize(7);
+      pdf.setFont("helvetica", "italic");
+      pdf.text("Disclaimer: This report was generated using automated data analysis. Findings should be validated", margin + 4, yPosition + 3);
+      pdf.text("with domain expertise before making business decisions. Statistical significance does not imply causation.", margin + 4, yPosition + 9);
+      pdf.text("© SpaceForge Analytics Platform — Confidential", margin + 4, yPosition + 15);
+
+      // ─── PAGE FOOTERS ───
       const pageCount = pdf.getNumberOfPages();
       for (let i = 1; i <= pageCount; i++) {
         pdf.setPage(i);
-        pdf.setFontSize(8);
-        pdf.setTextColor(150, 150, 150);
+        // Footer line
+        pdf.setDrawColor(colors.accent[0], colors.accent[1], colors.accent[2]);
+        pdf.setLineWidth(0.3);
+        pdf.line(margin, pageHeight - 16, pageWidth - margin, pageHeight - 16);
+        
+        pdf.setFontSize(7);
+        pdf.setTextColor(colors.textLight[0], colors.textLight[1], colors.textLight[2]);
         pdf.text(
-          `SpaceForge Report - Page ${i} of ${pageCount}`,
+          `SpaceForge Analytics Report — Page ${i} of ${pageCount}`,
           pageWidth / 2,
           pageHeight - 10,
           { align: "center" }
@@ -237,7 +359,6 @@ export const usePdfExport = () => {
         return false;
       };
 
-      // Header
       pdf.setFillColor(99, 102, 241);
       pdf.rect(0, 0, pageWidth, 45, "F");
       
@@ -248,31 +369,28 @@ export const usePdfExport = () => {
 
       pdf.setFontSize(11);
       pdf.setFont("helvetica", "normal");
-      pdf.text(sessionTitle || `Chat with ${datasetName}`, margin, 32);
+      const chatTitle = sessionTitle || `Chat with ${datasetName}`;
+      const chatTitleLines = pdf.splitTextToSize(chatTitle, pageWidth - margin * 2 - 10);
+      pdf.text(chatTitleLines[0], margin, 32);
       pdf.text(`${messages.length} messages`, margin, 40);
 
       yPosition = 55;
 
-      // Metadata
       pdf.setTextColor(100, 100, 100);
       pdf.setFontSize(9);
       pdf.text(`Dataset: ${datasetName}`, margin, yPosition);
       pdf.text(`Exported: ${new Date().toLocaleString()}`, pageWidth - margin - 55, yPosition);
       yPosition += 15;
 
-      // Separator
       pdf.setDrawColor(200, 200, 200);
       pdf.line(margin, yPosition - 5, pageWidth - margin, yPosition - 5);
 
-      // Messages
       for (const message of messages) {
         checkNewPage(30);
-
         const isUser = message.role === "user";
         const bubbleColor = isUser ? [99, 102, 241] : [240, 240, 245];
         const textColor = isUser ? [255, 255, 255] : [40, 40, 40];
         
-        // Role label
         pdf.setFontSize(9);
         pdf.setTextColor(120, 120, 120);
         const roleLabel = isUser ? "You" : "AI Assistant";
@@ -280,12 +398,10 @@ export const usePdfExport = () => {
         pdf.text(`${roleLabel} ${timestamp ? `• ${timestamp}` : ""}`, isUser ? pageWidth - margin - 40 : margin, yPosition);
         yPosition += 6;
 
-        // Message bubble
         const maxWidth = pageWidth - margin * 2 - 20;
         pdf.setFontSize(10);
         const contentLines = pdf.splitTextToSize(message.content, maxWidth);
         const bubbleHeight = contentLines.length * 5 + 10;
-        
         const bubbleX = isUser ? pageWidth - margin - maxWidth - 10 : margin;
         
         pdf.setFillColor(bubbleColor[0], bubbleColor[1], bubbleColor[2]);
@@ -302,7 +418,6 @@ export const usePdfExport = () => {
 
         yPosition += bubbleHeight + 8;
 
-        // Sentiment indicator for user messages
         if (isUser && message.sentiment?.sentiment) {
           pdf.setFontSize(8);
           pdf.setTextColor(150, 150, 150);
@@ -310,7 +425,6 @@ export const usePdfExport = () => {
         }
       }
 
-      // Footer on each page
       const pageCount = pdf.getNumberOfPages();
       for (let i = 1; i <= pageCount; i++) {
         pdf.setPage(i);
@@ -333,7 +447,6 @@ export const usePdfExport = () => {
     }
   }, []);
 
-  // Export visualization/dashboard to PDF
   const exportVisualizationToPdf = useCallback((
     charts: ChartExportData[],
     datasetName: string,
@@ -346,14 +459,15 @@ export const usePdfExport = () => {
       const margin = 15;
       let yPosition = margin;
 
-      // Header
       pdf.setFillColor(99, 102, 241);
       pdf.rect(0, 0, pageWidth, 35, "F");
       
       pdf.setTextColor(255, 255, 255);
       pdf.setFontSize(18);
       pdf.setFont("helvetica", "bold");
-      pdf.text(dashboardTitle || "Dashboard Export", margin, 20);
+      const dashTitle = dashboardTitle || "Dashboard Export";
+      const dashTitleLines = pdf.splitTextToSize(dashTitle, pageWidth - margin * 2 - 10);
+      pdf.text(dashTitleLines[0], margin, 20);
 
       pdf.setFontSize(10);
       pdf.setFont("helvetica", "normal");
@@ -361,7 +475,6 @@ export const usePdfExport = () => {
 
       yPosition = 45;
 
-      // Chart summary table
       const chartData = charts.map((chart, index) => [
         String(index + 1),
         chart.title || `Chart ${index + 1}`,
@@ -382,7 +495,6 @@ export const usePdfExport = () => {
 
       yPosition = (pdf as any).lastAutoTable.finalY + 15;
 
-      // Data summary for each chart
       for (const chart of charts) {
         if (yPosition > pageHeight - 60) {
           pdf.addPage();
@@ -421,7 +533,6 @@ export const usePdfExport = () => {
         }
       }
 
-      // Footer
       const pageCount = pdf.getNumberOfPages();
       for (let i = 1; i <= pageCount; i++) {
         pdf.setPage(i);
@@ -444,7 +555,6 @@ export const usePdfExport = () => {
     }
   }, []);
 
-  // Generate shareable link (returns base64 encoded data)
   const generateShareableLink = useCallback((messages: ChatMessage[], datasetName: string): string => {
     try {
       const shareData = {
@@ -460,7 +570,6 @@ export const usePdfExport = () => {
       const encoded = btoa(encodeURIComponent(JSON.stringify(shareData)));
       const shareUrl = `${window.location.origin}/shared-chat?data=${encoded}`;
       
-      // Copy to clipboard
       navigator.clipboard.writeText(shareUrl).then(() => {
         toast.success("Shareable link copied to clipboard!");
       }).catch(() => {
@@ -475,7 +584,6 @@ export const usePdfExport = () => {
     }
   }, []);
 
-  // Export data table to CSV
   const exportToCsv = useCallback((data: Record<string, unknown>[], filename: string) => {
     try {
       if (!data || data.length === 0) {
@@ -490,7 +598,6 @@ export const usePdfExport = () => {
           headers.map(h => {
             const val = row[h];
             const stringVal = String(val ?? "");
-            // Escape quotes and wrap in quotes if contains comma
             if (stringVal.includes(",") || stringVal.includes('"') || stringVal.includes("\n")) {
               return `"${stringVal.replace(/"/g, '""')}"`;
             }

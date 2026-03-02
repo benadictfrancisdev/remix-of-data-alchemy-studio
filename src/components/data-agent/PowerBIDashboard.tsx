@@ -1400,8 +1400,15 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
               </div>
             </div>
             
-            {/* Actions - scrollable on mobile */}
-            <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide pb-1">
+            {/* Actions - two-row wrapped layout */}
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              {/* Row 1: Primary actions */}
+              <Button onClick={() => generateAIDashboard()} disabled={isGenerating} size="sm" className="bg-gradient-to-r from-cyan-500 to-teal-600 shrink-0 text-xs sm:text-sm gap-1 sm:gap-2">
+                {isGenerating ? <><Loader2 className="h-4 w-4 animate-spin" /><span className="hidden sm:inline">AI Generating...</span></> : <><Sparkles className="h-4 w-4" /><span className="hidden xs:inline">AI Generate</span></>}
+              </Button>
+              <Button onClick={() => generateDashboard()} disabled={isGenerating} variant="outline" size="sm" className="shrink-0 text-xs sm:text-sm gap-1 sm:gap-2">
+                <Zap className="h-4 w-4" /><span className="hidden sm:inline">Quick</span>
+              </Button>
               {tiles.length > 0 && (
                 <Button
                   variant={editMode ? "default" : "outline"}
@@ -1409,7 +1416,7 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
                   onClick={() => setEditMode(!editMode)}
                   className={`shrink-0 text-xs sm:text-sm ${editMode ? "bg-gradient-to-r from-orange-500 to-red-500" : ""}`}
                 >
-                  <Edit3 className="h-4 w-4 sm:mr-2" />
+                  <Edit3 className="h-4 w-4 sm:mr-1" />
                   <span className="hidden sm:inline">{editMode ? "Done" : "Edit"}</span>
                 </Button>
               )}
@@ -1420,10 +1427,16 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
                   onClick={() => setShowInsights(!showInsights)}
                   className={`shrink-0 text-xs sm:text-sm ${showInsights ? "bg-gradient-to-r from-violet-500 to-purple-600" : ""}`}
                 >
-                  <Brain className="h-4 w-4 sm:mr-2" />
+                  <Brain className="h-4 w-4 sm:mr-1" />
                   <span className="hidden sm:inline">Insights</span>
                 </Button>
               )}
+              <Button onClick={() => setShowTemplateSelector(true)} variant="outline" size="sm" className="gap-1 sm:gap-2 shrink-0 text-xs sm:text-sm">
+                <LayoutTemplate className="h-4 w-4" />
+                <span className="hidden sm:inline">Templates</span>
+              </Button>
+
+              {/* Row 2: Secondary actions */}
               <IntentDashboardBuilder data={data} columns={columns} datasetName={datasetName} onTilesGenerated={(t) => { setTiles(t); setSnapshots(prev => [{ id: `snap-${Date.now()}`, timestamp: new Date(), label: "Intent Build", tiles: t, tileCount: t.length }, ...prev].slice(0, 20)); }} />
               <KPIDependencyGraph data={data} columns={columns} datasetName={datasetName} />
               <PredictiveOverlay tiles={tiles} data={data} columns={columns} datasetName={datasetName} onTilesUpdate={setTiles} />
@@ -1437,7 +1450,7 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
                 onClick={() => setShowProfiling(!showProfiling)}
                 className={`shrink-0 text-xs sm:text-sm ${showProfiling ? "bg-gradient-to-r from-indigo-500 to-purple-600" : ""}`}
               >
-                <Brain className="h-4 w-4 sm:mr-2" />
+                <Brain className="h-4 w-4 sm:mr-1" />
                 <span className="hidden sm:inline">Profiling</span>
               </Button>
               <Button
@@ -1446,7 +1459,7 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
                 onClick={() => setShowDataEditor(!showDataEditor)}
                 className={`shrink-0 text-xs sm:text-sm ${showDataEditor ? "bg-gradient-to-r from-purple-500 to-pink-600" : ""}`}
               >
-                <Edit3 className="h-4 w-4 sm:mr-2" />
+                <Edit3 className="h-4 w-4 sm:mr-1" />
                 <span className="hidden sm:inline">Edit Data</span>
               </Button>
               {tiles.length > 0 && (
@@ -1457,16 +1470,6 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
               )}
               <Button variant="outline" size="sm" onClick={() => setViewMode(viewMode === "grid" ? "list" : "grid")} className="shrink-0">
                 {viewMode === "grid" ? <List className="h-4 w-4" /> : <Grid3X3 className="h-4 w-4" />}
-              </Button>
-              <Button onClick={() => setShowTemplateSelector(true)} variant="outline" size="sm" className="gap-1 sm:gap-2 shrink-0 text-xs sm:text-sm">
-                <LayoutTemplate className="h-4 w-4" />
-                <span className="hidden sm:inline">Templates</span>
-              </Button>
-              <Button onClick={() => generateAIDashboard()} disabled={isGenerating} size="sm" className="bg-gradient-to-r from-cyan-500 to-teal-600 shrink-0 text-xs sm:text-sm gap-1 sm:gap-2">
-                {isGenerating ? <><Loader2 className="h-4 w-4 animate-spin" /><span className="hidden sm:inline">AI Generating...</span></> : <><Sparkles className="h-4 w-4" /><span className="hidden xs:inline">AI Generate</span></>}
-              </Button>
-              <Button onClick={() => generateDashboard()} disabled={isGenerating} variant="outline" size="sm" className="shrink-0 text-xs sm:text-sm gap-1 sm:gap-2">
-                <Zap className="h-4 w-4" /><span className="hidden sm:inline">Quick</span>
               </Button>
             </div>
           </div>

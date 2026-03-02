@@ -341,8 +341,7 @@ const DataAgent = () => {
             className={cn(
               "flex-1 transition-all duration-200",
               "pb-20 md:pb-0",
-              "md:ml-56",
-              sidebarCollapsed && "lg:ml-16"
+              sidebarCollapsed ? "md:ml-16" : "md:ml-56"
             )}
           >
             <ResponsiveContainer maxWidth="xl" className="py-4 sm:py-6">
