@@ -57,7 +57,10 @@ const ResponsiveSidebar = ({
       <div className="p-3 border-b border-border/50">
         <button
           onClick={() => onCollapsedChange(!collapsed)}
-          className="w-full flex items-center gap-2 px-2 py-2 rounded-xl hover:bg-secondary transition-all duration-200"
+          className={cn(
+            "w-full flex items-center gap-2 rounded-xl hover:bg-secondary transition-all duration-200",
+            collapsed ? "justify-center p-2" : "px-2 py-2"
+          )}
         >
           <Database className="w-4 h-4 text-primary shrink-0" />
           {!collapsed && (
@@ -73,7 +76,7 @@ const ResponsiveSidebar = ({
       </div>
 
       {/* Mode Selector */}
-      {modeSelector && (
+      {modeSelector && !collapsed && (
         <div className="px-3 py-2 border-b border-border/50">
           {modeSelector}
         </div>
@@ -84,7 +87,7 @@ const ResponsiveSidebar = ({
         <div className="px-3 py-2 border-b border-border/50">
           <div className="flex items-center gap-2 px-2 py-2 bg-secondary/50 rounded-xl">
             <div
-              className="w-2 h-2 rounded-full animate-pulse"
+              className="w-2 h-2 rounded-full animate-pulse shrink-0"
               style={{ background: "hsl(160 84% 39%)", boxShadow: "0 0 6px hsl(160 84% 39% / 0.5)" }}
             />
             <div className="flex-1 min-w-0">
@@ -119,8 +122,10 @@ const ResponsiveSidebar = ({
                   onClick={() => handleItemClick(item.value, isDisabled)}
                   disabled={isDisabled}
                   className={cn(
-                    "w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-all duration-200 relative",
-                    collapsed && "justify-center px-2",
+                    "w-full flex items-center text-sm transition-all duration-200 relative",
+                    collapsed 
+                      ? "justify-center py-3 px-0" 
+                      : "gap-3 px-4 py-2.5",
                     isActive 
                       ? "text-primary" 
                       : "text-muted-foreground hover:text-foreground hover:bg-secondary/50",
@@ -131,7 +136,7 @@ const ResponsiveSidebar = ({
                     background: "linear-gradient(90deg, hsl(215 90% 55% / 0.1) 0%, transparent 100%)",
                   } : undefined}
                 >
-                  {/* Active indicator — glowing left border */}
+                  {/* Active indicator */}
                   {isActive && (
                     <div
                       className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-6 rounded-r-full"
@@ -141,7 +146,10 @@ const ResponsiveSidebar = ({
                       }}
                     />
                   )}
-                  <Icon className={cn("w-4 h-4 shrink-0", isActive && "text-primary")} />
+                  <Icon className={cn(
+                    "w-[18px] h-[18px] shrink-0",
+                    isActive && "text-primary"
+                  )} />
                   {!collapsed && (
                     <span className={cn("font-medium", isActive && "text-primary")}>
                       {item.label}
@@ -155,7 +163,7 @@ const ResponsiveSidebar = ({
       </nav>
 
       {/* Additional content */}
-      {children && (
+      {children && !collapsed && (
         <div className="p-3 border-t border-border/50">
           {children}
         </div>
@@ -181,7 +189,7 @@ const ResponsiveSidebar = ({
         "fixed left-0 top-16 h-[calc(100vh-4rem)] bg-card/80 backdrop-blur-xl border-r border-border/30 z-40",
         "transition-all duration-200 flex flex-col",
         "hidden md:flex",
-        collapsed ? "w-16" : "w-56"
+        collapsed ? "w-14" : "w-56"
       )}
     >
       <SidebarContent />
