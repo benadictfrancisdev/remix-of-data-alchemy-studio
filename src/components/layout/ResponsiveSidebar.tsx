@@ -54,17 +54,17 @@ const ResponsiveSidebar = ({
   const SidebarContent = () => (
     <>
       {/* Sidebar Header */}
-      <div className="p-3 border-b border-border">
+      <div className="p-3 border-b border-border/50">
         <button
           onClick={() => onCollapsedChange(!collapsed)}
-          className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md hover:bg-secondary transition-colors"
+          className="w-full flex items-center gap-2 px-2 py-2 rounded-xl hover:bg-secondary transition-all duration-200"
         >
           <Database className="w-4 h-4 text-primary shrink-0" />
           {!collapsed && (
             <>
               <span className="text-sm font-semibold text-foreground flex-1 text-left">Data Agent</span>
               <ChevronRight className={cn(
-                "w-4 h-4 text-muted-foreground transition-transform",
+                "w-4 h-4 text-muted-foreground transition-transform duration-200",
                 !collapsed && "rotate-180"
               )} />
             </>
@@ -74,16 +74,19 @@ const ResponsiveSidebar = ({
 
       {/* Mode Selector */}
       {modeSelector && (
-        <div className="px-3 py-2 border-b border-border">
+        <div className="px-3 py-2 border-b border-border/50">
           {modeSelector}
         </div>
       )}
 
       {/* Dataset Badge */}
       {datasetInfo && !collapsed && (
-        <div className="px-3 py-2 border-b border-border">
-          <div className="flex items-center gap-2 px-2 py-1.5 bg-secondary/50 rounded-md">
-            <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+        <div className="px-3 py-2 border-b border-border/50">
+          <div className="flex items-center gap-2 px-2 py-2 bg-secondary/50 rounded-xl">
+            <div
+              className="w-2 h-2 rounded-full animate-pulse"
+              style={{ background: "hsl(160 84% 39%)", boxShadow: "0 0 6px hsl(160 84% 39% / 0.5)" }}
+            />
             <div className="flex-1 min-w-0">
               <p className="text-xs font-medium text-foreground truncate">{datasetInfo.name}</p>
               <p className="text-[10px] text-muted-foreground">
@@ -116,15 +119,28 @@ const ResponsiveSidebar = ({
                   onClick={() => handleItemClick(item.value, isDisabled)}
                   disabled={isDisabled}
                   className={cn(
-                    "w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-all duration-150",
+                    "w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-all duration-200 relative",
                     collapsed && "justify-center px-2",
                     isActive 
-                      ? "bg-primary/10 text-primary border-r-2 border-primary" 
+                      ? "text-primary" 
                       : "text-muted-foreground hover:text-foreground hover:bg-secondary/50",
                     isDisabled && "opacity-40 cursor-not-allowed"
                   )}
                   title={collapsed ? item.label : undefined}
+                  style={isActive ? {
+                    background: "linear-gradient(90deg, hsl(215 90% 55% / 0.1) 0%, transparent 100%)",
+                  } : undefined}
                 >
+                  {/* Active indicator — glowing left border */}
+                  {isActive && (
+                    <div
+                      className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-6 rounded-r-full"
+                      style={{
+                        background: "hsl(215 90% 55%)",
+                        boxShadow: "0 0 8px hsl(215 90% 55% / 0.5)",
+                      }}
+                    />
+                  )}
                   <Icon className={cn("w-4 h-4 shrink-0", isActive && "text-primary")} />
                   {!collapsed && (
                     <span className={cn("font-medium", isActive && "text-primary")}>
@@ -138,16 +154,16 @@ const ResponsiveSidebar = ({
         ))}
       </nav>
 
-      {/* Additional content (collaboration) */}
+      {/* Additional content */}
       {children && (
-        <div className="p-3 border-t border-border">
+        <div className="p-3 border-t border-border/50">
           {children}
         </div>
       )}
 
       {/* Theme Toggle */}
       <div className={cn(
-        "p-3 border-t border-border",
+        "p-3 border-t border-border/50",
         collapsed ? "flex justify-center" : "flex items-center justify-between px-4"
       )}>
         {!collapsed && <span className="text-xs text-muted-foreground">Theme</span>}
@@ -162,7 +178,7 @@ const ResponsiveSidebar = ({
     <aside 
       data-onboarding="sidebar"
       className={cn(
-        "fixed left-0 top-16 h-[calc(100vh-4rem)] bg-card border-r border-border z-40",
+        "fixed left-0 top-16 h-[calc(100vh-4rem)] bg-card/80 backdrop-blur-xl border-r border-border/30 z-40",
         "transition-all duration-200 flex flex-col",
         "hidden md:flex",
         collapsed ? "w-16" : "w-56"

@@ -6,162 +6,165 @@
 
 @layer base {
   :root {
-    /* Light mode - Clean white/gray */
-    --background: 210 20% 98%;
-    --foreground: 210 33% 12%;
+    /* Light mode - Clean with violet-blue accents */
+    --background: 220 20% 97%;
+    --foreground: 220 33% 12%;
 
     --card: 0 0% 100%;
-    --card-foreground: 210 33% 12%;
+    --card-foreground: 220 33% 12%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 210 33% 12%;
+    --popover-foreground: 220 33% 12%;
 
-    /* GitHub-style blue primary */
-    --primary: 212 85% 52%;
+    /* Violet-blue primary */
+    --primary: 215 90% 55%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 214 32% 95%;
-    --secondary-foreground: 210 33% 12%;
+    --secondary: 220 25% 94%;
+    --secondary-foreground: 220 33% 12%;
 
-    --muted: 214 32% 93%;
-    --muted-foreground: 210 15% 40%;
+    --muted: 220 25% 92%;
+    --muted-foreground: 220 15% 45%;
 
-    /* Orange accent */
-    --accent: 25 95% 53%;
+    /* Violet-blue accent */
+    --accent: 250 80% 60%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 214 32% 90%;
-    --input: 214 32% 90%;
-    --ring: 212 85% 52%;
+    --border: 220 25% 88%;
+    --input: 220 25% 88%;
+    --ring: 215 90% 55%;
 
-    --radius: 0.5rem;
+    --radius: 0.75rem;
 
-    /* Chart colors: Blue / Teal / Violet / Orange spectrum */
-    --chart-1: 212 85% 48%;
-    --chart-2: 173 80% 35%;
-    --chart-3: 262 83% 50%;
-    --chart-4: 25 95% 50%;
-    --chart-5: 199 89% 40%;
-    --chart-6: 280 65% 55%;
-    --chart-7: 160 84% 35%;
-    --chart-8: 234 89% 55%;
+    /* Chart colors */
+    --chart-1: 215 90% 55%;
+    --chart-2: 180 70% 40%;
+    --chart-3: 250 80% 60%;
+    --chart-4: 280 65% 55%;
+    --chart-5: 200 85% 50%;
+    --chart-6: 320 60% 55%;
+    --chart-7: 160 80% 40%;
+    --chart-8: 230 85% 60%;
 
     /* Design tokens */
-    --linear-border: 214 32% 88%;
-    --linear-hover: 214 32% 96%;
-    --linear-active: 212 85% 52%;
+    --linear-border: 220 25% 86%;
+    --linear-hover: 220 25% 95%;
+    --linear-active: 215 90% 55%;
 
     /* Status colors */
     --success: 160 84% 35%;
     --warning: 38 92% 50%;
-    --info: 212 85% 52%;
+    --info: 215 90% 55%;
 
-    /* Gradients - light mode */
-    --gradient-primary: linear-gradient(135deg, hsl(212 85% 52%) 0%, hsl(262 83% 50%) 100%);
-    --gradient-subtle: linear-gradient(180deg, hsl(210 20% 98%) 0%, hsl(214 32% 97%) 100%);
-    --gradient-glass: linear-gradient(135deg, hsl(0 0% 100% / 0.95) 0%, hsl(214 32% 97% / 0.8) 100%);
-    --gradient-hero: radial-gradient(ellipse at 50% 0%, hsl(212 85% 52% / 0.08) 0%, transparent 60%);
-    --gradient-accent: linear-gradient(135deg, hsl(25 95% 53%) 0%, hsl(25 90% 60%) 100%);
+    /* Gradients - light */
+    --gradient-primary: linear-gradient(135deg, hsl(215 90% 55%) 0%, hsl(250 80% 60%) 100%);
+    --gradient-subtle: linear-gradient(180deg, hsl(220 20% 97%) 0%, hsl(220 25% 95%) 100%);
+    --gradient-glass: linear-gradient(135deg, hsl(0 0% 100% / 0.95) 0%, hsl(220 25% 96% / 0.8) 100%);
+    --gradient-hero: radial-gradient(ellipse at 50% 0%, hsl(215 90% 55% / 0.08) 0%, hsl(250 80% 60% / 0.04) 40%, transparent 70%);
+    --gradient-accent: linear-gradient(135deg, hsl(250 80% 60%) 0%, hsl(215 90% 55%) 100%);
 
-    /* Shadows - light mode */
-    --shadow-xs: 0 1px 2px hsl(210 33% 12% / 0.04);
-    --shadow-sm: 0 1px 3px hsl(210 33% 12% / 0.06);
-    --shadow-md: 0 4px 6px -1px hsl(210 33% 12% / 0.08);
-    --shadow-lg: 0 10px 15px -3px hsl(210 33% 12% / 0.08);
-    --shadow-card: 0 1px 3px hsl(210 33% 12% / 0.05);
-    --shadow-button: 0 1px 2px hsl(210 33% 12% / 0.05);
-    --shadow-glow: 0 0 0 1px hsl(212 85% 52% / 0.1);
+    /* Shadows - light */
+    --shadow-xs: 0 1px 2px hsl(220 33% 12% / 0.04);
+    --shadow-sm: 0 1px 3px hsl(220 33% 12% / 0.06);
+    --shadow-md: 0 4px 6px -1px hsl(220 33% 12% / 0.08);
+    --shadow-lg: 0 10px 15px -3px hsl(220 33% 12% / 0.08);
+    --shadow-card: 0 1px 3px hsl(220 33% 12% / 0.05);
+    --shadow-button: 0 2px 8px hsl(215 90% 55% / 0.15);
+    --shadow-glow: 0 0 20px hsl(215 90% 55% / 0.15), 0 0 40px hsl(250 80% 60% / 0.08);
+    --shadow-glow-strong: 0 0 30px hsl(215 90% 55% / 0.3), 0 0 60px hsl(250 80% 60% / 0.15);
 
     --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 210 33% 12%;
-    --sidebar-primary: 212 85% 52%;
+    --sidebar-foreground: 220 33% 12%;
+    --sidebar-primary: 215 90% 55%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 214 32% 95%;
-    --sidebar-accent-foreground: 210 33% 12%;
-    --sidebar-border: 214 32% 90%;
-    --sidebar-ring: 212 85% 52%;
+    --sidebar-accent: 220 25% 94%;
+    --sidebar-accent-foreground: 220 33% 12%;
+    --sidebar-border: 220 25% 88%;
+    --sidebar-ring: 215 90% 55%;
   }
 
   .dark {
-    /* Deep dark background - #0A0F14 */
-    --background: 210 33% 6%;
-    --foreground: 215 20% 85%;
+    /* Deep navy — #060B18 */
+    --background: 220 50% 5%;
+    --foreground: 215 25% 88%;
 
-    --card: 210 28% 9%;
-    --card-foreground: 215 20% 85%;
+    /* Card — #0D1425 */
+    --card: 220 40% 9%;
+    --card-foreground: 215 25% 88%;
 
-    --popover: 210 28% 9%;
-    --popover-foreground: 215 20% 85%;
+    --popover: 220 40% 9%;
+    --popover-foreground: 215 25% 88%;
 
-    /* GitHub-style blue primary - #1F6FEB */
-    --primary: 212 85% 52%;
+    /* Bright blue primary */
+    --primary: 215 90% 55%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 210 25% 13%;
-    --secondary-foreground: 215 20% 85%;
+    --secondary: 220 35% 12%;
+    --secondary-foreground: 215 25% 88%;
 
-    --muted: 210 22% 16%;
-    --muted-foreground: 215 15% 55%;
+    --muted: 220 30% 15%;
+    --muted-foreground: 220 15% 50%;
 
-    /* Orange accent - #F97316 */
-    --accent: 25 95% 53%;
+    /* Violet-blue accent */
+    --accent: 250 80% 60%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 72% 51%;
-    --destructive-foreground: 215 20% 85%;
+    --destructive-foreground: 215 25% 88%;
 
-    /* Border - #1F2933 */
-    --border: 210 20% 18%;
-    --input: 210 20% 18%;
-    --ring: 212 85% 52%;
+    /* Border — blue-tinted */
+    --border: 220 30% 15%;
+    --input: 220 30% 15%;
+    --ring: 215 90% 55%;
 
-    /* Chart colors: Blue / Teal / Violet / Orange spectrum */
-    --chart-1: 212 85% 52%;
-    --chart-2: 173 80% 40%;
-    --chart-3: 262 83% 58%;
-    --chart-4: 25 95% 53%;
-    --chart-5: 199 89% 48%;
-    --chart-6: 280 65% 60%;
-    --chart-7: 160 84% 39%;
-    --chart-8: 234 89% 60%;
+    /* Chart colors */
+    --chart-1: 215 90% 58%;
+    --chart-2: 180 70% 45%;
+    --chart-3: 250 80% 65%;
+    --chart-4: 280 65% 60%;
+    --chart-5: 200 85% 55%;
+    --chart-6: 320 60% 60%;
+    --chart-7: 160 80% 42%;
+    --chart-8: 230 85% 65%;
 
     /* Design tokens - dark */
-    --linear-border: 210 20% 20%;
-    --linear-hover: 210 25% 13%;
-    --linear-active: 212 85% 52%;
+    --linear-border: 220 30% 18%;
+    --linear-hover: 220 35% 12%;
+    --linear-active: 215 90% 55%;
 
-    /* Status colors */
+    /* Status */
     --success: 160 84% 39%;
     --warning: 38 90% 55%;
-    --info: 212 85% 52%;
+    --info: 215 90% 55%;
 
-    /* Dark mode gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(212 85% 52%) 0%, hsl(262 83% 58%) 100%);
-    --gradient-subtle: linear-gradient(180deg, hsl(210 33% 6%) 0%, hsl(210 28% 8%) 100%);
-    --gradient-glass: linear-gradient(135deg, hsl(210 28% 12% / 0.8) 0%, hsl(210 28% 9% / 0.6) 100%);
-    --gradient-hero: radial-gradient(ellipse at 50% 0%, hsl(212 85% 52% / 0.12) 0%, transparent 60%);
-    --gradient-accent: linear-gradient(135deg, hsl(25 95% 53%) 0%, hsl(25 90% 58%) 100%);
+    /* Dark gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(215 90% 55%) 0%, hsl(250 80% 60%) 100%);
+    --gradient-subtle: linear-gradient(180deg, hsl(220 50% 5%) 0%, hsl(220 40% 7%) 100%);
+    --gradient-glass: linear-gradient(135deg, hsl(220 40% 12% / 0.8) 0%, hsl(220 40% 9% / 0.6) 100%);
+    --gradient-hero: radial-gradient(ellipse at 50% 0%, hsl(215 90% 55% / 0.15) 0%, hsl(250 80% 60% / 0.08) 40%, transparent 70%);
+    --gradient-accent: linear-gradient(135deg, hsl(250 80% 60%) 0%, hsl(215 90% 55%) 100%);
 
-    /* Dark shadows */
-    --shadow-xs: 0 1px 2px hsl(0 0% 0% / 0.2);
-    --shadow-sm: 0 1px 3px hsl(0 0% 0% / 0.3);
-    --shadow-md: 0 4px 6px -1px hsl(0 0% 0% / 0.4);
-    --shadow-lg: 0 10px 15px -3px hsl(0 0% 0% / 0.4);
-    --shadow-card: 0 1px 3px hsl(0 0% 0% / 0.25);
-    --shadow-button: 0 1px 2px hsl(0 0% 0% / 0.2);
-    --shadow-glow: 0 0 0 1px hsl(212 85% 52% / 0.2);
+    /* Dark shadows with blue glow */
+    --shadow-xs: 0 1px 2px hsl(0 0% 0% / 0.3);
+    --shadow-sm: 0 1px 3px hsl(0 0% 0% / 0.4);
+    --shadow-md: 0 4px 6px -1px hsl(0 0% 0% / 0.5);
+    --shadow-lg: 0 10px 15px -3px hsl(0 0% 0% / 0.5);
+    --shadow-card: 0 2px 8px hsl(0 0% 0% / 0.3), 0 0 1px hsl(215 90% 55% / 0.1);
+    --shadow-button: 0 2px 8px hsl(215 90% 55% / 0.2);
+    --shadow-glow: 0 0 20px hsl(215 90% 55% / 0.25), 0 0 40px hsl(250 80% 60% / 0.1);
+    --shadow-glow-strong: 0 0 30px hsl(215 90% 55% / 0.4), 0 0 60px hsl(250 80% 60% / 0.2);
 
-    --sidebar-background: 210 33% 6%;
-    --sidebar-foreground: 215 20% 85%;
-    --sidebar-primary: 212 85% 52%;
+    --sidebar-background: 220 50% 5%;
+    --sidebar-foreground: 215 25% 88%;
+    --sidebar-primary: 215 90% 55%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 210 25% 13%;
-    --sidebar-accent-foreground: 215 20% 85%;
-    --sidebar-border: 210 20% 18%;
-    --sidebar-ring: 212 85% 52%;
+    --sidebar-accent: 220 35% 12%;
+    --sidebar-accent-foreground: 215 25% 88%;
+    --sidebar-border: 220 30% 15%;
+    --sidebar-ring: 215 90% 55%;
   }
 }
 
@@ -190,9 +193,8 @@
 }
 
 @layer components {
-  /* Linear-inspired minimal card */
   .linear-card {
-    @apply bg-card border border-border rounded-lg transition-all duration-150;
+    @apply bg-card border border-border rounded-xl transition-all duration-200;
     box-shadow: var(--shadow-card);
   }
 
@@ -201,9 +203,8 @@
     box-shadow: var(--shadow-md);
   }
 
-  /* Legacy glass card - updated for new theme */
   .glass-card {
-    @apply bg-card/90 backdrop-blur-sm border border-border rounded-lg;
+    @apply bg-card/90 backdrop-blur-sm border border-border rounded-xl;
     box-shadow: var(--shadow-card);
   }
 
@@ -212,9 +213,8 @@
     background-image: var(--gradient-primary);
   }
 
-  /* Linear-style sidebar item */
   .linear-sidebar-item {
-    @apply flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-muted-foreground transition-colors duration-150;
+    @apply flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-muted-foreground transition-all duration-200;
   }
 
   .linear-sidebar-item:hover {
@@ -222,12 +222,12 @@
   }
 
   .linear-sidebar-item.active {
-    @apply bg-secondary text-foreground;
+    @apply bg-primary/10 text-primary;
+    box-shadow: inset 3px 0 0 hsl(var(--primary));
   }
 
-  /* Tableau-style chart container */
   .tableau-chart {
-    @apply bg-card border border-border rounded-lg p-4;
+    @apply bg-card border border-border rounded-xl p-4;
     box-shadow: var(--shadow-sm);
   }
 
@@ -247,9 +247,8 @@
     @apply flex items-center gap-2 text-xs text-muted-foreground;
   }
 
-  /* Linear-style button */
   .linear-button {
-    @apply inline-flex items-center justify-center gap-2 px-3 py-1.5 text-sm font-medium rounded-md transition-all duration-150;
+    @apply inline-flex items-center justify-center gap-2 px-3 py-1.5 text-sm font-medium rounded-xl transition-all duration-200;
     @apply bg-secondary text-secondary-foreground hover:bg-secondary/80;
     box-shadow: var(--shadow-xs);
   }
@@ -258,19 +257,17 @@
     @apply bg-primary text-primary-foreground hover:bg-primary/90;
   }
 
-  /* Linear-style input */
   .linear-input {
-    @apply w-full px-3 py-2 text-sm bg-background border border-border rounded-md transition-all duration-150;
+    @apply w-full px-3 py-2 text-sm bg-background border border-border rounded-xl transition-all duration-200;
     @apply focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary;
   }
 
-  /* Linear-style tabs */
   .linear-tabs {
-    @apply flex items-center gap-1 p-1 bg-secondary/50 rounded-lg;
+    @apply flex items-center gap-1 p-1 bg-secondary/50 rounded-xl;
   }
 
   .linear-tab {
-    @apply px-3 py-1.5 text-sm font-medium text-muted-foreground rounded-md transition-all duration-150;
+    @apply px-3 py-1.5 text-sm font-medium text-muted-foreground rounded-lg transition-all duration-200;
   }
 
   .linear-tab:hover {
@@ -281,15 +278,14 @@
     @apply bg-card text-foreground shadow-sm;
   }
 
-  /* Stat card - updated for Linear style */
   .stat-card {
-    @apply relative rounded-lg border border-border bg-card p-4 transition-all duration-150;
+    @apply relative rounded-xl border border-border bg-card p-4 transition-all duration-200;
     box-shadow: var(--shadow-sm);
   }
 
   .stat-card:hover {
     @apply border-primary/20;
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--shadow-glow);
   }
 
   .shadow-card {
@@ -307,7 +303,7 @@
   }
 
   .animate-slide-up {
-    animation: slide-up 0.3s ease-out forwards;
+    animation: slide-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
 
   .animate-slide-in-right {
@@ -337,6 +333,10 @@
   .text-info {
     color: hsl(var(--info));
   }
+
+  .shadow-glow-strong {
+    box-shadow: var(--shadow-glow-strong);
+  }
 }
 
 @keyframes fade-in {
@@ -347,7 +347,7 @@
 @keyframes slide-up {
   from { 
     opacity: 0; 
-    transform: translateY(10px); 
+    transform: translateY(12px); 
   }
   to { 
     opacity: 1; 
@@ -375,15 +375,15 @@
   display: none;
 }
 
-/* Custom scrollbar - Linear style */
+/* Custom scrollbar */
 .scrollbar-thin {
   scrollbar-width: thin;
   scrollbar-color: hsl(var(--border)) transparent;
 }
 
 .scrollbar-thin::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 
 .scrollbar-thin::-webkit-scrollbar-track {
@@ -392,7 +392,7 @@
 
 .scrollbar-thin::-webkit-scrollbar-thumb {
   background: hsl(var(--border));
-  border-radius: 3px;
+  border-radius: 4px;
 }
 
 .scrollbar-thin::-webkit-scrollbar-thumb:hover {

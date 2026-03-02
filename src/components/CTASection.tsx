@@ -4,34 +4,47 @@ import { ArrowRight, Zap } from "lucide-react";
 const CTASection = () => {
   return (
     <section className="py-24 relative overflow-hidden">
-      {/* Background Glow */}
+      {/* Background Glow — blue-violet */}
       <div className="absolute inset-0">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-primary/20 rounded-full blur-[150px]" />
+        <div
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] rounded-full blur-[150px]"
+          style={{ background: "linear-gradient(135deg, hsl(215 90% 55% / 0.15) 0%, hsl(250 80% 60% / 0.1) 100%)" }}
+        />
       </div>
 
       <div className="container mx-auto px-6 relative z-10">
         <div className="max-w-4xl mx-auto text-center">
           {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-8">
+          <div
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/20 mb-8"
+            style={{
+              background: "linear-gradient(135deg, hsl(215 90% 55% / 0.1) 0%, hsl(250 80% 60% / 0.08) 100%)",
+              boxShadow: "0 0 15px hsl(215 90% 55% / 0.1)",
+            }}
+          >
             <Zap className="w-4 h-4 text-primary" />
             <span className="text-sm text-primary font-medium">Start Free Today</span>
           </div>
 
-          {/* Headline */}
           <h2 className="text-3xl md:text-5xl font-bold mb-6">
             Ready to Transform Your
-            <span className="block bg-gradient-to-r from-primary to-cyan-400 bg-clip-text text-transparent">
+            <span
+              className="block"
+              style={{
+                background: "linear-gradient(135deg, hsl(215 90% 60%), hsl(250 80% 65%))",
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+              }}
+            >
               Data Workflow?
             </span>
           </h2>
 
-          {/* Description */}
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-10">
-            Join thousands of data professionals who have streamlined their analytics with SpaceForge. 
+            Join thousands of data professionals who have streamlined their analytics with SpaceForge.
             No credit card required to get started.
           </p>
 
-          {/* CTA Buttons */}
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button variant="hero" size="xl" className="group">
               Get Started Free
@@ -42,10 +55,9 @@ const CTASection = () => {
             </Button>
           </div>
 
-          {/* Trust Indicators */}
           <div className="mt-12 pt-8 border-t border-border/30">
             <p className="text-sm text-muted-foreground mb-4">Trusted by data teams at</p>
-            <div className="flex items-center justify-center gap-8 opacity-50">
+            <div className="flex items-center justify-center gap-8 opacity-40">
               <div className="text-xl font-semibold text-muted-foreground">Acme Corp</div>
               <div className="text-xl font-semibold text-muted-foreground">TechFlow</div>
               <div className="text-xl font-semibold text-muted-foreground">DataPro</div>
