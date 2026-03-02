@@ -1,59 +1,98 @@
-## Plan: Fix Sidebar Navigation, Dashboard Layout, PDF Alignment, KPI Fullscreen & Enhanced Templates
+## Plan: Rebrand Full Application with Deep Navy & Glowing Blue Aesthetic
 
-### Issues Identified
+Inspired by the ASTERU reference design — deep navy backgrounds (#060B18), glowing blue/violet accents, softer rounded buttons, and smoother transitions throughout.
 
-1. **Sidebar tab resets on click** — The main content margin class `md:ml-56` uses wrong breakpoint logic. When collapsed is true, it only applies `lg:ml-16` but doesn't remove `md:ml-56`, causing layout shifts that may trigger re-renders. More critically, the `handleModeChange` resets `activeTab` to "upload" when switching modes even when the tab exists in the new mode.
-2. **Dashboard toolbar overflow** — The PowerBI Dashboard header has ~15+ buttons in a single horizontal `overflow-x-auto` row (lines 1404-1471). On smaller screens many buttons are hidden. Need to wrap into two rows.
-3. **PDF header text overflow** — In `usePdfExport.tsx`, the title is rendered with `pdf.text(options.title, margin, 25)` at font size 22 without `splitTextToSize()`, causing long titles to overflow the header bar.
-4. **Biz KPIs small screen** — BusinessHealthDashboard renders in a constrained container. Need to make it use full available width with wider grid and larger KPI cards.
-5. **More PDF templates** — Currently 8 templates. Will add 4 more: "Financial Navy", "Healthcare", "Startup Pitch", "Data Science".
-6. **Enhanced PDF content** — The `exportToPdf` function needs richer formatting: section dividers, summary statistics box, methodology notes, and professional data analyst/scientist framing.
+### Color System Overhaul (`src/index.css`)
 
-### Changes
+**Dark mode (primary experience):**
 
-#### 1. Fix sidebar tab persistence (`src/pages/DataAgent.tsx`)
+- Background: deep navy `220 40% 5%` → `#060B18`
+- Card: slightly lighter navy `220 35% 8%` → `#0D1425`
+- Border: subtle blue-tinted `220 30% 15%`
+- Primary: bright blue `215 90% 55%` (glowing blue like reference)
+- Accent: violet-blue `250 80% 60%` instead of orange
+- Muted foreground: soft blue-gray `220 15% 50%`
+- New glow shadows with blue/violet tones
 
-- Fix the main content margin: use `md:ml-56` only when NOT collapsed, and `md:ml-16` when collapsed (currently uses `lg` breakpoint for collapsed)
-- The sidebar toggle / tab click issue: tabs use `hidden`/`block` pattern which is correct, but verify no re-mount is happening due to margin class changes
+**Light mode:** Retain clean whites but shift accents from orange to violet-blue to match.
 
-#### 2. Dashboard toolbar two-row layout (`src/components/data-agent/PowerBIDashboard.tsx`)
+**New gradient tokens:**
 
-- Split the toolbar into two rows: Row 1 = primary actions (Edit, Insights, AI Generate, Quick, Templates), Row 2 = secondary actions (Intent Build, KPI Graph, Predictive, History, Sensitivity, Decision Log, Score, Profiling, Edit Data, Export, View toggle)
-- Use `flex-wrap` with gap so it naturally flows into 2 lines
+- Hero gradient: radial blue-violet glow from center
+- Card hover: subtle blue border glow
+- Button glow: `0 0 20px hsl(215 90% 55% / 0.4)`
 
-#### 3. Fix PDF header text overflow (`src/hooks/usePdfExport.tsx`)
+### Button Refinements (`src/components/ui/button.tsx`)
 
-- Use `pdf.splitTextToSize(options.title, pageWidth - margin * 2)` for the title in the header
-- Adjust header height dynamically based on title line count
-- Apply same fix to subtitle
+- Increase border-radius to `rounded-xl` base
+- `hero` variant: blue-to-violet gradient with stronger glow on hover
+- `glass` variant: deeper blur, blue-tinted border
+- Add `duration-200` for snappier feel
+- Remove orange accent references, use violet-blue
 
-#### 4. Biz KPIs full width (`src/components/data-agent/founder/BusinessHealthDashboard.tsx`)
+### Landing Page Components (6 files)
 
-- Change KPI grid from `lg:grid-cols-3` to `lg:grid-cols-4 xl:grid-cols-5`
-- Make health score card use full width with larger text
-- Add a progress bar visualization for the health score
+**Navbar (`src/components/Navbar.tsx`):**
 
-#### 5. Add 4 more PDF templates (`src/components/data-agent/PDFTemplateSelector.tsx`)
+- Add subtle bottom glow line instead of plain border
 
-- "Financial Navy" — dark navy with gold accents for finance
-- "Healthcare Blue" — soft blue/white for medical/health reports
-- "Startup Pitch" — bold gradient for pitch decks
-- "Data Science" — dark theme with neon accents for technical reports
+**Hero (`src/components/Hero.tsx`):**
 
-#### 6. Enhanced PDF content structure (`src/hooks/usePdfExport.tsx`)
+- Update gradient text to blue→violet (remove orange references)
+- Badges use blue/violet glow styling
+- Smoother animation delays
 
-- Add horizontal divider lines between sections
-- Add a "Methodology" section with data analyst framing (sample size, data quality, analysis approach)
-- Add page-level section headers with colored sidebar stripe
-- Add executive summary box at the top with key metrics highlighted
-- Use professional report language templates (Data Analyst / Data Scientist style)
+**Features (`src/components/Features.tsx`):**
 
-### Files to Modify (5 files)
+- Card gradients: blue→cyan→violet spectrum (no orange)
+- Add hover glow effect on cards
 
-- `src/pages/DataAgent.tsx` — fix sidebar margin classes
-- `src/components/data-agent/PowerBIDashboard.tsx` — two-row toolbar layout
-- `src/hooks/usePdfExport.tsx` — fix header overflow, enhance content formatting
-- `src/components/data-agent/founder/BusinessHealthDashboard.tsx` — full-width KPIs
-- `src/components/data-agent/PDFTemplateSelector.tsx` — add 4 new templates  
+**HowItWorks (`src/components/HowItWorks.tsx`):**
+
+- Step number circles with blue glow
+- Connector line between steps with gradient
+
+**CTASection (`src/components/CTASection.tsx`):**
+
+- Background glow: blue-violet instead of primary-only
+- Button styles: blue-violet gradient
+
+**Footer (`src/components/Footer.tsx`):**
+
+- Brand icon gradient: blue→violet
+
+### SpaceBackground Enhancement (`src/components/SpaceBackground.tsx`)
+
+- Shift nebula colors to match new blue-violet palette
+- Deepen background base color
+
+### Data Agent Sidebar (`src/components/layout/ResponsiveSidebar.tsx`)
+
+- Active item: blue glow left border + subtle bg glow
+- Smoother hover transitions (200ms)
+- Rounded sidebar items
+
+### Dashboard & Data Agent Page (`src/pages/DataAgent.tsx`)
+
+- Consistent card styling with new navy theme
+- Tab/panel backgrounds aligned to new palette
+
+### Tailwind Config (`tailwind.config.ts`)
+
+- Update gradient and shadow utility definitions to blue-violet scheme
+
+### Files to Modify (11 files)
+
+1. `src/index.css` — Full color system overhaul
+2. `tailwind.config.ts` — Gradient/shadow utilities
+3. `src/components/ui/button.tsx` — Rounder, smoother buttons
+4. `src/components/Navbar.tsx` — Glow border bottom
+5. `src/components/Hero.tsx` — Blue-violet gradients
+6. `src/components/Features.tsx` — Card glow + blue spectrum
+7. `src/components/HowItWorks.tsx` — Step glow styling
+8. `src/components/CTASection.tsx` — Blue-violet CTA
+9. `src/components/Footer.tsx` — Brand color update
+10. `src/components/SpaceBackground.tsx` — Deeper navy nebulas
+11. `src/components/layout/ResponsiveSidebar.tsx` — Glow active states  
   
-where in the report generation add more impressive dashboard content and deep explanation 
+where change the button design with good colour and moreover great epic button design 
