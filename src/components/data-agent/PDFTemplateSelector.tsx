@@ -133,13 +133,13 @@ export const PDF_TEMPLATES: PDFTemplate[] = [
     description: "Clean & distraction-free for detailed analysis",
     icon: FileDown,
     colors: {
-      primary: [38, 38, 38],       // Neutral-800
-      secondary: [64, 64, 64],     // Neutral-700
-      accent: [163, 163, 163],     // Neutral-400
-      text: [23, 23, 23],          // Neutral-900
-      textLight: [115, 115, 115],  // Neutral-500
-      background: [255, 255, 255], // White
-      headerBg: [38, 38, 38],      // Neutral-800
+      primary: [38, 38, 38],
+      secondary: [64, 64, 64],
+      accent: [163, 163, 163],
+      text: [23, 23, 23],
+      textLight: [115, 115, 115],
+      background: [255, 255, 255],
+      headerBg: [38, 38, 38],
     },
     style: "minimal",
     fontStyle: "professional",
@@ -150,16 +150,84 @@ export const PDF_TEMPLATES: PDFTemplate[] = [
     description: "Vibrant & energetic for impactful presentations",
     icon: Rocket,
     colors: {
-      primary: [249, 115, 22],     // Orange-500
-      secondary: [251, 146, 60],   // Orange-400
-      accent: [254, 215, 170],     // Orange-200
-      text: [67, 20, 7],           // Orange-950
-      textLight: [120, 53, 15],    // Orange-900
-      background: [255, 247, 237], // Orange-50
-      headerBg: [234, 88, 12],     // Orange-600
+      primary: [249, 115, 22],
+      secondary: [251, 146, 60],
+      accent: [254, 215, 170],
+      text: [67, 20, 7],
+      textLight: [120, 53, 15],
+      background: [255, 247, 237],
+      headerBg: [234, 88, 12],
     },
     style: "bold",
     fontStyle: "creative",
+  },
+  {
+    id: "financial-navy",
+    name: "Financial Navy",
+    description: "Authoritative navy & gold for financial reports",
+    icon: Building2,
+    colors: {
+      primary: [15, 23, 42],
+      secondary: [30, 58, 138],
+      accent: [202, 138, 4],
+      text: [15, 23, 42],
+      textLight: [71, 85, 105],
+      background: [248, 250, 252],
+      headerBg: [15, 23, 42],
+    },
+    style: "classic",
+    fontStyle: "professional",
+  },
+  {
+    id: "healthcare-blue",
+    name: "Healthcare Blue",
+    description: "Soft blue & white for medical & health data",
+    icon: Heart,
+    colors: {
+      primary: [14, 116, 144],
+      secondary: [34, 211, 238],
+      accent: [165, 243, 252],
+      text: [21, 94, 117],
+      textLight: [107, 114, 128],
+      background: [236, 254, 255],
+      headerBg: [14, 116, 144],
+    },
+    style: "modern",
+    fontStyle: "professional",
+  },
+  {
+    id: "startup-pitch",
+    name: "Startup Pitch",
+    description: "Bold gradient for pitch decks & investor reports",
+    icon: Rocket,
+    colors: {
+      primary: [219, 39, 119],
+      secondary: [236, 72, 153],
+      accent: [251, 207, 232],
+      text: [31, 41, 55],
+      textLight: [107, 114, 128],
+      background: [253, 242, 248],
+      headerBg: [190, 24, 93],
+    },
+    style: "bold",
+    fontStyle: "creative",
+  },
+  {
+    id: "data-science",
+    name: "Data Science",
+    description: "Dark theme with neon accents for technical reports",
+    icon: GraduationCap,
+    colors: {
+      primary: [34, 211, 238],
+      secondary: [56, 189, 248],
+      accent: [14, 165, 233],
+      text: [30, 41, 59],
+      textLight: [100, 116, 139],
+      background: [240, 249, 255],
+      headerBg: [15, 23, 42],
+    },
+    style: "modern",
+    fontStyle: "academic",
   },
 ];
 
