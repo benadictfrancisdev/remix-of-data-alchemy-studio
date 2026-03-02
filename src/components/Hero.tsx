@@ -3,55 +3,12 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, Sparkles, Upload, Play } from "lucide-react";
 import { Link } from "react-router-dom";
 import DemoModal from "./DemoModal";
-import globeRise from "@/assets/globe-rise.png";
 
 const Hero = () => {
   const [demoOpen, setDemoOpen] = useState(false);
 
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
-      {/* Globe Rising Background */}
-      <div className="absolute inset-0 flex items-end justify-center pointer-events-none z-0">
-        <div
-          className="relative w-[600px] h-[600px] md:w-[800px] md:h-[800px] lg:w-[1000px] lg:h-[1000px]"
-          style={{
-            animation: "globeRise 2.5s cubic-bezier(0.16, 1, 0.3, 1) forwards",
-            opacity: 0,
-            transform: "translateY(40%)",
-          }}
-        >
-          {/* Outer glow halo */}
-          <div
-            className="absolute inset-0 rounded-full"
-            style={{
-              background: "radial-gradient(circle, hsl(215 90% 80% / 0.15) 0%, hsl(215 90% 60% / 0.05) 40%, transparent 65%)",
-              transform: "scale(1.4)",
-              filter: "blur(40px)",
-              animation: "glowPulse 4s ease-in-out infinite",
-            }}
-          />
-          {/* Globe image */}
-          <img
-            src={globeRise}
-            alt=""
-            className="w-full h-full object-contain relative z-10"
-            style={{
-              filter: "drop-shadow(0 0 60px hsl(215 90% 70% / 0.4)) drop-shadow(0 0 120px hsl(215 90% 55% / 0.2))",
-              maskImage: "linear-gradient(to top, black 30%, black 60%, transparent 95%)",
-              WebkitMaskImage: "linear-gradient(to top, black 30%, black 60%, transparent 95%)",
-            }}
-          />
-          {/* Light rays from bottom */}
-          <div
-            className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[120%] h-[60%]"
-            style={{
-              background: "conic-gradient(from 180deg at 50% 100%, transparent 30%, hsl(215 90% 80% / 0.06) 40%, transparent 45%, hsl(215 90% 80% / 0.04) 50%, transparent 55%, hsl(215 90% 80% / 0.06) 60%, transparent 70%)",
-              filter: "blur(8px)",
-            }}
-          />
-        </div>
-      </div>
-
       <div className="container mx-auto px-6 relative z-10">
         <div className="max-w-4xl mx-auto text-center">
           {/* Badge */}
@@ -166,33 +123,6 @@ const Hero = () => {
           </div>
         </div>
       </div>
-
-      {/* Globe animations */}
-      <style>{`
-        @keyframes globeRise {
-          0% {
-            opacity: 0;
-            transform: translateY(60%);
-          }
-          40% {
-            opacity: 0.6;
-          }
-          100% {
-            opacity: 1;
-            transform: translateY(20%);
-          }
-        }
-        @keyframes glowPulse {
-          0%, 100% {
-            opacity: 0.7;
-            transform: scale(1.4);
-          }
-          50% {
-            opacity: 1;
-            transform: scale(1.5);
-          }
-        }
-      `}</style>
 
       <DemoModal open={demoOpen} onOpenChange={setDemoOpen} />
     </section>
