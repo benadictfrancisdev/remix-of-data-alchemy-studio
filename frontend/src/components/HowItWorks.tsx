@@ -1,5 +1,6 @@
 import { memo } from "react";
 import { Upload, Cpu, BarChart3, Download } from "lucide-react";
+import { useTheme } from "@/hooks/useTheme";
 
 const steps = [
   {
@@ -29,12 +30,17 @@ const steps = [
 ];
 
 const HowItWorks = () => {
+  const { theme } = useTheme();
+  const isLight = theme === "light";
+
   return (
     <section id="how-it-works" className="py-24 relative overflow-hidden">
       <div
         className="absolute inset-0"
         style={{
-          background: "linear-gradient(180deg, transparent 0%, rgba(10,20,45,0.3) 50%, transparent 100%)",
+          background: isLight
+            ? "linear-gradient(180deg, transparent 0%, hsl(var(--glass-section-overlay)) 50%, transparent 100%)"
+            : "linear-gradient(180deg, transparent 0%, rgba(10,20,45,0.3) 50%, transparent 100%)",
         }}
       />
 
@@ -62,29 +68,37 @@ const HowItWorks = () => {
                 <div
                   className="hidden md:block absolute top-10 left-[60%] w-full h-px"
                   style={{
-                    background: "linear-gradient(90deg, rgba(59,142,248,0.4) 0%, rgba(108,61,232,0.15) 100%)",
+                    background: isLight
+                      ? "linear-gradient(90deg, hsl(216 90% 53% / 0.2) 0%, hsl(258 78% 57% / 0.08) 100%)"
+                      : "linear-gradient(90deg, rgba(59,142,248,0.4) 0%, rgba(108,61,232,0.15) 100%)",
                   }}
                 />
               )}
 
               <div className="text-center group">
-                <div className="text-6xl font-bold mb-4" style={{ color: "rgba(59,142,248,0.1)" }}>
+                <div className="text-6xl font-bold mb-4" style={{ color: isLight ? "rgba(26,111,244,0.08)" : "rgba(59,142,248,0.1)" }}>
                   <span className="group-hover:text-primary/20 transition-colors duration-300">{step.step}</span>
                 </div>
 
                 <div
                   className="w-20 h-20 mx-auto rounded-2xl flex items-center justify-center mb-6 transition-all duration-300"
                   style={{
-                    background: "linear-gradient(135deg, rgba(26,111,244,0.15), rgba(108,61,232,0.15))",
-                    border: "1px solid rgba(59,142,248,0.2)",
+                    background: isLight
+                      ? "rgba(26,111,244,0.08)"
+                      : "linear-gradient(135deg, rgba(26,111,244,0.15), rgba(108,61,232,0.15))",
+                    border: isLight
+                      ? "1px solid rgba(26,111,244,0.15)"
+                      : "1px solid rgba(59,142,248,0.2)",
                   }}
                   onMouseEnter={(e) => {
-                    (e.currentTarget as HTMLDivElement).style.boxShadow = "0 0 25px rgba(26,111,244,0.3)";
-                    (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(59,142,248,0.5)";
+                    const el = e.currentTarget as HTMLDivElement;
+                    el.style.boxShadow = isLight ? "0 0 25px rgba(26,111,244,0.15)" : "0 0 25px rgba(26,111,244,0.3)";
+                    el.style.borderColor = isLight ? "rgba(26,111,244,0.3)" : "rgba(59,142,248,0.5)";
                   }}
                   onMouseLeave={(e) => {
-                    (e.currentTarget as HTMLDivElement).style.boxShadow = "none";
-                    (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(59,142,248,0.2)";
+                    const el = e.currentTarget as HTMLDivElement;
+                    el.style.boxShadow = "none";
+                    el.style.borderColor = isLight ? "rgba(26,111,244,0.15)" : "rgba(59,142,248,0.2)";
                   }}
                 >
                   <step.icon className="w-9 h-9 text-primary" />

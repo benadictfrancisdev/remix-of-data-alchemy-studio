@@ -1,9 +1,68 @@
 /**
  * Backend API Service for Data Analysis
  * Connects frontend to AI-powered edge functions via Lovable Cloud
+ * 
+ * Privacy-first pipeline: PII scan → tokenize → summarize → send safe summary only
  */
 
 import { supabase } from "@/integrations/supabase/client";
+import { scanDataset } from "@/lib/piiScanner";
+import { tokenizeDataset, detokenizeInsights } from "@/lib/dataTokenizer";
+import { summarizeDataset } from "@/lib/statisticalSummarizer";
+import type { TokenMap } from "@/lib/dataTokenizer";
+
+// ============== Privacy Pipeline ==============
+
+let _lastTokenMap: TokenMap = {};
+
+interface PrivacyProcessedPayload {
+  dataSummary: ReturnType<typeof summarizeDataset>;
+  sampleRows: Record<string, unknown>[];
+  privacyReport: { sensitiveColumns: string[]; overallRisk: string };
+  isPrivacyProcessed: true;
+}
+
+/**
+ * Runs the full privacy pipeline on raw data before sending to AI.
+ * Returns a safe payload with only statistical summaries + anonymised samples.
+ */
+function privacyProcess(
+  data: Record<string, unknown>[],
+  columns: string[]
+): { safePayload: PrivacyProcessedPayload; tokenMap: TokenMap } {
+  // 1. Scan for PII
+  const piiReport = scanDataset(data, columns);
+
+  // 2. Build PII column map
+  const piiColumns: Record<string, string> = {};
+  for (const cr of piiReport.columnReports) {
+    if (cr.piiDetected) {
+      piiColumns[cr.column] = cr.highestRisk;
+    }
+  }
+
+  // 3. Tokenize sensitive columns
+  const { tokenizedData, tokenMap } = tokenizeDataset(data, piiColumns);
+
+  // 4. Generate statistical summary (using tokenized data for samples)
+  const sampleRows = tokenizedData.slice(0, 5);
+  const dataSummary = summarizeDataset(data, columns, sampleRows);
+
+  return {
+    safePayload: {
+      dataSummary,
+      sampleRows,
+      privacyReport: {
+        sensitiveColumns: piiReport.sensitiveColumns,
+        overallRisk: piiReport.overallRisk,
+      },
+      isPrivacyProcessed: true,
+    },
+    tokenMap,
+  };
+}
+
+// ============== Core Request Layer ==============
 
 interface APIResponse<T> {
   success: boolean;
@@ -11,13 +70,49 @@ interface APIResponse<T> {
   error?: string;
 }
 
+/** Whether to run client-side privacy pipeline before AI calls. Default: true */
+let privacyMode = true;
+
+export function setPrivacyMode(enabled: boolean) {
+  privacyMode = enabled;
+}
+
+export function getPrivacyMode() {
+  return privacyMode;
+}
+
 async function edgeFunctionRequest<T>(
   action: string,
   payload: Record<string, unknown>
 ): Promise<APIResponse<T>> {
   try {
+    // Privacy pipeline for data-bearing actions
+    const dataActions = new Set([
+      "insights", "query", "eda", "correlations", "forecast",
+      "prediction", "clustering", "anomaly", "recommendations",
+      "generate-report", "chat", "validate", "clean",
+    ]);
+
+    let finalPayload: Record<string, unknown> = { action, ...payload };
+
+    if (privacyMode && dataActions.has(action) && Array.isArray(payload.data) && payload.data.length > 0) {
+      const columns = (payload.columns as string[]) || Object.keys(payload.data[0] as Record<string, unknown>);
+      const { safePayload, tokenMap } = privacyProcess(
+        payload.data as Record<string, unknown>[],
+        columns
+      );
+      _lastTokenMap = tokenMap;
+
+      // Replace raw data with safe payload
+      finalPayload = {
+        ...finalPayload,
+        data: safePayload.sampleRows,
+        privacyPayload: safePayload,
+      };
+    }
+
     const { data, error } = await supabase.functions.invoke("data-agent", {
-      body: { action, ...payload },
+      body: finalPayload,
     });
 
     if (error) {
@@ -27,6 +122,12 @@ async function edgeFunctionRequest<T>(
 
     if (data?.error) {
       return { success: false, error: data.error };
+    }
+
+    // Detokenize any token references in the response
+    if (privacyMode && Object.keys(_lastTokenMap).length > 0) {
+      const detokenized = detokenizeInsights(JSON.stringify(data), _lastTokenMap);
+      return { success: true, data: JSON.parse(detokenized) as T };
     }
 
     return { success: true, data: data as T };

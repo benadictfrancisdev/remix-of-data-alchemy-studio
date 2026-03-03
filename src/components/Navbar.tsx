@@ -14,11 +14,14 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { useTheme } from "@/hooks/useTheme";
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const { theme } = useTheme();
+  const isLight = theme === "light";
 
   const handleSignOut = async () => {
     await signOut();
@@ -31,11 +34,10 @@ const Navbar = () => {
 
   return (
     <nav
-      className="fixed top-0 left-0 right-0 z-50"
+      className="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl"
       style={{
-        background: "rgba(2,4,8,0.6)",
-        backdropFilter: "blur(20px)",
-        borderBottom: "1px solid rgba(59,142,248,0.12)",
+        background: isLight ? "hsl(var(--glass-nav-bg))" : "hsl(var(--glass-nav-bg))",
+        borderBottom: `1px solid hsl(var(--glass-nav-border))`,
       }}
     >
       <div className="container mx-auto px-6 py-4">
@@ -114,7 +116,7 @@ const Navbar = () => {
         </div>
 
         {isMenuOpen && (
-          <div className="md:hidden mt-4 pb-4 pt-4 animate-fade-in" style={{ borderTop: "1px solid rgba(59,142,248,0.12)" }}>
+          <div className="md:hidden mt-4 pb-4 pt-4 animate-fade-in" style={{ borderTop: `1px solid hsl(var(--glass-nav-border))` }}>
             <div className="flex flex-col gap-4">
               <a href="/#features" className="text-muted-foreground hover:text-foreground transition-colors">Features</a>
               <a href="/#how-it-works" className="text-muted-foreground hover:text-foreground transition-colors">How it Works</a>

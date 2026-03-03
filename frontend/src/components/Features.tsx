@@ -1,5 +1,6 @@
 import { memo } from "react";
 import { Bot, LayoutDashboard, FileText, MessageSquare } from "lucide-react";
+import { useTheme } from "@/hooks/useTheme";
 
 const features = [
   {
@@ -25,17 +26,24 @@ const features = [
 ];
 
 const Features = () => {
+  const { theme } = useTheme();
+  const isLight = theme === "light";
+
   return (
     <section id="features" className="py-24 relative">
-      {/* Background Glows */}
-      <div
-        className="absolute top-1/2 left-0 w-[400px] h-[400px] rounded-full blur-[150px]"
-        style={{ background: "rgba(26,111,244,0.1)" }}
-      />
-      <div
-        className="absolute top-1/3 right-0 w-[300px] h-[300px] rounded-full blur-[120px]"
-        style={{ background: "rgba(108,61,232,0.08)" }}
-      />
+      {/* Background Glows - hidden in light mode */}
+      {!isLight && (
+        <>
+          <div
+            className="absolute top-1/2 left-0 w-[400px] h-[400px] rounded-full blur-[150px]"
+            style={{ background: "rgba(26,111,244,0.1)" }}
+          />
+          <div
+            className="absolute top-1/3 right-0 w-[300px] h-[300px] rounded-full blur-[120px]"
+            style={{ background: "rgba(108,61,232,0.08)" }}
+          />
+        </>
+      )}
 
       <div className="container mx-auto px-6 relative z-10">
         <div className="text-center max-w-3xl mx-auto mb-16">
@@ -61,22 +69,23 @@ const Features = () => {
           {features.map((feature, index) => (
             <div
               key={index}
-              className="group relative p-8 rounded-2xl transition-all duration-300"
+              className="group relative p-8 rounded-2xl transition-all duration-300 backdrop-blur-xl"
               style={{
-                background: "rgba(10,20,45,0.7)",
-                border: "1px solid rgba(59,142,248,0.12)",
-                backdropFilter: "blur(12px)",
+                background: `hsl(var(--glass-card-bg))`,
+                border: `1px solid hsl(var(--glass-card-border))`,
               }}
               onMouseEnter={(e) => {
                 const el = e.currentTarget as HTMLDivElement;
                 el.style.transform = "translateY(-6px)";
-                el.style.borderColor = "rgba(59,142,248,0.4)";
-                el.style.boxShadow = "0 20px 60px rgba(26,111,244,0.15)";
+                el.style.borderColor = isLight ? "hsl(220 33% 12% / 0.15)" : "rgba(59,142,248,0.4)";
+                el.style.boxShadow = isLight
+                  ? "0 20px 60px hsl(220 33% 12% / 0.08)"
+                  : "0 20px 60px rgba(26,111,244,0.15)";
               }}
               onMouseLeave={(e) => {
                 const el = e.currentTarget as HTMLDivElement;
                 el.style.transform = "translateY(0)";
-                el.style.borderColor = "rgba(59,142,248,0.12)";
+                el.style.borderColor = "";
                 el.style.boxShadow = "none";
               }}
             >
@@ -84,7 +93,9 @@ const Features = () => {
               <div
                 className="absolute top-0 left-0 right-0 h-px opacity-0 group-hover:opacity-100 transition-opacity duration-500"
                 style={{
-                  background: "linear-gradient(90deg, transparent, #3b8ef8, transparent)",
+                  background: isLight
+                    ? "linear-gradient(90deg, transparent, hsl(216 90% 53% / 0.4), transparent)"
+                    : "linear-gradient(90deg, transparent, #3b8ef8, transparent)",
                 }}
               />
 
@@ -92,11 +103,15 @@ const Features = () => {
               <div
                 className="w-14 h-14 rounded-xl flex items-center justify-center mb-6"
                 style={{
-                  background: "linear-gradient(135deg, rgba(26,111,244,0.2), rgba(108,61,232,0.2))",
-                  border: "1px solid rgba(59,142,248,0.25)",
+                  background: isLight
+                    ? "rgba(26,111,244,0.08)"
+                    : "linear-gradient(135deg, rgba(26,111,244,0.2), rgba(108,61,232,0.2))",
+                  border: isLight
+                    ? "1px solid rgba(26,111,244,0.15)"
+                    : "1px solid rgba(59,142,248,0.25)",
                 }}
               >
-                <feature.icon className="w-7 h-7" style={{ color: "#4da6ff" }} />
+                <feature.icon className="w-7 h-7 text-primary" />
               </div>
 
               <h3 className="text-xl font-semibold mb-3 text-foreground group-hover:text-primary transition-colors duration-200">

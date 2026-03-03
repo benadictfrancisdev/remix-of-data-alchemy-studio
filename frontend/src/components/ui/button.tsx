@@ -55,8 +55,8 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           }
         : variant === "glass"
         ? {
-            background: "rgba(10,20,45,0.6)",
-            border: "1px solid rgba(59,142,248,0.25)",
+            background: "hsl(var(--glass-bg))",
+            border: "1px solid hsl(var(--glass-border))",
             ...style,
           }
         : style || {};

@@ -23,12 +23,17 @@ function getModel(action: string): string {
 }
 
 function buildPrompt(action: string, params: Record<string, unknown>): { system: string; user: string } | null {
-  const { data, columns, query, datasetName, focusAreas, analysisType, analysisResults, dataContext, businessContext, conversationHistory, targetColumn, featureColumns, algorithm, method } = params;
+  const { data, columns, query, datasetName, focusAreas, analysisType, analysisResults, dataContext, businessContext, conversationHistory, targetColumn, featureColumns, algorithm, method, privacyPayload } = params;
+
+  const privacyProcessed = !!privacyPayload;
+  const privacyNote = privacyProcessed
+    ? "\n\nIMPORTANT: This data has been pre-processed for privacy. PII columns have been tokenized (e.g., PERSON_1234, EMAIL_5678). Work with the statistical summary and anonymised samples provided. Do NOT attempt to infer or reconstruct original PII values.\n\nStatistical Summary:\n" + JSON.stringify((privacyPayload as Record<string, unknown>)?.dataSummary || {}, null, 2) + "\n"
+    : "";
 
   const sampleData = Array.isArray(data) ? data.slice(0, 100) : [];
   const dataSummary = sampleData.length > 0
-    ? `Dataset "${datasetName || "Dataset"}" with ${Array.isArray(data) ? data.length : 0} rows and columns: ${(columns as string[] || Object.keys(sampleData[0] || {})).join(", ")}.\n\nSample data (first ${Math.min(sampleData.length, 20)} rows):\n${JSON.stringify(sampleData.slice(0, 20), null, 2)}`
-    : "No data provided.";
+    ? `Dataset "${datasetName || "Dataset"}" with ${Array.isArray(data) ? data.length : 0} rows and columns: ${(columns as string[] || Object.keys(sampleData[0] || {})).join(", ")}.\n\nSample data (first ${Math.min(sampleData.length, 20)} rows):\n${JSON.stringify(sampleData.slice(0, 20), null, 2)}${privacyNote}`
+    : "No data provided." + privacyNote;
 
   const chainOfThought = `Think step-by-step before answering:
 1. First, identify the domain of this data (financial, healthcare, sales, HR, IoT, etc.)

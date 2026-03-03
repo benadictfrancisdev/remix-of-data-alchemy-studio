@@ -3,9 +3,12 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, Sparkles, Upload, Play } from "lucide-react";
 import { Link } from "react-router-dom";
 import DemoModal from "./DemoModal";
+import { useTheme } from "@/hooks/useTheme";
 
 const Hero = () => {
   const [demoOpen, setDemoOpen] = useState(false);
+  const { theme } = useTheme();
+  const isLight = theme === "light";
 
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
@@ -15,13 +18,13 @@ const Hero = () => {
           <div
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full mb-8 animate-fade-in"
             style={{
-              background: "rgba(26,111,244,0.08)",
+              background: isLight ? "rgba(26,111,244,0.06)" : "rgba(26,111,244,0.08)",
               border: "1px solid rgba(59,142,248,0.3)",
-              boxShadow: "0 0 20px rgba(26,111,244,0.1)",
+              boxShadow: isLight ? "none" : "0 0 20px rgba(26,111,244,0.1)",
             }}
           >
-            <Sparkles className="w-4 h-4" style={{ color: "#4da6ff" }} />
-            <span className="text-sm font-medium" style={{ color: "#4da6ff" }}>AI-Powered Data Analytics</span>
+            <Sparkles className="w-4 h-4 text-primary" />
+            <span className="text-sm font-medium" style={{ color: isLight ? "#1a6ff4" : "#4da6ff" }}>AI-Powered Data Analytics</span>
           </div>
 
           {/* Brand Quote */}
@@ -29,7 +32,7 @@ const Hero = () => {
             className="text-sm md:text-base uppercase tracking-[0.3em] font-medium text-muted-foreground mb-6 animate-fade-in"
             style={{ animationDelay: "0.05s" }}
           >
-            Ask. Understand. <span style={{ color: "#1a6ff4" }}>Decide.</span>
+            Ask. Understand. <span className="text-primary">Decide.</span>
           </p>
 
           {/* Headline */}
@@ -90,19 +93,24 @@ const Hero = () => {
             ].map((stat) => (
               <div
                 key={stat.label}
-                className="relative rounded-2xl p-6 overflow-hidden group transition-all duration-300"
+                className="relative rounded-2xl p-6 overflow-hidden group transition-all duration-300 backdrop-blur-xl"
                 style={{
-                  background: "rgba(10,20,50,0.8)",
-                  border: "1px solid rgba(59,142,248,0.2)",
-                  backdropFilter: "blur(20px)",
+                  background: `hsl(var(--glass-card-bg))`,
+                  border: `1px solid hsl(var(--glass-card-border))`,
                 }}
                 onMouseEnter={(e) => {
-                  (e.currentTarget as HTMLDivElement).style.boxShadow = "0 10px 40px rgba(26,111,244,0.2)";
-                  (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(59,142,248,0.4)";
+                  const el = e.currentTarget as HTMLDivElement;
+                  el.style.boxShadow = isLight
+                    ? "0 10px 40px hsl(220 33% 12% / 0.1)"
+                    : "0 10px 40px rgba(26,111,244,0.2)";
+                  el.style.borderColor = isLight
+                    ? "hsl(220 33% 12% / 0.15)"
+                    : "rgba(59,142,248,0.4)";
                 }}
                 onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLDivElement).style.boxShadow = "none";
-                  (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(59,142,248,0.2)";
+                  const el = e.currentTarget as HTMLDivElement;
+                  el.style.boxShadow = "none";
+                  el.style.borderColor = "";
                 }}
               >
                 <div className="relative z-10">
@@ -122,7 +130,7 @@ const Hero = () => {
               <div key={text} className="flex items-center gap-2">
                 <div
                   className="w-2 h-2 rounded-full"
-                  style={{ background: "#06d6f7", boxShadow: "0 0 8px rgba(6,214,247,0.6)" }}
+                  style={{ background: "#06d6f7", boxShadow: isLight ? "none" : "0 0 8px rgba(6,214,247,0.6)" }}
                 />
                 {text}
               </div>
