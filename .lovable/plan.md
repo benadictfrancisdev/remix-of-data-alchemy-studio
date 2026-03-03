@@ -1,98 +1,90 @@
-## Plan: Rebrand Full Application with Deep Navy & Glowing Blue Aesthetic
 
-Inspired by the ASTERU reference design — deep navy backgrounds (#060B18), glowing blue/violet accents, softer rounded buttons, and smoother transitions throughout.
 
-### Color System Overhaul (`src/index.css`)
+## Plan: Apply ASTERU Reference Design to SpaceForge
 
-**Dark mode (primary experience):**
+Adopt the exact ASTERU colour system, canvas starfield, planet orb, orbital rings, and radial glows -- without changing any content.
 
-- Background: deep navy `220 40% 5%` → `#060B18`
-- Card: slightly lighter navy `220 35% 8%` → `#0D1425`
-- Border: subtle blue-tinted `220 30% 15%`
-- Primary: bright blue `215 90% 55%` (glowing blue like reference)
-- Accent: violet-blue `250 80% 60%` instead of orange
-- Muted foreground: soft blue-gray `220 15% 50%`
-- New glow shadows with blue/violet tones
+### Colour System Update (`src/index.css`)
 
-**Light mode:** Retain clean whites but shift accents from orange to violet-blue to match.
+Replace CSS custom properties with ASTERU's exact palette:
 
-**New gradient tokens:**
+**Dark mode:**
+- `--background`: `#020408` (deepest navy)
+- `--card`: `rgba(10,20,45,0.7)` mapped to `220 50% 10%`
+- `--border`: `rgba(59,142,248,0.25)` → `212 90% 60% / 0.25`
+- `--primary`: `#1a6ff4` → `216 90% 53%`
+- `--accent`: `#6c3de8` → `258 78% 57%`
+- `--foreground`: `#f0f4ff` → `222 100% 97%`
+- `--muted-foreground`: `#8899bb` → `220 30% 63%`
+- New token `--cyan-acc`: `#06d6f7` → `187 96% 49%`
+- New token `--blue-glow`: `#4da6ff` → `210 100% 65%`
+- Glow shadows: `0 0 20px rgba(26,111,244,0.4)`, `0 0 60px rgba(26,111,244,0.2)`
 
-- Hero gradient: radial blue-violet glow from center
-- Card hover: subtle blue border glow
-- Button glow: `0 0 20px hsl(215 90% 55% / 0.4)`
+**Light mode:** Keep clean whites but shift accent from violet to match `#1a6ff4` / `#6c3de8` spectrum. Add cyan accent.
 
-### Button Refinements (`src/components/ui/button.tsx`)
+### SpaceBackground — Full Rebuild (`src/components/SpaceBackground.tsx`)
 
-- Increase border-radius to `rounded-xl` base
-- `hero` variant: blue-to-violet gradient with stronger glow on hover
-- `glass` variant: deeper blur, blue-tinted border
-- Add `duration-200` for snappier feel
-- Remove orange accent references, use violet-blue
+Replace current SVG-based starfield with a **canvas-based twinkling starfield** matching ASTERU exactly:
 
-### Landing Page Components (6 files)
+1. **Canvas starfield**: 300 stars with `requestAnimationFrame` loop, sine-wave twinkling, ~15% blue-tinted stars (`rgba(77,166,255,...)`) rest `rgba(200,220,255,...)`
+2. **Planet orb**: Half-dome planet at bottom of hero using `radial-gradient` with atmospheric glow (`box-shadow: 0 0 80px rgba(59,142,248,0.3), 0 0 160px rgba(59,142,248,0.15)`) and scroll-based parallax
+3. **Floating orbital rings**: 3 concentric rings (280px, 380px, 480px) with `border: 1px solid rgba(59,142,248,0.2)` and slow `spin` animation (20s, 30s reverse, 40s)
+4. **Radial section glows**: Blue/purple `radial-gradient` behind each major section (Features, Services, CTA)
+5. **Nebula clouds**: Keep existing but use ASTERU's exact colors (`rgba(26,111,244,0.15)`, `rgba(108,61,232,0.12)`, `rgba(6,214,247,0.08)`)
 
-**Navbar (`src/components/Navbar.tsx`):**
+Light mode: Disable canvas, show soft gradient sky only.
 
-- Add subtle bottom glow line instead of plain border
+### Hero Section Update (`src/components/Hero.tsx`)
 
-**Hero (`src/components/Hero.tsx`):**
+- Add **planet-wrap** div below CTA buttons: half-dome planet with atmospheric glow and `planet-glow` radial beneath it
+- Gradient text: change to `#3b8ef8 → #06d6f7 → #8b5cf6` (ASTERU's exact blue→cyan→purple)
+- Badge: border `rgba(59,142,248,0.3)`, background `rgba(26,111,244,0.08)`, text color `#4da6ff`
+- Stat cards: `background: rgba(10,20,50,0.8)`, `border: 1px solid rgba(59,142,248,0.2)`, hover glow `0 10px 40px rgba(26,111,244,0.2)`
 
-- Update gradient text to blue→violet (remove orange references)
-- Badges use blue/violet glow styling
-- Smoother animation delays
+### Feature Cards (`src/components/Features.tsx`)
 
-**Features (`src/components/Features.tsx`):**
+- Card background: `rgba(10,20,45,0.7)`
+- Border: `rgba(59,142,248,0.12)`, hover: `rgba(59,142,248,0.4)`
+- Hover transform: `translateY(-6px)` with `box-shadow: 0 20px 60px rgba(26,111,244,0.15)`
+- Top glow line on hover (1px gradient: `transparent → #3b8ef8 → transparent`)
+- Icon container: `linear-gradient(135deg, rgba(26,111,244,0.2), rgba(108,61,232,0.2))` with border `rgba(59,142,248,0.25)`
 
-- Card gradients: blue→cyan→violet spectrum (no orange)
-- Add hover glow effect on cards
+### HowItWorks (`src/components/HowItWorks.tsx`)
 
-**HowItWorks (`src/components/HowItWorks.tsx`):**
+- Step icons: same gradient icon bg as features
+- Connector lines: `linear-gradient` with ASTERU blue
 
-- Step number circles with blue glow
-- Connector line between steps with gradient
+### CTA Section (`src/components/CTASection.tsx`)
 
-**CTASection (`src/components/CTASection.tsx`):**
+- CTA card: `background: rgba(10,20,50,0.5)`, `border-radius: 32px`, `border: 1px solid rgba(59,142,248,0.2)`, `backdrop-filter: blur(20px)`
+- Top glow line: `linear-gradient(90deg, transparent, #3b8ef8, #8b5cf6, transparent)`
+- Background: `radial-gradient(ellipse at 50% 50%, rgba(26,111,244,0.12) 0%, transparent 65%)`
 
-- Background glow: blue-violet instead of primary-only
-- Button styles: blue-violet gradient
+### Navbar (`src/components/Navbar.tsx`)
 
-**Footer (`src/components/Footer.tsx`):**
+- Background: `rgba(2,4,8,0.6)` with `backdrop-filter: blur(20px)`
+- Bottom border: `1px solid rgba(59,142,248,0.12)`
+- Primary button glow: `box-shadow: 0 0 20px rgba(26,111,244,0.4)`
 
-- Brand icon gradient: blue→violet
+### Footer (`src/components/Footer.tsx`)
 
-### SpaceBackground Enhancement (`src/components/SpaceBackground.tsx`)
+- Border top: `rgba(59,142,248,0.08)`
+- Bottom text color: `#4a5a7a`
 
-- Shift nebula colors to match new blue-violet palette
-- Deepen background base color
+### Button Variants (`src/components/ui/button.tsx`)
 
-### Data Agent Sidebar (`src/components/layout/ResponsiveSidebar.tsx`)
+- `hero`: `linear-gradient(135deg, #1a6ff4, #6c3de8)` with `box-shadow: 0 0 30px rgba(26,111,244,0.5)`, hover: `0 0 50px rgba(26,111,244,0.7)`, `rounded-full`
+- `glass`/`outline`: border `rgba(59,142,248,0.25)`, hover border `#3b8ef8`, `rounded-full`
+- All buttons: `border-radius: 50px` (pill shape matching ASTERU)
 
-- Active item: blue glow left border + subtle bg glow
-- Smoother hover transitions (200ms)
-- Rounded sidebar items
+### Files to Modify (8 files)
 
-### Dashboard & Data Agent Page (`src/pages/DataAgent.tsx`)
+1. `src/index.css` — Full colour system to ASTERU palette
+2. `src/components/SpaceBackground.tsx` — Canvas starfield + planet orb + orbital rings + radial glows
+3. `src/components/Hero.tsx` — Planet element, ASTERU gradients, stat card styling
+4. `src/components/Features.tsx` — Card styling with ASTERU colours and hover effects
+5. `src/components/HowItWorks.tsx` — ASTERU blue icon/connector styling
+6. `src/components/CTASection.tsx` — Glassy CTA card with top glow line
+7. `src/components/Navbar.tsx` — Deeper backdrop, blue-tinted border
+8. `src/components/ui/button.tsx` — Pill-shaped buttons with ASTERU gradients and glow
 
-- Consistent card styling with new navy theme
-- Tab/panel backgrounds aligned to new palette
-
-### Tailwind Config (`tailwind.config.ts`)
-
-- Update gradient and shadow utility definitions to blue-violet scheme
-
-### Files to Modify (11 files)
-
-1. `src/index.css` — Full color system overhaul
-2. `tailwind.config.ts` — Gradient/shadow utilities
-3. `src/components/ui/button.tsx` — Rounder, smoother buttons
-4. `src/components/Navbar.tsx` — Glow border bottom
-5. `src/components/Hero.tsx` — Blue-violet gradients
-6. `src/components/Features.tsx` — Card glow + blue spectrum
-7. `src/components/HowItWorks.tsx` — Step glow styling
-8. `src/components/CTASection.tsx` — Blue-violet CTA
-9. `src/components/Footer.tsx` — Brand color update
-10. `src/components/SpaceBackground.tsx` — Deeper navy nebulas
-11. `src/components/layout/ResponsiveSidebar.tsx` — Glow active states  
-  
-where change the button design with good colour and moreover great epic button design 
