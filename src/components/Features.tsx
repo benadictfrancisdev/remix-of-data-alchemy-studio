@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { Bot, LayoutDashboard, FileText, MessageSquare } from "lucide-react";
 
 const features = [
@@ -5,29 +6,21 @@ const features = [
     icon: Bot,
     title: "AI Agents for Cleaning & Insights",
     description: "Intelligent agents automatically detect anomalies, clean messy data, fill missing values, and surface hidden patterns in your datasets.",
-    gradientFrom: "215 90% 55%",
-    gradientTo: "200 85% 50%",
   },
   {
     icon: LayoutDashboard,
     title: "Dashboard Generator",
     description: "Transform raw data into beautiful, interactive dashboards with a single click. Customize charts, graphs, and visualizations effortlessly.",
-    gradientFrom: "200 85% 50%",
-    gradientTo: "250 80% 60%",
   },
   {
     icon: FileText,
     title: "PDF Export",
     description: "Generate professional reports and export your insights as polished PDF documents ready for presentations and stakeholders.",
-    gradientFrom: "250 80% 60%",
-    gradientTo: "280 65% 55%",
   },
   {
     icon: MessageSquare,
     title: "Chat with Your Data",
     description: "Ask questions in natural language and get instant answers. Our AI understands your data and provides meaningful responses.",
-    gradientFrom: "280 65% 55%",
-    gradientTo: "215 90% 55%",
   },
 ];
 
@@ -37,11 +30,11 @@ const Features = () => {
       {/* Background Glows */}
       <div
         className="absolute top-1/2 left-0 w-[400px] h-[400px] rounded-full blur-[150px]"
-        style={{ background: "hsl(215 90% 55% / 0.08)" }}
+        style={{ background: "rgba(26,111,244,0.1)" }}
       />
       <div
         className="absolute top-1/3 right-0 w-[300px] h-[300px] rounded-full blur-[120px]"
-        style={{ background: "hsl(250 80% 60% / 0.06)" }}
+        style={{ background: "rgba(108,61,232,0.08)" }}
       />
 
       <div className="container mx-auto px-6 relative z-10">
@@ -51,7 +44,7 @@ const Features = () => {
             <span
               className="block"
               style={{
-                background: "linear-gradient(135deg, hsl(215 90% 60%), hsl(250 80% 65%))",
+                background: "linear-gradient(135deg, #3b8ef8, #06d6f7, #8b5cf6)",
                 WebkitBackgroundClip: "text",
                 WebkitTextFillColor: "transparent",
               }}
@@ -68,34 +61,48 @@ const Features = () => {
           {features.map((feature, index) => (
             <div
               key={index}
-              className="group relative p-8 rounded-2xl bg-card/50 backdrop-blur-sm border border-border/50 hover:border-primary/30 transition-all duration-300 hover:-translate-y-1"
+              className="group relative p-8 rounded-2xl transition-all duration-300"
               style={{
-                boxShadow: "var(--shadow-card)",
+                background: "rgba(10,20,45,0.7)",
+                border: "1px solid rgba(59,142,248,0.12)",
+                backdropFilter: "blur(12px)",
+              }}
+              onMouseEnter={(e) => {
+                const el = e.currentTarget as HTMLDivElement;
+                el.style.transform = "translateY(-6px)";
+                el.style.borderColor = "rgba(59,142,248,0.4)";
+                el.style.boxShadow = "0 20px 60px rgba(26,111,244,0.15)";
+              }}
+              onMouseLeave={(e) => {
+                const el = e.currentTarget as HTMLDivElement;
+                el.style.transform = "translateY(0)";
+                el.style.borderColor = "rgba(59,142,248,0.12)";
+                el.style.boxShadow = "none";
               }}
             >
+              {/* Top glow line */}
+              <div
+                className="absolute top-0 left-0 right-0 h-px opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                style={{
+                  background: "linear-gradient(90deg, transparent, #3b8ef8, transparent)",
+                }}
+              />
+
               {/* Icon */}
               <div
-                className="w-14 h-14 rounded-xl flex items-center justify-center mb-6 transition-shadow duration-300"
+                className="w-14 h-14 rounded-xl flex items-center justify-center mb-6"
                 style={{
-                  background: `linear-gradient(135deg, hsl(${feature.gradientFrom}), hsl(${feature.gradientTo}))`,
-                  boxShadow: "var(--shadow-button)",
+                  background: "linear-gradient(135deg, rgba(26,111,244,0.2), rgba(108,61,232,0.2))",
+                  border: "1px solid rgba(59,142,248,0.25)",
                 }}
               >
-                <feature.icon className="w-7 h-7 text-white" />
+                <feature.icon className="w-7 h-7" style={{ color: "#4da6ff" }} />
               </div>
 
               <h3 className="text-xl font-semibold mb-3 text-foreground group-hover:text-primary transition-colors duration-200">
                 {feature.title}
               </h3>
               <p className="text-muted-foreground leading-relaxed">{feature.description}</p>
-
-              {/* Hover glow overlay */}
-              <div
-                className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
-                style={{
-                  background: `radial-gradient(circle at 30% 30%, hsl(${feature.gradientFrom} / 0.06) 0%, transparent 60%)`,
-                }}
-              />
             </div>
           ))}
         </div>
@@ -104,5 +111,4 @@ const Features = () => {
   );
 };
 
-import { memo } from "react";
 export default memo(Features);

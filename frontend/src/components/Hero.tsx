@@ -15,25 +15,33 @@ const Hero = () => {
           <div
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full mb-8 animate-fade-in"
             style={{
-              background: "hsla(220, 70%, 50%, 0.1)",
-              border: "1px solid hsla(220, 70%, 60%, 0.2)",
-              backdropFilter: "blur(12px)",
+              background: "rgba(26,111,244,0.08)",
+              border: "1px solid rgba(59,142,248,0.3)",
+              boxShadow: "0 0 20px rgba(26,111,244,0.1)",
             }}
           >
-            <Sparkles className="w-4 h-4 text-primary" />
-            <span className="text-sm font-medium text-primary">AI-Powered Data Analytics</span>
+            <Sparkles className="w-4 h-4" style={{ color: "#4da6ff" }} />
+            <span className="text-sm font-medium" style={{ color: "#4da6ff" }}>AI-Powered Data Analytics</span>
           </div>
+
+          {/* Brand Quote */}
+          <p
+            className="text-sm md:text-base uppercase tracking-[0.3em] font-medium text-muted-foreground mb-6 animate-fade-in"
+            style={{ animationDelay: "0.05s" }}
+          >
+            Ask. Understand. <span style={{ color: "#1a6ff4" }}>Decide.</span>
+          </p>
 
           {/* Headline */}
           <h1
             className="text-4xl md:text-6xl lg:text-7xl font-bold mb-6 animate-slide-up"
             style={{ animationDelay: "0.1s" }}
           >
-            <span className="text-white">Transform Your Data Into</span>
+            <span className="text-foreground">Transform Your Data Into</span>
             <span
               className="block mt-2"
               style={{
-                background: "linear-gradient(135deg, hsl(210, 100%, 70%), hsl(260, 80%, 70%), hsl(200, 90%, 60%))",
+                background: "linear-gradient(135deg, #3b8ef8, #06d6f7, #8b5cf6)",
                 WebkitBackgroundClip: "text",
                 WebkitTextFillColor: "transparent",
               }}
@@ -44,8 +52,8 @@ const Hero = () => {
 
           {/* Subheadline */}
           <p
-            className="text-lg md:text-xl max-w-2xl mx-auto mb-10 animate-slide-up leading-relaxed"
-            style={{ animationDelay: "0.2s", color: "hsla(215, 30%, 80%, 0.8)" }}
+            className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 animate-slide-up leading-relaxed"
+            style={{ animationDelay: "0.2s" }}
           >
             Upload your data and let our AI agents clean, analyze, and visualize it. Generate Power BI dashboards,
             export PDF reports, and chat with your data in seconds.
@@ -54,35 +62,23 @@ const Hero = () => {
           {/* CTA Buttons */}
           <div className="flex flex-col sm:flex-row gap-4 justify-center animate-slide-up" style={{ animationDelay: "0.3s" }}>
             <Link to="/data-agent">
-              <Button
-                size="lg"
-                className="group w-full sm:w-auto text-white font-semibold px-8 py-6 text-base rounded-xl border-0"
-                style={{
-                  background: "linear-gradient(135deg, hsl(212, 85%, 52%), hsl(260, 70%, 55%))",
-                  boxShadow: "0 0 30px hsla(212, 85%, 52%, 0.3), 0 4px 15px hsla(0,0%,0%,0.3)",
-                }}
-              >
+              <Button variant="hero" size="xl" className="group w-full sm:w-auto">
                 <Upload className="w-5 h-5" />
                 Upload Your Data
                 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
               </Button>
             </Link>
             <Button
-              size="lg"
+              variant="glass"
+              size="xl"
               onClick={() => setDemoOpen(true)}
-              className="gap-2 px-8 py-6 text-base rounded-xl text-white"
-              style={{
-                background: "hsla(220, 40%, 20%, 0.5)",
-                border: "1px solid hsla(220, 60%, 50%, 0.2)",
-                backdropFilter: "blur(16px)",
-              }}
             >
               <Play className="w-5 h-5" />
               Watch Demo
             </Button>
           </div>
 
-          {/* Glassmorphism stat cards */}
+          {/* Stat cards */}
           <div
             className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-16 animate-slide-up"
             style={{ animationDelay: "0.4s" }}
@@ -94,35 +90,24 @@ const Hero = () => {
             ].map((stat) => (
               <div
                 key={stat.label}
-                className="relative rounded-2xl p-6 overflow-hidden group transition-all duration-500"
+                className="relative rounded-2xl p-6 overflow-hidden group transition-all duration-300"
                 style={{
-                  background: "hsla(220, 40%, 15%, 0.35)",
-                  border: "1px solid hsla(220, 50%, 40%, 0.15)",
+                  background: "rgba(10,20,50,0.8)",
+                  border: "1px solid rgba(59,142,248,0.2)",
                   backdropFilter: "blur(20px)",
                 }}
+                onMouseEnter={(e) => {
+                  (e.currentTarget as HTMLDivElement).style.boxShadow = "0 10px 40px rgba(26,111,244,0.2)";
+                  (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(59,142,248,0.4)";
+                }}
+                onMouseLeave={(e) => {
+                  (e.currentTarget as HTMLDivElement).style.boxShadow = "none";
+                  (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(59,142,248,0.2)";
+                }}
               >
-                {/* Card hover glow */}
-                <div
-                  className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                  style={{
-                    background:
-                      "radial-gradient(circle at 50% 50%, hsla(212, 85%, 52%, 0.08) 0%, transparent 70%)",
-                  }}
-                />
                 <div className="relative z-10">
-                  <div
-                    className="text-3xl md:text-4xl font-bold mb-1"
-                    style={{
-                      background: "linear-gradient(135deg, hsl(0, 0%, 100%), hsl(210, 50%, 85%))",
-                      WebkitBackgroundClip: "text",
-                      WebkitTextFillColor: "transparent",
-                    }}
-                  >
-                    {stat.value}
-                  </div>
-                  <div className="text-sm" style={{ color: "hsla(215, 25%, 65%, 0.9)" }}>
-                    {stat.label}
-                  </div>
+                  <div className="text-3xl md:text-4xl font-bold mb-1 text-foreground">{stat.value}</div>
+                  <div className="text-sm text-muted-foreground">{stat.label}</div>
                 </div>
               </div>
             ))}
@@ -130,12 +115,15 @@ const Hero = () => {
 
           {/* Trust Indicators */}
           <div
-            className="mt-10 flex flex-wrap justify-center gap-6 text-sm animate-slide-up"
-            style={{ animationDelay: "0.45s", color: "hsla(215, 20%, 60%, 0.8)" }}
+            className="mt-10 flex flex-wrap justify-center gap-6 text-sm text-muted-foreground animate-slide-up"
+            style={{ animationDelay: "0.45s" }}
           >
             {["Enterprise-grade security", "GDPR compliant", "99.9% uptime SLA"].map((text) => (
               <div key={text} className="flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full" style={{ background: "hsl(160, 84%, 39%)", boxShadow: "0 0 6px hsla(160, 84%, 39%, 0.5)" }} />
+                <div
+                  className="w-2 h-2 rounded-full"
+                  style={{ background: "#06d6f7", boxShadow: "0 0 8px rgba(6,214,247,0.6)" }}
+                />
                 {text}
               </div>
             ))}

@@ -1,118 +1,68 @@
-import { useEffect, useRef, useState, useMemo } from "react";
+import { useEffect, useRef, useCallback } from "react";
 import { useTheme } from "@/hooks/useTheme";
 
 const STAR_COUNT = 300;
-const SHOOTING_STAR_INTERVAL = 6000;
-
-interface Star {
-  x: number;
-  y: number;
-  size: number;
-  opacity: number;
-  twinkleClass: number;
-  layer: number;
-}
-
-interface ConstellationLine {
-  x1: number;
-  y1: number;
-  x2: number;
-  y2: number;
-  opacity: number;
-}
 
 const SpaceBackground = () => {
   const { theme } = useTheme();
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [shootingStar, setShootingStar] = useState<{ x: number; y: number; angle: number } | null>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const isLight = theme === 'light';
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const animFrameRef = useRef<number>(0);
+  const isLight = theme === "light";
 
-  const stars = useMemo<Star[]>(() =>
-    Array.from({ length: STAR_COUNT }, () => ({
-      x: Math.random() * 100,
-      y: Math.random() * 100,
-      size: Math.random() * 1.8 + 0.3,
-      opacity: Math.random() * 0.5 + 0.15,
-      twinkleClass: Math.floor(Math.random() * 3),
-      layer: Math.random() < 0.6 ? 1 : Math.random() < 0.8 ? 2 : 3,
-    })), []);
+  // Canvas starfield
+  const starsRef = useRef<{ x: number; y: number; size: number; base: number; speed: number; blue: boolean }[]>([]);
 
-  const accentStars = useMemo(() =>
-    Array.from({ length: 8 }, (_, i) => ({
-      x: Math.random() * 100,
-      y: Math.random() * 100,
-      hue: [215, 235, 250, 200][i % 4],
-    })), []);
-
-  const constellationLines = useMemo<ConstellationLine[]>(() => {
-    const nodes = Array.from({ length: 18 }, () => ({
-      x: Math.random() * 100,
-      y: Math.random() * 100,
+  const initStars = useCallback((w: number, h: number) => {
+    starsRef.current = Array.from({ length: STAR_COUNT }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      size: Math.random() * 1.6 + 0.4,
+      base: Math.random() * 0.6 + 0.2,
+      speed: Math.random() * 0.002 + 0.001,
+      blue: Math.random() < 0.15,
     }));
-    const lines: ConstellationLine[] = [];
-    for (let i = 0; i < nodes.length; i++) {
-      for (let j = i + 1; j < nodes.length; j++) {
-        const dx = nodes[i].x - nodes[j].x;
-        const dy = nodes[i].y - nodes[j].y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 25 && lines.length < 20) {
-          lines.push({
-            x1: nodes[i].x, y1: nodes[i].y,
-            x2: nodes[j].x, y2: nodes[j].y,
-            opacity: Math.max(0.03, 0.08 - dist * 0.003),
-          });
+  }, []);
+
+  useEffect(() => {
+    if (isLight) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const resize = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      initStars(canvas.width, canvas.height);
+    };
+    resize();
+    window.addEventListener("resize", resize);
+
+    let t = 0;
+    const draw = () => {
+      t += 1;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const s of starsRef.current) {
+        const twinkle = Math.sin(t * s.speed * Math.PI * 2) * 0.3 + 0.7;
+        const alpha = s.base * twinkle;
+        if (s.blue) {
+          ctx.fillStyle = `rgba(77,166,255,${alpha})`;
+        } else {
+          ctx.fillStyle = `rgba(200,220,255,${alpha})`;
         }
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        ctx.fill();
       }
-    }
-    return lines;
-  }, []);
-
-  const gridDots = useMemo(() => {
-    const dots: { x: number; y: number; opacity: number }[] = [];
-    for (let gx = 5; gx <= 95; gx += 10) {
-      for (let gy = 5; gy <= 95; gy += 10) {
-        dots.push({
-          x: gx + (Math.random() - 0.5) * 3,
-          y: gy + (Math.random() - 0.5) * 3,
-          opacity: Math.random() * 0.06 + 0.02,
-        });
-      }
-    }
-    return dots;
-  }, []);
-
-  useEffect(() => {
-    if (isLight) return;
-    const handleMouseMove = (e: MouseEvent) => {
-      const x = (e.clientX / window.innerWidth - 0.5) * 2;
-      const y = (e.clientY / window.innerHeight - 0.5) * 2;
-      setMousePos({ x, y });
+      animFrameRef.current = requestAnimationFrame(draw);
     };
-    window.addEventListener("mousemove", handleMouseMove, { passive: true });
-    return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, [isLight]);
+    draw();
 
-  useEffect(() => {
-    if (isLight) return;
-    const interval = setInterval(() => {
-      setShootingStar({
-        x: Math.random() * 60 + 10,
-        y: Math.random() * 30 + 5,
-        angle: Math.random() * 25 + 15,
-      });
-      setTimeout(() => setShootingStar(null), 1200);
-    }, SHOOTING_STAR_INTERVAL);
-    return () => clearInterval(interval);
-  }, [isLight]);
-
-  const parallax = (layer: number) => {
-    const strength = layer * 3;
-    return {
-      transform: `translate3d(${mousePos.x * strength}px, ${mousePos.y * strength}px, 0)`,
-      willChange: "transform" as const,
+    return () => {
+      cancelAnimationFrame(animFrameRef.current);
+      window.removeEventListener("resize", resize);
     };
-  };
+  }, [isLight, initStars]);
 
   // ─── Light mode ───
   if (isLight) {
@@ -127,264 +77,133 @@ const SpaceBackground = () => {
         <div
           className="absolute top-[30%] left-1/2 -translate-x-1/2 w-[800px] h-[500px]"
           style={{
-            background: "radial-gradient(ellipse, hsl(215 60% 88% / 0.5) 0%, transparent 65%)",
+            background: "radial-gradient(ellipse, hsl(216 60% 88% / 0.5) 0%, transparent 65%)",
             filter: "blur(60px)",
           }}
         />
-        {/* Light arc */}
-        <div className="absolute bottom-[25%] left-0 right-0" style={{ height: "2px" }}>
-          <div
-            className="mx-auto"
-            style={{
-              width: "80%",
-              height: "2px",
-              background: "linear-gradient(90deg, transparent, hsl(215 50% 78% / 0.5) 30%, hsl(225 55% 72% / 0.6) 50%, hsl(215 50% 78% / 0.5) 70%, transparent)",
-              boxShadow: "0 0 15px hsl(215 50% 78% / 0.3)",
-            }}
-          />
-        </div>
         <div className="absolute bottom-0 inset-x-0 h-48 bg-gradient-to-t from-background via-background/60 to-transparent" />
       </div>
     );
   }
 
-  // ─── Dark mode — Premium Space Theme ───
+  // ─── Dark mode — ASTERU Design ───
   return (
-    <div ref={containerRef} className="fixed inset-0 -z-20 overflow-hidden pointer-events-none">
-      {/* Deep cosmic gradient */}
+    <div className="fixed inset-0 -z-20 overflow-hidden pointer-events-none">
+      {/* Deep #020408 base */}
+      <div className="absolute inset-0" style={{ background: "#020408" }} />
+
+      {/* Canvas starfield */}
+      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
+
+      {/* Nebula clouds — ASTERU colors */}
       <div
-        className="absolute inset-0"
+        className="absolute -top-20 right-[-5%] w-[900px] h-[600px]"
         style={{
-          background: "linear-gradient(180deg, hsl(225 40% 5%) 0%, hsl(228 42% 7%) 20%, hsl(230 38% 9%) 45%, hsl(235 35% 12%) 70%, hsl(232 40% 15%) 90%, hsl(235 42% 17%) 100%)",
+          background: "radial-gradient(ellipse at 65% 35%, rgba(108,61,232,0.12) 0%, rgba(108,61,232,0.04) 40%, transparent 65%)",
+          filter: "blur(90px)",
+        }}
+      />
+      <div
+        className="absolute top-[25%] left-[-10%] w-[700px] h-[500px]"
+        style={{
+          background: "radial-gradient(ellipse at 50% 50%, rgba(26,111,244,0.15) 0%, rgba(26,111,244,0.05) 40%, transparent 65%)",
+          filter: "blur(100px)",
+        }}
+      />
+      <div
+        className="absolute bottom-[20%] right-[10%] w-[600px] h-[400px]"
+        style={{
+          background: "radial-gradient(ellipse at 50% 50%, rgba(6,214,247,0.08) 0%, transparent 60%)",
+          filter: "blur(80px)",
         }}
       />
 
-      {/* Center radial glow */}
+      {/* ═══ PLANET ORB — half-dome at bottom of hero ═══ */}
       <div
-        className="absolute top-[35%] left-1/2 -translate-x-1/2 w-[1200px] h-[800px]"
+        className="absolute left-1/2 -translate-x-1/2"
         style={{
-          background: "radial-gradient(ellipse 70% 55% at 50% 50%, hsl(225 60% 25% / 0.12) 0%, hsl(230 50% 18% / 0.06) 40%, transparent 70%)",
-          filter: "blur(40px)",
+          bottom: "-340px",
+          width: "700px",
+          height: "700px",
+          borderRadius: "50%",
+          background: "radial-gradient(circle at 50% 30%, rgba(59,142,248,0.15) 0%, rgba(26,111,244,0.08) 30%, rgba(10,20,45,0.9) 60%, #020408 80%)",
+          boxShadow: "0 0 80px rgba(59,142,248,0.3), 0 0 160px rgba(59,142,248,0.15), 0 0 300px rgba(26,111,244,0.08)",
         }}
       />
 
-      {/* Nebula clouds */}
-      <div className="absolute inset-0" style={parallax(1)}>
-        <div
-          className="absolute -top-20 right-[-5%] w-[900px] h-[600px]"
-          style={{
-            background: "radial-gradient(ellipse at 65% 35%, hsl(240 50% 30% / 0.1) 0%, hsl(250 45% 22% / 0.05) 40%, transparent 65%)",
-            filter: "blur(90px)",
-          }}
-        />
-        <div
-          className="absolute top-[25%] left-[-10%] w-[700px] h-[500px]"
-          style={{
-            background: "radial-gradient(ellipse at 50% 50%, hsl(220 65% 35% / 0.08) 0%, hsl(215 55% 25% / 0.04) 40%, transparent 65%)",
-            filter: "blur(100px)",
-          }}
-        />
-        <div
-          className="absolute bottom-[20%] right-[10%] w-[600px] h-[400px]"
-          style={{
-            background: "radial-gradient(ellipse at 50% 50%, hsl(260 50% 35% / 0.06) 0%, transparent 60%)",
-            filter: "blur(80px)",
-          }}
-        />
-      </div>
-
-      {/* Constellation network lines */}
-      <div className="absolute inset-0" style={parallax(1)}>
-        <svg className="absolute inset-0 w-full h-full" xmlns="http://www.w3.org/2000/svg">
-          {constellationLines.map((line, i) => (
-            <line
-              key={i}
-              x1={`${line.x1}%`} y1={`${line.y1}%`}
-              x2={`${line.x2}%`} y2={`${line.y2}%`}
-              stroke="hsl(220 70% 65%)"
-              strokeWidth="0.5"
-              opacity={line.opacity}
-            />
-          ))}
-          {constellationLines.map((line, i) => (
-            <g key={`dots-${i}`}>
-              <circle cx={`${line.x1}%`} cy={`${line.y1}%`} r="1.5" fill="hsl(220 70% 70%)" opacity={line.opacity * 1.5} />
-              <circle cx={`${line.x2}%`} cy={`${line.y2}%`} r="1.5" fill="hsl(220 70% 70%)" opacity={line.opacity * 1.5} />
-            </g>
-          ))}
-        </svg>
-      </div>
-
-      {/* Faint grid dots */}
-      <div className="absolute inset-0">
-        <svg className="absolute inset-0 w-full h-full" xmlns="http://www.w3.org/2000/svg">
-          {gridDots.map((dot, i) => (
-            <circle key={i} cx={`${dot.x}%`} cy={`${dot.y}%`} r="0.8" fill="hsl(225 60% 60%)" opacity={dot.opacity} />
-          ))}
-        </svg>
-      </div>
-
-      {/* Star layers */}
-      {[1, 2, 3].map((layer) => (
-        <div key={layer} className="absolute inset-0" style={parallax(layer)}>
-          <svg className="absolute inset-0 w-full h-full" xmlns="http://www.w3.org/2000/svg">
-            {stars
-              .filter((s) => s.layer === layer)
-              .map((star, i) => (
-                <circle key={i} cx={`${star.x}%`} cy={`${star.y}%`} r={star.size} fill="white"
-                  className={`twinkle-${star.twinkleClass}`} style={{ opacity: star.opacity }}
-                />
-              ))}
-          </svg>
-        </div>
-      ))}
-
-      {/* Blue accent stars */}
-      <div className="absolute inset-0" style={parallax(2)}>
-        <svg className="absolute inset-0 w-full h-full" xmlns="http://www.w3.org/2000/svg">
-          {accentStars.map((s, i) => (
-            <circle key={i} cx={`${s.x}%`} cy={`${s.y}%`} r={1.5}
-              fill={`hsl(${s.hue}, 80%, 75%)`} className={`twinkle-${i % 3}`} style={{ opacity: 0.6 }}
-            />
-          ))}
-        </svg>
-      </div>
-
-      {/* ═══ GALAXY ARC — positioned at ~65% from top so it's visible in hero ═══ */}
-      
-      {/* Wide outer galactic glow behind the arc */}
+      {/* Planet atmospheric glow */}
       <div
-        className="absolute left-0 right-0"
+        className="absolute left-1/2 -translate-x-1/2"
         style={{
-          top: "55%",
-          height: "45%",
-          background: "radial-gradient(ellipse 140% 100% at 50% 0%, hsl(220 70% 50% / 0.12) 0%, hsl(240 60% 40% / 0.05) 35%, transparent 65%)",
-        }}
-      />
-      
-      {/* Inner white glow core */}
-      <div
-        className="absolute left-0 right-0"
-        style={{
-          top: "58%",
-          height: "30%",
-          background: "radial-gradient(ellipse 100% 80% at 50% 0%, hsl(210 80% 90% / 0.12) 0%, hsl(220 70% 80% / 0.04) 40%, transparent 60%)",
+          bottom: "-100px",
+          width: "900px",
+          height: "200px",
+          background: "radial-gradient(ellipse 100% 100% at 50% 100%, rgba(59,142,248,0.2) 0%, rgba(26,111,244,0.08) 40%, transparent 70%)",
+          filter: "blur(30px)",
         }}
       />
 
-      {/* ── Primary Arc Line ── bright white-blue, clearly visible */}
-      <div className="absolute left-0 right-0" style={{ top: "62%", height: "2px" }}>
-        <div
-          className="mx-auto"
-          style={{
-            width: "85%",
-            height: "2px",
-            background: "linear-gradient(90deg, transparent 0%, hsl(0 0% 100% / 0.05) 5%, hsl(210 60% 85% / 0.3) 15%, hsl(210 80% 90% / 0.6) 30%, hsl(0 0% 100% / 0.9) 50%, hsl(210 80% 90% / 0.6) 70%, hsl(210 60% 85% / 0.3) 85%, hsl(0 0% 100% / 0.05) 95%, transparent 100%)",
-            borderRadius: "50%",
-            boxShadow: "0 0 6px hsl(0 0% 100% / 0.6), 0 0 20px hsl(210 80% 80% / 0.4), 0 0 50px hsl(220 70% 65% / 0.25), 0 0 100px hsl(225 60% 55% / 0.12)",
-            animation: "arcPulse 5s ease-in-out infinite",
-          }}
-        />
-      </div>
-
-      {/* Secondary softer arc — slightly above */}
-      <div className="absolute left-0 right-0" style={{ top: "61.5%", height: "1px" }}>
-        <div
-          className="mx-auto"
-          style={{
-            width: "70%",
-            height: "1px",
-            background: "linear-gradient(90deg, transparent, hsl(0 0% 100% / 0.08) 20%, hsl(210 70% 85% / 0.15) 50%, hsl(0 0% 100% / 0.08) 80%, transparent)",
-            filter: "blur(1px)",
-          }}
-        />
-      </div>
-
-      {/* Third faint arc — slightly below */}
-      <div className="absolute left-0 right-0" style={{ top: "63%", height: "1px" }}>
-        <div
-          className="mx-auto"
-          style={{
-            width: "92%",
-            height: "1px",
-            background: "linear-gradient(90deg, transparent, hsl(220 60% 70% / 0.06) 20%, hsl(215 70% 75% / 0.12) 50%, hsl(220 60% 70% / 0.06) 80%, transparent)",
-            filter: "blur(2px)",
-          }}
-        />
-      </div>
-
-      {/* Rising white particles from the arc */}
-      <div className="absolute left-0 right-0" style={{ top: "35%", height: "27%" }}>
-        {Array.from({ length: 16 }).map((_, i) => (
+      {/* ═══ ORBITAL RINGS ═══ */}
+      <div className="absolute left-1/2 -translate-x-1/2 bottom-[-60px]" style={{ width: "560px", height: "560px" }}>
+        {[
+          { size: 280, dur: "20s", dir: "normal" },
+          { size: 380, dur: "30s", dir: "reverse" },
+          { size: 480, dur: "40s", dir: "normal" },
+        ].map((ring, i) => (
           <div
             key={i}
-            className="absolute rounded-full"
+            className="absolute left-1/2 top-1/2"
             style={{
-              width: `${1 + Math.random() * 2}px`,
-              height: `${1 + Math.random() * 2}px`,
-              left: `${15 + Math.random() * 70}%`,
-              bottom: "0%",
-              background: `hsl(0 0% ${85 + Math.random() * 15}%)`,
-              animation: `riseParticle ${5 + Math.random() * 7}s ease-out infinite`,
-              animationDelay: `${Math.random() * 6}s`,
-              opacity: 0,
+              width: `${ring.size}px`,
+              height: `${ring.size}px`,
+              marginLeft: `-${ring.size / 2}px`,
+              marginTop: `-${ring.size / 2}px`,
+              border: "1px solid rgba(59,142,248,0.2)",
+              borderRadius: "50%",
+              animation: `spin ${ring.dur} linear infinite ${ring.dir}`,
+              transformOrigin: "center center",
             }}
           />
         ))}
       </div>
 
-      {/* Shooting star */}
-      {shootingStar && (
-        <div
-          className="absolute"
-          style={{
-            top: `${shootingStar.y}%`,
-            left: `${shootingStar.x}%`,
-            transform: `rotate(${shootingStar.angle}deg)`,
-          }}
-        >
-          <div
-            style={{
-              width: "100px",
-              height: "1.5px",
-              background: "linear-gradient(90deg, hsl(210 90% 92% / 0.9) 0%, hsl(215 80% 80% / 0.3) 50%, transparent 100%)",
-              borderRadius: "2px",
-              animation: "shootingStarMove 1.2s ease-out forwards",
-            }}
-          />
-        </div>
-      )}
+      {/* ═══ RADIAL SECTION GLOWS ═══ */}
+      {/* Features section glow */}
+      <div
+        className="absolute left-1/2 -translate-x-1/2"
+        style={{
+          top: "110vh",
+          width: "1000px",
+          height: "600px",
+          background: "radial-gradient(ellipse at 50% 50%, rgba(26,111,244,0.12) 0%, transparent 65%)",
+          pointerEvents: "none",
+        }}
+      />
+      {/* CTA section glow */}
+      <div
+        className="absolute left-1/2 -translate-x-1/2"
+        style={{
+          top: "280vh",
+          width: "800px",
+          height: "500px",
+          background: "radial-gradient(ellipse at 50% 50%, rgba(108,61,232,0.1) 0%, transparent 65%)",
+          pointerEvents: "none",
+        }}
+      />
 
       {/* Vignette */}
       <div
         className="absolute inset-0"
         style={{
-          background: "radial-gradient(ellipse at center, transparent 0%, transparent 45%, hsl(225 40% 4% / 0.5) 100%)",
+          background: "radial-gradient(ellipse at center, transparent 0%, transparent 45%, rgba(2,4,8,0.5) 100%)",
         }}
       />
 
       <style>{`
-        @keyframes shootingStarMove {
-          0% { opacity: 0; transform: translateX(-60px) scaleX(0.3); }
-          20% { opacity: 1; }
-          100% { opacity: 0; transform: translateX(200px) scaleX(1); }
+        @keyframes spin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
         }
-        @keyframes arcPulse {
-          0%, 100% { opacity: 0.8; }
-          50% { opacity: 1; filter: brightness(1.1); }
-        }
-        @keyframes riseParticle {
-          0% { opacity: 0; transform: translateY(0); }
-          15% { opacity: 0.5; }
-          70% { opacity: 0.15; }
-          100% { opacity: 0; transform: translateY(-100px); }
-        }
-        .twinkle-0 { animation: twinkle0 3s ease-in-out infinite; }
-        .twinkle-1 { animation: twinkle1 4.5s ease-in-out infinite; }
-        .twinkle-2 { animation: twinkle2 6s ease-in-out infinite; }
-        @keyframes twinkle0 { 0%,100% { opacity: inherit; } 50% { opacity: 0.12; } }
-        @keyframes twinkle1 { 0%,100% { opacity: inherit; } 50% { opacity: 0.08; } }
-        @keyframes twinkle2 { 0%,100% { opacity: inherit; } 50% { opacity: 0.15; } }
       `}</style>
     </div>
   );
