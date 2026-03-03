@@ -30,29 +30,33 @@ const Navbar = () => {
   };
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-xl border-b border-border/50">
+    <nav
+      className="fixed top-0 left-0 right-0 z-50"
+      style={{
+        background: "rgba(2,4,8,0.6)",
+        backdropFilter: "blur(20px)",
+        borderBottom: "1px solid rgba(59,142,248,0.12)",
+      }}
+    >
       <div className="container mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
-          {/* Logo */}
           <Link to="/" className="flex items-center">
             <Logo size="md" />
           </Link>
 
-          {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-8">
-            <a href="/#features" className="text-muted-foreground hover:text-foreground transition-colors">
+            <a href="/#features" className="text-muted-foreground hover:text-foreground transition-colors duration-200">
               Features
             </a>
-            <a href="/#how-it-works" className="text-muted-foreground hover:text-foreground transition-colors">
+            <a href="/#how-it-works" className="text-muted-foreground hover:text-foreground transition-colors duration-200">
               How it Works
             </a>
-            <Link to="/data-agent" className="text-muted-foreground hover:text-foreground transition-colors">
+            <Link to="/data-agent" className="text-muted-foreground hover:text-foreground transition-colors duration-200">
               Data Agent
             </Link>
           </div>
 
-          {/* CTA Buttons */}
-          <div className="hidden md:flex items-center gap-4">
+          <div className="hidden md:flex items-center gap-3">
             <InteractiveTutorial />
             <ThemeToggle />
             {user ? (
@@ -89,7 +93,11 @@ const Navbar = () => {
                   </Button>
                 </Link>
                 <Link to="/auth">
-                  <Button variant="hero" size="sm">
+                  <Button
+                    variant="hero"
+                    size="sm"
+                    style={{ boxShadow: "0 0 20px rgba(26,111,244,0.4)" }}
+                  >
                     Get Started
                   </Button>
                 </Link>
@@ -97,8 +105,7 @@ const Navbar = () => {
             )}
           </div>
 
-          {/* Mobile Menu Button */}
-          <button 
+          <button
             className="md:hidden text-foreground"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
           >
@@ -106,36 +113,23 @@ const Navbar = () => {
           </button>
         </div>
 
-        {/* Mobile Menu */}
         {isMenuOpen && (
-          <div className="md:hidden mt-4 pb-4 border-t border-border/50 pt-4 animate-fade-in">
+          <div className="md:hidden mt-4 pb-4 pt-4 animate-fade-in" style={{ borderTop: "1px solid rgba(59,142,248,0.12)" }}>
             <div className="flex flex-col gap-4">
-              <a href="/#features" className="text-muted-foreground hover:text-foreground transition-colors">
-                Features
-              </a>
-              <a href="/#how-it-works" className="text-muted-foreground hover:text-foreground transition-colors">
-                How it Works
-              </a>
-              <Link to="/data-agent" className="text-muted-foreground hover:text-foreground transition-colors">
-                Data Agent
-              </Link>
+              <a href="/#features" className="text-muted-foreground hover:text-foreground transition-colors">Features</a>
+              <a href="/#how-it-works" className="text-muted-foreground hover:text-foreground transition-colors">How it Works</a>
+              <Link to="/data-agent" className="text-muted-foreground hover:text-foreground transition-colors">Data Agent</Link>
               <div className="flex gap-4 pt-4 items-center">
                 <ThemeToggle showLabel />
                 {user ? (
-                  <Button variant="ghost" size="sm" className="flex-1" onClick={handleSignOut}>
-                    Sign Out
-                  </Button>
+                  <Button variant="ghost" size="sm" className="flex-1" onClick={handleSignOut}>Sign Out</Button>
                 ) : (
                   <>
                     <Link to="/auth" className="flex-1">
-                      <Button variant="ghost" size="sm" className="w-full">
-                        Sign In
-                      </Button>
+                      <Button variant="ghost" size="sm" className="w-full">Sign In</Button>
                     </Link>
                     <Link to="/auth" className="flex-1">
-                      <Button variant="hero" size="sm" className="w-full">
-                        Get Started
-                      </Button>
+                      <Button variant="hero" size="sm" className="w-full">Get Started</Button>
                     </Link>
                   </>
                 )}

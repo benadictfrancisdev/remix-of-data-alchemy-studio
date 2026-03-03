@@ -13,14 +13,15 @@ const Hero = () => {
         <div className="max-w-4xl mx-auto text-center">
           {/* Badge */}
           <div
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full mb-8 animate-fade-in border border-primary/20 backdrop-blur-xl"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full mb-8 animate-fade-in"
             style={{
-              background: "linear-gradient(135deg, hsl(215 90% 55% / 0.1) 0%, hsl(250 80% 60% / 0.08) 100%)",
-              boxShadow: "0 0 20px hsl(215 90% 55% / 0.1)",
+              background: "rgba(26,111,244,0.08)",
+              border: "1px solid rgba(59,142,248,0.3)",
+              boxShadow: "0 0 20px rgba(26,111,244,0.1)",
             }}
           >
-            <Sparkles className="w-4 h-4 text-primary" />
-            <span className="text-sm font-medium text-primary">AI-Powered Data Analytics</span>
+            <Sparkles className="w-4 h-4" style={{ color: "#4da6ff" }} />
+            <span className="text-sm font-medium" style={{ color: "#4da6ff" }}>AI-Powered Data Analytics</span>
           </div>
 
           {/* Brand Quote */}
@@ -28,7 +29,7 @@ const Hero = () => {
             className="text-sm md:text-base uppercase tracking-[0.3em] font-medium text-muted-foreground mb-6 animate-fade-in"
             style={{ animationDelay: "0.05s" }}
           >
-            Ask. Understand. <span className="text-primary">Decide.</span>
+            Ask. Understand. <span style={{ color: "#1a6ff4" }}>Decide.</span>
           </p>
 
           {/* Headline */}
@@ -40,7 +41,7 @@ const Hero = () => {
             <span
               className="block mt-2"
               style={{
-                background: "linear-gradient(135deg, hsl(215, 90%, 65%), hsl(250, 80%, 70%), hsl(200, 90%, 60%))",
+                background: "linear-gradient(135deg, #3b8ef8, #06d6f7, #8b5cf6)",
                 WebkitBackgroundClip: "text",
                 WebkitTextFillColor: "transparent",
               }}
@@ -89,15 +90,21 @@ const Hero = () => {
             ].map((stat) => (
               <div
                 key={stat.label}
-                className="relative rounded-2xl p-6 overflow-hidden group transition-all duration-300 bg-card/60 border border-border/50 backdrop-blur-xl hover:border-primary/30"
-                style={{ boxShadow: "var(--shadow-card)" }}
+                className="relative rounded-2xl p-6 overflow-hidden group transition-all duration-300"
+                style={{
+                  background: "rgba(10,20,50,0.8)",
+                  border: "1px solid rgba(59,142,248,0.2)",
+                  backdropFilter: "blur(20px)",
+                }}
+                onMouseEnter={(e) => {
+                  (e.currentTarget as HTMLDivElement).style.boxShadow = "0 10px 40px rgba(26,111,244,0.2)";
+                  (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(59,142,248,0.4)";
+                }}
+                onMouseLeave={(e) => {
+                  (e.currentTarget as HTMLDivElement).style.boxShadow = "none";
+                  (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(59,142,248,0.2)";
+                }}
               >
-                <div
-                  className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                  style={{
-                    background: "radial-gradient(circle at 50% 50%, hsl(215 90% 55% / 0.08) 0%, transparent 70%)",
-                  }}
-                />
                 <div className="relative z-10">
                   <div className="text-3xl md:text-4xl font-bold mb-1 text-foreground">{stat.value}</div>
                   <div className="text-sm text-muted-foreground">{stat.label}</div>
@@ -115,7 +122,7 @@ const Hero = () => {
               <div key={text} className="flex items-center gap-2">
                 <div
                   className="w-2 h-2 rounded-full"
-                  style={{ background: "hsl(160, 84%, 39%)", boxShadow: "0 0 8px hsl(160, 84%, 39% / 0.6)" }}
+                  style={{ background: "#06d6f7", boxShadow: "0 0 8px rgba(6,214,247,0.6)" }}
                 />
                 {text}
               </div>

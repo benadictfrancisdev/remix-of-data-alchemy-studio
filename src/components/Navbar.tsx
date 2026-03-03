@@ -30,14 +30,14 @@ const Navbar = () => {
   };
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-background/70 backdrop-blur-2xl border-b border-border/30">
-      {/* Subtle glow line at bottom */}
-      <div
-        className="absolute bottom-0 left-0 right-0 h-px"
-        style={{
-          background: "linear-gradient(90deg, transparent 0%, hsl(215 90% 55% / 0.3) 30%, hsl(250 80% 60% / 0.2) 70%, transparent 100%)",
-        }}
-      />
+    <nav
+      className="fixed top-0 left-0 right-0 z-50"
+      style={{
+        background: "rgba(2,4,8,0.6)",
+        backdropFilter: "blur(20px)",
+        borderBottom: "1px solid rgba(59,142,248,0.12)",
+      }}
+    >
       <div className="container mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
           <Link to="/" className="flex items-center">
@@ -93,7 +93,11 @@ const Navbar = () => {
                   </Button>
                 </Link>
                 <Link to="/auth">
-                  <Button variant="hero" size="sm">
+                  <Button
+                    variant="hero"
+                    size="sm"
+                    style={{ boxShadow: "0 0 20px rgba(26,111,244,0.4)" }}
+                  >
                     Get Started
                   </Button>
                 </Link>
@@ -110,7 +114,7 @@ const Navbar = () => {
         </div>
 
         {isMenuOpen && (
-          <div className="md:hidden mt-4 pb-4 border-t border-border/30 pt-4 animate-fade-in">
+          <div className="md:hidden mt-4 pb-4 pt-4 animate-fade-in" style={{ borderTop: "1px solid rgba(59,142,248,0.12)" }}>
             <div className="flex flex-col gap-4">
               <a href="/#features" className="text-muted-foreground hover:text-foreground transition-colors">Features</a>
               <a href="/#how-it-works" className="text-muted-foreground hover:text-foreground transition-colors">How it Works</a>

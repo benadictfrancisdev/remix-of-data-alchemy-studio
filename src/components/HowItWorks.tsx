@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { Upload, Cpu, BarChart3, Download } from "lucide-react";
 
 const steps = [
@@ -30,7 +31,12 @@ const steps = [
 const HowItWorks = () => {
   return (
     <section id="how-it-works" className="py-24 relative overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-b from-background via-card/20 to-background" />
+      <div
+        className="absolute inset-0"
+        style={{
+          background: "linear-gradient(180deg, transparent 0%, rgba(10,20,45,0.3) 50%, transparent 100%)",
+        }}
+      />
 
       <div className="container mx-auto px-6 relative z-10">
         <div className="text-center max-w-3xl mx-auto mb-16">
@@ -38,7 +44,7 @@ const HowItWorks = () => {
             How It
             <span
               style={{
-                background: "linear-gradient(135deg, hsl(215 90% 60%), hsl(250 80% 65%))",
+                background: "linear-gradient(135deg, #3b8ef8, #06d6f7, #8b5cf6)",
                 WebkitBackgroundClip: "text",
                 WebkitTextFillColor: "transparent",
               }}
@@ -56,35 +62,29 @@ const HowItWorks = () => {
                 <div
                   className="hidden md:block absolute top-10 left-[60%] w-full h-px"
                   style={{
-                    background: "linear-gradient(90deg, hsl(215 90% 55% / 0.4) 0%, hsl(250 80% 60% / 0.1) 100%)",
+                    background: "linear-gradient(90deg, rgba(59,142,248,0.4) 0%, rgba(108,61,232,0.15) 100%)",
                   }}
                 />
               )}
 
               <div className="text-center group">
-                {/* Step Number with glow */}
-                <div
-                  className="text-6xl font-bold mb-4 transition-all duration-300"
-                  style={{
-                    color: "hsl(var(--muted) / 0.4)",
-                  }}
-                >
+                <div className="text-6xl font-bold mb-4" style={{ color: "rgba(59,142,248,0.1)" }}>
                   <span className="group-hover:text-primary/20 transition-colors duration-300">{step.step}</span>
                 </div>
 
-                {/* Icon with blue glow on hover */}
                 <div
-                  className="w-20 h-20 mx-auto rounded-2xl bg-secondary border border-border/50 flex items-center justify-center mb-6 group-hover:border-primary/50 transition-all duration-300"
+                  className="w-20 h-20 mx-auto rounded-2xl flex items-center justify-center mb-6 transition-all duration-300"
                   style={{
-                    boxShadow: "none",
+                    background: "linear-gradient(135deg, rgba(26,111,244,0.15), rgba(108,61,232,0.15))",
+                    border: "1px solid rgba(59,142,248,0.2)",
                   }}
                   onMouseEnter={(e) => {
-                    (e.currentTarget as HTMLDivElement).style.boxShadow = "0 0 25px hsl(215 90% 55% / 0.2)";
-                    (e.currentTarget as HTMLDivElement).style.background = "hsl(215 90% 55% / 0.1)";
+                    (e.currentTarget as HTMLDivElement).style.boxShadow = "0 0 25px rgba(26,111,244,0.3)";
+                    (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(59,142,248,0.5)";
                   }}
                   onMouseLeave={(e) => {
                     (e.currentTarget as HTMLDivElement).style.boxShadow = "none";
-                    (e.currentTarget as HTMLDivElement).style.background = "";
+                    (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(59,142,248,0.2)";
                   }}
                 >
                   <step.icon className="w-9 h-9 text-primary" />
@@ -101,5 +101,4 @@ const HowItWorks = () => {
   );
 };
 
-import { memo } from "react";
 export default memo(HowItWorks);

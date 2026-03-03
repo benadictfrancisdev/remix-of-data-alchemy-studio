@@ -7,7 +7,7 @@ const Footer = () => {
   const [donateOpen, setDonateOpen] = useState(false);
 
   return (
-    <footer className="py-16 border-t border-border/30 bg-card/20">
+    <footer className="py-16" style={{ borderTop: "1px solid rgba(59,142,248,0.08)", background: "rgba(2,4,8,0.5)" }}>
       <div className="container mx-auto px-6">
         <div className="grid md:grid-cols-4 gap-12 mb-12">
           <div className="md:col-span-1">
@@ -15,13 +15,13 @@ const Footer = () => {
               <div
                 className="w-10 h-10 rounded-xl flex items-center justify-center"
                 style={{
-                  background: "linear-gradient(135deg, hsl(215 90% 55%), hsl(250 80% 60%))",
-                  boxShadow: "0 0 15px hsl(215 90% 55% / 0.3)",
+                  background: "linear-gradient(135deg, #1a6ff4, #6c3de8)",
+                  boxShadow: "0 0 15px rgba(26,111,244,0.3)",
                 }}
               >
                 <Database className="w-5 h-5 text-white" />
               </div>
-              <span className="text-xl font-bold text-primary">SpaceForge</span>
+              <span className="text-xl font-bold" style={{ color: "#4da6ff" }}>SpaceForge</span>
             </div>
             <p className="text-muted-foreground text-sm leading-relaxed">
               Transform your raw data into actionable insights with AI-powered analytics.
@@ -59,8 +59,8 @@ const Footer = () => {
           </div>
         </div>
 
-        <div className="flex flex-col md:flex-row items-center justify-between pt-8 border-t border-border/30">
-          <p className="text-sm text-muted-foreground mb-4 md:mb-0">© 2024 SpaceForge. All rights reserved.</p>
+        <div className="flex flex-col md:flex-row items-center justify-between pt-8" style={{ borderTop: "1px solid rgba(59,142,248,0.08)" }}>
+          <p className="text-sm mb-4 md:mb-0" style={{ color: "#4a5a7a" }}>© 2024 SpaceForge. All rights reserved.</p>
           <div className="flex items-center gap-4">
             <Button
               variant="glow"

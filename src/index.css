@@ -6,7 +6,7 @@
 
 @layer base {
   :root {
-    /* Light mode - Clean with violet-blue accents */
+    /* Light mode - Clean with blue-violet accents (ASTERU-inspired) */
     --background: 220 20% 97%;
     --foreground: 220 33% 12%;
 
@@ -16,8 +16,8 @@
     --popover: 0 0% 100%;
     --popover-foreground: 220 33% 12%;
 
-    /* Violet-blue primary */
-    --primary: 215 90% 55%;
+    /* Electric blue primary — #1a6ff4 */
+    --primary: 216 90% 53%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 220 25% 94%;
@@ -26,23 +26,27 @@
     --muted: 220 25% 92%;
     --muted-foreground: 220 15% 45%;
 
-    /* Violet-blue accent */
-    --accent: 250 80% 60%;
+    /* Purple accent — #6c3de8 */
+    --accent: 258 78% 57%;
     --accent-foreground: 0 0% 100%;
+
+    /* Cyan accent — #06d6f7 */
+    --cyan-acc: 187 96% 49%;
+    --blue-glow: 210 100% 65%;
 
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
     --border: 220 25% 88%;
     --input: 220 25% 88%;
-    --ring: 215 90% 55%;
+    --ring: 216 90% 53%;
 
     --radius: 0.75rem;
 
     /* Chart colors */
-    --chart-1: 215 90% 55%;
-    --chart-2: 180 70% 40%;
-    --chart-3: 250 80% 60%;
+    --chart-1: 216 90% 53%;
+    --chart-2: 187 96% 49%;
+    --chart-3: 258 78% 57%;
     --chart-4: 280 65% 55%;
     --chart-5: 200 85% 50%;
     --chart-6: 320 60% 55%;
@@ -52,19 +56,19 @@
     /* Design tokens */
     --linear-border: 220 25% 86%;
     --linear-hover: 220 25% 95%;
-    --linear-active: 215 90% 55%;
+    --linear-active: 216 90% 53%;
 
     /* Status colors */
     --success: 160 84% 35%;
     --warning: 38 92% 50%;
-    --info: 215 90% 55%;
+    --info: 216 90% 53%;
 
     /* Gradients - light */
-    --gradient-primary: linear-gradient(135deg, hsl(215 90% 55%) 0%, hsl(250 80% 60%) 100%);
+    --gradient-primary: linear-gradient(135deg, hsl(216 90% 53%) 0%, hsl(258 78% 57%) 100%);
     --gradient-subtle: linear-gradient(180deg, hsl(220 20% 97%) 0%, hsl(220 25% 95%) 100%);
     --gradient-glass: linear-gradient(135deg, hsl(0 0% 100% / 0.95) 0%, hsl(220 25% 96% / 0.8) 100%);
-    --gradient-hero: radial-gradient(ellipse at 50% 0%, hsl(215 90% 55% / 0.08) 0%, hsl(250 80% 60% / 0.04) 40%, transparent 70%);
-    --gradient-accent: linear-gradient(135deg, hsl(250 80% 60%) 0%, hsl(215 90% 55%) 100%);
+    --gradient-hero: radial-gradient(ellipse at 50% 0%, hsl(216 90% 53% / 0.08) 0%, hsl(258 78% 57% / 0.04) 40%, transparent 70%);
+    --gradient-accent: linear-gradient(135deg, hsl(258 78% 57%) 0%, hsl(216 90% 53%) 100%);
 
     /* Shadows - light */
     --shadow-xs: 0 1px 2px hsl(220 33% 12% / 0.04);
@@ -72,58 +76,62 @@
     --shadow-md: 0 4px 6px -1px hsl(220 33% 12% / 0.08);
     --shadow-lg: 0 10px 15px -3px hsl(220 33% 12% / 0.08);
     --shadow-card: 0 1px 3px hsl(220 33% 12% / 0.05);
-    --shadow-button: 0 2px 8px hsl(215 90% 55% / 0.15);
-    --shadow-glow: 0 0 20px hsl(215 90% 55% / 0.15), 0 0 40px hsl(250 80% 60% / 0.08);
-    --shadow-glow-strong: 0 0 30px hsl(215 90% 55% / 0.3), 0 0 60px hsl(250 80% 60% / 0.15);
+    --shadow-button: 0 2px 8px hsl(216 90% 53% / 0.15);
+    --shadow-glow: 0 0 20px hsl(216 90% 53% / 0.15), 0 0 40px hsl(258 78% 57% / 0.08);
+    --shadow-glow-strong: 0 0 30px hsl(216 90% 53% / 0.3), 0 0 60px hsl(258 78% 57% / 0.15);
 
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 220 33% 12%;
-    --sidebar-primary: 215 90% 55%;
+    --sidebar-primary: 216 90% 53%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 220 25% 94%;
     --sidebar-accent-foreground: 220 33% 12%;
     --sidebar-border: 220 25% 88%;
-    --sidebar-ring: 215 90% 55%;
+    --sidebar-ring: 216 90% 53%;
   }
 
   .dark {
-    /* Deep navy — #060B18 */
-    --background: 220 50% 5%;
-    --foreground: 215 25% 88%;
+    /* Deep navy — #020408 (ASTERU exact) */
+    --background: 220 67% 2%;
+    --foreground: 222 100% 97%;
 
-    /* Card — #0D1425 */
-    --card: 220 40% 9%;
-    --card-foreground: 215 25% 88%;
+    /* Card — rgba(10,20,45,0.7) → approx 220 64% 11% */
+    --card: 220 64% 11%;
+    --card-foreground: 222 100% 97%;
 
-    --popover: 220 40% 9%;
-    --popover-foreground: 215 25% 88%;
+    --popover: 220 64% 11%;
+    --popover-foreground: 222 100% 97%;
 
-    /* Bright blue primary */
-    --primary: 215 90% 55%;
+    /* Electric blue primary — #1a6ff4 */
+    --primary: 216 90% 53%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 220 35% 12%;
-    --secondary-foreground: 215 25% 88%;
+    --secondary: 220 40% 10%;
+    --secondary-foreground: 222 100% 97%;
 
-    --muted: 220 30% 15%;
-    --muted-foreground: 220 15% 50%;
+    --muted: 220 35% 13%;
+    --muted-foreground: 220 30% 63%;
 
-    /* Violet-blue accent */
-    --accent: 250 80% 60%;
+    /* Purple accent — #6c3de8 */
+    --accent: 258 78% 57%;
     --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 215 25% 88%;
+    /* Cyan accent — #06d6f7 */
+    --cyan-acc: 187 96% 49%;
+    --blue-glow: 210 100% 65%;
 
-    /* Border — blue-tinted */
-    --border: 220 30% 15%;
-    --input: 220 30% 15%;
-    --ring: 215 90% 55%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 222 100% 97%;
+
+    /* Border — blue-tinted, subtle */
+    --border: 212 90% 60%;
+    --input: 220 35% 13%;
+    --ring: 216 90% 53%;
 
     /* Chart colors */
-    --chart-1: 215 90% 58%;
-    --chart-2: 180 70% 45%;
-    --chart-3: 250 80% 65%;
+    --chart-1: 216 90% 58%;
+    --chart-2: 187 96% 49%;
+    --chart-3: 258 78% 65%;
     --chart-4: 280 65% 60%;
     --chart-5: 200 85% 55%;
     --chart-6: 320 60% 60%;
@@ -133,38 +141,38 @@
     /* Design tokens - dark */
     --linear-border: 220 30% 18%;
     --linear-hover: 220 35% 12%;
-    --linear-active: 215 90% 55%;
+    --linear-active: 216 90% 53%;
 
     /* Status */
     --success: 160 84% 39%;
     --warning: 38 90% 55%;
-    --info: 215 90% 55%;
+    --info: 216 90% 53%;
 
     /* Dark gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(215 90% 55%) 0%, hsl(250 80% 60%) 100%);
-    --gradient-subtle: linear-gradient(180deg, hsl(220 50% 5%) 0%, hsl(220 40% 7%) 100%);
-    --gradient-glass: linear-gradient(135deg, hsl(220 40% 12% / 0.8) 0%, hsl(220 40% 9% / 0.6) 100%);
-    --gradient-hero: radial-gradient(ellipse at 50% 0%, hsl(215 90% 55% / 0.15) 0%, hsl(250 80% 60% / 0.08) 40%, transparent 70%);
-    --gradient-accent: linear-gradient(135deg, hsl(250 80% 60%) 0%, hsl(215 90% 55%) 100%);
+    --gradient-primary: linear-gradient(135deg, hsl(216 90% 53%) 0%, hsl(258 78% 57%) 100%);
+    --gradient-subtle: linear-gradient(180deg, hsl(220 67% 2%) 0%, hsl(220 64% 5%) 100%);
+    --gradient-glass: linear-gradient(135deg, hsl(220 64% 11% / 0.8) 0%, hsl(220 64% 8% / 0.6) 100%);
+    --gradient-hero: radial-gradient(ellipse at 50% 0%, hsl(216 90% 53% / 0.15) 0%, hsl(258 78% 57% / 0.08) 40%, transparent 70%);
+    --gradient-accent: linear-gradient(135deg, hsl(258 78% 57%) 0%, hsl(216 90% 53%) 100%);
 
-    /* Dark shadows with blue glow */
+    /* Dark shadows with ASTERU blue glow */
     --shadow-xs: 0 1px 2px hsl(0 0% 0% / 0.3);
     --shadow-sm: 0 1px 3px hsl(0 0% 0% / 0.4);
     --shadow-md: 0 4px 6px -1px hsl(0 0% 0% / 0.5);
     --shadow-lg: 0 10px 15px -3px hsl(0 0% 0% / 0.5);
-    --shadow-card: 0 2px 8px hsl(0 0% 0% / 0.3), 0 0 1px hsl(215 90% 55% / 0.1);
-    --shadow-button: 0 2px 8px hsl(215 90% 55% / 0.2);
-    --shadow-glow: 0 0 20px hsl(215 90% 55% / 0.25), 0 0 40px hsl(250 80% 60% / 0.1);
-    --shadow-glow-strong: 0 0 30px hsl(215 90% 55% / 0.4), 0 0 60px hsl(250 80% 60% / 0.2);
+    --shadow-card: 0 2px 8px hsl(0 0% 0% / 0.3), 0 0 1px rgba(59,142,248,0.1);
+    --shadow-button: 0 2px 8px rgba(26,111,244,0.3);
+    --shadow-glow: 0 0 20px rgba(26,111,244,0.4), 0 0 60px rgba(26,111,244,0.2);
+    --shadow-glow-strong: 0 0 30px rgba(26,111,244,0.5), 0 0 60px rgba(108,61,232,0.25);
 
-    --sidebar-background: 220 50% 5%;
-    --sidebar-foreground: 215 25% 88%;
-    --sidebar-primary: 215 90% 55%;
+    --sidebar-background: 220 67% 2%;
+    --sidebar-foreground: 222 100% 97%;
+    --sidebar-primary: 216 90% 53%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 35% 12%;
-    --sidebar-accent-foreground: 215 25% 88%;
-    --sidebar-border: 220 30% 15%;
-    --sidebar-ring: 215 90% 55%;
+    --sidebar-accent: 220 40% 10%;
+    --sidebar-accent-foreground: 222 100% 97%;
+    --sidebar-border: 212 90% 60%;
+    --sidebar-ring: 216 90% 53%;
   }
 }
 
