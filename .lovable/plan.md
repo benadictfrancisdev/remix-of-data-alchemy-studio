@@ -1,90 +1,105 @@
 
 
-## Plan: Apply ASTERU Reference Design to SpaceForge
+## Plan: Fix Light Mode Theme + Add Privacy-First Data Pipeline
 
-Adopt the exact ASTERU colour system, canvas starfield, planet orb, orbital rings, and radial glows -- without changing any content.
+Two parts: (A) fix all hardcoded dark RGBA inline styles so light mode looks clean, and (B) implement client-side PII scanning, tokenization, and statistical summarization so raw user data never reaches the AI.
 
-### Colour System Update (`src/index.css`)
+---
 
-Replace CSS custom properties with ASTERU's exact palette:
+### Part A: Fix Light Mode (7 files)
 
-**Dark mode:**
-- `--background`: `#020408` (deepest navy)
-- `--card`: `rgba(10,20,45,0.7)` mapped to `220 50% 10%`
-- `--border`: `rgba(59,142,248,0.25)` → `212 90% 60% / 0.25`
-- `--primary`: `#1a6ff4` → `216 90% 53%`
-- `--accent`: `#6c3de8` → `258 78% 57%`
-- `--foreground`: `#f0f4ff` → `222 100% 97%`
-- `--muted-foreground`: `#8899bb` → `220 30% 63%`
-- New token `--cyan-acc`: `#06d6f7` → `187 96% 49%`
-- New token `--blue-glow`: `#4da6ff` → `210 100% 65%`
-- Glow shadows: `0 0 20px rgba(26,111,244,0.4)`, `0 0 60px rgba(26,111,244,0.2)`
+**Root cause**: Every landing page component uses hardcoded dark-only `rgba(10,20,45,...)` and `rgba(2,4,8,...)` inline styles that appear as dark blobs in light mode.
 
-**Light mode:** Keep clean whites but shift accent from violet to match `#1a6ff4` / `#6c3de8` spectrum. Add cyan accent.
+**Approach**: Import `useTheme` in each component and conditionally apply light-friendly styles. Light mode uses white/transparent glass backgrounds instead of navy.
 
-### SpaceBackground — Full Rebuild (`src/components/SpaceBackground.tsx`)
+1. **`src/components/Navbar.tsx`**
+   - Import `useTheme`, swap `rgba(2,4,8,0.6)` → light: `rgba(255,255,255,0.8)`, dark: keep current
+   - Border: light uses `rgba(0,0,0,0.06)` instead of blue
 
-Replace current SVG-based starfield with a **canvas-based twinkling starfield** matching ASTERU exactly:
+2. **`src/components/Hero.tsx`**
+   - Badge: light bg `rgba(26,111,244,0.06)` with darker text `#1a6ff4`
+   - Stat cards: light bg `rgba(255,255,255,0.9)` border `rgba(0,0,0,0.08)`, hover shadow neutral
+   - Gradient text stays the same (works on both)
 
-1. **Canvas starfield**: 300 stars with `requestAnimationFrame` loop, sine-wave twinkling, ~15% blue-tinted stars (`rgba(77,166,255,...)`) rest `rgba(200,220,255,...)`
-2. **Planet orb**: Half-dome planet at bottom of hero using `radial-gradient` with atmospheric glow (`box-shadow: 0 0 80px rgba(59,142,248,0.3), 0 0 160px rgba(59,142,248,0.15)`) and scroll-based parallax
-3. **Floating orbital rings**: 3 concentric rings (280px, 380px, 480px) with `border: 1px solid rgba(59,142,248,0.2)` and slow `spin` animation (20s, 30s reverse, 40s)
-4. **Radial section glows**: Blue/purple `radial-gradient` behind each major section (Features, Services, CTA)
-5. **Nebula clouds**: Keep existing but use ASTERU's exact colors (`rgba(26,111,244,0.15)`, `rgba(108,61,232,0.12)`, `rgba(6,214,247,0.08)`)
+3. **`src/components/Features.tsx`**
+   - Feature cards: light bg `rgba(255,255,255,0.9)` border `rgba(0,0,0,0.08)`
+   - Icon container: light uses softer `rgba(26,111,244,0.08)` bg
+   - Hover shadow: neutral gray in light mode
 
-Light mode: Disable canvas, show soft gradient sky only.
+4. **`src/components/HowItWorks.tsx`**
+   - Section overlay: light uses `transparent → rgba(240,244,255,0.3) → transparent`
+   - Icon boxes: light uses `rgba(26,111,244,0.08)` bg
 
-### Hero Section Update (`src/components/Hero.tsx`)
+5. **`src/components/CTASection.tsx`**
+   - CTA card: light bg `rgba(255,255,255,0.95)` border `rgba(0,0,0,0.08)`
+   - Background glow: lighter opacity in light mode
+   - Top glow line: softer gradient
 
-- Add **planet-wrap** div below CTA buttons: half-dome planet with atmospheric glow and `planet-glow` radial beneath it
-- Gradient text: change to `#3b8ef8 → #06d6f7 → #8b5cf6` (ASTERU's exact blue→cyan→purple)
-- Badge: border `rgba(59,142,248,0.3)`, background `rgba(26,111,244,0.08)`, text color `#4da6ff`
-- Stat cards: `background: rgba(10,20,50,0.8)`, `border: 1px solid rgba(59,142,248,0.2)`, hover glow `0 10px 40px rgba(26,111,244,0.2)`
+6. **`src/components/Footer.tsx`**
+   - Light bg: `rgba(248,250,252,0.8)`, border `rgba(0,0,0,0.06)`
+   - Copyright text: `#6b7280` instead of `#4a5a7a`
 
-### Feature Cards (`src/components/Features.tsx`)
+7. **`src/components/ui/button.tsx`**
+   - `glass` variant: light uses `rgba(255,255,255,0.8)` bg, border `rgba(0,0,0,0.1)`
+   - Need to pass theme context or use CSS-variable-based approach
+   - Since button uses CVA (no hook access), add a `data-theme` attribute on root and use CSS selectors, OR move glass styles to CSS variables
 
-- Card background: `rgba(10,20,45,0.7)`
-- Border: `rgba(59,142,248,0.12)`, hover: `rgba(59,142,248,0.4)`
-- Hover transform: `translateY(-6px)` with `box-shadow: 0 20px 60px rgba(26,111,244,0.15)`
-- Top glow line on hover (1px gradient: `transparent → #3b8ef8 → transparent`)
-- Icon container: `linear-gradient(135deg, rgba(26,111,244,0.2), rgba(108,61,232,0.2))` with border `rgba(59,142,248,0.25)`
+**Button approach**: Add CSS custom properties `--glass-bg` and `--glass-border` in `:root` (light) and `.dark` (dark) in `index.css`, then reference them in the button component via inline style using `var()`.
 
-### HowItWorks (`src/components/HowItWorks.tsx`)
+---
 
-- Step icons: same gradient icon bg as features
-- Connector lines: `linear-gradient` with ASTERU blue
+### Part B: Privacy-First Data Pipeline (3 new files + 2 edits)
 
-### CTA Section (`src/components/CTASection.tsx`)
+**Architecture**:
+```text
+User Upload → Browser PII Scanner → Tokenizer → Statistical Summarizer
+    → Only safe summary sent to AI Gateway
+    → AI insights returned with token refs
+    → Re-mapped locally to original data
+```
 
-- CTA card: `background: rgba(10,20,50,0.5)`, `border-radius: 32px`, `border: 1px solid rgba(59,142,248,0.2)`, `backdrop-filter: blur(20px)`
-- Top glow line: `linear-gradient(90deg, transparent, #3b8ef8, #8b5cf6, transparent)`
-- Background: `radial-gradient(ellipse at 50% 50%, rgba(26,111,244,0.12) 0%, transparent 65%)`
+1. **New: `src/lib/piiScanner.ts`** — Client-side PII detection
+   - Regex patterns for: emails, phone numbers, Aadhaar/PAN/SSN, credit cards, IP addresses, names (heuristic)
+   - `scanColumn(values: string[]): PIIResult` — returns detected PII type and confidence
+   - `scanDataset(data, columns): DatasetPIIReport` — scans all columns, flags sensitive ones
 
-### Navbar (`src/components/Navbar.tsx`)
+2. **New: `src/lib/dataTokenizer.ts`** — Tokenization engine
+   - `tokenizeDataset(data, piiColumns): { tokenizedData, tokenMap }` — replaces PII values with random tokens (e.g., `PERSON_4821`)
+   - `detokenizeInsights(insights, tokenMap): string` — re-maps tokens back to real values
+   - Token map stored only in browser memory (never persisted)
 
-- Background: `rgba(2,4,8,0.6)` with `backdrop-filter: blur(20px)`
-- Bottom border: `1px solid rgba(59,142,248,0.12)`
-- Primary button glow: `box-shadow: 0 0 20px rgba(26,111,244,0.4)`
+3. **New: `src/lib/statisticalSummarizer.ts`** — Statistical summary generator
+   - For numeric columns: min, max, mean, median, std dev, percentiles
+   - For categorical: unique count, top 5 values (tokenized if PII), distribution
+   - For date columns: range, frequency
+   - Output: compact JSON summary that replaces raw rows sent to AI
 
-### Footer (`src/components/Footer.tsx`)
+4. **Edit: `src/services/api.ts`** — Integrate privacy pipeline
+   - Before calling edge function, run: PII scan → tokenize → summarize
+   - Send only statistical summary + 5 anonymized sample rows to AI
+   - After receiving insights, detokenize references back to original values
+   - Add a `privacyMode` flag (default: `true`) that users can toggle
 
-- Border top: `rgba(59,142,248,0.08)`
-- Bottom text color: `#4a5a7a`
+5. **Edit: `supabase/functions/data-agent/index.ts`** — Update prompts
+   - When receiving summarized data, adjust system prompts to work with statistical summaries instead of raw rows
+   - Add note in prompt: "Data has been pre-processed for privacy. Work with the statistical summary provided."
 
-### Button Variants (`src/components/ui/button.tsx`)
+### Files to modify/create (10 total)
 
-- `hero`: `linear-gradient(135deg, #1a6ff4, #6c3de8)` with `box-shadow: 0 0 30px rgba(26,111,244,0.5)`, hover: `0 0 50px rgba(26,111,244,0.7)`, `rounded-full`
-- `glass`/`outline`: border `rgba(59,142,248,0.25)`, hover border `#3b8ef8`, `rounded-full`
-- All buttons: `border-radius: 50px` (pill shape matching ASTERU)
+**Light mode fixes:**
+1. `src/index.css` — Add `--glass-bg`, `--glass-border` CSS variables for light/dark
+2. `src/components/Navbar.tsx` — Theme-conditional styles
+3. `src/components/Hero.tsx` — Theme-conditional styles
+4. `src/components/Features.tsx` — Theme-conditional styles
+5. `src/components/HowItWorks.tsx` — Theme-conditional styles
+6. `src/components/CTASection.tsx` — Theme-conditional styles
+7. `src/components/Footer.tsx` — Theme-conditional styles
+8. `src/components/ui/button.tsx` — Use CSS variables for glass variant
 
-### Files to Modify (8 files)
-
-1. `src/index.css` — Full colour system to ASTERU palette
-2. `src/components/SpaceBackground.tsx` — Canvas starfield + planet orb + orbital rings + radial glows
-3. `src/components/Hero.tsx` — Planet element, ASTERU gradients, stat card styling
-4. `src/components/Features.tsx` — Card styling with ASTERU colours and hover effects
-5. `src/components/HowItWorks.tsx` — ASTERU blue icon/connector styling
-6. `src/components/CTASection.tsx` — Glassy CTA card with top glow line
-7. `src/components/Navbar.tsx` — Deeper backdrop, blue-tinted border
-8. `src/components/ui/button.tsx` — Pill-shaped buttons with ASTERU gradients and glow
+**Privacy pipeline:**
+9. `src/lib/piiScanner.ts` — New
+10. `src/lib/dataTokenizer.ts` — New
+11. `src/lib/statisticalSummarizer.ts` — New
+12. `src/services/api.ts` — Integrate pipeline
+13. `supabase/functions/data-agent/index.ts` — Update prompts for summarized data
 
