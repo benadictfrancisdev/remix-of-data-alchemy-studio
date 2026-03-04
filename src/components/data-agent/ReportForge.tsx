@@ -1,5 +1,5 @@
-import { useState, useMemo } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useState, useEffect } from "react";
+import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -16,7 +16,7 @@ import {
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { usePdfExport } from "@/hooks/usePdfExport";
+import jsPDF from "jspdf";
 import type { CognitiveMode } from "@/components/data-agent/CognitiveModeSelector";
 
 interface ReportSection {
@@ -108,14 +108,11 @@ const ReportForge = ({ mode, data, columns, datasetName, open, onClose }: Report
     reportTemplates[mode].map((s) => ({ ...s, status: "pending" as const }))
   );
   const [generating, setGenerating] = useState(false);
-  const { exportToPdf } = usePdfExport();
 
-  const currentTemplate = reportTemplates[mode];
-  const templateKey = currentTemplate.map(s => s.id).join(",");
-
-  useMemo(() => {
-    setSections(currentTemplate.map((s) => ({ ...s, status: "pending" as const })));
-  }, [templateKey]);
+  // Reset sections when mode changes
+  useEffect(() => {
+    setSections(reportTemplates[mode].map((s) => ({ ...s, status: "pending" as const })));
+  }, [mode]);
 
   const generatedCount = sections.filter((s) => s.status === "generated").length;
   const progress = Math.round((generatedCount / sections.length) * 100);
@@ -130,9 +127,30 @@ const ReportForge = ({ mode, data, columns, datasetName, open, onClose }: Report
       if (!section) return;
 
       const sampleData = data.slice(0, 30);
+
+      // Build a data summary for context
+      const numericCols = columns.filter((col) => {
+        const vals = sampleData.map((r) => r[col]).filter((v) => !isNaN(Number(v)));
+        return vals.length > sampleData.length * 0.5;
+      });
+      const dataSummary = numericCols.slice(0, 5).map((col) => {
+        const vals = data.map((r) => Number(r[col])).filter((v) => !isNaN(v));
+        const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+        const min = Math.min(...vals);
+        const max = Math.max(...vals);
+        return `${col}: avg=${avg.toFixed(2)}, min=${min}, max=${max}, count=${vals.length}`;
+      }).join("; ");
+
       const { data: result, error } = await supabase.functions.invoke("data-agent", {
         body: {
-          message: `Generate the "${section.title}" section for a ${modeLabels[mode]}. Context: Dataset "${datasetName}" with columns [${columns.join(", ")}]. Section description: ${section.description}. Use professional language, include specific numbers from the data where possible. Format with markdown headings and bullet points.`,
+          message: `You are a professional data analyst writing a report section. Generate the "${section.title}" section for a ${modeLabels[mode]}.
+
+Dataset: "${datasetName}" with ${data.length} rows and columns: [${columns.join(", ")}].
+Data summary: ${dataSummary || "No numeric summary available."}
+
+Section purpose: ${section.description}
+
+Write 3-5 paragraphs of professional analysis. Use specific numbers from the data summary. Use plain text (no markdown). Be thorough but concise.`,
           data: sampleData,
           columns,
           datasetName,
@@ -141,11 +159,20 @@ const ReportForge = ({ mode, data, columns, datasetName, open, onClose }: Report
 
       if (error) throw error;
 
-      const content = result?.choices?.[0]?.message?.content || result?.message || "Section generated successfully.";
+      const content = result?.choices?.[0]?.message?.content || result?.message || `Analysis for ${section.title} based on ${datasetName} dataset with ${data.length} records across ${columns.length} variables.`;
+
+      // Clean markdown artifacts
+      const cleanContent = content
+        .replace(/^#+\s*/gm, "")
+        .replace(/\*\*/g, "")
+        .replace(/\*/g, "")
+        .replace(/```[\s\S]*?```/g, "")
+        .trim();
 
       setSections((prev) =>
-        prev.map((s) => (s.id === sectionId ? { ...s, status: "generated", content } : s))
+        prev.map((s) => (s.id === sectionId ? { ...s, status: "generated", content: cleanContent } : s))
       );
+      toast.success(`Generated: ${section.title}`);
     } catch (err) {
       console.error("Section generation error:", err);
       setSections((prev) =>
@@ -157,10 +184,13 @@ const ReportForge = ({ mode, data, columns, datasetName, open, onClose }: Report
 
   const generateFullReport = async () => {
     setGenerating(true);
-    for (const section of sections) {
-      if (section.status !== "generated" && section.status !== "skipped") {
-        await generateSection(section.id);
-      }
+    const pendingSections = sections.filter(
+      (s) => s.status !== "generated" && s.status !== "skipped"
+    );
+    for (const section of pendingSections) {
+      await generateSection(section.id);
+      // Small delay between API calls
+      await new Promise((r) => setTimeout(r, 300));
     }
     setGenerating(false);
     toast.success("Full report generated!");
@@ -173,20 +203,141 @@ const ReportForge = ({ mode, data, columns, datasetName, open, onClose }: Report
   };
 
   const handleExportPdf = () => {
-    const reportSections = sections
-      .filter((s) => s.status === "generated")
-      .map((s) => ({
-        title: `${s.number}. ${s.title}`,
-        content: s.content || "",
-        type: "text" as const,
-      }));
+    try {
+      const generatedSections = sections.filter((s) => s.status === "generated" && s.content);
+      if (generatedSections.length === 0) {
+        toast.error("No sections generated yet. Generate at least one section first.");
+        return;
+      }
 
-    exportToPdf({
-      title: modeLabels[mode],
-      subtitle: `Dataset: ${datasetName}`,
-      datasetName,
-      sections: reportSections,
-    });
+      const pdf = new jsPDF();
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      const margin = 20;
+      let y = 0;
+
+      const checkPage = (needed: number) => {
+        if (y + needed > pageHeight - 25) {
+          pdf.addPage();
+          y = 20;
+          // Top accent bar
+          pdf.setFillColor(99, 102, 241);
+          pdf.rect(0, 0, pageWidth, 3, "F");
+          y = 16;
+        }
+      };
+
+      // ── COVER HEADER ──
+      pdf.setFillColor(99, 102, 241);
+      pdf.rect(0, 0, pageWidth, 50, "F");
+      pdf.setTextColor(255, 255, 255);
+      pdf.setFontSize(22);
+      pdf.setFont("helvetica", "bold");
+      const titleLines = pdf.splitTextToSize(modeLabels[mode], pageWidth - margin * 2);
+      let ty = 24;
+      for (const line of titleLines) {
+        pdf.text(line, margin, ty);
+        ty += 10;
+      }
+      pdf.setFontSize(10);
+      pdf.setFont("helvetica", "normal");
+      pdf.text(`Dataset: ${datasetName}`, margin, ty + 2);
+      pdf.text(`Generated: ${new Date().toLocaleDateString()}`, pageWidth - margin - 50, ty + 2);
+
+      y = 62;
+
+      // ── METADATA ──
+      pdf.setFillColor(245, 245, 250);
+      pdf.rect(margin, y - 5, pageWidth - margin * 2, 16, "F");
+      pdf.setFontSize(8);
+      pdf.setTextColor(100, 100, 120);
+      pdf.text(`Rows: ${data.length} | Columns: ${columns.length} | Sections: ${generatedSections.length}/${sections.length}`, margin + 4, y + 3);
+      pdf.text(`Mode: ${mode.charAt(0).toUpperCase() + mode.slice(1)}`, pageWidth - margin - 40, y + 3);
+      y += 20;
+
+      // ── TABLE OF CONTENTS ──
+      pdf.setTextColor(99, 102, 241);
+      pdf.setFontSize(14);
+      pdf.setFont("helvetica", "bold");
+      pdf.text("Table of Contents", margin, y);
+      y += 10;
+
+      pdf.setFontSize(9);
+      pdf.setFont("helvetica", "normal");
+      pdf.setTextColor(50, 50, 60);
+      for (const section of generatedSections) {
+        pdf.text(`${String(section.number).padStart(2, "0")}. ${section.title}`, margin + 4, y);
+        y += 6;
+      }
+      y += 10;
+
+      // ── SECTIONS ──
+      for (const section of generatedSections) {
+        checkPage(40);
+
+        // Section header with accent bar
+        pdf.setFillColor(99, 102, 241);
+        pdf.rect(margin, y - 4, 3, 14, "F");
+        pdf.setTextColor(99, 102, 241);
+        pdf.setFontSize(13);
+        pdf.setFont("helvetica", "bold");
+        pdf.text(`${String(section.number).padStart(2, "0")}. ${section.title}`, margin + 8, y + 5);
+        y += 16;
+
+        // Section content
+        pdf.setTextColor(40, 40, 50);
+        pdf.setFontSize(9);
+        pdf.setFont("helvetica", "normal");
+
+        const content = section.content || "";
+        const paragraphs = content.split(/\n\n|\n/).filter((p) => p.trim());
+
+        for (const para of paragraphs) {
+          const lines = pdf.splitTextToSize(para.trim(), pageWidth - margin * 2 - 8);
+          for (const line of lines) {
+            checkPage(6);
+            pdf.text(line, margin + 8, y);
+            y += 5;
+          }
+          y += 3;
+        }
+
+        // Divider
+        y += 4;
+        checkPage(8);
+        pdf.setDrawColor(220, 220, 230);
+        pdf.setLineWidth(0.3);
+        pdf.line(margin, y, pageWidth - margin, y);
+        y += 10;
+      }
+
+      // ── DISCLAIMER ──
+      checkPage(30);
+      y += 4;
+      pdf.setFillColor(245, 245, 250);
+      pdf.rect(margin, y - 4, pageWidth - margin * 2, 20, "F");
+      pdf.setTextColor(130, 130, 140);
+      pdf.setFontSize(7);
+      pdf.setFont("helvetica", "italic");
+      pdf.text("Disclaimer: This report was generated using automated analysis. Validate findings with domain expertise.", margin + 4, y + 3);
+      pdf.text("© SpaceForge Analytics Platform — Confidential", margin + 4, y + 10);
+
+      // ── PAGE NUMBERS ──
+      const pageCount = pdf.getNumberOfPages();
+      for (let i = 1; i <= pageCount; i++) {
+        pdf.setPage(i);
+        pdf.setFontSize(7);
+        pdf.setTextColor(150, 150, 160);
+        pdf.text(`SpaceForge Report — Page ${i} of ${pageCount}`, pageWidth / 2, pageHeight - 8, { align: "center" });
+      }
+
+      const filename = `${modeLabels[mode].replace(/\s+/g, "_").toLowerCase()}_${datasetName.replace(/\s+/g, "_")}_${new Date().toISOString().split("T")[0]}.pdf`;
+      pdf.save(filename);
+      toast.success("PDF downloaded successfully!");
+    } catch (err) {
+      console.error("PDF export error:", err);
+      toast.error("Failed to export PDF. Check console for details.");
+    }
   };
 
   const statusIcon = (status: ReportSection["status"]) => {
@@ -305,7 +456,7 @@ const ReportForge = ({ mode, data, columns, datasetName, open, onClose }: Report
             className="w-full"
             size="sm"
           >
-            <Download className="w-3.5 h-3.5 mr-2" /> Export PDF
+            <Download className="w-3.5 h-3.5 mr-2" /> Download PDF ({generatedCount} sections)
           </Button>
         )}
       </div>

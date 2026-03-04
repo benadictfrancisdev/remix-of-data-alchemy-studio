@@ -50,7 +50,6 @@ const SQLInjector = ({ data, columns, columnTypes, datasetName }: SQLInjectorPro
     const type = columnTypes[col];
     if (type === "numeric") return "NUMERIC";
     if (type === "date") return "TIMESTAMP";
-    // Check sample values for length
     const samples = data.slice(0, 20).map((r) => String(r[col] || ""));
     const maxLen = Math.max(...samples.map((s) => s.length), 1);
     return maxLen > 255 ? "TEXT" : `VARCHAR(${Math.min(maxLen * 2, 255)})`;
@@ -87,7 +86,7 @@ const SQLInjector = ({ data, columns, columnTypes, datasetName }: SQLInjectorPro
 
       const { data: result, error } = await supabase.functions.invoke("data-agent", {
         body: {
-          message: `Generate 6 useful analytical SQL queries for a table "${tableName}" with columns: ${columns.map((c) => `${c} (${columnTypes[c] || "text"})`).join(", ")}. Include: 1) Summary statistics, 2) GROUP BY aggregation, 3) Window function, 4) HAVING filter, 5) Subquery, 6) CASE WHEN categorization. Return ONLY a JSON array of objects with "label" and "sql" keys. No markdown.`,
+          message: `Generate 6 useful analytical SQL queries for a table "${tableName}" with columns: ${columns.map((c) => `${c} (${columnTypes[c] || "text"})`).join(", ")}. Include: 1) Summary statistics, 2) GROUP BY aggregation, 3) Window function, 4) HAVING filter, 5) Subquery, 6) CASE WHEN categorization. Return ONLY a JSON array of objects with "label" and "sql" keys. No markdown, no explanation, just the JSON array.`,
           data: data.slice(0, 5),
           columns,
           datasetName,
@@ -97,19 +96,30 @@ const SQLInjector = ({ data, columns, columnTypes, datasetName }: SQLInjectorPro
       if (error) throw error;
 
       const content = result?.choices?.[0]?.message?.content || result?.message || "";
-      // Parse JSON from response
       const jsonMatch = content.match(/\[[\s\S]*\]/);
       if (jsonMatch) {
         const queries = JSON.parse(jsonMatch[0]);
         setGeneratedQueries(queries);
         toast.success("Generated analytical queries");
       } else {
-        // Fallback queries
+        // Fallback queries using actual columns
         setGeneratedQueries([
-          { label: "Summary Statistics", sql: `SELECT\n${numericCols.slice(0, 3).map((c) => `  AVG(${c}) AS avg_${c},\n  MIN(${c}) AS min_${c},\n  MAX(${c}) AS max_${c}`).join(",\n")}\nFROM ${tableName};` },
-          { label: "Group By Count", sql: `SELECT ${catCols[0] || columns[0]}, COUNT(*) AS cnt\nFROM ${tableName}\nGROUP BY ${catCols[0] || columns[0]}\nORDER BY cnt DESC\nLIMIT 10;` },
-          { label: "Top Values", sql: `SELECT *\nFROM ${tableName}\nORDER BY ${numericCols[0] || columns[0]} DESC\nLIMIT 20;` },
+          {
+            label: "Summary Statistics",
+            sql: numericCols.length > 0
+              ? `SELECT\n${numericCols.slice(0, 3).map((c) => `  ROUND(AVG(${c}), 2) AS avg_${c},\n  MIN(${c}) AS min_${c},\n  MAX(${c}) AS max_${c}`).join(",\n")}\nFROM ${tableName};`
+              : `SELECT COUNT(*) AS total_rows\nFROM ${tableName};`,
+          },
+          {
+            label: "Group By Count",
+            sql: `SELECT ${catCols[0] || columns[0]}, COUNT(*) AS cnt\nFROM ${tableName}\nGROUP BY ${catCols[0] || columns[0]}\nORDER BY cnt DESC\nLIMIT 10;`,
+          },
+          {
+            label: "Top Records",
+            sql: `SELECT *\nFROM ${tableName}\n${numericCols[0] ? `ORDER BY ${numericCols[0]} DESC\n` : ""}LIMIT 20;`,
+          },
         ]);
+        toast.success("Generated fallback queries");
       }
     } catch (err) {
       console.error("Query generation error:", err);
@@ -119,43 +129,94 @@ const SQLInjector = ({ data, columns, columnTypes, datasetName }: SQLInjectorPro
     }
   };
 
-  // Simple client-side SQL-like query execution
+  // Client-side SQL-like query execution
   const executeQuery = (sql: string) => {
     setRunning(true);
     try {
-      // Parse simple SELECT queries
-      const selectMatch = sql.match(/SELECT\s+([\s\S]+?)\s+FROM/i);
-      const whereMatch = sql.match(/WHERE\s+([\s\S]+?)(?:GROUP|ORDER|LIMIT|;|$)/i);
+      const upperSql = sql.toUpperCase().trim();
+
+      // Only support SELECT queries
+      if (!upperSql.startsWith("SELECT")) {
+        setQueryResult({
+          columns: [],
+          rows: [],
+          error: "Only SELECT queries can be executed in the client-side runner. CREATE/INSERT statements are for reference only.",
+        });
+        setRunning(false);
+        return;
+      }
+
       const limitMatch = sql.match(/LIMIT\s+(\d+)/i);
       const orderMatch = sql.match(/ORDER\s+BY\s+(\w+)\s*(ASC|DESC)?/i);
-      const groupMatch = sql.match(/GROUP\s+BY\s+([\w,\s]+?)(?:HAVING|ORDER|LIMIT|;|$)/i);
+      const groupMatch = sql.match(/GROUP\s+BY\s+([\w,\s]+?)(?:\s+HAVING|\s+ORDER|\s+LIMIT|;|$)/i);
+      const selectMatch = sql.match(/SELECT\s+([\s\S]+?)\s+FROM/i);
 
       let resultData = [...data];
       const limit = limitMatch ? parseInt(limitMatch[1]) : 50;
 
-      // Simple ordering
+      // Simple WHERE filtering
+      const whereMatch = sql.match(/WHERE\s+([\s\S]+?)(?:\s+GROUP|\s+ORDER|\s+LIMIT|;|$)/i);
+      if (whereMatch) {
+        const condition = whereMatch[1].trim();
+        // Simple equality: column = 'value' or column = number
+        const eqMatch = condition.match(/(\w+)\s*=\s*'?([^';\s]+)'?/i);
+        if (eqMatch) {
+          const [, col, val] = eqMatch;
+          const matchCol = columns.find((c) => c.toLowerCase() === col.toLowerCase());
+          if (matchCol) {
+            resultData = resultData.filter((r) => String(r[matchCol]) === val);
+          }
+        }
+      }
+
+      // GROUP BY aggregation
+      if (groupMatch) {
+        const groupCol = groupMatch[1].trim().split(",")[0].trim();
+        const matchCol = columns.find((c) => c.toLowerCase() === groupCol.toLowerCase());
+        if (matchCol) {
+          const groups = new Map<string, number>();
+          for (const row of resultData) {
+            const key = String(row[matchCol] ?? "NULL");
+            groups.set(key, (groups.get(key) || 0) + 1);
+          }
+          const groupedRows = Array.from(groups.entries())
+            .map(([key, count]) => ({ [matchCol]: key, count }))
+            .sort((a, b) => (b.count as number) - (a.count as number));
+
+          setQueryResult({
+            columns: [matchCol, "count"],
+            rows: groupedRows.slice(0, limit),
+          });
+          setRunning(false);
+          return;
+        }
+      }
+
+      // ORDER BY
       if (orderMatch) {
         const col = orderMatch[1];
         const desc = orderMatch[2]?.toUpperCase() === "DESC";
-        resultData.sort((a, b) => {
-          const av = Number(a[col]) || 0;
-          const bv = Number(b[col]) || 0;
-          return desc ? bv - av : av - bv;
-        });
+        const matchCol = columns.find((c) => c.toLowerCase() === col.toLowerCase());
+        if (matchCol) {
+          resultData.sort((a, b) => {
+            const av = Number(a[matchCol]) || 0;
+            const bv = Number(b[matchCol]) || 0;
+            return desc ? bv - av : av - bv;
+          });
+        }
       }
 
       resultData = resultData.slice(0, limit);
 
-      // Determine which columns to show
+      // Determine columns to show
       let showCols = columns;
       if (selectMatch) {
         const selectPart = selectMatch[1].trim();
         if (selectPart !== "*") {
-          // Try to extract column names (simplified)
-          showCols = columns.filter((c) =>
+          const matched = columns.filter((c) =>
             selectPart.toLowerCase().includes(c.toLowerCase())
           );
-          if (showCols.length === 0) showCols = columns;
+          if (matched.length > 0) showCols = matched;
         }
       }
 
@@ -183,6 +244,26 @@ const SQLInjector = ({ data, columns, columnTypes, datasetName }: SQLInjectorPro
     toast.success("Copied to clipboard");
   };
 
+  const downloadResultsCSV = () => {
+    if (!queryResult || queryResult.rows.length === 0) return;
+    const headers = queryResult.columns.join(",");
+    const rows = queryResult.rows.map((row) =>
+      queryResult.columns.map((col) => {
+        const val = String(row[col] ?? "");
+        return val.includes(",") ? `"${val}"` : val;
+      }).join(",")
+    );
+    const csv = [headers, ...rows].join("\n");
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `query_results_${new Date().toISOString().split("T")[0]}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success("Results downloaded as CSV");
+  };
+
   return (
     <div className="space-y-4">
       <Card className="border-border">
@@ -206,7 +287,6 @@ const SQLInjector = ({ data, columns, columnTypes, datasetName }: SQLInjectorPro
             </TabsList>
 
             <TabsContent value="schema" className="mt-4 space-y-4">
-              {/* CREATE TABLE */}
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs font-semibold text-foreground">CREATE TABLE</span>
@@ -219,7 +299,6 @@ const SQLInjector = ({ data, columns, columnTypes, datasetName }: SQLInjectorPro
                 </pre>
               </div>
 
-              {/* INSERT */}
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs font-semibold text-foreground">INSERT (sample)</span>
@@ -232,7 +311,6 @@ const SQLInjector = ({ data, columns, columnTypes, datasetName }: SQLInjectorPro
                 </pre>
               </div>
 
-              {/* Column type table */}
               <div>
                 <span className="text-xs font-semibold text-foreground mb-2 block">Column Mapping</span>
                 <div className="border border-border rounded-lg overflow-hidden">
@@ -348,6 +426,9 @@ const SQLInjector = ({ data, columns, columnTypes, datasetName }: SQLInjectorPro
                           <CheckCircle2 className="w-3 h-3 inline mr-1 text-emerald-500" />
                           {queryResult.rows.length} rows returned
                         </span>
+                        <Button variant="ghost" size="sm" onClick={downloadResultsCSV} className="h-6 text-[10px]">
+                          <Download className="w-3 h-3 mr-1" /> CSV
+                        </Button>
                       </div>
                       <ScrollArea className="max-h-64">
                         <Table>
