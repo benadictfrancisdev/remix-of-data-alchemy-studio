@@ -29,7 +29,6 @@ interface ResponsiveSidebarProps {
   collapsed: boolean;
   onCollapsedChange: (collapsed: boolean) => void;
   children?: React.ReactNode;
-  modeSelector?: React.ReactNode;
 }
 
 const ResponsiveSidebar = ({
@@ -41,7 +40,6 @@ const ResponsiveSidebar = ({
   collapsed,
   onCollapsedChange,
   children,
-  modeSelector
 }: ResponsiveSidebarProps) => {
   const isMobile = useIsMobile();
 
@@ -75,17 +73,10 @@ const ResponsiveSidebar = ({
         </button>
       </div>
 
-      {/* Mode Selector */}
-      {modeSelector && !collapsed && (
-        <div className="px-3 py-2 border-b border-border/50">
-          {modeSelector}
-        </div>
-      )}
-
       {/* Dataset Badge */}
       {datasetInfo && !collapsed && (
         <div className="px-3 py-2 border-b border-border/50">
-          <div className="flex items-center gap-2 px-2 py-2 bg-secondary/50 rounded-xl">
+          <div className="flex items-center gap-2 px-2 py-2 rounded-xl" style={{ background: "rgba(0,200,255,0.06)", border: "1px solid rgba(0,200,255,0.15)" }}>
             <div
               className="w-2 h-2 rounded-full animate-pulse shrink-0"
               style={{ background: "hsl(160 84% 39%)", boxShadow: "0 0 6px hsl(160 84% 39% / 0.5)" }}
@@ -106,7 +97,7 @@ const ResponsiveSidebar = ({
           <div key={group.label} className="mb-1">
             {!collapsed && (
               <div className="px-4 py-2">
-                <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+                <span className="sf-mono text-muted-foreground uppercase tracking-wider">
                   {group.label}
                 </span>
               </div>
@@ -133,7 +124,7 @@ const ResponsiveSidebar = ({
                   )}
                   title={collapsed ? item.label : undefined}
                   style={isActive ? {
-                    background: "linear-gradient(90deg, hsl(215 90% 55% / 0.1) 0%, transparent 100%)",
+                    background: "linear-gradient(90deg, rgba(0,102,255,0.1) 0%, transparent 100%)",
                   } : undefined}
                 >
                   {/* Active indicator */}
@@ -141,8 +132,8 @@ const ResponsiveSidebar = ({
                     <div
                       className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-6 rounded-r-full"
                       style={{
-                        background: "hsl(215 90% 55%)",
-                        boxShadow: "0 0 8px hsl(215 90% 55% / 0.5)",
+                        background: "hsl(216 90% 53%)",
+                        boxShadow: "0 0 8px rgba(0,102,255,0.5)",
                       }}
                     />
                   )}
@@ -186,11 +177,17 @@ const ResponsiveSidebar = ({
     <aside 
       data-onboarding="sidebar"
       className={cn(
-        "fixed left-0 top-16 h-[calc(100vh-4rem)] bg-card/80 backdrop-blur-xl border-r border-border/30 z-40",
-        "transition-all duration-200 flex flex-col",
-        "hidden md:flex",
-        collapsed ? "w-14" : "w-56"
+        "fixed left-0 top-16 h-[calc(100vh-4rem)] z-40",
+        "transition-all duration-300 ease-out flex flex-col",
+        "hidden md:flex"
       )}
+      style={{
+        width: collapsed ? "56px" : "224px",
+        background: "rgba(7,9,28,0.7)",
+        backdropFilter: "blur(20px)",
+        WebkitBackdropFilter: "blur(20px)",
+        borderRight: "1px solid rgba(255,255,255,0.06)",
+      }}
     >
       <SidebarContent />
     </aside>

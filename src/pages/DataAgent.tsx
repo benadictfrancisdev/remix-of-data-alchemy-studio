@@ -166,7 +166,7 @@ const getNavGroups = (mode: CognitiveMode) => {
     ];
   }
 
-  // scientist
+  // Scientist mode — expanded with NLP, Predict, Causal, Narratives, Trust Layer
   return [
     dataGroup,
     {
@@ -182,8 +182,16 @@ const getNavGroups = (mode: CognitiveMode) => {
     {
       label: "Analysis",
       items: [
+        { value: "nlp", label: "NLP Engine", icon: Zap, requiresData: true },
+        { value: "predict", label: "Predict", icon: Activity, requiresData: true },
         { value: "analyze", label: "Statistics", icon: BarChart3, requiresData: true },
         { value: "causal", label: "Causal Model", icon: GitBranch, requiresData: true },
+      ]
+    },
+    {
+      label: "AI Engine",
+      items: [
+        { value: "narrative", label: "Narratives", icon: FileText, requiresData: true },
         { value: "explainability", label: "Trust Layer", icon: Shield, requiresData: true },
       ]
     },
@@ -291,7 +299,6 @@ const DataAgent = () => {
 
   const navGroups = getNavGroups(cognitiveMode);
 
-  // When mode changes, reset to upload if current tab doesn't exist in new mode
   const handleModeChange = (newMode: CognitiveMode) => {
     const newGroups = getNavGroups(newMode);
     const allTabs = newGroups.flatMap(g => g.items).map(i => i.value);
@@ -326,13 +333,6 @@ const DataAgent = () => {
             } : undefined}
             collapsed={sidebarCollapsed}
             onCollapsedChange={setSidebarCollapsed}
-            modeSelector={
-              <CognitiveModeSelector
-                mode={cognitiveMode}
-                onModeChange={handleModeChange}
-                collapsed={sidebarCollapsed}
-              />
-            }
           >
             <JoinCollaborationDialog datasetName={dataset?.name} />
           </ResponsiveSidebar>
@@ -341,10 +341,17 @@ const DataAgent = () => {
             className={cn(
               "flex-1 transition-all duration-200",
               "pb-20 md:pb-0",
-              sidebarCollapsed ? "md:ml-16" : "md:ml-56"
+              sidebarCollapsed ? "md:ml-14" : "md:ml-56"
             )}
           >
             <ResponsiveContainer maxWidth="xl" className="py-4 sm:py-6">
+              {/* Cognitive Lens — horizontal above content */}
+              <CognitiveModeSelector
+                mode={cognitiveMode}
+                onModeChange={handleModeChange}
+                layout="horizontal"
+              />
+
               <div className="mb-4 sm:mb-6">
                 <h1 className="text-lg sm:text-xl font-semibold text-foreground tracking-tight">
                   {navGroups.flatMap(g => g.items).find(t => t.value === activeTab)?.label || "Data Agent"}
