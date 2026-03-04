@@ -1,22 +1,21 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <!-- Fonts -->
+    <!-- ═══ FONTS ═══ -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" />
+    <!-- Original Inter + JetBrains kept, SpaceForge display fonts added -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;400;500;600;700;800&family=Cabinet+Grotesk:wght@400;500;700;800;900&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" />
 
-    <!-- Favicons -->
+    <!-- ═══ FAVICONS ═══ -->
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="shortcut icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
-    <!-- Google Verification -->
+    <!-- ═══ META ═══ -->
     <meta name="google-site-verification" content="yhNQ32ElViXFSz3rJldGLl7FMiJpxbubHbpnFr7kQWQ" />
-
-    <!-- Primary Meta -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SpaceForge | AI-Powered Data Analytics Platform</title>
@@ -24,23 +23,739 @@
     <meta name="author" content="SpaceForge" />
     <meta name="keywords" content="AI, data analytics, data cleaning, dashboard generator, PDF export, chat with data, machine learning" />
     <link rel="canonical" href="https://spaceforge.in" />
-
-    <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:title" content="SpaceForge | AI-Powered Data Analytics Platform" />
     <meta property="og:description" content="Transform raw data into actionable insights with SpaceForge. Clean data, generate dashboards, export reports, and chat with your data using AI." />
     <meta property="og:image" content="https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/0706ad2c-ddac-4a37-bfc3-8f2c52033b30/id-preview-27a706df--11d0c72b-5c51-45e7-8392-9e812c34445d.lovable.app-1771178290967.png" />
-
-    <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@SpaceForge" />
     <meta name="twitter:title" content="SpaceForge | AI-Powered Data Analytics Platform" />
     <meta name="twitter:description" content="Transform raw data into actionable insights with SpaceForge. Clean data, generate dashboards, export reports, and chat with your data using AI." />
     <meta name="twitter:image" content="https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/0706ad2c-ddac-4a37-bfc3-8f2c52033b30/id-preview-27a706df--11d0c72b-5c51-45e7-8392-9e812c34445d.lovable.app-1771178290967.png" />
+
+    <!-- ═══════════════════════════════════════════════
+         SPACEFORGE DESIGN SYSTEM
+         All CSS variables, background layers, cursor,
+         typography tokens — consumed by the React app
+         via CSS custom properties.
+    ═══════════════════════════════════════════════ -->
+    <style>
+      /* ── DESIGN TOKENS ── */
+      :root {
+        /* Palette */
+        --void:      #010208;
+        --deep:      #03040f;
+        --surface:   #07091c;
+        --card:      #0a0d24;
+        --card2:     #0d1030;
+        --edge:      rgba(255,255,255,0.06);
+        --edge2:     rgba(255,255,255,0.10);
+
+        --plasma:    #0066ff;
+        --plasma2:   #0044cc;
+        --plasma3:   #3388ff;
+        --ion:       #00c8ff;
+        --forge:     #ff6600;
+        --forge2:    #ff4400;
+        --aurora:    #6633ff;
+
+        --glow-p:    rgba(0,102,255,0.5);
+        --glow-i:    rgba(0,200,255,0.4);
+        --glow-f:    rgba(255,102,0,0.4);
+
+        --text:      #ffffff;
+        --text2:     #c8d0e8;
+        --muted:     #6b7699;
+        --muted2:    #3d4566;
+
+        /* Typography */
+        --font-display: 'Cabinet Grotesk', sans-serif;
+        --font-body:    'Bricolage Grotesque', sans-serif;
+        --font-ui:      'Inter', sans-serif;
+        --font-mono:    'JetBrains Mono', monospace;
+      }
+
+      /* ── RESET & BASE ── */
+      *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+      html { font-size: 16px; scroll-behavior: smooth; }
+
+      body {
+        background: var(--void);
+        color: var(--text);
+        font-family: var(--font-ui);
+        line-height: 1.6;
+        overflow-x: hidden;
+        cursor: none; /* custom cursor active */
+        min-height: 100vh;
+      }
+
+      /* ── CUSTOM CURSOR ──
+         The two cursor elements are injected into <body>
+         by the inline script below. These styles control them. */
+      #sf-cursor {
+        position: fixed;
+        width: 10px; height: 10px;
+        background: var(--ion);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 99999;
+        transform: translate(-50%, -50%);
+        box-shadow: 0 0 12px var(--ion), 0 0 24px rgba(0,200,255,0.3);
+        transition: width .2s, height .2s, background .2s;
+        mix-blend-mode: screen;
+      }
+      #sf-cursor-ring {
+        position: fixed;
+        width: 38px; height: 38px;
+        border: 1px solid rgba(0,200,255,0.35);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 99998;
+        transform: translate(-50%, -50%);
+        transition: width .25s, height .25s, border-color .25s;
+      }
+      /* Cursor state: hovering interactive elements */
+      body:has(a:hover, button:hover, [role="button"]:hover) #sf-cursor {
+        width: 16px; height: 16px;
+        background: var(--forge);
+      }
+      body:has(a:hover, button:hover, [role="button"]:hover) #sf-cursor-ring {
+        width: 52px; height: 52px;
+        border-color: rgba(255,102,0,0.5);
+      }
+
+      /* ── BACKGROUND CANVAS ──
+         Fixed behind everything, z-index 0. */
+      #sf-bg-canvas {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      /* ── GLOBE CANVAS ──
+         Positioned in the hero area — React component
+         can place <canvas id="sf-globe-canvas"> wherever needed,
+         or this fixed version shows behind content. */
+      #sf-globe-canvas {
+        position: fixed;
+        bottom: -60px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 1;
+        pointer-events: none;
+        opacity: 0.55;
+      }
+
+      /* ── GRAIN TEXTURE OVERLAY ── */
+      #sf-grain {
+        position: fixed;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        opacity: 0.025;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        background-size: 180px 180px;
+      }
+
+      /* ── RADIAL VIGNETTE ── */
+      #sf-vignette {
+        position: fixed;
+        inset: 0;
+        z-index: 3;
+        pointer-events: none;
+        background: radial-gradient(
+          ellipse 80% 80% at 50% 50%,
+          transparent 30%,
+          rgba(1,2,8,0.85) 100%
+        );
+      }
+
+      /* ── REACT ROOT sits above all background layers ── */
+      #root {
+        position: relative;
+        z-index: 10;
+        min-height: 100vh;
+      }
+
+      /* ══════════════════════════════════════════════
+         SHARED DESIGN UTILITIES
+         Import these class names inside your React
+         components for instant SpaceForge styling.
+      ══════════════════════════════════════════════ */
+
+      /* Typography */
+      .sf-display-xl {
+        font-family: var(--font-display);
+        font-weight: 900;
+        font-size: clamp(3rem, 7vw, 6.5rem);
+        line-height: .97;
+        letter-spacing: -0.03em;
+      }
+      .sf-display-lg {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: clamp(2.2rem, 4.5vw, 4rem);
+        line-height: 1.05;
+        letter-spacing: -0.025em;
+      }
+      .sf-display-md {
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: clamp(1.5rem, 3vw, 2.4rem);
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+      }
+      .sf-mono {
+        font-family: var(--font-mono);
+        font-size: .75rem;
+        letter-spacing: .06em;
+      }
+
+      /* Gradient text helpers */
+      .sf-gradient-text {
+        background: linear-gradient(135deg, #fff 0%, var(--ion) 40%, var(--plasma3) 80%, #fff 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        filter: drop-shadow(0 0 30px rgba(0,200,255,0.3));
+      }
+      .sf-forge-text {
+        background: linear-gradient(135deg, var(--forge) 0%, #ffaa00 50%, var(--forge2) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      .sf-plasma-text {
+        background: linear-gradient(135deg, var(--plasma3), var(--ion));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      /* Pill / badge */
+      .sf-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 16px;
+        border-radius: 100px;
+        font-family: var(--font-mono);
+        font-size: .7rem;
+        font-weight: 500;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        border: 1px solid rgba(0,200,255,0.3);
+        background: rgba(0,200,255,0.06);
+        color: var(--ion);
+      }
+      .sf-pill-dot {
+        width: 6px; height: 6px;
+        border-radius: 50%;
+        background: var(--ion);
+        box-shadow: 0 0 8px var(--ion);
+        animation: sf-pulsedot 2s ease-in-out infinite;
+      }
+      @keyframes sf-pulsedot {
+        0%,100% { opacity:.5; transform:scale(1); }
+        50%      { opacity:1;  transform:scale(1.4); }
+      }
+
+      /* ── BUTTONS ── */
+      .sf-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 26px;
+        border-radius: 10px;
+        font-family: var(--font-body);
+        font-size: .78rem;
+        font-weight: 700;
+        cursor: pointer;
+        border: none;
+        outline: none;
+        transition: all .22s cubic-bezier(.4,0,.2,1);
+        position: relative;
+        overflow: hidden;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        text-decoration: none;
+      }
+      /* Shimmer sweep */
+      .sf-btn::after {
+        content: '';
+        position: absolute; inset: 0;
+        background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.12) 50%, transparent 60%);
+        transform: translateX(-100%);
+        transition: transform .5s ease;
+      }
+      .sf-btn:hover::after { transform: translateX(100%); }
+
+      .sf-btn-plasma {
+        background: linear-gradient(135deg, #0066ff 0%, #0044cc 50%, #0033aa 100%);
+        color: #fff;
+        box-shadow:
+          0 0 0 1px rgba(0,102,255,.6),
+          0 4px 20px rgba(0,102,255,.5),
+          0 1px 0 rgba(255,255,255,.15) inset,
+          0 -1px 0 rgba(0,0,0,.3) inset;
+      }
+      .sf-btn-plasma:hover {
+        box-shadow:
+          0 0 0 1px rgba(0,102,255,.9),
+          0 6px 32px rgba(0,102,255,.65),
+          0 0 60px rgba(0,200,255,.2),
+          0 1px 0 rgba(255,255,255,.2) inset;
+        transform: translateY(-2px);
+      }
+      .sf-btn-forge {
+        background: linear-gradient(135deg, #ff6600 0%, #dd4400 50%, #cc3300 100%);
+        color: #fff;
+        box-shadow:
+          0 0 0 1px rgba(255,102,0,.6),
+          0 4px 20px rgba(255,102,0,.45),
+          0 1px 0 rgba(255,255,255,.12) inset;
+      }
+      .sf-btn-forge:hover {
+        box-shadow:
+          0 0 0 1px rgba(255,102,0,.9),
+          0 6px 32px rgba(255,102,0,.6),
+          0 0 50px rgba(255,80,0,.25);
+        transform: translateY(-2px);
+      }
+      .sf-btn-ghost {
+        background: rgba(255,255,255,.04);
+        color: var(--text2);
+        border: 1px solid var(--edge2);
+        box-shadow: 0 1px 0 rgba(255,255,255,.05) inset;
+      }
+      .sf-btn-ghost:hover {
+        background: rgba(255,255,255,.08);
+        border-color: rgba(255,255,255,.2);
+        color: #fff;
+      }
+      .sf-btn-ion {
+        background: transparent;
+        color: var(--ion);
+        border: 1px solid rgba(0,200,255,.35);
+        box-shadow: 0 0 12px rgba(0,200,255,.1) inset;
+      }
+      .sf-btn-ion:hover {
+        background: rgba(0,200,255,.06);
+        border-color: rgba(0,200,255,.7);
+        box-shadow: 0 0 20px rgba(0,200,255,.2), 0 0 20px rgba(0,200,255,.1) inset;
+        color: #fff;
+      }
+      /* Arrow accent */
+      .sf-arr {
+        width: 16px; height: 16px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255,255,255,.1);
+        border-radius: 5px;
+        transition: transform .2s, background .2s;
+      }
+      .sf-btn:hover .sf-arr { transform: translateX(3px); background: rgba(255,255,255,.2); }
+
+      /* ── CARDS ── */
+      .sf-card {
+        background: var(--card);
+        border: 1px solid var(--edge);
+        border-radius: 18px;
+        position: relative;
+        overflow: hidden;
+        transition: border-color .3s, transform .3s, box-shadow .3s;
+      }
+      .sf-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,.1), transparent);
+      }
+      .sf-card:hover {
+        border-color: rgba(0,200,255,.25);
+        transform: translateY(-4px);
+        box-shadow: 0 20px 50px rgba(0,0,0,.4), 0 0 0 1px rgba(0,200,255,.1);
+      }
+
+      /* Glass surface */
+      .sf-glass {
+        background: rgba(7,9,28,.7);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255,255,255,.08);
+        border-radius: 16px;
+      }
+
+      /* ── SCROLL REVEAL ANIMATION ── */
+      .sf-reveal {
+        opacity: 0;
+        transform: translateY(30px);
+        transition: opacity .7s ease, transform .7s ease;
+      }
+      .sf-reveal.sf-visible { opacity: 1; transform: none; }
+      .sf-reveal-d1 { transition-delay: .1s; }
+      .sf-reveal-d2 { transition-delay: .2s; }
+      .sf-reveal-d3 { transition-delay: .3s; }
+      .sf-reveal-d4 { transition-delay: .4s; }
+
+      /* ── CUSTOM SCROLLBAR ── */
+      ::-webkit-scrollbar { width: 4px; height: 4px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: rgba(0,200,255,.15); border-radius: 4px; }
+
+      /* ── DIVIDER ── */
+      .sf-divider {
+        height: 1px;
+        background: linear-gradient(90deg,
+          transparent,
+          rgba(0,200,255,.2),
+          rgba(0,102,255,.3),
+          rgba(0,200,255,.2),
+          transparent
+        );
+      }
+    </style>
   </head>
 
   <body>
+
+    <!-- ═══════════════════════════════════════════════
+         SPACEFORGE VISUAL LAYER
+         These elements are fixed/pointer-events:none,
+         they live behind #root and never interfere
+         with React's DOM.
+    ═══════════════════════════════════════════════ -->
+
+    <!-- Custom cursor dots -->
+    <div id="sf-cursor"></div>
+    <div id="sf-cursor-ring"></div>
+
+    <!-- Star-field + nebula background -->
+    <canvas id="sf-bg-canvas"></canvas>
+
+    <!-- Globe hemisphere (subtle, fixed to bottom-center) -->
+    <canvas id="sf-globe-canvas" width="900" height="380"></canvas>
+
+    <!-- Film grain texture -->
+    <div id="sf-grain"></div>
+
+    <!-- Radial vignette -->
+    <div id="sf-vignette"></div>
+
+    <!-- ═══ YOUR REACT APP ═══ -->
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+
+    <!-- ═══════════════════════════════════════════════
+         SPACEFORGE VISUAL SCRIPTS
+         Run after body so canvas elements exist.
+         Pure vanilla JS — zero dependencies, zero
+         interference with React.
+    ═══════════════════════════════════════════════ -->
+    <script>
+    /* ────────────────────────────────────────
+       1. CUSTOM CURSOR
+    ──────────────────────────────────────── */
+    (function () {
+      const dot  = document.getElementById('sf-cursor');
+      const ring = document.getElementById('sf-cursor-ring');
+      let mx = innerWidth / 2, my = innerHeight / 2;
+      let rx = mx, ry = my;
+
+      document.addEventListener('mousemove', e => {
+        mx = e.clientX; my = e.clientY;
+        dot.style.left = mx + 'px';
+        dot.style.top  = my + 'px';
+      });
+
+      (function animRing() {
+        rx += (mx - rx) * 0.12;
+        ry += (my - ry) * 0.12;
+        ring.style.left = rx + 'px';
+        ring.style.top  = ry + 'px';
+        requestAnimationFrame(animRing);
+      })();
+    })();
+
+    /* ────────────────────────────────────────
+       2. NEBULA + STAR-FIELD BACKGROUND
+    ──────────────────────────────────────── */
+    (function () {
+      const c   = document.getElementById('sf-bg-canvas');
+      const ctx = c.getContext('2d');
+      let W, H;
+
+      function resize() {
+        W = c.width  = window.innerWidth;
+        H = c.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      /* Stars */
+      const stars = Array.from({ length: 320 }, () => ({
+        x:     Math.random(),
+        y:     Math.random(),
+        r:     Math.random() * 1.4 + 0.2,
+        op:    Math.random() * 0.6 + 0.1,
+        speed: Math.random() * 0.0003 + 0.0001,
+        phase: Math.random() * Math.PI * 2,
+      }));
+
+      /* Nebula orbs */
+      const orbs = [
+        { x: 0.25, y: 0.35, r: 0.55, c: 'rgba(0,60,200,.22)'  },
+        { x: 0.75, y: 0.25, r: 0.45, c: 'rgba(0,180,255,.08)' },
+        { x: 0.5,  y: 0.7,  r: 0.6,  c: 'rgba(0,40,180,.18)'  },
+        { x: 0.15, y: 0.8,  r: 0.4,  c: 'rgba(80,0,200,.10)'  },
+        { x: 0.85, y: 0.75, r: 0.45, c: 'rgba(255,80,0,.05)'  },
+      ];
+
+      let t = 0;
+
+      function draw() {
+        t += 0.0005;
+        ctx.clearRect(0, 0, W, H);
+
+        /* Deep-space base gradient */
+        const bg = ctx.createRadialGradient(W * 0.5, H * 0.4, 0, W * 0.5, H * 0.5, Math.max(W, H) * 0.85);
+        bg.addColorStop(0,   '#040820');
+        bg.addColorStop(0.4, '#020510');
+        bg.addColorStop(1,   '#010208');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        /* Nebula clouds */
+        orbs.forEach(o => {
+          const px   = o.x * W + Math.sin(t * o.r * 2)   * 30;
+          const py   = o.y * H + Math.cos(t * o.r * 1.5) * 20;
+          const grad = ctx.createRadialGradient(px, py, 0, px, py, o.r * Math.max(W, H) * 0.5);
+          grad.addColorStop(0, o.c);
+          grad.addColorStop(1, 'transparent');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, W, H);
+        });
+
+        /* Stars */
+        stars.forEach(s => {
+          const flicker = 0.5 + Math.sin(t * 800 * s.speed + s.phase) * 0.5;
+          ctx.beginPath();
+          ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(200,220,255,${s.op * flicker})`;
+          ctx.fill();
+        });
+
+        /* Scan-line pulse */
+        const scanY    = (t * 120) % H;
+        const scanGrad = ctx.createLinearGradient(0, scanY - 80, 0, scanY + 80);
+        scanGrad.addColorStop(0,   'transparent');
+        scanGrad.addColorStop(0.5, 'rgba(0,200,255,.015)');
+        scanGrad.addColorStop(1,   'transparent');
+        ctx.fillStyle = scanGrad;
+        ctx.fillRect(0, scanY - 80, W, 160);
+
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    /* ────────────────────────────────────────
+       3. GLOBE HEMISPHERE
+    ──────────────────────────────────────── */
+    (function () {
+      const canvas = document.getElementById('sf-globe-canvas');
+      const ctx    = canvas.getContext('2d');
+      let W = 900, H = 380;
+
+      function resize() {
+        W = canvas.width  = Math.min(window.innerWidth, 1100);
+        H = canvas.height = 380;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      const R  = 190;
+      const CX = () => W / 2;
+      const CY = () => H * 0.82;
+
+      /* Golden-ratio dot distribution */
+      const DOTS = 2000;
+      const dotData = Array.from({ length: DOTS }, (_, i) => {
+        const theta = Math.acos(1 - 2 * (i + 0.5) / DOTS);
+        const phi   = Math.PI * (1 + Math.sqrt(5)) * i;
+        return { theta, phi, sz: 0.4 + Math.random() * 1.1 };
+      });
+
+      /* Neighbour connection pairs */
+      const PAIRS = [];
+      for (let i = 0; i < DOTS; i += 4) {
+        for (let j = i + 1; j < Math.min(i + 16, DOTS); j += 4) {
+          const dt = dotData[i].theta - dotData[j].theta;
+          const dp = dotData[i].phi   - dotData[j].phi;
+          if (Math.sqrt(dt * dt + dp * dp) < 0.32) PAIRS.push([i, j]);
+        }
+      }
+
+      let time = 0;
+
+      function project(theta, phi, rot) {
+        const sx = Math.sin(theta) * Math.cos(phi + rot);
+        const sy = Math.cos(theta);
+        const sz = Math.sin(theta) * Math.sin(phi + rot);
+        return { x: CX() + sx * R, y: CY() - sy * R * 0.5, z: sz, vis: sz > -0.1 };
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        time += 0.004;
+        const rot = time;
+        const cx = CX(), cy = CY();
+        const aRx = R * 1.12, aRy = R * 0.22;
+
+        /* Glow halos behind horizon arch */
+        for (let i = 5; i > 0; i--) {
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, aRx + i * 14, aRy + i * 5, 0, Math.PI, 0);
+          ctx.strokeStyle = `rgba(0,102,255,${0.04 + 0.014 * i})`;
+          ctx.lineWidth = 20 - i * 2;
+          ctx.stroke();
+        }
+
+        /* Atmospheric arc gradient */
+        const atmoGrad = ctx.createLinearGradient(cx - aRx, 0, cx + aRx, 0);
+        atmoGrad.addColorStop(0,    'transparent');
+        atmoGrad.addColorStop(0.12, 'rgba(0,80,200,.12)');
+        atmoGrad.addColorStop(0.35, 'rgba(0,160,255,.35)');
+        atmoGrad.addColorStop(0.5,  'rgba(180,220,255,.80)');
+        atmoGrad.addColorStop(0.65, 'rgba(0,160,255,.35)');
+        atmoGrad.addColorStop(0.88, 'rgba(0,80,200,.12)');
+        atmoGrad.addColorStop(1,    'transparent');
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, aRx, aRy, 0, Math.PI, 0);
+        ctx.strokeStyle = atmoGrad;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        /* Inner bright filament */
+        const innerGrad = ctx.createLinearGradient(cx - aRx * 0.7, 0, cx + aRx * 0.7, 0);
+        innerGrad.addColorStop(0,   'transparent');
+        innerGrad.addColorStop(0.5, 'rgba(255,255,255,.45)');
+        innerGrad.addColorStop(1,   'transparent');
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, aRx * 0.88, aRy * 0.72, 0, Math.PI, 0);
+        ctx.strokeStyle = innerGrad;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        /* Ground-plane glow */
+        const gpGrad = ctx.createRadialGradient(cx, cy + 10, 0, cx, cy + 10, aRx * 1.1);
+        gpGrad.addColorStop(0,   'rgba(0,100,255,.18)');
+        gpGrad.addColorStop(0.4, 'rgba(0,80,200,.08)');
+        gpGrad.addColorStop(1,   'transparent');
+        ctx.fillStyle = gpGrad;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + 12, aRx * 1.1, aRy * 1.3, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        /* Project all dots */
+        const proj = dotData.map(d => project(d.theta, d.phi, rot));
+
+        /* Connection lines */
+        for (const [i, j] of PAIRS) {
+          const a = proj[i], b = proj[j];
+          if (!a.vis || !b.vis) continue;
+          if (a.y > cy + 6 || b.y > cy + 6) continue;
+          const depth       = (a.z + b.z + 2) / 4;
+          const nearHorizon = 1 - Math.abs((a.y + b.y) / 2 - cy) / (R * 0.55);
+          if (nearHorizon < 0) continue;
+          const alpha  = depth * 0.55 * (0.3 + nearHorizon * 0.9);
+          const bright = Math.floor(50 + depth * 180);
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = `rgba(${bright},${bright + 30},255,${alpha.toFixed(2)})`;
+          ctx.lineWidth   = nearHorizon > 0.65 ? 1.4 : 0.7;
+          ctx.stroke();
+        }
+
+        /* Dots */
+        for (let i = 0; i < DOTS; i++) {
+          const p = proj[i];
+          if (!p.vis || p.y > cy + 8) continue;
+          const depth = (p.z + 1) / 2;
+          const sz    = dotData[i].sz * (0.5 + depth * 0.9);
+          const b     = Math.floor(70 + depth * 180);
+          const g     = Math.floor(80 + depth * 100);
+          ctx.beginPath(); ctx.arc(p.x, p.y, sz, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${b},${g},255,${(depth * 0.85).toFixed(2)})`;
+          ctx.fill();
+          if (depth > 0.8) {
+            ctx.beginPath(); ctx.arc(p.x, p.y, sz * 3, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(100,160,255,${(depth * 0.1).toFixed(2)})`;
+            ctx.fill();
+          }
+        }
+
+        /* Latitude rings */
+        [-0.6, -0.3, 0, 0.3, 0.6].forEach(lat => {
+          const ry2  = -lat * R * 0.5;
+          if (cy + ry2 > cy + 6) return;
+          const sinL = Math.sqrt(Math.max(0, 1 - lat * lat));
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + ry2, R * sinL, R * sinL * 0.12, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(0,100,255,${0.05 + sinL * 0.05})`;
+          ctx.lineWidth = 0.6;
+          ctx.stroke();
+        });
+
+        /* Orbit ring with travelling dot */
+        const orbitAngle = time * 0.6;
+        const oRx = R * 1.32, oRy = R * 0.18;
+        ctx.save();
+        ctx.translate(cx, cy - R * 0.2);
+        ctx.rotate(Math.PI * 0.15);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, oRx, oRy, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(0,200,255,.08)'; ctx.lineWidth = 1; ctx.stroke();
+        const ox = Math.cos(orbitAngle) * oRx;
+        const oy = Math.sin(orbitAngle) * oRy;
+        ctx.beginPath(); ctx.arc(ox, oy, 4, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0,200,255,.6)'; ctx.fill();
+        ctx.beginPath(); ctx.arc(ox, oy, 8, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0,200,255,.15)'; ctx.fill();
+        ctx.restore();
+
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    /* ────────────────────────────────────────
+       4. SCROLL REVEAL
+       Observes any element with class sf-reveal
+       added by React components.
+    ──────────────────────────────────────── */
+    (function () {
+      const io = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+          if (e.isIntersecting) {
+            e.target.classList.add('sf-visible');
+            io.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+      /* Observe existing + future elements via a MutationObserver */
+      function observe() {
+        document.querySelectorAll('.sf-reveal:not(.sf-visible)').forEach(el => io.observe(el));
+      }
+      observe();
+      new MutationObserver(observe).observe(document.body, { childList: true, subtree: true });
+    })();
+    </script>
+
   </body>
 </html>
