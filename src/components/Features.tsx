@@ -31,19 +31,15 @@ const Features = () => {
 
   return (
     <section id="features" className="py-24 relative">
-      {/* Background Glows - hidden in light mode */}
-      {!isLight && (
-        <>
-          <div
-            className="absolute top-1/2 left-0 w-[400px] h-[400px] rounded-full blur-[150px]"
-            style={{ background: "rgba(26,111,244,0.1)" }}
-          />
-          <div
-            className="absolute top-1/3 right-0 w-[300px] h-[300px] rounded-full blur-[120px]"
-            style={{ background: "rgba(108,61,232,0.08)" }}
-          />
-        </>
-      )}
+      {/* Background Glows */}
+      <div
+        className="absolute top-1/2 left-0 w-[400px] h-[400px] rounded-full blur-[150px] pointer-events-none"
+        style={{ background: isLight ? "rgba(26,111,244,0.06)" : "rgba(26,111,244,0.1)" }}
+      />
+      <div
+        className="absolute top-1/3 right-0 w-[300px] h-[300px] rounded-full blur-[120px] pointer-events-none"
+        style={{ background: isLight ? "rgba(108,61,232,0.04)" : "rgba(108,61,232,0.08)" }}
+      />
 
       <div className="container mx-auto px-6 relative z-10">
         <div className="text-center max-w-3xl mx-auto mb-16">
