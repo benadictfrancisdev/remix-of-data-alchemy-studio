@@ -176,18 +176,13 @@ const ResponsiveSidebar = ({
   return (
     <aside 
       data-onboarding="sidebar"
+      style={{ width: collapsed ? "56px" : "224px" }}
       className={cn(
         "fixed left-0 top-16 h-[calc(100vh-4rem)] z-40",
         "transition-all duration-300 ease-out flex flex-col",
-        "hidden md:flex"
+        "hidden md:flex",
+        "bg-card/95 backdrop-blur-xl border-r border-border"
       )}
-      style={{
-        width: collapsed ? "56px" : "224px",
-        background: "rgba(7,9,28,0.7)",
-        backdropFilter: "blur(20px)",
-        WebkitBackdropFilter: "blur(20px)",
-        borderRight: "1px solid rgba(255,255,255,0.06)",
-      }}
     >
       <SidebarContent />
     </aside>

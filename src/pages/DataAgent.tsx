@@ -41,6 +41,8 @@ import {
   Wrench,
   Trophy,
   BookOpen,
+  Database as DatabaseIcon,
+  PanelRightOpen,
 } from "lucide-react";
 
 // Lazy load heavy components
@@ -77,7 +79,9 @@ const ExperimentDesign = lazy(() => import("@/components/data-agent/scientist/Ex
 const FeatureEngineering = lazy(() => import("@/components/data-agent/scientist/FeatureEngineering"));
 const ModelArena = lazy(() => import("@/components/data-agent/scientist/ModelArena"));
 const ResearchPaperGenerator = lazy(() => import("@/components/data-agent/scientist/ResearchPaperGenerator"));
+const SQLInjector = lazy(() => import("@/components/data-agent/SQLInjector"));
 
+import ReportForge from "@/components/data-agent/ReportForge";
 export interface DatasetState {
   id?: string;
   name: string;
@@ -94,6 +98,13 @@ const getNavGroups = (mode: CognitiveMode) => {
       { value: "upload", label: "Upload", icon: Upload },
       { value: "connect", label: "Connect", icon: Link2 },
       { value: "preview", label: "Preview", icon: Table, requiresData: true },
+    ]
+  };
+
+  const sharedTools = {
+    label: "Tools",
+    items: [
+      { value: "sql_forge", label: "SQL Forge", icon: DatabaseIcon, requiresData: true },
     ]
   };
 
@@ -137,6 +148,7 @@ const getNavGroups = (mode: CognitiveMode) => {
           { value: "explainability", label: "Trust Layer", icon: Shield, requiresData: true },
         ]
       },
+      sharedTools,
       sharedExport,
     ];
   }
@@ -162,6 +174,7 @@ const getNavGroups = (mode: CognitiveMode) => {
           { value: "narrative", label: "Narratives", icon: FileText, requiresData: true },
         ]
       },
+      sharedTools,
       sharedExport,
     ];
   }
@@ -195,6 +208,7 @@ const getNavGroups = (mode: CognitiveMode) => {
         { value: "explainability", label: "Trust Layer", icon: Shield, requiresData: true },
       ]
     },
+    sharedTools,
     sharedExport,
   ];
 };
@@ -230,6 +244,7 @@ const getPageDescription = (tab: string) => {
     features: "Auto features, PCA, dimensionality reduction, SHAP",
     arena: "Train multiple models, auto leaderboard",
     paper: "Generate Abstract, Methodology, Results, Conclusion",
+    sql_forge: "Generate SQL schema and analytical queries from your dataset",
   };
   return descriptions[tab] || "";
 };
@@ -243,7 +258,7 @@ const DataAgent = () => {
   const [activeTab, setActiveTab] = useState("upload");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [cognitiveMode, setCognitiveMode] = useState<CognitiveMode>("analyst");
-  
+  const [reportForgeOpen, setReportForgeOpen] = useState(false);
   const roomFromUrl = searchParams.get("room");
 
   useEffect(() => {
@@ -285,7 +300,7 @@ const DataAgent = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--void, #010208)' }}>
+      <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-3">
           <Loader2 className="w-6 h-6 animate-spin text-primary" />
           <span className="text-sm text-muted-foreground">Loading...</span>
@@ -317,7 +332,7 @@ const DataAgent = () => {
 
   return (
     <CollaborationProvider>
-      <div className="min-h-screen flex flex-col" style={{ background: 'var(--void, #010208)' }}>
+      <div className="min-h-screen flex flex-col bg-background">
         <Navbar />
         
         <div className="flex-1 flex pt-16">
@@ -455,6 +470,11 @@ const DataAgent = () => {
                   {dataset && <Suspense fallback={<DashboardSkeleton />}><ResearchPaperGenerator {...dataProps} /></Suspense>}
                 </div>
 
+                {/* SQL Forge */}
+                <div className={activeTab === "sql_forge" ? "block" : "hidden"}>
+                  {dataset && <Suspense fallback={<DashboardSkeleton />}><SQLInjector {...dataProps} /></Suspense>}
+                </div>
+
                 {/* Shared export tabs */}
                 <div className={activeTab === "stakeholder" ? "block" : "hidden"}>
                   {dataset && <Suspense fallback={<DashboardSkeleton />}><StakeholderReport data={dataProps.data} columns={dataProps.columns} datasetName={dataProps.datasetName} /></Suspense>}
@@ -475,6 +495,29 @@ const DataAgent = () => {
           onTabChange={setActiveTab}
           hasData={!!dataset}
         />
+
+        {/* Report Forge floating button + panel */}
+        {dataset && (
+          <>
+            {!reportForgeOpen && (
+              <button
+                onClick={() => setReportForgeOpen(true)}
+                className="fixed right-4 bottom-20 md:bottom-6 z-40 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground shadow-lg hover:shadow-xl transition-all hover:scale-105"
+              >
+                <PanelRightOpen className="w-4 h-4" />
+                <span className="text-xs font-semibold">Report Forge</span>
+              </button>
+            )}
+            <ReportForge
+              mode={cognitiveMode}
+              data={dataProps.data}
+              columns={dataProps.columns}
+              datasetName={dataProps.datasetName}
+              open={reportForgeOpen}
+              onClose={() => setReportForgeOpen(false)}
+            />
+          </>
+        )}
       </div>
     </CollaborationProvider>
   );
