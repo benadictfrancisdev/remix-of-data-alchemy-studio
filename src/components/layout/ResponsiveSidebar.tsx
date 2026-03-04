@@ -96,8 +96,8 @@ const ResponsiveSidebar = ({
         {navGroups.map((group) => (
           <div key={group.label} className="mb-1">
             {!collapsed && (
-              <div className="px-4 py-2">
-                <span className="sf-mono text-muted-foreground uppercase tracking-wider">
+              <div className="px-4 py-1.5">
+                <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
                   {group.label}
                 </span>
               </div>

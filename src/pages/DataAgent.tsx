@@ -43,6 +43,7 @@ import {
   BookOpen,
   Database as DatabaseIcon,
   PanelRightOpen,
+  Building2,
 } from "lucide-react";
 
 // Lazy load heavy components
@@ -82,6 +83,7 @@ const ResearchPaperGenerator = lazy(() => import("@/components/data-agent/scient
 const SQLInjector = lazy(() => import("@/components/data-agent/SQLInjector"));
 
 import ReportForge from "@/components/data-agent/ReportForge";
+
 export interface DatasetState {
   id?: string;
   name: string;
@@ -93,7 +95,7 @@ export interface DatasetState {
 
 const getNavGroups = (mode: CognitiveMode) => {
   const dataGroup = {
-    label: "Data",
+    label: "DATA",
     items: [
       { value: "upload", label: "Upload", icon: Upload },
       { value: "connect", label: "Connect", icon: Link2 },
@@ -102,14 +104,14 @@ const getNavGroups = (mode: CognitiveMode) => {
   };
 
   const sharedTools = {
-    label: "Tools",
+    label: "TOOLS",
     items: [
       { value: "sql_forge", label: "SQL Forge", icon: DatabaseIcon, requiresData: true },
     ]
   };
 
   const sharedExport = {
-    label: "Export",
+    label: "EXPORT",
     items: [
       { value: "stakeholder", label: "Stakeholder", icon: FileBarChart, requiresData: true },
       { value: "report", label: "Full Report", icon: FileText, requiresData: true },
@@ -121,7 +123,7 @@ const getNavGroups = (mode: CognitiveMode) => {
     return [
       dataGroup,
       {
-        label: "Analysis",
+        label: "ANALYSIS",
         items: [
           { value: "nlp", label: "NLP Engine", icon: Zap, requiresData: true },
           { value: "analyze", label: "Statistics", icon: BarChart3, requiresData: true },
@@ -132,7 +134,7 @@ const getNavGroups = (mode: CognitiveMode) => {
         ]
       },
       {
-        label: "Visualize",
+        label: "VISUALIZE",
         items: [
           { value: "powerbi", label: "Dashboard", icon: Layers, requiresData: true },
           { value: "visualize", label: "Charts", icon: PieChart, requiresData: true },
@@ -141,9 +143,43 @@ const getNavGroups = (mode: CognitiveMode) => {
         ]
       },
       {
-        label: "AI Engine",
+        label: "AI ENGINE",
         items: [
           { value: "autonomous", label: "Insight Engine", icon: Sparkles, requiresData: true },
+          { value: "narrative", label: "Narratives", icon: FileText, requiresData: true },
+          { value: "explainability", label: "Trust Layer", icon: Shield, requiresData: true },
+        ]
+      },
+      sharedTools,
+      sharedExport,
+    ];
+  }
+
+  if (mode === "scientist") {
+    return [
+      dataGroup,
+      {
+        label: "RESEARCH",
+        items: [
+          { value: "sci_hypothesis", label: "Hypothesis", icon: FlaskConical, requiresData: true },
+          { value: "experiment", label: "Experiment", icon: Beaker, requiresData: true },
+          { value: "features", label: "Features", icon: Wrench, requiresData: true },
+          { value: "arena", label: "ML Arena", icon: Trophy, requiresData: true },
+          { value: "paper", label: "Research Paper", icon: BookOpen, requiresData: true },
+        ]
+      },
+      {
+        label: "ANALYSIS",
+        items: [
+          { value: "nlp", label: "NLP Engine", icon: Zap, requiresData: true },
+          { value: "predict", label: "Predict", icon: Activity, requiresData: true },
+          { value: "analyze", label: "Statistics", icon: BarChart3, requiresData: true },
+          { value: "causal", label: "Causal Model", icon: GitBranch, requiresData: true },
+        ]
+      },
+      {
+        label: "AI ENGINE",
+        items: [
           { value: "narrative", label: "Narratives", icon: FileText, requiresData: true },
           { value: "explainability", label: "Trust Layer", icon: Shield, requiresData: true },
         ]
@@ -157,7 +193,7 @@ const getNavGroups = (mode: CognitiveMode) => {
     return [
       dataGroup,
       {
-        label: "Business Intelligence",
+        label: "BUSINESS INTELLIGENCE",
         items: [
           { value: "biz_health", label: "Biz KPIs", icon: HeartPulse, requiresData: true },
           { value: "risk", label: "Risk Engine", icon: ShieldAlert, requiresData: true },
@@ -167,7 +203,7 @@ const getNavGroups = (mode: CognitiveMode) => {
         ]
       },
       {
-        label: "Analysis",
+        label: "ANALYSIS",
         items: [
           { value: "nlp", label: "NLP Engine", icon: Zap, requiresData: true },
           { value: "powerbi", label: "Dashboard", icon: Layers, requiresData: true },
@@ -179,31 +215,43 @@ const getNavGroups = (mode: CognitiveMode) => {
     ];
   }
 
-  // Scientist mode — expanded with NLP, Predict, Causal, Narratives, Trust Layer
+  // Organization mode — combined Analyst + Founder
   return [
     dataGroup,
     {
-      label: "Research",
-      items: [
-        { value: "sci_hypothesis", label: "Hypothesis", icon: FlaskConical, requiresData: true },
-        { value: "experiment", label: "Experiment", icon: Beaker, requiresData: true },
-        { value: "features", label: "Features", icon: Wrench, requiresData: true },
-        { value: "arena", label: "ML Arena", icon: Trophy, requiresData: true },
-        { value: "paper", label: "Research Paper", icon: BookOpen, requiresData: true },
-      ]
-    },
-    {
-      label: "Analysis",
+      label: "ANALYSIS",
       items: [
         { value: "nlp", label: "NLP Engine", icon: Zap, requiresData: true },
-        { value: "predict", label: "Predict", icon: Activity, requiresData: true },
         { value: "analyze", label: "Statistics", icon: BarChart3, requiresData: true },
+        { value: "hypothesis", label: "Hypothesis", icon: FlaskConical, requiresData: true },
+        { value: "predict", label: "Predict", icon: Activity, requiresData: true },
+        { value: "ml", label: "ML Workbench", icon: Brain, requiresData: true },
         { value: "causal", label: "Causal Model", icon: GitBranch, requiresData: true },
       ]
     },
     {
-      label: "AI Engine",
+      label: "BUSINESS INTELLIGENCE",
       items: [
+        { value: "biz_health", label: "Biz KPIs", icon: HeartPulse, requiresData: true },
+        { value: "risk", label: "Risk Engine", icon: ShieldAlert, requiresData: true },
+        { value: "actions", label: "Actions", icon: Target, requiresData: true },
+        { value: "simulate", label: "Simulate", icon: Play, requiresData: true },
+        { value: "investor", label: "Investor Report", icon: Briefcase, requiresData: true },
+      ]
+    },
+    {
+      label: "VISUALIZE",
+      items: [
+        { value: "powerbi", label: "Dashboard", icon: Layers, requiresData: true },
+        { value: "visualize", label: "Charts", icon: PieChart, requiresData: true },
+        { value: "dashboard", label: "Auto Dashboard", icon: LayoutDashboard, requiresData: true },
+        { value: "stream", label: "Live Stream", icon: Radio, requiresData: true },
+      ]
+    },
+    {
+      label: "AI ENGINE",
+      items: [
+        { value: "autonomous", label: "Insight Engine", icon: Sparkles, requiresData: true },
         { value: "narrative", label: "Narratives", icon: FileText, requiresData: true },
         { value: "explainability", label: "Trust Layer", icon: Shield, requiresData: true },
       ]
@@ -259,6 +307,7 @@ const DataAgent = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [cognitiveMode, setCognitiveMode] = useState<CognitiveMode>("analyst");
   const [reportForgeOpen, setReportForgeOpen] = useState(false);
+  const [modeSelected, setModeSelected] = useState(false);
   const roomFromUrl = searchParams.get("room");
 
   useEffect(() => {
@@ -321,6 +370,7 @@ const DataAgent = () => {
       setActiveTab("upload");
     }
     setCognitiveMode(newMode);
+    setModeSelected(true);
   };
 
   const dataProps = {
@@ -330,171 +380,195 @@ const DataAgent = () => {
     datasetName: dataset?.name || "",
   };
 
+  // Landing page: show cognitive lens selector prominently when no mode selected and no data
+  const showLanding = !modeSelected && !dataset;
+
   return (
     <CollaborationProvider>
       <div className="min-h-screen flex flex-col bg-background">
         <Navbar />
         
         <div className="flex-1 flex pt-16">
-          <ResponsiveSidebar
-            navGroups={navGroups}
-            activeTab={activeTab}
-            onTabChange={setActiveTab}
-            hasData={!!dataset}
-            datasetInfo={dataset ? {
-              name: dataset.name,
-              rowCount: dataset.rawData.length,
-              columnCount: dataset.columns.length
-            } : undefined}
-            collapsed={sidebarCollapsed}
-            onCollapsedChange={setSidebarCollapsed}
-          >
-            <JoinCollaborationDialog datasetName={dataset?.name} />
-          </ResponsiveSidebar>
+          {!showLanding && (
+            <ResponsiveSidebar
+              navGroups={navGroups}
+              activeTab={activeTab}
+              onTabChange={setActiveTab}
+              hasData={!!dataset}
+              datasetInfo={dataset ? {
+                name: dataset.name,
+                rowCount: dataset.rawData.length,
+                columnCount: dataset.columns.length
+              } : undefined}
+              collapsed={sidebarCollapsed}
+              onCollapsedChange={setSidebarCollapsed}
+            >
+              <JoinCollaborationDialog datasetName={dataset?.name} />
+            </ResponsiveSidebar>
+          )}
 
           <main 
             className={cn(
               "flex-1 transition-all duration-200",
               "pb-20 md:pb-0",
-              sidebarCollapsed ? "md:ml-14" : "md:ml-56"
+              showLanding ? "" : (sidebarCollapsed ? "md:ml-14" : "md:ml-56")
             )}
           >
-            <ResponsiveContainer maxWidth="xl" className="py-4 sm:py-6">
-              {/* Cognitive Lens — horizontal above content */}
-              <CognitiveModeSelector
-                mode={cognitiveMode}
-                onModeChange={handleModeChange}
-                layout="horizontal"
-              />
-
-              <div className="mb-4 sm:mb-6">
-                <h1 className="text-lg sm:text-xl font-semibold text-foreground tracking-tight">
-                  {navGroups.flatMap(g => g.items).find(t => t.value === activeTab)?.label || "Data Agent"}
-                </h1>
-                <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-                  {getPageDescription(activeTab)}
-                </p>
-              </div>
-
-              <div className="animate-fade-in">
-                {/* Shared tabs */}
-                <div className={activeTab === "upload" ? "block" : "hidden"}>
-                  <DataUpload onDataLoaded={handleDataLoaded} />
-                </div>
-                <div className={activeTab === "connect" ? "block" : "hidden"}>
-                  <Suspense fallback={<DashboardSkeleton />}>
-                    <WorkflowBuilder onDataLoaded={handleDataLoaded} />
-                  </Suspense>
-                </div>
-                <div className={activeTab === "preview" ? "block" : "hidden"}>
-                  {dataset && (
-                    <>
-                      <AutoInsightGenerator dataset={dataset} onNavigateToAnalyze={() => setActiveTab("analyze")} />
-                      <DataPreview dataset={dataset} onDataCleaned={handleDataCleaned} />
-                    </>
-                  )}
-                </div>
-
-                {/* Analyst mode tabs */}
-                <div className={activeTab === "nlp" ? "block" : "hidden"}>
-                  {dataset && <Suspense fallback={<DashboardSkeleton />}><NaturalLanguageEngine {...dataProps} /></Suspense>}
-                </div>
-                <div className={activeTab === "powerbi" ? "block" : "hidden"}>
-                  {dataset && <Suspense fallback={<DashboardSkeleton />}><PowerBIDashboard {...dataProps} /></Suspense>}
-                </div>
-                <div className={activeTab === "stream" ? "block" : "hidden"}>
-                  {dataset && <Suspense fallback={<DashboardSkeleton />}><RealTimeStream {...dataProps} /></Suspense>}
-                </div>
-                <div className={activeTab === "visualize" ? "block" : "hidden"}>
-                  {dataset && <Suspense fallback={<DashboardSkeleton />}><VisualizationDashboard dataset={dataset} /></Suspense>}
-                </div>
-                <div className={activeTab === "dashboard" ? "block" : "hidden"}>
-                  {dataset && <Suspense fallback={<DashboardSkeleton />}><AutoDashboard {...dataProps} /></Suspense>}
-                </div>
-                <div className={activeTab === "ml" ? "block" : "hidden"}>
-                  {dataset && <Suspense fallback={<DashboardSkeleton />}><MLWorkbench {...dataProps} /></Suspense>}
-                </div>
-                <div className={activeTab === "predict" ? "block" : "hidden"}>
-                  {dataset && <Suspense fallback={<DashboardSkeleton />}><PredictiveAnalytics {...dataProps} /></Suspense>}
-                </div>
-                <div className={activeTab === "analyze" ? "block" : "hidden"}>
-                  {dataset && <Suspense fallback={<DashboardSkeleton />}><AnalysisPanel dataset={dataset} /></Suspense>}
-                </div>
-                <div className={activeTab === "hypothesis" ? "block" : "hidden"}>
-                  {dataset && <Suspense fallback={<DashboardSkeleton />}><HypothesisTestingPanel {...dataProps} /></Suspense>}
-                </div>
-                <div className={activeTab === "causal" ? "block" : "hidden"}>
-                  {dataset && <Suspense fallback={<DashboardSkeleton />}><PredictiveCausalModeling {...dataProps} /></Suspense>}
-                </div>
-                <div className={activeTab === "autonomous" ? "block" : "hidden"}>
-                  {dataset && <Suspense fallback={<DashboardSkeleton />}><AutonomousInsightEngine {...dataProps} /></Suspense>}
-                </div>
-                <div className={activeTab === "narrative" ? "block" : "hidden"}>
-                  {dataset && <Suspense fallback={<DashboardSkeleton />}><ExecutiveNarrativeGenerator data={dataProps.data} columns={dataProps.columns} datasetName={dataProps.datasetName} /></Suspense>}
-                </div>
-                <div className={activeTab === "explainability" ? "block" : "hidden"}>
-                  {dataset && <Suspense fallback={<DashboardSkeleton />}><ExplainabilityTrustLayer data={dataProps.data} columns={dataProps.columns} datasetName={dataProps.datasetName} /></Suspense>}
-                </div>
-
-                {/* Founder mode tabs */}
-                <div className={activeTab === "biz_health" ? "block" : "hidden"}>
-                  {dataset && <Suspense fallback={<DashboardSkeleton />}><BusinessHealthDashboard {...dataProps} /></Suspense>}
-                </div>
-                <div className={activeTab === "risk" ? "block" : "hidden"}>
-                  {dataset && <Suspense fallback={<DashboardSkeleton />}><RiskEngine {...dataProps} /></Suspense>}
-                </div>
-                <div className={activeTab === "actions" ? "block" : "hidden"}>
-                  {dataset && <Suspense fallback={<DashboardSkeleton />}><ActionRecommendationEngine {...dataProps} /></Suspense>}
-                </div>
-                <div className={activeTab === "simulate" ? "block" : "hidden"}>
-                  {dataset && <Suspense fallback={<DashboardSkeleton />}><ScenarioSimulation {...dataProps} /></Suspense>}
-                </div>
-                <div className={activeTab === "investor" ? "block" : "hidden"}>
-                  {dataset && <Suspense fallback={<DashboardSkeleton />}><InvestorReport {...dataProps} /></Suspense>}
-                </div>
-
-                {/* Scientist mode tabs */}
-                <div className={activeTab === "sci_hypothesis" ? "block" : "hidden"}>
-                  {dataset && <Suspense fallback={<DashboardSkeleton />}><HypothesisBuilder {...dataProps} /></Suspense>}
-                </div>
-                <div className={activeTab === "experiment" ? "block" : "hidden"}>
-                  {dataset && <Suspense fallback={<DashboardSkeleton />}><ExperimentDesign {...dataProps} /></Suspense>}
-                </div>
-                <div className={activeTab === "features" ? "block" : "hidden"}>
-                  {dataset && <Suspense fallback={<DashboardSkeleton />}><FeatureEngineering {...dataProps} /></Suspense>}
-                </div>
-                <div className={activeTab === "arena" ? "block" : "hidden"}>
-                  {dataset && <Suspense fallback={<DashboardSkeleton />}><ModelArena {...dataProps} /></Suspense>}
-                </div>
-                <div className={activeTab === "paper" ? "block" : "hidden"}>
-                  {dataset && <Suspense fallback={<DashboardSkeleton />}><ResearchPaperGenerator {...dataProps} /></Suspense>}
-                </div>
-
-                {/* SQL Forge */}
-                <div className={activeTab === "sql_forge" ? "block" : "hidden"}>
-                  {dataset && <Suspense fallback={<DashboardSkeleton />}><SQLInjector {...dataProps} /></Suspense>}
-                </div>
-
-                {/* Shared export tabs */}
-                <div className={activeTab === "stakeholder" ? "block" : "hidden"}>
-                  {dataset && <Suspense fallback={<DashboardSkeleton />}><StakeholderReport data={dataProps.data} columns={dataProps.columns} datasetName={dataProps.datasetName} /></Suspense>}
-                </div>
-                <div className={activeTab === "report" ? "block" : "hidden"}>
-                  {dataset && <Suspense fallback={<DashboardSkeleton />}><ReportGenerator dataset={dataset} /></Suspense>}
-                </div>
-                <div className={activeTab === "chat" ? "block" : "hidden"}>
-                  {dataset && <Suspense fallback={<DashboardSkeleton />}><DataChat dataset={dataset} /></Suspense>}
+            {showLanding ? (
+              /* Landing: full-page cognitive lens selector */
+              <div className="flex items-center justify-center min-h-[calc(100vh-4rem)]">
+                <div className="max-w-2xl w-full px-6">
+                  <div className="text-center mb-8">
+                    <h1 className="text-2xl font-bold text-foreground mb-2">Choose Your Cognitive Lens</h1>
+                    <p className="text-sm text-muted-foreground">Select a mode to begin your analysis journey</p>
+                  </div>
+                  <CognitiveModeSelector
+                    mode={cognitiveMode}
+                    onModeChange={handleModeChange}
+                    layout="horizontal"
+                  />
                 </div>
               </div>
-            </ResponsiveContainer>
+            ) : (
+              <ResponsiveContainer maxWidth="xl" className="py-4 sm:py-6">
+                {/* Cognitive Lens — horizontal above content */}
+                <CognitiveModeSelector
+                  mode={cognitiveMode}
+                  onModeChange={handleModeChange}
+                  layout="horizontal"
+                />
+
+                <div className="mb-4 sm:mb-6">
+                  <h1 className="text-lg sm:text-xl font-semibold text-foreground tracking-tight">
+                    {navGroups.flatMap(g => g.items).find(t => t.value === activeTab)?.label || "Data Agent"}
+                  </h1>
+                  <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+                    {getPageDescription(activeTab)}
+                  </p>
+                </div>
+
+                <div className="animate-fade-in">
+                  {/* Shared tabs */}
+                  <div className={activeTab === "upload" ? "block" : "hidden"}>
+                    <DataUpload onDataLoaded={handleDataLoaded} />
+                  </div>
+                  <div className={activeTab === "connect" ? "block" : "hidden"}>
+                    <Suspense fallback={<DashboardSkeleton />}>
+                      <WorkflowBuilder onDataLoaded={handleDataLoaded} />
+                    </Suspense>
+                  </div>
+                  <div className={activeTab === "preview" ? "block" : "hidden"}>
+                    {dataset && (
+                      <>
+                        <AutoInsightGenerator dataset={dataset} onNavigateToAnalyze={() => setActiveTab("analyze")} />
+                        <DataPreview dataset={dataset} onDataCleaned={handleDataCleaned} />
+                      </>
+                    )}
+                  </div>
+
+                  {/* Analyst mode tabs */}
+                  <div className={activeTab === "nlp" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><NaturalLanguageEngine {...dataProps} /></Suspense>}
+                  </div>
+                  <div className={activeTab === "powerbi" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><PowerBIDashboard {...dataProps} /></Suspense>}
+                  </div>
+                  <div className={activeTab === "stream" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><RealTimeStream {...dataProps} /></Suspense>}
+                  </div>
+                  <div className={activeTab === "visualize" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><VisualizationDashboard dataset={dataset} /></Suspense>}
+                  </div>
+                  <div className={activeTab === "dashboard" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><AutoDashboard {...dataProps} /></Suspense>}
+                  </div>
+                  <div className={activeTab === "ml" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><MLWorkbench {...dataProps} /></Suspense>}
+                  </div>
+                  <div className={activeTab === "predict" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><PredictiveAnalytics {...dataProps} /></Suspense>}
+                  </div>
+                  <div className={activeTab === "analyze" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><AnalysisPanel dataset={dataset} /></Suspense>}
+                  </div>
+                  <div className={activeTab === "hypothesis" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><HypothesisTestingPanel {...dataProps} /></Suspense>}
+                  </div>
+                  <div className={activeTab === "causal" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><PredictiveCausalModeling {...dataProps} /></Suspense>}
+                  </div>
+                  <div className={activeTab === "autonomous" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><AutonomousInsightEngine {...dataProps} /></Suspense>}
+                  </div>
+                  <div className={activeTab === "narrative" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><ExecutiveNarrativeGenerator data={dataProps.data} columns={dataProps.columns} datasetName={dataProps.datasetName} /></Suspense>}
+                  </div>
+                  <div className={activeTab === "explainability" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><ExplainabilityTrustLayer data={dataProps.data} columns={dataProps.columns} datasetName={dataProps.datasetName} /></Suspense>}
+                  </div>
+
+                  {/* Founder mode tabs */}
+                  <div className={activeTab === "biz_health" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><BusinessHealthDashboard {...dataProps} /></Suspense>}
+                  </div>
+                  <div className={activeTab === "risk" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><RiskEngine {...dataProps} /></Suspense>}
+                  </div>
+                  <div className={activeTab === "actions" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><ActionRecommendationEngine {...dataProps} /></Suspense>}
+                  </div>
+                  <div className={activeTab === "simulate" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><ScenarioSimulation {...dataProps} /></Suspense>}
+                  </div>
+                  <div className={activeTab === "investor" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><InvestorReport {...dataProps} /></Suspense>}
+                  </div>
+
+                  {/* Scientist mode tabs */}
+                  <div className={activeTab === "sci_hypothesis" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><HypothesisBuilder {...dataProps} /></Suspense>}
+                  </div>
+                  <div className={activeTab === "experiment" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><ExperimentDesign {...dataProps} /></Suspense>}
+                  </div>
+                  <div className={activeTab === "features" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><FeatureEngineering {...dataProps} /></Suspense>}
+                  </div>
+                  <div className={activeTab === "arena" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><ModelArena {...dataProps} /></Suspense>}
+                  </div>
+                  <div className={activeTab === "paper" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><ResearchPaperGenerator {...dataProps} /></Suspense>}
+                  </div>
+
+                  {/* SQL Forge */}
+                  <div className={activeTab === "sql_forge" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><SQLInjector {...dataProps} /></Suspense>}
+                  </div>
+
+                  {/* Shared export tabs */}
+                  <div className={activeTab === "stakeholder" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><StakeholderReport data={dataProps.data} columns={dataProps.columns} datasetName={dataProps.datasetName} /></Suspense>}
+                  </div>
+                  <div className={activeTab === "report" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><ReportGenerator dataset={dataset} /></Suspense>}
+                  </div>
+                  <div className={activeTab === "chat" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><DataChat dataset={dataset} /></Suspense>}
+                  </div>
+                </div>
+              </ResponsiveContainer>
+            )}
           </main>
         </div>
 
-        <MobileBottomNav
-          activeTab={activeTab}
-          onTabChange={setActiveTab}
-          hasData={!!dataset}
-        />
+        {!showLanding && (
+          <MobileBottomNav
+            activeTab={activeTab}
+            onTabChange={setActiveTab}
+            hasData={!!dataset}
+          />
+        )}
 
         {/* Report Forge floating button + panel */}
         {dataset && (
