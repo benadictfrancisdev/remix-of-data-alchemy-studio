@@ -285,7 +285,7 @@ const DataAgent = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--void, #010208)' }}>
         <div className="flex flex-col items-center gap-3">
           <Loader2 className="w-6 h-6 animate-spin text-primary" />
           <span className="text-sm text-muted-foreground">Loading...</span>
@@ -317,7 +317,7 @@ const DataAgent = () => {
 
   return (
     <CollaborationProvider>
-      <div className="min-h-screen bg-background flex flex-col">
+      <div className="min-h-screen flex flex-col" style={{ background: 'var(--void, #010208)' }}>
         <Navbar />
         
         <div className="flex-1 flex pt-16">
