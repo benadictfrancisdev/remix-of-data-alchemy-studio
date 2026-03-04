@@ -1,7 +1,8 @@
 import { cn } from "@/lib/utils";
-import { BarChart3, Rocket, FlaskConical } from "lucide-react";
+import { BarChart3, FlaskConical, Rocket, Building2 } from "lucide-react";
+import { useTheme } from "@/hooks/useTheme";
 
-export type CognitiveMode = "analyst" | "founder" | "scientist";
+export type CognitiveMode = "analyst" | "scientist" | "founder" | "organization";
 
 interface CognitiveModeSelectorProps {
   mode: CognitiveMode;
@@ -10,40 +11,41 @@ interface CognitiveModeSelectorProps {
   layout?: "vertical" | "horizontal";
 }
 
-const modes = [
-  { 
-    value: "analyst" as const, 
-    label: "Analyst", 
-    icon: BarChart3, 
+const getModeColors = (theme: "dark" | "light") => [
+  {
+    value: "analyst" as const,
+    label: "Analyst",
+    icon: BarChart3,
     tagline: "Facts & Patterns",
-    activeGlow: "0 0 20px rgba(0,102,255,0.4), 0 0 40px rgba(0,102,255,0.15)",
-    activeBorder: "rgba(0,102,255,0.7)",
-    activeBg: "rgba(0,102,255,0.12)",
-    iconColor: "#0066ff",
+    color: theme === "dark" ? "#00c8ff" : "#ACB9CC",
   },
-  { 
-    value: "founder" as const, 
-    label: "Organization", 
-    icon: Rocket, 
-    tagline: "Decisions & Growth",
-    activeGlow: "0 0 20px rgba(255,102,0,0.4), 0 0 40px rgba(255,102,0,0.15)",
-    activeBorder: "rgba(255,102,0,0.7)",
-    activeBg: "rgba(255,102,0,0.12)",
-    iconColor: "#ff6600",
-  },
-  { 
-    value: "scientist" as const, 
-    label: "Scientist", 
-    icon: FlaskConical, 
+  {
+    value: "scientist" as const,
+    label: "Scientist",
+    icon: FlaskConical,
     tagline: "Discovery & Rigor",
-    activeGlow: "0 0 20px rgba(0,200,255,0.4), 0 0 40px rgba(0,200,255,0.15)",
-    activeBorder: "rgba(0,200,255,0.7)",
-    activeBg: "rgba(0,200,255,0.12)",
-    iconColor: "#00c8ff",
+    color: theme === "dark" ? "#39ff14" : "#008000",
+  },
+  {
+    value: "founder" as const,
+    label: "Founder",
+    icon: Rocket,
+    tagline: "Decisions & Growth",
+    color: theme === "dark" ? "#ff073a" : "#cc0000",
+  },
+  {
+    value: "organization" as const,
+    label: "Organization",
+    icon: Building2,
+    tagline: "Ops & Strategy",
+    color: theme === "dark" ? "#ffe600" : "#be29ec",
   },
 ];
 
 const CognitiveModeSelector = ({ mode, onModeChange, collapsed, layout = "horizontal" }: CognitiveModeSelectorProps) => {
+  const { theme } = useTheme();
+  const modes = getModeColors(theme);
+
   if (collapsed) {
     return (
       <div className="flex flex-col gap-1 px-2">
@@ -56,13 +58,13 @@ const CognitiveModeSelector = ({ mode, onModeChange, collapsed, layout = "horizo
               onClick={() => onModeChange(m.value)}
               className="p-2 rounded-lg border transition-all duration-200"
               style={{
-                borderColor: isActive ? m.activeBorder : "transparent",
-                background: isActive ? m.activeBg : "transparent",
-                boxShadow: isActive ? m.activeGlow : "none",
+                borderColor: isActive ? m.color : "transparent",
+                background: isActive ? `${m.color}12` : "transparent",
+                boxShadow: isActive ? `0 0 16px ${m.color}40` : "none",
               }}
               title={`${m.label}: ${m.tagline}`}
             >
-              <Icon className="w-4 h-4" style={{ color: isActive ? m.iconColor : "hsl(var(--muted-foreground))" }} />
+              <Icon className="w-4 h-4" style={{ color: isActive ? m.color : "hsl(var(--muted-foreground))" }} />
             </button>
           );
         })}
@@ -70,14 +72,13 @@ const CognitiveModeSelector = ({ mode, onModeChange, collapsed, layout = "horizo
     );
   }
 
-  // Horizontal layout — used above the upload panel
   if (layout === "horizontal") {
     return (
       <div className="w-full mb-4">
         <div className="flex items-center gap-1 mb-2">
-          <span className="sf-mono text-muted-foreground uppercase tracking-wider">Cognitive Lens</span>
+          <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Cognitive Lens</span>
         </div>
-        <div className="flex gap-2 sm:gap-3">
+        <div className="flex gap-2">
           {modes.map((m) => {
             const Icon = m.icon;
             const isActive = mode === m.value;
@@ -86,28 +87,28 @@ const CognitiveModeSelector = ({ mode, onModeChange, collapsed, layout = "horizo
                 key={m.value}
                 onClick={() => onModeChange(m.value)}
                 className={cn(
-                  "flex-1 flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl border transition-all duration-200 btn-shimmer",
-                  "hover:translate-y-[-2px]"
+                  "flex-1 flex items-center gap-2 px-3 py-2.5 rounded-xl border transition-all duration-200",
+                  "hover:translate-y-[-1px]"
                 )}
                 style={{
-                  borderColor: isActive ? m.activeBorder : "hsl(var(--border))",
-                  background: isActive ? m.activeBg : "hsl(var(--card) / 0.6)",
-                  boxShadow: isActive ? m.activeGlow : "none",
+                  borderColor: isActive ? m.color : "hsl(var(--border))",
+                  background: isActive ? `${m.color}14` : "hsl(var(--card) / 0.6)",
+                  boxShadow: isActive ? `0 0 18px ${m.color}35, 0 0 36px ${m.color}12` : "none",
                   backdropFilter: "blur(12px)",
                 }}
               >
-                <Icon 
-                  className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" 
-                  style={{ color: isActive ? m.iconColor : "hsl(var(--muted-foreground))" }} 
+                <Icon
+                  className="w-4 h-4 shrink-0"
+                  style={{ color: isActive ? m.color : "hsl(var(--muted-foreground))" }}
                 />
                 <div className="text-left min-w-0">
                   <p className={cn(
-                    "text-xs sm:text-sm font-semibold truncate",
+                    "text-xs font-semibold truncate",
                     isActive ? "text-foreground" : "text-muted-foreground"
                   )}>
                     {m.label}
                   </p>
-                  <p className="text-[9px] sm:text-[10px] text-muted-foreground truncate hidden sm:block">
+                  <p className="text-[9px] text-muted-foreground truncate hidden sm:block">
                     {m.tagline}
                   </p>
                 </div>
@@ -122,7 +123,7 @@ const CognitiveModeSelector = ({ mode, onModeChange, collapsed, layout = "horizo
   // Vertical layout (sidebar fallback)
   return (
     <div className="space-y-1">
-      <span className="sf-mono text-muted-foreground uppercase tracking-wider px-1">
+      <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider px-1">
         Cognitive Lens
       </span>
       <div className="flex flex-col gap-1">
@@ -135,12 +136,12 @@ const CognitiveModeSelector = ({ mode, onModeChange, collapsed, layout = "horizo
               onClick={() => onModeChange(m.value)}
               className="flex items-center gap-2 px-2.5 py-2 rounded-lg border text-left transition-all duration-200"
               style={{
-                borderColor: isActive ? m.activeBorder : "transparent",
-                background: isActive ? m.activeBg : "transparent",
-                boxShadow: isActive ? m.activeGlow : "none",
+                borderColor: isActive ? m.color : "transparent",
+                background: isActive ? `${m.color}12` : "transparent",
+                boxShadow: isActive ? `0 0 16px ${m.color}35` : "none",
               }}
             >
-              <Icon className="w-4 h-4 shrink-0" style={{ color: isActive ? m.iconColor : "hsl(var(--muted-foreground))" }} />
+              <Icon className="w-4 h-4 shrink-0" style={{ color: isActive ? m.color : "hsl(var(--muted-foreground))" }} />
               <div className="flex-1 min-w-0">
                 <p className={cn("text-xs font-medium", isActive ? "text-foreground" : "text-muted-foreground")}>
                   {m.label}

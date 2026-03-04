@@ -3,11 +3,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Separator } from "@/components/ui/separator";
 import {
   FileText,
-  ChevronRight,
-  ChevronLeft,
   Check,
   Clock,
   SkipForward,
@@ -55,18 +52,6 @@ const reportTemplates: Record<CognitiveMode, Omit<ReportSection, "status" | "con
     { id: "methodology", number: 11, title: "Methodology", description: "Statistical methods, tools, and assumptions used" },
     { id: "appendix", number: 12, title: "Appendix", description: "Raw tables, additional charts, and supplementary data" },
   ],
-  founder: [
-    { id: "exec_summary", number: 1, title: "Executive Summary", description: "Strategic overview for leadership and board" },
-    { id: "biz_kpis", number: 2, title: "Business KPIs", description: "CAC, LTV, churn rate, burn rate, runway metrics" },
-    { id: "revenue", number: 3, title: "Revenue Analysis", description: "Revenue trends, cohort analysis, MRR/ARR breakdown" },
-    { id: "risk", number: 4, title: "Risk Assessment", description: "Market, operational, and financial risk indicators" },
-    { id: "competitive", number: 5, title: "Competitive Landscape", description: "Market positioning and competitive advantage analysis" },
-    { id: "scenario", number: 6, title: "Scenario Simulation", description: "Best/worst/base case projections with Monte Carlo" },
-    { id: "investor", number: 7, title: "Investor Metrics", description: "Unit economics, growth rate, TAM/SAM/SOM" },
-    { id: "swot", number: 8, title: "SWOT Analysis", description: "Strengths, weaknesses, opportunities, threats" },
-    { id: "action_plan", number: 9, title: "Action Plan", description: "Prioritized strategic initiatives with expected ROI" },
-    { id: "appendix", number: 10, title: "Appendix", description: "Supporting data tables and detailed calculations" },
-  ],
   scientist: [
     { id: "abstract", number: 1, title: "Abstract", description: "Concise summary of research objectives and key results" },
     { id: "literature", number: 2, title: "Literature Context", description: "Related work and theoretical framework" },
@@ -82,12 +67,40 @@ const reportTemplates: Record<CognitiveMode, Omit<ReportSection, "status" | "con
     { id: "conclusion", number: 12, title: "Conclusion", description: "Summary of findings and future research directions" },
     { id: "appendix", number: 13, title: "Appendix", description: "Raw outputs, code snippets, additional visualizations" },
   ],
+  founder: [
+    { id: "exec_summary", number: 1, title: "Executive Summary", description: "Strategic overview for leadership and board" },
+    { id: "biz_kpis", number: 2, title: "Business KPIs", description: "CAC, LTV, churn rate, burn rate, runway metrics" },
+    { id: "revenue", number: 3, title: "Revenue Analysis", description: "Revenue trends, cohort analysis, MRR/ARR breakdown" },
+    { id: "risk", number: 4, title: "Risk Assessment", description: "Market, operational, and financial risk indicators" },
+    { id: "competitive", number: 5, title: "Competitive Landscape", description: "Market positioning and competitive advantage analysis" },
+    { id: "scenario", number: 6, title: "Scenario Simulation", description: "Best/worst/base case projections with Monte Carlo" },
+    { id: "investor", number: 7, title: "Investor Metrics", description: "Unit economics, growth rate, TAM/SAM/SOM" },
+    { id: "swot", number: 8, title: "SWOT Analysis", description: "Strengths, weaknesses, opportunities, threats" },
+    { id: "action_plan", number: 9, title: "Action Plan", description: "Prioritized strategic initiatives with expected ROI" },
+    { id: "appendix", number: 10, title: "Appendix", description: "Supporting data tables and detailed calculations" },
+  ],
+  organization: [
+    { id: "exec_summary", number: 1, title: "Executive Summary", description: "Organizational performance overview" },
+    { id: "data_dict", number: 2, title: "Data Dictionary", description: "Column definitions, types, and coverage statistics" },
+    { id: "biz_kpis", number: 3, title: "Business KPIs", description: "CAC, LTV, churn rate, burn rate, runway metrics" },
+    { id: "descriptive", number: 4, title: "Descriptive Statistics", description: "Mean, median, mode, std dev, quartiles" },
+    { id: "revenue", number: 5, title: "Revenue Analysis", description: "Revenue trends, cohort analysis, MRR/ARR breakdown" },
+    { id: "risk", number: 6, title: "Risk Assessment", description: "Market, operational, and financial risk indicators" },
+    { id: "correlation", number: 7, title: "Correlation Matrix", description: "Pearson/Spearman correlations with significance" },
+    { id: "scenario", number: 8, title: "Scenario Simulation", description: "Best/worst/base case projections" },
+    { id: "investor", number: 9, title: "Investor Metrics", description: "Unit economics, growth rate, TAM/SAM/SOM" },
+    { id: "findings", number: 10, title: "Key Findings", description: "Top insights ranked by significance" },
+    { id: "recommendations", number: 11, title: "Recommendations", description: "Actionable next steps based on analysis" },
+    { id: "action_plan", number: 12, title: "Action Plan", description: "Prioritized strategic initiatives with expected ROI" },
+    { id: "appendix", number: 13, title: "Appendix", description: "Supporting data tables and detailed calculations" },
+  ],
 };
 
 const modeLabels: Record<CognitiveMode, string> = {
   analyst: "Data Analysis Report",
-  founder: "Founder Intelligence Report",
   scientist: "Research Report",
+  founder: "Founder Intelligence Report",
+  organization: "Organization Intelligence Report",
 };
 
 const ReportForge = ({ mode, data, columns, datasetName, open, onClose }: ReportForgeProps) => {
@@ -97,7 +110,6 @@ const ReportForge = ({ mode, data, columns, datasetName, open, onClose }: Report
   const [generating, setGenerating] = useState(false);
   const { exportToPdf } = usePdfExport();
 
-  // Reset sections when mode changes
   const currentTemplate = reportTemplates[mode];
   const templateKey = currentTemplate.map(s => s.id).join(",");
 
@@ -197,7 +209,6 @@ const ReportForge = ({ mode, data, columns, datasetName, open, onClose }: Report
         open ? "translate-x-0" : "translate-x-full"
       )}
     >
-      {/* Header */}
       <div className="flex items-center justify-between p-4 border-b border-border">
         <div className="flex items-center gap-2">
           <FileText className="w-4 h-4 text-primary" />
@@ -208,7 +219,6 @@ const ReportForge = ({ mode, data, columns, datasetName, open, onClose }: Report
         </button>
       </div>
 
-      {/* Report type badge */}
       <div className="px-4 py-3 border-b border-border">
         <Badge variant="secondary" className="text-xs">
           {modeLabels[mode]}
@@ -226,7 +236,6 @@ const ReportForge = ({ mode, data, columns, datasetName, open, onClose }: Report
         </div>
       </div>
 
-      {/* Section list */}
       <ScrollArea className="flex-1">
         <div className="p-3 space-y-1">
           {sections.map((section) => (
@@ -276,7 +285,6 @@ const ReportForge = ({ mode, data, columns, datasetName, open, onClose }: Report
         </div>
       </ScrollArea>
 
-      {/* Actions */}
       <div className="p-4 border-t border-border space-y-2">
         <Button
           onClick={generateFullReport}
