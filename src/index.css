@@ -73,6 +73,12 @@
     --warning: 38 92% 50%;
     --info: 216 90% 53%;
 
+    /* ASTERU mode colors */
+    --sf-plasma: 216 100% 50%;
+    --sf-ion: 192 100% 50%;
+    --sf-forge: 24 100% 50%;
+    --sf-aurora: 258 100% 60%;
+
     /* Gradients - light */
     --gradient-primary: linear-gradient(135deg, hsl(216 90% 53%) 0%, hsl(258 78% 57%) 100%);
     --gradient-subtle: linear-gradient(180deg, hsl(220 20% 97%) 0%, hsl(220 25% 95%) 100%);
@@ -101,25 +107,25 @@
   }
 
   .dark {
-    /* Deep navy — #020408 (ASTERU exact) */
-    --background: 220 67% 2%;
+    /* Deep void — #010208 (ASTERU exact) */
+    --background: 220 75% 2%;
     --foreground: 222 100% 97%;
 
-    /* Card — rgba(10,20,45,0.7) → approx 220 64% 11% */
-    --card: 220 64% 11%;
+    /* Card — #0a0d24 */
+    --card: 230 55% 9%;
     --card-foreground: 222 100% 97%;
 
-    --popover: 220 64% 11%;
+    --popover: 230 55% 9%;
     --popover-foreground: 222 100% 97%;
 
     /* Electric blue primary — #1a6ff4 */
     --primary: 216 90% 53%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 220 40% 10%;
+    --secondary: 230 40% 10%;
     --secondary-foreground: 222 100% 97%;
 
-    --muted: 220 35% 13%;
+    --muted: 230 35% 13%;
     --muted-foreground: 220 30% 63%;
 
     /* Purple accent — #6c3de8 */
@@ -133,9 +139,9 @@
     --destructive: 0 72% 51%;
     --destructive-foreground: 222 100% 97%;
 
-    /* Border — blue-tinted, subtle */
-    --border: 212 90% 60%;
-    --input: 220 35% 13%;
+    /* Border — subtle edge from ASTERU */
+    --border: 220 20% 16%;
+    --input: 230 35% 13%;
     --ring: 216 90% 53%;
 
     /* Chart colors */
@@ -158,10 +164,16 @@
     --warning: 38 90% 55%;
     --info: 216 90% 53%;
 
+    /* ASTERU mode colors */
+    --sf-plasma: 216 100% 50%;
+    --sf-ion: 192 100% 50%;
+    --sf-forge: 24 100% 50%;
+    --sf-aurora: 258 100% 60%;
+
     /* Dark gradients */
     --gradient-primary: linear-gradient(135deg, hsl(216 90% 53%) 0%, hsl(258 78% 57%) 100%);
-    --gradient-subtle: linear-gradient(180deg, hsl(220 67% 2%) 0%, hsl(220 64% 5%) 100%);
-    --gradient-glass: linear-gradient(135deg, hsl(220 64% 11% / 0.8) 0%, hsl(220 64% 8% / 0.6) 100%);
+    --gradient-subtle: linear-gradient(180deg, hsl(220 75% 2%) 0%, hsl(230 55% 5%) 100%);
+    --gradient-glass: linear-gradient(135deg, hsl(230 55% 9% / 0.8) 0%, hsl(230 55% 6% / 0.6) 100%);
     --gradient-hero: radial-gradient(ellipse at 50% 0%, hsl(216 90% 53% / 0.15) 0%, hsl(258 78% 57% / 0.08) 40%, transparent 70%);
     --gradient-accent: linear-gradient(135deg, hsl(258 78% 57%) 0%, hsl(216 90% 53%) 100%);
 
@@ -176,22 +188,22 @@
     --shadow-glow-strong: 0 0 30px rgba(26,111,244,0.5), 0 0 60px rgba(108,61,232,0.25);
 
     /* Glass tokens - dark */
-    --glass-bg: 220 50% 10% / 0.6;
-    --glass-border: 212 90% 60% / 0.25;
-    --glass-card-bg: 220 50% 10% / 0.7;
-    --glass-card-border: 212 90% 60% / 0.12;
-    --glass-nav-bg: 220 67% 2% / 0.6;
-    --glass-nav-border: 212 90% 60% / 0.12;
+    --glass-bg: 230 50% 8% / 0.6;
+    --glass-border: 216 90% 53% / 0.15;
+    --glass-card-bg: 230 50% 8% / 0.7;
+    --glass-card-border: 216 90% 53% / 0.12;
+    --glass-nav-bg: 220 75% 2% / 0.6;
+    --glass-nav-border: 216 90% 53% / 0.12;
     --glass-hover-shadow: 0 10px 40px hsl(216 90% 53% / 0.2);
-    --glass-section-overlay: hsl(220 50% 10% / 0.3);
+    --glass-section-overlay: hsl(230 50% 8% / 0.3);
 
-    --sidebar-background: 220 67% 2%;
+    --sidebar-background: 220 75% 2%;
     --sidebar-foreground: 222 100% 97%;
     --sidebar-primary: 216 90% 53%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 40% 10%;
+    --sidebar-accent: 230 40% 10%;
     --sidebar-accent-foreground: 222 100% 97%;
-    --sidebar-border: 212 90% 60%;
+    --sidebar-border: 220 20% 16%;
     --sidebar-ring: 216 90% 53%;
   }
 }
@@ -211,7 +223,7 @@
 
   h1, h2, h3, h4, h5, h6 {
     @apply font-semibold tracking-tight;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'Cabinet Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     letter-spacing: -0.02em;
   }
 
@@ -322,6 +334,23 @@
 
   .shadow-button {
     box-shadow: var(--shadow-button);
+  }
+
+  /* ASTERU button shimmer */
+  .btn-shimmer {
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-shimmer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.12) 50%, transparent 60%);
+    transform: translateX(-100%);
+    transition: transform .5s ease;
+  }
+  .btn-shimmer:hover::after {
+    transform: translateX(100%);
   }
 }
 

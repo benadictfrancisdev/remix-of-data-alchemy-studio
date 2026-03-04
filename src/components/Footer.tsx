@@ -1,4 +1,4 @@
-import { Database, Github, Linkedin, Heart, Instagram } from "lucide-react";
+import { Database, Github, Linkedin, Heart, Instagram, HelpCircle } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import DonateModal from "./DonateModal";
@@ -64,6 +64,7 @@ const Footer = () => {
               <li><a href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors duration-200">Careers</a></li>
               <li><a href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors duration-200">Privacy</a></li>
               <li><a href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors duration-200">Terms</a></li>
+              <li><a href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors duration-200 flex items-center gap-1.5"><HelpCircle className="w-3.5 h-3.5" />Help</a></li>
             </ul>
           </div>
         </div>
