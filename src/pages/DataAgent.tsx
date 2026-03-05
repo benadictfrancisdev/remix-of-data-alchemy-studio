@@ -44,6 +44,10 @@ import {
   Database as DatabaseIcon,
   PanelRightOpen,
   Building2,
+  Calendar,
+  Wand2,
+  Users,
+  CalendarDays,
 } from "lucide-react";
 
 // Lazy load heavy components
@@ -81,6 +85,11 @@ const FeatureEngineering = lazy(() => import("@/components/data-agent/scientist/
 const ModelArena = lazy(() => import("@/components/data-agent/scientist/ModelArena"));
 const ResearchPaperGenerator = lazy(() => import("@/components/data-agent/scientist/ResearchPaperGenerator"));
 const SQLInjector = lazy(() => import("@/components/data-agent/SQLInjector"));
+const TimeIntelligenceEngine = lazy(() => import("@/components/data-agent/TimeIntelligenceEngine"));
+const SmartImputation = lazy(() => import("@/components/data-agent/SmartImputation"));
+const BehavioralSegmentation = lazy(() => import("@/components/data-agent/BehavioralSegmentation"));
+const CalendarTableGenerator = lazy(() => import("@/components/data-agent/CalendarTableGenerator"));
+const KPIComparisonCards = lazy(() => import("@/components/data-agent/KPIComparisonCards"));
 
 import ReportForge from "@/components/data-agent/ReportForge";
 
@@ -107,6 +116,7 @@ const getNavGroups = (mode: CognitiveMode) => {
     label: "TOOLS",
     items: [
       { value: "sql_forge", label: "SQL Forge", icon: DatabaseIcon, requiresData: true },
+      { value: "calendar_table", label: "Calendar Table", icon: CalendarDays, requiresData: true },
     ]
   };
 
@@ -131,6 +141,9 @@ const getNavGroups = (mode: CognitiveMode) => {
           { value: "predict", label: "Predict", icon: Activity, requiresData: true },
           { value: "ml", label: "ML Workbench", icon: Brain, requiresData: true },
           { value: "causal", label: "Causal Model", icon: GitBranch, requiresData: true },
+          { value: "time_intel", label: "Time Intelligence", icon: Calendar, requiresData: true },
+          { value: "imputation", label: "Smart Impute", icon: Wand2, requiresData: true },
+          { value: "segmentation", label: "Segments", icon: Users, requiresData: true },
         ]
       },
       {
@@ -139,6 +152,7 @@ const getNavGroups = (mode: CognitiveMode) => {
           { value: "powerbi", label: "Dashboard", icon: Layers, requiresData: true },
           { value: "visualize", label: "Charts", icon: PieChart, requiresData: true },
           { value: "dashboard", label: "Auto Dashboard", icon: LayoutDashboard, requiresData: true },
+          { value: "kpi_cards", label: "KPI Cards", icon: Sparkles, requiresData: true },
           { value: "stream", label: "Live Stream", icon: Radio, requiresData: true },
         ]
       },
@@ -227,6 +241,9 @@ const getNavGroups = (mode: CognitiveMode) => {
         { value: "predict", label: "Predict", icon: Activity, requiresData: true },
         { value: "ml", label: "ML Workbench", icon: Brain, requiresData: true },
         { value: "causal", label: "Causal Model", icon: GitBranch, requiresData: true },
+        { value: "time_intel", label: "Time Intelligence", icon: Calendar, requiresData: true },
+        { value: "imputation", label: "Smart Impute", icon: Wand2, requiresData: true },
+        { value: "segmentation", label: "Segments", icon: Users, requiresData: true },
       ]
     },
     {
@@ -245,6 +262,7 @@ const getNavGroups = (mode: CognitiveMode) => {
         { value: "powerbi", label: "Dashboard", icon: Layers, requiresData: true },
         { value: "visualize", label: "Charts", icon: PieChart, requiresData: true },
         { value: "dashboard", label: "Auto Dashboard", icon: LayoutDashboard, requiresData: true },
+        { value: "kpi_cards", label: "KPI Cards", icon: Sparkles, requiresData: true },
         { value: "stream", label: "Live Stream", icon: Radio, requiresData: true },
       ]
     },
@@ -293,6 +311,11 @@ const getPageDescription = (tab: string) => {
     arena: "Train multiple models, auto leaderboard",
     paper: "Generate Abstract, Methodology, Results, Conclusion",
     sql_forge: "Generate SQL schema and analytical queries from your dataset",
+    time_intel: "Auto-generate YTD, MTD, YoY KPIs with delta comparison",
+    imputation: "Context-aware smart imputation with category-wise strategies",
+    segmentation: "Auto-create customer cohorts: New, Returning, Loyal",
+    calendar_table: "Auto-build date dimension table for time analysis",
+    kpi_cards: "Generate contextual KPI delta cards with business narratives",
   };
   return descriptions[tab] || "";
 };
@@ -541,9 +564,26 @@ const DataAgent = () => {
                     {dataset && <Suspense fallback={<DashboardSkeleton />}><ResearchPaperGenerator {...dataProps} /></Suspense>}
                   </div>
 
-                  {/* SQL Forge */}
+                  {/* SQL Forge & Tools */}
                   <div className={activeTab === "sql_forge" ? "block" : "hidden"}>
                     {dataset && <Suspense fallback={<DashboardSkeleton />}><SQLInjector {...dataProps} /></Suspense>}
+                  </div>
+                  <div className={activeTab === "calendar_table" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><CalendarTableGenerator {...dataProps} /></Suspense>}
+                  </div>
+
+                  {/* New Analysis Modules */}
+                  <div className={activeTab === "time_intel" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><TimeIntelligenceEngine {...dataProps} /></Suspense>}
+                  </div>
+                  <div className={activeTab === "imputation" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><SmartImputation {...dataProps} onDataCleaned={handleDataCleaned} /></Suspense>}
+                  </div>
+                  <div className={activeTab === "segmentation" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><BehavioralSegmentation {...dataProps} /></Suspense>}
+                  </div>
+                  <div className={activeTab === "kpi_cards" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><KPIComparisonCards {...dataProps} /></Suspense>}
                   </div>
 
                   {/* Shared export tabs */}
