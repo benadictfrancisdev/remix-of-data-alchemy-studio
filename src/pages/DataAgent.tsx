@@ -564,9 +564,26 @@ const DataAgent = () => {
                     {dataset && <Suspense fallback={<DashboardSkeleton />}><ResearchPaperGenerator {...dataProps} /></Suspense>}
                   </div>
 
-                  {/* SQL Forge */}
+                  {/* SQL Forge & Tools */}
                   <div className={activeTab === "sql_forge" ? "block" : "hidden"}>
                     {dataset && <Suspense fallback={<DashboardSkeleton />}><SQLInjector {...dataProps} /></Suspense>}
+                  </div>
+                  <div className={activeTab === "calendar_table" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><CalendarTableGenerator {...dataProps} /></Suspense>}
+                  </div>
+
+                  {/* New Analysis Modules */}
+                  <div className={activeTab === "time_intel" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><TimeIntelligenceEngine {...dataProps} /></Suspense>}
+                  </div>
+                  <div className={activeTab === "imputation" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><SmartImputation {...dataProps} onDataCleaned={handleDataCleaned} /></Suspense>}
+                  </div>
+                  <div className={activeTab === "segmentation" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><BehavioralSegmentation {...dataProps} /></Suspense>}
+                  </div>
+                  <div className={activeTab === "kpi_cards" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><KPIComparisonCards {...dataProps} /></Suspense>}
                   </div>
 
                   {/* Shared export tabs */}
