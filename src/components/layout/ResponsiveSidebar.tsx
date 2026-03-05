@@ -154,6 +154,13 @@ const ResponsiveSidebar = ({
         ))}
       </nav>
 
+      {/* Credit Meter */}
+      {!collapsed && (
+        <div className="px-3 py-2 border-t border-border/50">
+          <CreditMeter />
+        </div>
+      )}
+
       {/* Additional content */}
       {children && !collapsed && (
         <div className="p-3 border-t border-border/50">
