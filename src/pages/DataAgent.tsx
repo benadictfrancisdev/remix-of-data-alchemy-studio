@@ -140,6 +140,9 @@ const getNavGroups = (mode: CognitiveMode) => {
           { value: "predict", label: "Predict", icon: Activity, requiresData: true },
           { value: "ml", label: "ML Workbench", icon: Brain, requiresData: true },
           { value: "causal", label: "Causal Model", icon: GitBranch, requiresData: true },
+          { value: "time_intel", label: "Time Intelligence", icon: Calendar, requiresData: true },
+          { value: "imputation", label: "Smart Impute", icon: Wand2, requiresData: true },
+          { value: "segmentation", label: "Segments", icon: Users, requiresData: true },
         ]
       },
       {
@@ -148,6 +151,7 @@ const getNavGroups = (mode: CognitiveMode) => {
           { value: "powerbi", label: "Dashboard", icon: Layers, requiresData: true },
           { value: "visualize", label: "Charts", icon: PieChart, requiresData: true },
           { value: "dashboard", label: "Auto Dashboard", icon: LayoutDashboard, requiresData: true },
+          { value: "kpi_cards", label: "KPI Cards", icon: Sparkles, requiresData: true },
           { value: "stream", label: "Live Stream", icon: Radio, requiresData: true },
         ]
       },
