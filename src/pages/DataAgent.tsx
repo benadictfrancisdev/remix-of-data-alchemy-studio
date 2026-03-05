@@ -311,6 +311,11 @@ const getPageDescription = (tab: string) => {
     arena: "Train multiple models, auto leaderboard",
     paper: "Generate Abstract, Methodology, Results, Conclusion",
     sql_forge: "Generate SQL schema and analytical queries from your dataset",
+    time_intel: "Auto-generate YTD, MTD, YoY KPIs with delta comparison",
+    imputation: "Context-aware smart imputation with category-wise strategies",
+    segmentation: "Auto-create customer cohorts: New, Returning, Loyal",
+    calendar_table: "Auto-build date dimension table for time analysis",
+    kpi_cards: "Generate contextual KPI delta cards with business narratives",
   };
   return descriptions[tab] || "";
 };
