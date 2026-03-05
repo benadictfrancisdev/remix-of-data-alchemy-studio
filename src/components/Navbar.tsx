@@ -56,6 +56,9 @@ const Navbar = () => {
             <Link to="/data-agent" className="text-muted-foreground hover:text-foreground transition-colors duration-200">
               Data Agent
             </Link>
+            <Link to="/pricing" className="text-muted-foreground hover:text-foreground transition-colors duration-200">
+              Pricing
+            </Link>
           </div>
 
           <div className="hidden md:flex items-center gap-3">
