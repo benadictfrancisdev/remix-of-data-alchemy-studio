@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import ThemeToggle from "@/components/ThemeToggle";
+import CreditMeter from "@/components/data-agent/CreditMeter";
 
 interface NavGroup {
   label: string;
@@ -152,6 +153,13 @@ const ResponsiveSidebar = ({
           </div>
         ))}
       </nav>
+
+      {/* Credit Meter */}
+      {!collapsed && (
+        <div className="px-3 py-2 border-t border-border/50">
+          <CreditMeter />
+        </div>
+      )}
 
       {/* Additional content */}
       {children && !collapsed && (
