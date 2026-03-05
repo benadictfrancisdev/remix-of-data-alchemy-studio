@@ -240,6 +240,60 @@ export type Database = {
         }
         Relationships: []
       }
+      credit_topups: {
+        Row: {
+          credits: number
+          id: string
+          is_active: boolean
+          name: string
+          price_usd: number
+          slug: string
+        }
+        Insert: {
+          credits: number
+          id?: string
+          is_active?: boolean
+          name: string
+          price_usd: number
+          slug: string
+        }
+        Update: {
+          credits?: number
+          id?: string
+          is_active?: boolean
+          name?: string
+          price_usd?: number
+          slug?: string
+        }
+        Relationships: []
+      }
+      credit_transactions: {
+        Row: {
+          action: string
+          amount: number
+          created_at: string
+          feature: string | null
+          id: string
+          user_id: string
+        }
+        Insert: {
+          action: string
+          amount: number
+          created_at?: string
+          feature?: string | null
+          id?: string
+          user_id: string
+        }
+        Update: {
+          action?: string
+          amount?: number
+          created_at?: string
+          feature?: string | null
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       data_chats: {
         Row: {
           content: string
@@ -631,6 +685,7 @@ export type Database = {
       }
       subscription_plans: {
         Row: {
+          annual_price_usd: number
           created_at: string
           duration_hours: number
           features: Json
@@ -643,6 +698,7 @@ export type Database = {
           slug: string
         }
         Insert: {
+          annual_price_usd?: number
           created_at?: string
           duration_hours: number
           features?: Json
@@ -655,6 +711,7 @@ export type Database = {
           slug: string
         }
         Update: {
+          annual_price_usd?: number
           created_at?: string
           duration_hours?: number
           features?: Json
@@ -665,6 +722,33 @@ export type Database = {
           price_inr?: number
           price_usd?: number
           slug?: string
+        }
+        Relationships: []
+      }
+      user_credits: {
+        Row: {
+          balance: number
+          credits_reset_at: string
+          monthly_credits: number
+          plan_slug: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          balance?: number
+          credits_reset_at?: string
+          monthly_credits?: number
+          plan_slug?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          balance?: number
+          credits_reset_at?: string
+          monthly_credits?: number
+          plan_slug?: string
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
