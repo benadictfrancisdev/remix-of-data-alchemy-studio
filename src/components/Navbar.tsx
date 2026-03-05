@@ -56,6 +56,9 @@ const Navbar = () => {
             <Link to="/data-agent" className="text-muted-foreground hover:text-foreground transition-colors duration-200">
               Data Agent
             </Link>
+            <Link to="/pricing" className="text-muted-foreground hover:text-foreground transition-colors duration-200">
+              Pricing
+            </Link>
           </div>
 
           <div className="hidden md:flex items-center gap-3">
@@ -121,6 +124,7 @@ const Navbar = () => {
               <a href="/#features" className="text-muted-foreground hover:text-foreground transition-colors">Features</a>
               <a href="/#how-it-works" className="text-muted-foreground hover:text-foreground transition-colors">How it Works</a>
               <Link to="/data-agent" className="text-muted-foreground hover:text-foreground transition-colors">Data Agent</Link>
+              <Link to="/pricing" className="text-muted-foreground hover:text-foreground transition-colors">Pricing</Link>
               <div className="flex gap-4 pt-4 items-center">
                 <ThemeToggle showLabel />
                 {user ? (
