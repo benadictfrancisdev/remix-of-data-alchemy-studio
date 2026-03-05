@@ -44,6 +44,10 @@ import {
   Database as DatabaseIcon,
   PanelRightOpen,
   Building2,
+  Calendar,
+  Wand2,
+  Users,
+  CalendarDays,
 } from "lucide-react";
 
 // Lazy load heavy components
