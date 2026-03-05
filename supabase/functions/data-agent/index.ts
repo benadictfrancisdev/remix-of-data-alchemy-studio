@@ -17,7 +17,8 @@ function getModel(action: string): string {
     "explainability_audit",
     "founder_health", "founder_risk", "founder_actions", "founder_simulate", "founder_investor",
     "scientist_hypothesis", "scientist_experiment", "scientist_features", "scientist_arena", "scientist_paper",
-    "intent_dashboard", "kpi_dependency", "dashboard_score"
+    "intent_dashboard", "kpi_dependency", "dashboard_score",
+    "time_intelligence", "smart_imputation", "behavioral_segmentation", "calendar_table", "kpi_comparison"
   ]);
   return proActions.has(action) ? "google/gemini-2.5-pro" : "google/gemini-2.5-flash";
 }
