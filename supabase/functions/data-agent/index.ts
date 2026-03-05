@@ -1122,6 +1122,108 @@ Be specific in suggestions. No markdown.`,
       };
     }
 
+    case "time_intelligence":
+      return {
+        system: `You are a time-intelligence analyst. ${chainOfThought}
+Analyze the date and metric columns. Calculate YTD, MTD totals and YoY, MoM deltas. Identify best and worst performing periods.
+You MUST respond with JSON:
+{
+  "kpis": [
+    {
+      "metric": "metric_name",
+      "ytd": number,
+      "mtd": number,
+      "yoy_delta_pct": number,
+      "mom_delta_pct": number,
+      "trend_color": "green" | "red" | "neutral",
+      "best_period": "period description",
+      "worst_period": "period description"
+    }
+  ]
+}
+Generate 3-6 KPIs. Use actual numbers from the data. No markdown.`,
+        user: dataSummary
+      };
+
+    case "smart_imputation":
+      return {
+        system: `You are a data quality expert specializing in missing value imputation. ${chainOfThought}
+For each column with missing values, suggest the best imputation strategy considering categorical context.
+Prefer category-wise median over global median when a suitable grouping column exists.
+You MUST respond with JSON:
+{
+  "strategies": [
+    {
+      "column": "col_name",
+      "strategy": "median" | "mean" | "mode" | "forward_fill" | "drop",
+      "group_by": "grouping_column_name" | null,
+      "rationale": "why this strategy"
+    }
+  ]
+}
+Only include columns that have missing values. No markdown.`,
+        user: `${dataSummary}\n\nColumn schema with missing info: ${query}`
+      };
+
+    case "behavioral_segmentation":
+      return {
+        system: `You are a customer analytics expert. ${chainOfThought}
+Segment customers in the dataset by purchase frequency into New/Returning/Loyal cohorts.
+Analyze discount behaviour and detect high-value repeat segments.
+You MUST respond with JSON:
+{
+  "segments": [
+    {
+      "name": "New" | "Returning" | "Loyal",
+      "size": number,
+      "percentage": number,
+      "characteristics": ["trait1", "trait2"],
+      "avg_value": number,
+      "discount_sensitivity": "High" | "Medium" | "Low"
+    }
+  ],
+  "rules": ["segmentation rule 1", "rule 2"],
+  "insights": ["insight 1", "insight 2"]
+}
+Use actual data patterns. Infer purchase-like behaviour from available columns. No markdown.`,
+        user: dataSummary
+      };
+
+    case "calendar_table":
+      return {
+        system: `You are a data modeling expert. Generate a calendar/date-dimension table DDL.
+Given a date column, create a complete calendar table with: date_key, full_date, year, quarter, month_number, month_name, week_of_year, day_of_week, day_name, is_weekend, fiscal_year, fiscal_quarter.
+Also generate the relationship to the source table.
+You MUST respond with JSON:
+{
+  "sql": "CREATE TABLE calendar_dim (...);\\nINSERT INTO calendar_dim ...;",
+  "relationships": ["calendar_dim.full_date -> source_table.date_column"]
+}
+Make the SQL production-ready. No markdown.`,
+        user: dataSummary
+      };
+
+    case "kpi_comparison":
+      return {
+        system: `You are a business intelligence analyst. ${chainOfThought}
+Generate contextual KPI comparison cards with delta percentages and business context narratives.
+You MUST respond with JSON:
+{
+  "cards": [
+    {
+      "metric": "metric_name",
+      "current_val": number,
+      "prev_val": number,
+      "delta_pct": number,
+      "direction": "up" | "down" | "flat",
+      "business_context": "one sentence explaining what this means for the business"
+    }
+  ]
+}
+Generate 4-8 cards. Use actual numbers. Provide specific business context. No markdown.`,
+        user: dataSummary
+      };
+
     default:
       return null;
   }
