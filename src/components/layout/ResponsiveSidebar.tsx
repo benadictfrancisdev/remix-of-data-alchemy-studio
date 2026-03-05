@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import ThemeToggle from "@/components/ThemeToggle";
+import CreditMeter from "@/components/data-agent/CreditMeter";
 
 interface NavGroup {
   label: string;
