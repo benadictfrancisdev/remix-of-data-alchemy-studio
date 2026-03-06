@@ -527,7 +527,7 @@ const Pricing = () => {
           <div className="mb-20">
             <h2 className="text-2xl font-bold text-foreground text-center mb-2">Top-Up Credits</h2>
             <p className="text-muted-foreground text-center mb-8">Need more AI credits? Buy additional packs anytime.</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-4xl mx-auto">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto">
               {topups.map((t) => (
                 <Card key={t.slug} className="border-border/50 hover:border-primary/50 transition-all" style={{ background: "hsl(var(--glass-card-bg))" }}>
                   <CardContent className="pt-6 text-center space-y-3">
