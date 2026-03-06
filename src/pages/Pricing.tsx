@@ -495,7 +495,7 @@ const Pricing = () => {
                 <div>
                   <p className="text-xs font-medium text-blue-400 mb-2">Standard User — 10 datasets</p>
                   <p className="text-xs text-muted-foreground">5 NLP queries + Statistics + Hypothesis + Predict + Dashboard + Report per dataset</p>
-                  <p className="text-sm font-bold text-foreground mt-1">≈ 360 credits/mo <span className="text-green-500 font-normal">(within 500)</span></p>
+                  <p className="text-sm font-bold text-foreground mt-1">≈ 260 credits/mo <span className="text-green-500 font-normal">(within 300)</span></p>
                 </div>
                 <div>
                   <p className="text-xs font-medium text-primary mb-2">Pro User — 15 datasets (full features)</p>
