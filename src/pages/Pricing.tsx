@@ -344,10 +344,18 @@ const Pricing = () => {
                   <h3 className="text-lg font-bold text-foreground">{plan.name}</h3>
                   <div className="mt-2">
                     <span className="text-3xl font-bold text-foreground">
-                      ${isAnnual ? plan.annual : plan.monthly}
+                      ${isAnnual ? plan.annual.toFixed(2) : plan.monthly}
                     </span>
-                    <span className="text-muted-foreground text-sm">/mo</span>
+                    <span className="text-muted-foreground text-sm">{isAnnual ? "/mo" : "/mo"}</span>
                   </div>
+                  {isAnnual && plan.annualTotal > 0 && (
+                    <div className="mt-1 space-y-0.5">
+                      <p className="text-xs text-muted-foreground">${plan.annualTotal}/yr billed annually</p>
+                      <p className="text-xs text-green-500 font-medium">
+                        Save ${((plan.monthly * 12) - plan.annualTotal).toFixed(2)}/yr
+                      </p>
+                    </div>
+                  )}
                   <div className="flex items-center gap-1.5 mt-2">
                     <Zap className="w-3.5 h-3.5 text-yellow-500" />
                     <span className="text-sm text-muted-foreground">{plan.credits} credits</span>
