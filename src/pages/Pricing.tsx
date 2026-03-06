@@ -35,13 +35,14 @@ const plans = [
     slug: "free",
     monthly: 0,
     annual: 0,
+    annualTotal: 0,
     credits: "50/mo",
     creditsNum: 50,
     cta: "Get Started",
     popular: false,
     color: "border-border/50",
     mainFeatures: [
-      { label: "3 Datasets/mo", included: true },
+      { label: "2 Datasets/mo", included: true },
       { label: "Up to 10,000 Rows", included: true },
       { label: "Basic Charts", included: true },
       { label: "3 Reports/mo", included: true },
@@ -62,9 +63,10 @@ const plans = [
     name: "Standard",
     slug: "standard",
     monthly: 19.99,
-    annual: 15.99,
-    credits: "500/mo",
-    creditsNum: 500,
+    annual: 16.67,
+    annualTotal: 199.99,
+    credits: "300/mo",
+    creditsNum: 300,
     cta: "Buy Now",
     popular: false,
     color: "border-blue-500/40",
@@ -72,7 +74,7 @@ const plans = [
       { label: "10 Datasets/mo", included: true },
       { label: "Up to 50,000 Rows", included: true },
       { label: "Up to 40 Columns", included: true },
-      { label: "25 AI Reports/mo", included: true },
+      { label: "20 AI Reports/mo", included: true },
       { label: "Dashboard Generation", included: true },
       { label: "3 Dashboards", included: true },
     ],
@@ -92,7 +94,8 @@ const plans = [
     name: "Pro",
     slug: "pro",
     monthly: 49.99,
-    annual: 39.99,
+    annual: 41.67,
+    annualTotal: 499.99,
     credits: "1,500/mo",
     creditsNum: 1500,
     cta: "Buy Now",
@@ -102,7 +105,7 @@ const plans = [
       { label: "30 Datasets/mo", included: true },
       { label: "Up to 250,000 Rows", included: true },
       { label: "Up to 75 Columns", included: true },
-      { label: "60 AI Reports/mo", included: true },
+      { label: "50 AI Reports/mo", included: true },
       { label: "Full Dashboard Generation", included: true },
       { label: "Unlimited Dashboards", included: true },
       { label: "Advanced Predictive Analytics", included: true },
@@ -122,8 +125,9 @@ const plans = [
   {
     name: "Team / Enterprise",
     slug: "team",
-    monthly: 89.99,
-    annual: 71.99,
+    monthly: 99.99,
+    annual: 83.33,
+    annualTotal: 999.99,
     credits: "4,000/mo",
     creditsNum: 4000,
     cta: "Buy Now",
@@ -133,7 +137,8 @@ const plans = [
       { label: "Everything in Pro", included: true },
       { label: "60+ Datasets/mo", included: true },
       { label: "Up to 500,000 Rows", included: true },
-      { label: "Multi-user Collaboration", included: true },
+      { label: "3-User Collaboration", included: true },
+      { label: "100 AI Reports/mo", included: true },
       { label: "Team Workspace", included: true },
       { label: "Custom AI Models", included: true },
       { label: "API Integrations", included: true },
@@ -156,10 +161,9 @@ const plans = [
 ];
 
 const topups = [
-  { name: "Micro", slug: "micro", price: 10, credits: 100 },
-  { name: "Power", slug: "power", price: 45, credits: 500 },
-  { name: "Hyper", slug: "hyper", price: 160, credits: 2000 },
-  { name: "Stellar", slug: "stellar", price: 700, credits: 10000 },
+  { name: "Micro", slug: "micro", price: 9.99, credits: 120 },
+  { name: "Power", slug: "power", price: 39.99, credits: 1500 },
+  { name: "Hyper", slug: "hyper", price: 69.99, credits: 3000 },
 ];
 
 /* ──────────────────── Feature Comparison Data ──────────────────── */
@@ -315,7 +319,7 @@ const Pricing = () => {
               <span className={`text-sm font-medium ${!isAnnual ? "text-foreground" : "text-muted-foreground"}`}>Monthly</span>
               <Switch checked={isAnnual} onCheckedChange={setIsAnnual} />
               <span className={`text-sm font-medium ${isAnnual ? "text-foreground" : "text-muted-foreground"}`}>Annual</span>
-              {isAnnual && <Badge variant="secondary" className="bg-green-500/20 text-green-400 border-green-500/30 text-xs">Save 20%</Badge>}
+              {isAnnual && <Badge variant="secondary" className="bg-green-500/20 text-green-400 border-green-500/30 text-xs">Save up to 17%</Badge>}
             </div>
           </div>
 
@@ -340,10 +344,18 @@ const Pricing = () => {
                   <h3 className="text-lg font-bold text-foreground">{plan.name}</h3>
                   <div className="mt-2">
                     <span className="text-3xl font-bold text-foreground">
-                      ${isAnnual ? plan.annual : plan.monthly}
+                      ${isAnnual ? plan.annual.toFixed(2) : plan.monthly}
                     </span>
-                    <span className="text-muted-foreground text-sm">/mo</span>
+                    <span className="text-muted-foreground text-sm">{isAnnual ? "/mo" : "/mo"}</span>
                   </div>
+                  {isAnnual && plan.annualTotal > 0 && (
+                    <div className="mt-1 space-y-0.5">
+                      <p className="text-xs text-muted-foreground">${plan.annualTotal}/yr billed annually</p>
+                      <p className="text-xs text-green-500 font-medium">
+                        Save ${((plan.monthly * 12) - plan.annualTotal).toFixed(2)}/yr
+                      </p>
+                    </div>
+                  )}
                   <div className="flex items-center gap-1.5 mt-2">
                     <Zap className="w-3.5 h-3.5 text-yellow-500" />
                     <span className="text-sm text-muted-foreground">{plan.credits} credits</span>
@@ -483,7 +495,7 @@ const Pricing = () => {
                 <div>
                   <p className="text-xs font-medium text-blue-400 mb-2">Standard User — 10 datasets</p>
                   <p className="text-xs text-muted-foreground">5 NLP queries + Statistics + Hypothesis + Predict + Dashboard + Report per dataset</p>
-                  <p className="text-sm font-bold text-foreground mt-1">≈ 360 credits/mo <span className="text-green-500 font-normal">(within 500)</span></p>
+                  <p className="text-sm font-bold text-foreground mt-1">≈ 260 credits/mo <span className="text-green-500 font-normal">(within 300)</span></p>
                 </div>
                 <div>
                   <p className="text-xs font-medium text-primary mb-2">Pro User — 15 datasets (full features)</p>
@@ -515,7 +527,7 @@ const Pricing = () => {
           <div className="mb-20">
             <h2 className="text-2xl font-bold text-foreground text-center mb-2">Top-Up Credits</h2>
             <p className="text-muted-foreground text-center mb-8">Need more AI credits? Buy additional packs anytime.</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-4xl mx-auto">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto">
               {topups.map((t) => (
                 <Card key={t.slug} className="border-border/50 hover:border-primary/50 transition-all" style={{ background: "hsl(var(--glass-card-bg))" }}>
                   <CardContent className="pt-6 text-center space-y-3">

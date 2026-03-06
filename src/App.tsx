@@ -11,6 +11,7 @@ import Index from "./pages/Index";
 import DataAgent from "./pages/DataAgent";
 import Auth from "./pages/Auth";
 import Pricing from "./pages/Pricing";
+import CognitiveLanding from "./pages/CognitiveLanding";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient({
@@ -36,6 +37,7 @@ const App = () => (
                 <Route path="/" element={<Index />} />
                 <Route path="/auth" element={<Auth />} />
                 <Route path="/data-agent" element={<DataAgent />} />
+                <Route path="/cognitive" element={<CognitiveLanding />} />
                 <Route path="/pricing" element={<Pricing />} />
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                 <Route path="*" element={<NotFound />} />
