@@ -11,6 +11,7 @@ import Index from "./pages/Index";
 import DataAgent from "./pages/DataAgent";
 import Auth from "./pages/Auth";
 import Pricing from "./pages/Pricing";
+import CognitiveLanding from "./pages/CognitiveLanding";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient({
