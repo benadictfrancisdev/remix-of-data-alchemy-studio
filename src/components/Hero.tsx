@@ -1,144 +1,143 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Sparkles, Upload, Play } from "lucide-react";
+import { ArrowUpRight, Sparkles, TrendingUp, AlertTriangle, Clock, BarChart3 } from "lucide-react";
 import { Link } from "react-router-dom";
 import DemoModal from "./DemoModal";
-import { useTheme } from "@/hooks/useTheme";
 
 const Hero = () => {
   const [demoOpen, setDemoOpen] = useState(false);
-  const { theme } = useTheme();
-  const isLight = theme === "light";
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
+    <section className="relative min-h-screen flex items-center pt-20 overflow-hidden">
       <div className="container mx-auto px-6 relative z-10">
-        <div className="max-w-4xl mx-auto text-center">
-          {/* Badge */}
-          <div
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full mb-8 animate-fade-in"
-            style={{
-              background: isLight ? "rgba(26,111,244,0.06)" : "rgba(26,111,244,0.08)",
-              border: "1px solid rgba(59,142,248,0.3)",
-              boxShadow: isLight ? "none" : "0 0 20px rgba(26,111,244,0.1)",
-            }}
-          >
-            <Sparkles className="w-4 h-4 text-primary" />
-            <span className="text-sm font-medium" style={{ color: isLight ? "#1a6ff4" : "#4da6ff" }}>AI-Powered Data Analytics</span>
+        <div className="grid lg:grid-cols-2 gap-12 items-center">
+          {/* Left Column */}
+          <div>
+            {/* Badge */}
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-8 animate-fade-in">
+              <Sparkles className="w-3.5 h-3.5 text-primary" />
+              <span className="text-xs font-semibold tracking-widest uppercase text-primary">AI-Powered Data Analytics</span>
+            </div>
+
+            {/* Headline */}
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mb-6 animate-slide-up leading-[1.1]">
+              Transform your{"\n"}data into{" "}
+              <span className="text-primary">Actionable Insights.</span>
+            </h1>
+
+            {/* Subheadline */}
+            <p className="text-base md:text-lg text-muted-foreground max-w-lg mb-10 animate-slide-up leading-relaxed" style={{ animationDelay: "0.1s" }}>
+              Upload your data and let our AI agents clean, analyze, and visualize it. Generate dashboards, export PDF reports, and chat with your data in seconds.
+            </p>
+
+            {/* Email + CTA */}
+            <div className="flex flex-col sm:flex-row gap-3 mb-12 animate-slide-up" style={{ animationDelay: "0.2s" }}>
+              <input
+                type="email"
+                placeholder="Your business email"
+                className="flex-1 px-5 py-3 rounded-full border border-border bg-card text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+              />
+              <Link to="/auth">
+                <Button className="rounded-full px-6 py-3 gap-1 bg-primary text-primary-foreground hover:bg-primary/90 whitespace-nowrap">
+                  Get Started <ArrowUpRight className="w-4 h-4" />
+                </Button>
+              </Link>
+            </div>
+
+            {/* Stats bar */}
+            <div className="flex items-center gap-8 pt-8 border-t border-border animate-slide-up" style={{ animationDelay: "0.3s" }}>
+              {[
+                { value: "10K+", label: "Datasets Processed" },
+                { value: "98%", label: "Accuracy Rate" },
+                { value: "5 min", label: "Avg. Processing" },
+              ].map((stat) => (
+                <div key={stat.label} className="flex items-center gap-2">
+                  <div className="w-2 h-2 rounded-full bg-primary" />
+                  <span className="text-sm">
+                    <span className="font-bold text-foreground">{stat.value}</span>{" "}
+                    <span className="text-muted-foreground">{stat.label}</span>
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
 
-          {/* Brand Quote */}
-          <p
-            className="text-sm md:text-base uppercase tracking-[0.3em] font-medium text-muted-foreground mb-6 animate-fade-in"
-            style={{ animationDelay: "0.05s" }}
-          >
-            Ask. Understand. <span className="text-primary">Decide.</span>
-          </p>
+          {/* Right Column — Dashboard Preview Card */}
+          <div className="hidden lg:block animate-slide-up" style={{ animationDelay: "0.2s" }}>
+            <div className="relative">
+              {/* Floating anomaly badge */}
+              <div className="absolute -top-3 -right-3 z-20 bg-primary text-primary-foreground px-4 py-2 rounded-xl text-sm font-semibold shadow-lg">
+                <div className="text-[10px] opacity-80">Anomaly Detected</div>
+                <div className="flex items-center gap-1">+23% Revenue Spike <TrendingUp className="w-3.5 h-3.5" /></div>
+              </div>
 
-          {/* Headline */}
-          <h1
-            className="text-4xl md:text-6xl lg:text-7xl font-bold mb-6 animate-slide-up"
-            style={{ animationDelay: "0.1s" }}
-          >
-            <span className="text-foreground">Transform Your Data Into</span>
-            <span
-              className="block mt-2"
-              style={{
-                background: "linear-gradient(135deg, #3b8ef8, #06d6f7, #8b5cf6)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-              }}
-            >
-              Actionable Insights
-            </span>
-          </h1>
+              {/* Main card */}
+              <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-lg">
+                {/* Header */}
+                <div className="bg-primary/5 dark:bg-primary/10 p-6">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-card border border-border text-xs font-medium text-foreground mb-4">
+                    <Sparkles className="w-3 h-3 text-primary" />
+                    LIVE ANALYSIS
+                  </div>
+                  <p className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Total Revenue Analysed</p>
+                  <p className="text-3xl font-bold text-foreground">$1,876,580</p>
+                  <p className="text-xs text-muted-foreground mt-1">Last sync: March 06, 2026 · Q1 Dataset</p>
+                </div>
 
-          {/* Subheadline */}
-          <p
-            className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 animate-slide-up leading-relaxed"
-            style={{ animationDelay: "0.2s" }}
-          >
-            Upload your data and let our AI agents clean, analyze, and visualize it. Generate Power BI dashboards,
-            export PDF reports, and chat with your data in seconds.
-          </p>
+                {/* Mini bar chart */}
+                <div className="px-6 py-4 flex items-end gap-2 h-20">
+                  {[30, 40, 50, 55, 65, 80].map((h, i) => (
+                    <div
+                      key={i}
+                      className="flex-1 rounded-sm bg-primary/20"
+                      style={{ height: `${h}%` }}
+                    >
+                      <div className="w-full rounded-sm bg-primary" style={{ height: `${50 + i * 10}%` }} />
+                    </div>
+                  ))}
+                </div>
 
-          {/* CTA Buttons */}
-          <div className="flex flex-col sm:flex-row gap-4 justify-center animate-slide-up" style={{ animationDelay: "0.3s" }}>
-            <Link to="/data-agent">
-              <Button variant="hero" size="xl" className="group w-full sm:w-auto">
-                <Upload className="w-5 h-5" />
-                Upload Your Data
-                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-              </Button>
-            </Link>
-            <Button
-              variant="glass"
-              size="xl"
-              onClick={() => setDemoOpen(true)}
-            >
-              <Play className="w-5 h-5" />
-              Watch Demo
-            </Button>
-          </div>
+                {/* Info rows */}
+                <div className="px-6 pb-2">
+                  <div className="flex items-center justify-between py-3 border-t border-border">
+                    <div className="flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center">
+                        <BarChart3 className="w-4 h-4 text-primary" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-semibold text-foreground">Top Revenue Region</p>
+                        <p className="text-xs text-muted-foreground">North America · 48% of total</p>
+                      </div>
+                    </div>
+                    <span className="text-xs font-semibold text-primary bg-primary/10 px-2 py-1 rounded">+12%</span>
+                  </div>
 
-          {/* Stat cards */}
-          <div
-            className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-16 animate-slide-up"
-            style={{ animationDelay: "0.4s" }}
-          >
-            {[
-              { value: "10K+", label: "Datasets Processed" },
-              { value: "98%", label: "Accuracy Rate" },
-              { value: "5min", label: "Avg. Processing" },
-            ].map((stat) => (
-              <div
-                key={stat.label}
-                className="relative rounded-2xl p-6 overflow-hidden group transition-all duration-300 backdrop-blur-xl"
-                style={{
-                  background: `hsl(var(--glass-card-bg))`,
-                  border: `1px solid hsl(var(--glass-card-border))`,
-                }}
-                onMouseEnter={(e) => {
-                  const el = e.currentTarget as HTMLDivElement;
-                  el.style.boxShadow = isLight
-                    ? "0 10px 40px hsl(220 33% 12% / 0.1)"
-                    : "0 10px 40px rgba(26,111,244,0.2)";
-                  el.style.borderColor = isLight
-                    ? "hsl(220 33% 12% / 0.15)"
-                    : "rgba(59,142,248,0.4)";
-                }}
-                onMouseLeave={(e) => {
-                  const el = e.currentTarget as HTMLDivElement;
-                  el.style.boxShadow = "none";
-                  el.style.borderColor = "";
-                }}
-              >
-                <div className="relative z-10">
-                  <div className="text-3xl md:text-4xl font-bold mb-1 text-foreground">{stat.value}</div>
-                  <div className="text-sm text-muted-foreground">{stat.label}</div>
+                  <div className="flex items-center justify-between py-3 border-t border-border">
+                    <div className="flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-lg bg-orange-500/10 flex items-center justify-center">
+                        <AlertTriangle className="w-4 h-4 text-orange-500" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-semibold text-foreground">Missing Values Detected</p>
+                        <p className="text-xs text-muted-foreground">3 columns · Auto-filled by AI</p>
+                      </div>
+                    </div>
+                    <span className="text-xs font-semibold text-red-500 bg-red-500/10 px-2 py-1 rounded">Fixed</span>
+                  </div>
+                </div>
+
+                {/* Bottom CTA */}
+                <div className="p-4">
+                  <button className="w-full py-3 rounded-xl bg-foreground text-background text-sm font-medium flex items-center justify-center gap-2 hover:opacity-90 transition-opacity">
+                    <Clock className="w-4 h-4" />
+                    Open Full Dashboard →
+                  </button>
                 </div>
               </div>
-            ))}
-          </div>
-
-          {/* Trust Indicators */}
-          <div
-            className="mt-10 flex flex-wrap justify-center gap-6 text-sm text-muted-foreground animate-slide-up"
-            style={{ animationDelay: "0.45s" }}
-          >
-            {["Enterprise-grade security", "GDPR compliant", "99.9% uptime SLA"].map((text) => (
-              <div key={text} className="flex items-center gap-2">
-                <div
-                  className="w-2 h-2 rounded-full"
-                  style={{ background: "#06d6f7", boxShadow: isLight ? "none" : "0 0 8px rgba(6,214,247,0.6)" }}
-                />
-                {text}
-              </div>
-            ))}
+            </div>
           </div>
         </div>
       </div>
-
       <DemoModal open={demoOpen} onOpenChange={setDemoOpen} />
     </section>
   );

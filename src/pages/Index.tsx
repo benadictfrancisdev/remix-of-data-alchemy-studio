@@ -3,9 +3,11 @@ import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import SpaceBackground from "@/components/SpaceBackground";
 
+const DemoSection = lazy(() => import("@/components/DemoSection"));
 const Features = lazy(() => import("@/components/Features"));
-const Integrations = lazy(() => import("@/components/Integrations"));
+const WhySpaceForge = lazy(() => import("@/components/WhySpaceForge"));
 const HowItWorks = lazy(() => import("@/components/HowItWorks"));
+const Integrations = lazy(() => import("@/components/Integrations"));
 const CTASection = lazy(() => import("@/components/CTASection"));
 const Footer = lazy(() => import("@/components/Footer"));
 
@@ -17,9 +19,11 @@ const Index = () => {
       <main className="relative z-10">
         <Hero />
         <Suspense fallback={null}>
+          <DemoSection />
           <Features />
-          <Integrations />
+          <WhySpaceForge />
           <HowItWorks />
+          <Integrations />
           <CTASection />
         </Suspense>
       </main>

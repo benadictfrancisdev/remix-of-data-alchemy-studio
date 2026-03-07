@@ -1,11 +1,10 @@
 import { Button } from "@/components/ui/button";
-import { Menu, X, LogOut, User } from "lucide-react";
+import { Menu, X, LogOut, User, ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import Logo from "@/components/Logo";
 import ThemeToggle from "@/components/ThemeToggle";
-import InteractiveTutorial from "@/components/tutorial/InteractiveTutorial";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,14 +13,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { useTheme } from "@/hooks/useTheme";
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
-  const { theme } = useTheme();
-  const isLight = theme === "light";
 
   const handleSignOut = async () => {
     await signOut();
@@ -34,35 +30,34 @@ const Navbar = () => {
 
   return (
     <nav
-      className="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl"
-      style={{
-        background: isLight ? "hsl(var(--glass-nav-bg))" : "hsl(var(--glass-nav-bg))",
-        borderBottom: `1px solid hsl(var(--glass-nav-border))`,
-      }}
+      className="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl bg-background/90"
+      style={{ borderBottom: "1px solid hsl(var(--border))" }}
     >
-      <div className="container mx-auto px-6 py-4">
+      <div className="container mx-auto px-6 py-3">
         <div className="flex items-center justify-between">
           <Link to="/" className="flex items-center">
             <Logo size="md" />
           </Link>
 
           <div className="hidden md:flex items-center gap-8">
-            <a href="/#features" className="text-muted-foreground hover:text-foreground transition-colors duration-200">
+            <a href="/#features" className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-200">
               Features
             </a>
-            <a href="/#how-it-works" className="text-muted-foreground hover:text-foreground transition-colors duration-200">
+            <a href="/#how-it-works" className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-200">
               How it Works
             </a>
-            <Link to="/data-agent" className="text-muted-foreground hover:text-foreground transition-colors duration-200">
-              Data Agent
-            </Link>
-            <Link to="/pricing" className="text-muted-foreground hover:text-foreground transition-colors duration-200">
+            <a href="/#integrations" className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-200">
+              Integrations
+            </a>
+            <Link to="/pricing" className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-200">
               Pricing
+            </Link>
+            <Link to="/data-agent" className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-200">
+              Data Agent
             </Link>
           </div>
 
           <div className="hidden md:flex items-center gap-3">
-            <InteractiveTutorial />
             <ThemeToggle />
             {user ? (
               <DropdownMenu>
@@ -93,17 +88,13 @@ const Navbar = () => {
             ) : (
               <>
                 <Link to="/auth">
-                  <Button variant="ghost" size="sm">
-                    Sign In
+                  <Button variant="outline" size="sm" className="rounded-full px-5">
+                    Login
                   </Button>
                 </Link>
                 <Link to="/auth">
-                  <Button
-                    variant="hero"
-                    size="sm"
-                    style={{ boxShadow: "0 0 20px rgba(26,111,244,0.4)" }}
-                  >
-                    Get Started
+                  <Button size="sm" className="rounded-full px-5 gap-1 bg-primary text-primary-foreground hover:bg-primary/90">
+                    Sign Up <ArrowUpRight className="w-3.5 h-3.5" />
                   </Button>
                 </Link>
               </>
@@ -119,12 +110,13 @@ const Navbar = () => {
         </div>
 
         {isMenuOpen && (
-          <div className="md:hidden mt-4 pb-4 pt-4 animate-fade-in" style={{ borderTop: `1px solid hsl(var(--glass-nav-border))` }}>
+          <div className="md:hidden mt-4 pb-4 pt-4 animate-fade-in border-t border-border">
             <div className="flex flex-col gap-4">
               <a href="/#features" className="text-muted-foreground hover:text-foreground transition-colors">Features</a>
               <a href="/#how-it-works" className="text-muted-foreground hover:text-foreground transition-colors">How it Works</a>
-              <Link to="/data-agent" className="text-muted-foreground hover:text-foreground transition-colors">Data Agent</Link>
+              <a href="/#integrations" className="text-muted-foreground hover:text-foreground transition-colors">Integrations</a>
               <Link to="/pricing" className="text-muted-foreground hover:text-foreground transition-colors">Pricing</Link>
+              <Link to="/data-agent" className="text-muted-foreground hover:text-foreground transition-colors">Data Agent</Link>
               <div className="flex gap-4 pt-4 items-center">
                 <ThemeToggle showLabel />
                 {user ? (
@@ -132,10 +124,10 @@ const Navbar = () => {
                 ) : (
                   <>
                     <Link to="/auth" className="flex-1">
-                      <Button variant="ghost" size="sm" className="w-full">Sign In</Button>
+                      <Button variant="outline" size="sm" className="w-full rounded-full">Login</Button>
                     </Link>
                     <Link to="/auth" className="flex-1">
-                      <Button variant="hero" size="sm" className="w-full">Get Started</Button>
+                      <Button size="sm" className="w-full rounded-full bg-primary text-primary-foreground">Sign Up</Button>
                     </Link>
                   </>
                 )}

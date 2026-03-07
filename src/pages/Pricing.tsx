@@ -309,11 +309,12 @@ const Pricing = () => {
 
           {/* ── Header ── */}
           <div className="text-center mb-12">
+            <p className="text-xs font-semibold tracking-[0.2em] uppercase text-primary mb-4">Choose Plan</p>
             <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
-              Choose Your <span className="text-primary">Plan</span>
+              Simple, transparent <span className="text-primary">pricing</span>
             </h1>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-8">
-              Unlock the full power of SpaceForge with AI-driven analytics, cognitive intelligence, and unlimited dashboards.
+            <p className="text-base text-muted-foreground max-w-2xl mx-auto mb-8">
+              Start free, scale when you're ready. No hidden fees, cancel anytime.
             </p>
             <div className="flex items-center justify-center gap-3">
               <span className={`text-sm font-medium ${!isAnnual ? "text-foreground" : "text-muted-foreground"}`}>Monthly</span>
@@ -328,12 +329,12 @@ const Pricing = () => {
             {plans.map((plan) => (
               <Card
                 key={plan.slug}
-                className={`relative overflow-hidden transition-all duration-300 hover:scale-[1.02] flex flex-col ${
+                 className={`relative overflow-hidden transition-all duration-300 hover:scale-[1.02] flex flex-col ${
                   plan.popular
-                    ? "border-2 border-primary shadow-[0_0_30px_rgba(26,111,244,0.3)] ring-1 ring-primary/20"
-                    : plan.color
+                    ? "border-2 border-primary shadow-glow ring-1 ring-primary/20"
+                    : "border-border"
                 }`}
-                style={{ background: "hsl(var(--glass-card-bg))", backdropFilter: "blur(12px)" }}
+                style={{ background: "hsl(var(--card))" }}
               >
                 {plan.popular && (
                   <div className="absolute top-0 left-0 right-0 bg-primary text-primary-foreground text-xs font-semibold text-center py-1.5">
