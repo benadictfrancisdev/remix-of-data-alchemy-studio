@@ -1,95 +1,65 @@
 import { memo } from "react";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Zap } from "lucide-react";
-import { useTheme } from "@/hooks/useTheme";
+import { ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const CTASection = () => {
-  const { theme } = useTheme();
-  const isLight = theme === "light";
-
   return (
-    <section className="py-24 relative overflow-hidden">
-      {/* Background Glow */}
-      {!isLight && (
-        <div className="absolute inset-0">
-          <div
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] rounded-full"
-            style={{
-              background: "radial-gradient(ellipse at 50% 50%, rgba(26,111,244,0.12) 0%, transparent 65%)",
-              filter: "blur(60px)",
-            }}
-          />
+    <section className="py-16 relative">
+      <div className="container mx-auto px-6">
+        {/* Enterprise banner */}
+        <div className="max-w-5xl mx-auto rounded-2xl bg-card border border-border p-8 md:p-10 mb-8">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="flex-1">
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary bg-primary/10 px-3 py-1 rounded-full mb-3">
+                ⭐ ENTERPRISE
+              </div>
+              <h3 className="text-xl font-bold text-foreground mb-2">Built for scale — custom everything.</h3>
+              <p className="text-sm text-muted-foreground mb-4 max-w-xl">
+                For large organizations that need dedicated infrastructure, custom AI models, SLAs, and white-glove onboarding. We'll build a plan around your needs.
+              </p>
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-foreground">
+                {["Unlimited Datasets", "Unlimited Rows", "Unlimited Users", "Dedicated AI Cluster", "Custom SLA", "SSO / SAML", "On-premise Option", "Priority Support 24/7"].map((f) => (
+                  <span key={f} className="flex items-center gap-1">
+                    <span className="text-primary">✓</span> {f}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div className="text-right flex-shrink-0">
+              <p className="text-sm text-muted-foreground">Custom pricing</p>
+              <p className="text-xs text-muted-foreground mb-3">billed annually</p>
+              <Button className="rounded-full bg-foreground text-background hover:bg-foreground/90 gap-1">
+                Contact Sales <ArrowRight className="w-4 h-4" />
+              </Button>
+            </div>
+          </div>
         </div>
-      )}
 
-      <div className="container mx-auto px-6 relative z-10">
+        {/* CTA banner */}
         <div
-          className="max-w-4xl mx-auto text-center relative p-12 md:p-16 backdrop-blur-xl"
-          style={{
-            background: `hsl(var(--glass-card-bg))`,
-            borderRadius: "32px",
-            border: `1px solid hsl(var(--glass-card-border))`,
-          }}
+          className="max-w-5xl mx-auto rounded-2xl p-10 md:p-14"
+          style={{ background: "linear-gradient(135deg, hsl(180 33% 10%) 0%, hsl(175 60% 20%) 100%)" }}
         >
-          {/* Top glow line */}
-          <div
-            className="absolute top-0 left-0 right-0 h-px"
-            style={{
-              background: isLight
-                ? "linear-gradient(90deg, transparent, hsl(216 90% 53% / 0.3), hsl(258 78% 57% / 0.2), transparent)"
-                : "linear-gradient(90deg, transparent, #3b8ef8, #8b5cf6, transparent)",
-            }}
-          />
-
-          {/* Badge */}
-          <div
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-8"
-            style={{
-              background: isLight ? "rgba(26,111,244,0.06)" : "rgba(26,111,244,0.08)",
-              border: "1px solid rgba(59,142,248,0.3)",
-              boxShadow: isLight ? "none" : "0 0 15px rgba(26,111,244,0.1)",
-            }}
-          >
-            <Zap className="w-4 h-4 text-primary" />
-            <span className="text-sm font-medium" style={{ color: isLight ? "#1a6ff4" : "#4da6ff" }}>Start Free Today</span>
-          </div>
-
-          <h2 className="text-3xl md:text-5xl font-bold mb-6">
-            Ready to Transform Your
-            <span
-              className="block"
-              style={{
-                background: "linear-gradient(135deg, #3b8ef8, #06d6f7, #8b5cf6)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-              }}
-            >
-              Data Workflow?
-            </span>
-          </h2>
-
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-10">
-            Join thousands of data professionals who have streamlined their analytics with SpaceForge.
-            No credit card required to get started.
-          </p>
-
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button variant="hero" size="xl" className="group">
-              Get Started Free
-              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-            </Button>
-            <Button variant="glass" size="xl">
-              Schedule a Demo
-            </Button>
-          </div>
-
-          <div className="mt-12 pt-8" style={{ borderTop: `1px solid hsl(var(--glass-card-border))` }}>
-            <p className="text-sm text-muted-foreground mb-4">Trusted by data teams at</p>
-            <div className="flex items-center justify-center gap-8 opacity-40">
-              <div className="text-xl font-semibold text-muted-foreground">Acme Corp</div>
-              <div className="text-xl font-semibold text-muted-foreground">TechFlow</div>
-              <div className="text-xl font-semibold text-muted-foreground">DataPro</div>
-              <div className="text-xl font-semibold text-muted-foreground hidden sm:block">Analytics+</div>
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-8">
+            <div>
+              <p className="text-xs font-semibold tracking-widest uppercase text-primary mb-3">Try It Now</p>
+              <h2 className="text-2xl md:text-3xl font-bold text-white mb-3">
+                Ready to transform<br />your data process?
+              </h2>
+              <p className="text-sm text-white/60 max-w-md">
+                Supports teams of all sizes with simple data ingestion, powerful AI agents, and insight management tools.
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <Link to="/auth">
+                <Button className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90 px-6">
+                  Get Started Now
+                </Button>
+              </Link>
+              <Button variant="outline" className="rounded-full border-white/20 text-white hover:bg-white/10 px-6">
+                Schedule a Demo
+              </Button>
             </div>
           </div>
         </div>

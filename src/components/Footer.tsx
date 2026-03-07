@@ -1,99 +1,64 @@
-import { Database, Github, Linkedin, Heart, Instagram, HelpCircle } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import DonateModal from "./DonateModal";
-import { useTheme } from "@/hooks/useTheme";
+import Logo from "./Logo";
 
 const Footer = () => {
   const [donateOpen, setDonateOpen] = useState(false);
-  const { theme } = useTheme();
-  const isLight = theme === "light";
 
   return (
-    <footer
-      className="py-16"
-      style={{
-        borderTop: `1px solid hsl(var(--glass-nav-border))`,
-        background: isLight ? "rgba(248,250,252,0.8)" : "rgba(2,4,8,0.5)",
-      }}
-    >
+    <footer className="py-16 border-t border-border bg-background">
       <div className="container mx-auto px-6">
         <div className="grid md:grid-cols-4 gap-12 mb-12">
           <div className="md:col-span-1">
-            <div className="flex items-center gap-3 mb-4">
-              <div
-                className="w-10 h-10 rounded-xl flex items-center justify-center"
-                style={{
-                  background: "linear-gradient(135deg, #1a6ff4, #6c3de8)",
-                  boxShadow: isLight ? "none" : "0 0 15px rgba(26,111,244,0.3)",
-                }}
-              >
-                <Database className="w-5 h-5 text-white" />
-              </div>
-              <span className="text-xl font-bold text-primary">SpaceForge</span>
-            </div>
-            <p className="text-muted-foreground text-sm leading-relaxed">
-              Transform your raw data into actionable insights with AI-powered analytics.
+            <Logo size="md" className="mb-4" />
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              AI-powered data analytics platform. Transform raw data into actionable insights, instantly.
             </p>
           </div>
 
           <div>
-            <h4 className="font-semibold mb-4 text-foreground">Product</h4>
+            <h4 className="text-xs font-bold tracking-widest uppercase text-foreground mb-4">Solutions</h4>
             <ul className="space-y-3">
-              <li><a href="#features" className="text-sm text-muted-foreground hover:text-primary transition-colors duration-200">Features</a></li>
-              <li><a href="#pricing" className="text-sm text-muted-foreground hover:text-primary transition-colors duration-200">Pricing</a></li>
-              <li><a href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors duration-200">Integrations</a></li>
-              <li><a href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors duration-200">API</a></li>
+              <li><a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Small Business</a></li>
+              <li><a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Enterprises</a></li>
+              <li><a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Data Teams</a></li>
+              <li><a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Analysts</a></li>
             </ul>
           </div>
 
           <div>
-            <h4 className="font-semibold mb-4 text-foreground">Resources</h4>
+            <h4 className="text-xs font-bold tracking-widest uppercase text-foreground mb-4">Resources</h4>
             <ul className="space-y-3">
-              <li><a href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors duration-200">Documentation</a></li>
-              <li><a href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors duration-200">Blog</a></li>
-              <li><a href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors duration-200">Tutorials</a></li>
-              <li><a href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors duration-200">Support</a></li>
+              <li><a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Documentation</a></li>
+              <li><a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Blog</a></li>
+              <li><a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Tutorials</a></li>
+              <li><a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Support</a></li>
             </ul>
           </div>
 
           <div>
-            <h4 className="font-semibold mb-4 text-foreground">Company</h4>
+            <h4 className="text-xs font-bold tracking-widest uppercase text-foreground mb-4">Company</h4>
             <ul className="space-y-3">
-              <li><a href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors duration-200">About</a></li>
-              <li><a href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors duration-200">Careers</a></li>
-              <li><a href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors duration-200">Privacy</a></li>
-              <li><a href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors duration-200">Terms</a></li>
-              <li><a href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors duration-200 flex items-center gap-1.5"><HelpCircle className="w-3.5 h-3.5" />Help</a></li>
+              <li><a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">About Us</a></li>
+              <li><a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Careers</a></li>
+              <li><a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Privacy</a></li>
+              <li><a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Terms</a></li>
             </ul>
           </div>
         </div>
 
-        <div className="flex flex-col md:flex-row items-center justify-between pt-8" style={{ borderTop: `1px solid hsl(var(--glass-nav-border))` }}>
-          <p className="text-sm text-muted-foreground mb-4 md:mb-0">© 2024 SpaceForge. All rights reserved.</p>
-          <div className="flex items-center gap-4">
-            <Button
-              variant="glow"
-              size="sm"
-              className="gap-2"
-              onClick={() => setDonateOpen(true)}
-            >
-              <Heart className="w-4 h-4" />
-              Support Us
-            </Button>
-            <a href="https://www.instagram.com/_alpha.iox.1?igsh=MTY2aHNkamdmZXRmbg==" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-xl bg-secondary flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all duration-200">
-              <Instagram className="w-5 h-5" />
-            </a>
-            <a href="https://github.com/benadictfrancisdev" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-xl bg-secondary flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all duration-200">
-              <Github className="w-5 h-5" />
-            </a>
-            <a href="https://www.linkedin.com/in/benadict-francis-david-5959a7313" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-xl bg-secondary flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all duration-200">
-              <Linkedin className="w-5 h-5" />
-            </a>
+        <div className="flex flex-col md:flex-row items-center justify-between pt-8 border-t border-border">
+          <p className="text-sm text-muted-foreground mb-4 md:mb-0">©SpaceForge AI 2026. All Rights Reserved.</p>
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <span>Follow us on</span>
+            {["𝕏", "in", "f"].map((icon) => (
+              <a key={icon} href="#" className="w-9 h-9 rounded-lg bg-secondary flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors text-sm font-medium">
+                {icon}
+              </a>
+            ))}
           </div>
         </div>
       </div>
-
       <DonateModal open={donateOpen} onOpenChange={setDonateOpen} />
     </footer>
   );
