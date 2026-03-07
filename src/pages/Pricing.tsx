@@ -329,12 +329,12 @@ const Pricing = () => {
             {plans.map((plan) => (
               <Card
                 key={plan.slug}
-                className={`relative overflow-hidden transition-all duration-300 hover:scale-[1.02] flex flex-col ${
+                 className={`relative overflow-hidden transition-all duration-300 hover:scale-[1.02] flex flex-col ${
                   plan.popular
-                    ? "border-2 border-primary shadow-[0_0_30px_rgba(26,111,244,0.3)] ring-1 ring-primary/20"
-                    : plan.color
+                    ? "border-2 border-primary shadow-glow ring-1 ring-primary/20"
+                    : "border-border"
                 }`}
-                style={{ background: "hsl(var(--glass-card-bg))", backdropFilter: "blur(12px)" }}
+                style={{ background: "hsl(var(--card))" }}
               >
                 {plan.popular && (
                   <div className="absolute top-0 left-0 right-0 bg-primary text-primary-foreground text-xs font-semibold text-center py-1.5">
