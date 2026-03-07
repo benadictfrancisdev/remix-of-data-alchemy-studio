@@ -309,11 +309,12 @@ const Pricing = () => {
 
           {/* ── Header ── */}
           <div className="text-center mb-12">
+            <p className="text-xs font-semibold tracking-[0.2em] uppercase text-primary mb-4">Choose Plan</p>
             <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
-              Choose Your <span className="text-primary">Plan</span>
+              Simple, transparent <span className="text-primary">pricing</span>
             </h1>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-8">
-              Unlock the full power of SpaceForge with AI-driven analytics, cognitive intelligence, and unlimited dashboards.
+            <p className="text-base text-muted-foreground max-w-2xl mx-auto mb-8">
+              Start free, scale when you're ready. No hidden fees, cancel anytime.
             </p>
             <div className="flex items-center justify-center gap-3">
               <span className={`text-sm font-medium ${!isAnnual ? "text-foreground" : "text-muted-foreground"}`}>Monthly</span>
