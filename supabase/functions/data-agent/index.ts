@@ -1448,6 +1448,28 @@ serve(async (req) => {
       parsed = { raw_response: content };
     }
 
+    // ─── Deduct credits after successful AI call ───
+    const creditCost = usedModel.includes("pro") ? 5 : usedModel.includes("flash-lite") ? 1 : 2;
+    if (body.userId) {
+      const { data: currentCredits } = await supabase
+        .from("user_credits")
+        .select("balance")
+        .eq("user_id", body.userId)
+        .maybeSingle();
+
+      if (currentCredits) {
+        const newBalance = Math.max(0, currentCredits.balance - creditCost);
+        await supabase.from("user_credits").update({ balance: newBalance }).eq("user_id", body.userId);
+        await supabase.from("credit_transactions").insert({
+          user_id: body.userId,
+          amount: -creditCost,
+          action: "deduct",
+          feature: action,
+        });
+        console.log(`[Credits] Deducted ${creditCost} from user ${body.userId}, new balance: ${newBalance}`);
+      }
+    }
+
     const result = {
       success: true,
       action,
