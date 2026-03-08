@@ -738,6 +738,31 @@ const DataAgent = () => {
                   <div className={activeTab === "memory" ? "block" : "hidden"}>
                     <Suspense fallback={<DashboardSkeleton />}><MemoryContextPanel datasetName={dataProps.datasetName} /></Suspense>
                   </div>
+
+                  {/* ─── Intelligence tabs ─── */}
+                  <div className={activeTab === "auto_ingest" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><AutoIngestPanel {...dataProps} /></Suspense>}
+                  </div>
+                  <div className={activeTab === "auto_narrative" ? "block" : "hidden"}>
+                    <FeatureGate feature="AutoNarrative Engine" creditCost={5} requiredPlan="pro">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><AutoNarrativeEngine {...dataProps} /></Suspense>}
+                    </FeatureGate>
+                  </div>
+                  <div className={activeTab === "auto_experiment" ? "block" : "hidden"}>
+                    <FeatureGate feature="AutoExperiment Engine" creditCost={3} requiredPlan="standard">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><AutoExperimentEngine {...dataProps} /></Suspense>}
+                    </FeatureGate>
+                  </div>
+                  <div className={activeTab === "causal_discovery" ? "block" : "hidden"}>
+                    <FeatureGate feature="Causal Discovery Agent" creditCost={5} requiredPlan="pro">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><CausalDiscoveryAgent {...dataProps} /></Suspense>}
+                    </FeatureGate>
+                  </div>
+                  <div className={activeTab === "anomaly_watch" ? "block" : "hidden"}>
+                    <FeatureGate feature="Proactive Anomaly Watch" creditCost={3} requiredPlan="standard">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><ProactiveAnomalyWatch {...dataProps} /></Suspense>}
+                    </FeatureGate>
+                  </div>
                   <div className={activeTab === "ada_agent" ? "block" : "hidden"}>
                     <FeatureGate feature="ADA Agent" creditCost={3} requiredPlan="standard">
                       <Suspense fallback={<DashboardSkeleton />}><ADAAgentManager /></Suspense>
