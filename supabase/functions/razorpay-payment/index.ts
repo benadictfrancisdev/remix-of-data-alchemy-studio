@@ -220,7 +220,73 @@ Deno.serve(async (req) => {
       return jsonRes({ success: true, refund_id: rzData.id });
     }
 
-    // ─── CREATE ORDER ─────────────────────────────────────────
+    // ─── CREATE SUBSCRIPTION (auto-renewal) ────────────────────
+    if (action === "create-subscription") {
+      if (!RAZORPAY_KEY_ID || !RAZORPAY_KEY_SECRET) {
+        return errRes("Payment gateway not configured", "GATEWAY_NOT_CONFIGURED", 500);
+      }
+
+      const { plan_slug, is_annual } = body;
+      if (!plan_slug) return errRes("Missing plan_slug", "MISSING_FIELD");
+      if (!VALID_PLAN_SLUGS.includes(plan_slug) || plan_slug === "free") {
+        return errRes("Invalid plan for subscription", "INVALID_PLAN");
+      }
+
+      const { data: plan } = await supabase.from("subscription_plans").select("*").eq("slug", plan_slug).single();
+      if (!plan) return errRes("Plan not found", "NOT_FOUND", 404);
+
+      const amount = Math.round((is_annual ? plan.annual_price_usd : plan.price_usd) * 100);
+      const period = is_annual ? "yearly" : "monthly";
+      const interval = 1;
+
+      // Create a Razorpay Plan (or reuse)
+      const planRes = await fetch("https://api.razorpay.com/v1/plans", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Basic " + btoa(`${RAZORPAY_KEY_ID}:${RAZORPAY_KEY_SECRET}`),
+        },
+        body: JSON.stringify({
+          period,
+          interval,
+          item: {
+            name: `${plan.name} ${is_annual ? "Annual" : "Monthly"}`,
+            amount,
+            currency: "USD",
+            description: `SpaceForge ${plan.name} Plan`,
+          },
+        }),
+      });
+      const rzPlan = await planRes.json();
+      if (!planRes.ok) return errRes("Failed to create subscription plan", "RAZORPAY_ERROR", 500);
+
+      // Create a Razorpay Subscription
+      const subRes = await fetch("https://api.razorpay.com/v1/subscriptions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Basic " + btoa(`${RAZORPAY_KEY_ID}:${RAZORPAY_KEY_SECRET}`),
+        },
+        body: JSON.stringify({
+          plan_id: rzPlan.id,
+          total_count: is_annual ? 10 : 120, // max cycles
+          quantity: 1,
+          notes: { user_id: userId, plan_slug },
+        }),
+      });
+      const rzSub = await subRes.json();
+      if (!subRes.ok) return errRes("Failed to create subscription", "RAZORPAY_ERROR", 500);
+
+      return jsonRes({
+        subscription_id: rzSub.id,
+        razorpay_key_id: RAZORPAY_KEY_ID,
+        plan_name: plan.name,
+        amount,
+        short_url: rzSub.short_url,
+      });
+    }
+
+
     if (action === "create-order") {
       if (!RAZORPAY_KEY_ID || !RAZORPAY_KEY_SECRET) {
         return errRes("Payment gateway not configured", "GATEWAY_NOT_CONFIGURED", 500);
