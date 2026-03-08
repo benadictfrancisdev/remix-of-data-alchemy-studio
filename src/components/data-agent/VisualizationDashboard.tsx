@@ -34,6 +34,9 @@ import DataLineChart from "./charts/DataLineChart";
 import DataPieChart from "./charts/DataPieChart";
 import DataAreaChart from "./charts/DataAreaChart";
 import DataScatterChart from "./charts/DataScatterChart";
+import HeatmapChart from "./charts/HeatmapChart";
+import AnnotatedStockChart from "./charts/AnnotatedStockChart";
+import DeltaBarChart from "./charts/DeltaBarChart";
 import KPICard from "./charts/KPICard";
 import RecommendationChart from "./charts/RecommendationChart";
 import BusinessAnalyticsReport from "./charts/BusinessAnalyticsReport";
@@ -47,7 +50,7 @@ interface VisualizationDashboardProps {
   dataset: DatasetState;
 }
 
-type ChartType = "bar" | "line" | "pie" | "area" | "scatter";
+type ChartType = "bar" | "line" | "pie" | "area" | "scatter" | "heatmap" | "stock" | "delta";
 
 const VisualizationDashboard = ({ dataset }: VisualizationDashboardProps) => {
   const data = dataset.cleanedData || dataset.rawData;
