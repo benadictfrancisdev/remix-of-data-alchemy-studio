@@ -7,6 +7,7 @@ import { AuthProvider } from "@/hooks/useAuth";
 import { ThemeProvider } from "@/hooks/useTheme";
 import { OnboardingProvider } from "@/hooks/useOnboarding";
 import { OnboardingOverlay } from "@/components/onboarding";
+import SpaceBotWidget from "@/components/SpaceBotWidget";
 import Index from "./pages/Index";
 import DataAgent from "./pages/DataAgent";
 import Auth from "./pages/Auth";
