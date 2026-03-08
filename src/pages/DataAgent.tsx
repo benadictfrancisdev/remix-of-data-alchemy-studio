@@ -54,6 +54,9 @@ import {
   Wallet,
   Workflow,
   MemoryStick,
+  Scan,
+  TestTubes,
+  Eye,
 } from "lucide-react";
 
 // Lazy load heavy components
@@ -104,6 +107,11 @@ const DecisionIntelligence = lazy(() => import("@/components/data-agent/Decision
 const AutoMLForecasting = lazy(() => import("@/components/data-agent/AutoMLForecasting"));
 const WorkflowOrchestrator = lazy(() => import("@/components/data-agent/WorkflowOrchestrator"));
 const MemoryContextPanel = lazy(() => import("@/components/data-agent/MemoryContextPanel"));
+const AutoIngestPanel = lazy(() => import("@/components/data-agent/AutoIngestPanel"));
+const AutoNarrativeEngine = lazy(() => import("@/components/data-agent/AutoNarrativeEngine"));
+const AutoExperimentEngine = lazy(() => import("@/components/data-agent/AutoExperimentEngine"));
+const CausalDiscoveryAgent = lazy(() => import("@/components/data-agent/CausalDiscoveryAgent"));
+const ProactiveAnomalyWatch = lazy(() => import("@/components/data-agent/ProactiveAnomalyWatch"));
 
 export interface DatasetState {
   id?: string;
@@ -129,6 +137,17 @@ const getNavGroups = (mode: CognitiveMode) => {
     items: [
       { value: "sql_forge", label: "SQL Forge", icon: DatabaseIcon, requiresData: true },
       { value: "calendar_table", label: "Calendar Table", icon: CalendarDays, requiresData: true },
+    ]
+  };
+
+  const intelligenceGroup = {
+    label: "INTELLIGENCE",
+    items: [
+      { value: "auto_ingest", label: "Schema Intel", icon: Scan, requiresData: true },
+      { value: "auto_narrative", label: "AutoNarrative", icon: BookOpen, requiresData: true },
+      { value: "auto_experiment", label: "AutoExperiment", icon: TestTubes, requiresData: true },
+      { value: "causal_discovery", label: "Causal Agent", icon: GitBranch, requiresData: true },
+      { value: "anomaly_watch", label: "Anomaly Watch", icon: Eye, requiresData: true },
     ]
   };
 
@@ -189,6 +208,7 @@ const getNavGroups = (mode: CognitiveMode) => {
         ]
       },
       sharedTools,
+      intelligenceGroup,
       agentGroup,
       sharedExport,
     ];
@@ -224,6 +244,7 @@ const getNavGroups = (mode: CognitiveMode) => {
         ]
       },
       sharedTools,
+      intelligenceGroup,
       agentGroup,
       sharedExport,
     ];
@@ -251,6 +272,7 @@ const getNavGroups = (mode: CognitiveMode) => {
         ]
       },
       sharedTools,
+      intelligenceGroup,
       agentGroup,
       sharedExport,
     ];
@@ -302,6 +324,7 @@ const getNavGroups = (mode: CognitiveMode) => {
       ]
     },
     sharedTools,
+    intelligenceGroup,
     agentGroup,
     sharedExport,
   ];
@@ -350,6 +373,11 @@ const getPageDescription = (tab: string) => {
     decision_intel: "AI recommends ranked actions based on data patterns",
     automl_forecast: "Zero-config ensemble forecasting with confidence bands",
     memory: "View and manage your Data Brain — persistent analysis memory",
+    auto_ingest: "Auto-detect column types, relationships, and data quality score",
+    auto_narrative: "Zero-prompt executive briefing with anomaly → root cause → action chain",
+    auto_experiment: "Auto-select and run the right statistical tests on your data",
+    causal_discovery: "Discover causal relationships, leading/lagging indicators",
+    anomaly_watch: "Proactive monitoring for point, contextual, and collective anomalies",
   };
   return descriptions[tab] || "";
 };
@@ -709,6 +737,31 @@ const DataAgent = () => {
                   </div>
                   <div className={activeTab === "memory" ? "block" : "hidden"}>
                     <Suspense fallback={<DashboardSkeleton />}><MemoryContextPanel datasetName={dataProps.datasetName} /></Suspense>
+                  </div>
+
+                  {/* ─── Intelligence tabs ─── */}
+                  <div className={activeTab === "auto_ingest" ? "block" : "hidden"}>
+                    {dataset && <Suspense fallback={<DashboardSkeleton />}><AutoIngestPanel {...dataProps} /></Suspense>}
+                  </div>
+                  <div className={activeTab === "auto_narrative" ? "block" : "hidden"}>
+                    <FeatureGate feature="AutoNarrative Engine" creditCost={5} requiredPlan="pro">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><AutoNarrativeEngine {...dataProps} /></Suspense>}
+                    </FeatureGate>
+                  </div>
+                  <div className={activeTab === "auto_experiment" ? "block" : "hidden"}>
+                    <FeatureGate feature="AutoExperiment Engine" creditCost={3} requiredPlan="standard">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><AutoExperimentEngine {...dataProps} /></Suspense>}
+                    </FeatureGate>
+                  </div>
+                  <div className={activeTab === "causal_discovery" ? "block" : "hidden"}>
+                    <FeatureGate feature="Causal Discovery Agent" creditCost={5} requiredPlan="pro">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><CausalDiscoveryAgent {...dataProps} /></Suspense>}
+                    </FeatureGate>
+                  </div>
+                  <div className={activeTab === "anomaly_watch" ? "block" : "hidden"}>
+                    <FeatureGate feature="Proactive Anomaly Watch" creditCost={3} requiredPlan="standard">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><ProactiveAnomalyWatch {...dataProps} /></Suspense>}
+                    </FeatureGate>
                   </div>
                   <div className={activeTab === "ada_agent" ? "block" : "hidden"}>
                     <FeatureGate feature="ADA Agent" creditCost={3} requiredPlan="standard">
