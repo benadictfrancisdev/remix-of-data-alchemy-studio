@@ -15,23 +15,29 @@ export const useCredits = () => {
 
   const fetchCredits = useCallback(async () => {
     if (!user) return;
-    const { data } = await supabase
-      .from("user_credits")
-      .select("*")
-      .eq("user_id", user.id)
-      .maybeSingle();
-
-    if (data) {
-      setCredits({ balance: data.balance, planSlug: data.plan_slug, monthlyCredits: data.monthly_credits });
-    } else {
-      // Initialize credits for new user
-      await supabase.from("user_credits").insert({
-        user_id: user.id,
-        balance: 50,
-        plan_slug: "free",
-        monthly_credits: 50,
+    setLoading(true);
+    try {
+      // Use edge function to fetch credits (bypasses RLS issues with Firebase auth)
+      const { data, error } = await supabase.functions.invoke("razorpay-payment", {
+        body: { action: "subscription-status", userId: user.id },
       });
-      setCredits({ balance: 50, planSlug: "free", monthlyCredits: 50 });
+
+      if (error) {
+        console.error("Failed to fetch credits:", error.message);
+        return;
+      }
+
+      if (data?.credits) {
+        setCredits({
+          balance: data.credits.balance ?? 50,
+          planSlug: data.credits.plan_slug ?? "free",
+          monthlyCredits: data.credits.monthly_credits ?? 50,
+        });
+      }
+    } catch (err) {
+      console.error("Credit fetch error:", err);
+    } finally {
+      setLoading(false);
     }
   }, [user]);
 
@@ -41,16 +47,28 @@ export const useCredits = () => {
     if (!user) return false;
     if (credits.balance < amount) return false;
 
-    const newBalance = credits.balance - amount;
-    await supabase.from("user_credits").update({ balance: newBalance }).eq("user_id", user.id);
-    await supabase.from("credit_transactions").insert({
-      user_id: user.id,
-      amount: -amount,
-      action: "deduct",
-      feature,
-    });
-    setCredits((prev) => ({ ...prev, balance: newBalance }));
-    return true;
+    try {
+      // Use service-role via edge function for deduction
+      const { data, error } = await supabase.functions.invoke("razorpay-payment", {
+        body: {
+          action: "deduct-credits",
+          userId: user.id,
+          amount,
+          feature,
+        },
+      });
+
+      if (error || data?.error) {
+        console.error("Deduct credits failed:", error?.message || data?.error);
+        return false;
+      }
+
+      setCredits((prev) => ({ ...prev, balance: prev.balance - amount }));
+      return true;
+    } catch (err) {
+      console.error("Credit deduction error:", err);
+      return false;
+    }
   }, [user, credits.balance]);
 
   return { credits, loading, fetchCredits, deductCredits };
