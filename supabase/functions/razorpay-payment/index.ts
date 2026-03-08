@@ -7,12 +7,12 @@ const corsHeaders = {
 };
 
 const PLAN_CREDITS: Record<string, number> = {
-  free: 50, standard: 500, pro: 1500, team: 4000, enterprise: -1,
-  micro: 100, power: 500, hyper: 2000, stellar: 10000,
+  free: 50, standard: 300, pro: 1500, team: 4000,
+  micro: 120, power: 1500, hyper: 3000,
 };
 
-const VALID_PLAN_SLUGS = ["free", "standard", "pro", "team", "enterprise"];
-const VALID_TOPUP_SLUGS = ["micro", "power", "hyper", "stellar"];
+const VALID_PLAN_SLUGS = ["free", "standard", "pro", "team"];
+const VALID_TOPUP_SLUGS = ["micro", "power", "hyper"];
 
 function jsonRes(body: Record<string, unknown>, status = 200) {
   return new Response(JSON.stringify(body), {
