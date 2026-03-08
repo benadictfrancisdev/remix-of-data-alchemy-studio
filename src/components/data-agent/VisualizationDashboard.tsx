@@ -34,6 +34,9 @@ import DataLineChart from "./charts/DataLineChart";
 import DataPieChart from "./charts/DataPieChart";
 import DataAreaChart from "./charts/DataAreaChart";
 import DataScatterChart from "./charts/DataScatterChart";
+import HeatmapChart from "./charts/HeatmapChart";
+import AnnotatedStockChart from "./charts/AnnotatedStockChart";
+import DeltaBarChart from "./charts/DeltaBarChart";
 import KPICard from "./charts/KPICard";
 import RecommendationChart from "./charts/RecommendationChart";
 import BusinessAnalyticsReport from "./charts/BusinessAnalyticsReport";
@@ -47,7 +50,7 @@ interface VisualizationDashboardProps {
   dataset: DatasetState;
 }
 
-type ChartType = "bar" | "line" | "pie" | "area" | "scatter";
+type ChartType = "bar" | "line" | "pie" | "area" | "scatter" | "heatmap" | "stock" | "delta";
 
 const VisualizationDashboard = ({ dataset }: VisualizationDashboardProps) => {
   const data = dataset.cleanedData || dataset.rawData;
@@ -234,6 +237,24 @@ const VisualizationDashboard = ({ dataset }: VisualizationDashboardProps) => {
             <DataScatterChart data={data} xKey={xKey} yKey={yKey} title={title} />
           </ChartWrapper>
         );
+      case "heatmap":
+        return (
+          <ChartWrapper>
+            <HeatmapChart data={data} rowKey={xKey} colKey={yKey} valueKey={numericColumns[0] || yKey} title={title} />
+          </ChartWrapper>
+        );
+      case "stock":
+        return (
+          <ChartWrapper>
+            <AnnotatedStockChart data={data} dateKey={xKey} priceKey={yKey} title={title} />
+          </ChartWrapper>
+        );
+      case "delta":
+        return (
+          <ChartWrapper>
+            <DeltaBarChart data={data} labelKey={xKey} valueKey={yKey} title={title} />
+          </ChartWrapper>
+        );
       default:
         return null;
     }
@@ -245,6 +266,9 @@ const VisualizationDashboard = ({ dataset }: VisualizationDashboardProps) => {
     { value: "area", label: "Area Chart", icon: <AreaIcon className="h-4 w-4" /> },
     { value: "pie", label: "Pie Chart", icon: <PieChart className="h-4 w-4" /> },
     { value: "scatter", label: "Scatter Plot", icon: <ScatterIcon className="h-4 w-4" /> },
+    { value: "heatmap", label: "Heatmap", icon: <Grid3X3 className="h-4 w-4" /> },
+    { value: "stock", label: "Stock Chart", icon: <TrendingUp className="h-4 w-4" /> },
+    { value: "delta", label: "Delta Bar", icon: <BarChart3 className="h-4 w-4" /> },
   ];
 
   const handleChartSuggestion = (suggestion: { type: string; xAxis: string; yAxis: string }) => {

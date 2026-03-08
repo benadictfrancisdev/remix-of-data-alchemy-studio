@@ -28,9 +28,12 @@ import DataLineChart from "./DataLineChart";
 import DataPieChart from "./DataPieChart";
 import DataAreaChart from "./DataAreaChart";
 import DataScatterChart from "./DataScatterChart";
+import HeatmapChart from "./HeatmapChart";
+import AnnotatedStockChart from "./AnnotatedStockChart";
+import DeltaBarChart from "./DeltaBarChart";
 import { toast } from "sonner";
 
-type ChartType = "bar" | "line" | "pie" | "area" | "scatter";
+type ChartType = "bar" | "line" | "pie" | "area" | "scatter" | "heatmap" | "stock" | "delta";
 
 interface CustomChartBuilderProps {
   data: Record<string, unknown>[];
@@ -99,6 +102,9 @@ const CustomChartBuilder = ({ data, columns, columnTypes }: CustomChartBuilderPr
     { value: "area" as ChartType, label: "Area", icon: <AreaChart className="h-4 w-4" /> },
     { value: "pie" as ChartType, label: "Pie", icon: <PieChart className="h-4 w-4" /> },
     { value: "scatter" as ChartType, label: "Scatter", icon: <ScatterChart className="h-4 w-4" /> },
+    { value: "heatmap" as ChartType, label: "Heatmap", icon: <Grid3X3 className="h-4 w-4" /> },
+    { value: "stock" as ChartType, label: "Stock", icon: <LineChart className="h-4 w-4" /> },
+    { value: "delta" as ChartType, label: "Delta Bar", icon: <BarChart3 className="h-4 w-4" /> },
   ];
 
   const renderChart = () => {
@@ -127,6 +133,12 @@ const CustomChartBuilder = ({ data, columns, columnTypes }: CustomChartBuilderPr
         return <DataPieChart {...props} nameKey={currentConfig.xAxis} valueKey={currentConfig.yAxis} />;
       case "scatter":
         return <DataScatterChart {...props} xKey={currentConfig.xAxis} yKey={currentConfig.yAxis} />;
+      case "heatmap":
+        return <HeatmapChart data={filteredData} rowKey={currentConfig.xAxis} colKey={currentConfig.yAxis} valueKey={currentConfig.filterColumn || currentConfig.yAxis} title={currentConfig.title} />;
+      case "stock":
+        return <AnnotatedStockChart data={filteredData} dateKey={currentConfig.xAxis} priceKey={currentConfig.yAxis} volumeKey={currentConfig.filterColumn} title={currentConfig.title} />;
+      case "delta":
+        return <DeltaBarChart data={filteredData} labelKey={currentConfig.xAxis} valueKey={currentConfig.yAxis} title={currentConfig.title} />;
       default:
         return null;
     }
