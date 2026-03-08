@@ -97,6 +97,10 @@ const KPIComparisonCards = lazy(() => import("@/components/data-agent/KPICompari
 import ReportForge from "@/components/data-agent/ReportForge";
 const ADAAgentManager = lazy(() => import("@/components/data-agent/ADAAgentManager"));
 const PaymentHistory = lazy(() => import("@/components/data-agent/PaymentHistory"));
+const DecisionIntelligence = lazy(() => import("@/components/data-agent/DecisionIntelligence"));
+const AutoMLForecasting = lazy(() => import("@/components/data-agent/AutoMLForecasting"));
+const WorkflowOrchestrator = lazy(() => import("@/components/data-agent/WorkflowOrchestrator"));
+const MemoryContextPanel = lazy(() => import("@/components/data-agent/MemoryContextPanel"));
 
 export interface DatasetState {
   id?: string;
