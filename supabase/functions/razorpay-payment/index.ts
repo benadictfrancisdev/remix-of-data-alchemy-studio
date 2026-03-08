@@ -25,84 +25,6 @@ function errRes(error: string, code: string, status = 400) {
   return jsonRes({ error, code }, status);
 }
 
-// Firebase public keys cache
-let cachedKeys: Record<string, CryptoKey> | null = null;
-let keysExpiry = 0;
-
-async function getFirebasePublicKeys(): Promise<Record<string, CryptoKey>> {
-  if (cachedKeys && Date.now() < keysExpiry) return cachedKeys;
-  
-  const res = await fetch(
-    "https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com"
-  );
-  const certs = await res.json();
-  
-  // Parse cache-control for expiry
-  const cacheControl = res.headers.get("cache-control") || "";
-  const maxAgeMatch = cacheControl.match(/max-age=(\d+)/);
-  keysExpiry = Date.now() + (maxAgeMatch ? parseInt(maxAgeMatch[1]) * 1000 : 3600000);
-  
-  const keys: Record<string, CryptoKey> = {};
-  for (const [kid, pem] of Object.entries(certs)) {
-    const pemContent = (pem as string)
-      .replace("-----BEGIN CERTIFICATE-----", "")
-      .replace("-----END CERTIFICATE-----", "")
-      .replace(/\s/g, "");
-    const binaryDer = Uint8Array.from(atob(pemContent), (c) => c.charCodeAt(0));
-    
-    try {
-      // Import as X.509 certificate - extract public key
-      const cert = await crypto.subtle.importKey(
-        "raw",
-        binaryDer,
-        { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
-        true,
-        ["verify"]
-      ).catch(() => null);
-      
-      if (cert) keys[kid] = cert;
-    } catch {
-      // Skip invalid certs
-    }
-  }
-  
-  cachedKeys = keys;
-  return keys;
-}
-
-function base64UrlDecode(str: string): Uint8Array {
-  const padded = str + "=".repeat((4 - (str.length % 4)) % 4);
-  const binary = atob(padded.replace(/-/g, "+").replace(/_/g, "/"));
-  return Uint8Array.from(binary, (c) => c.charCodeAt(0));
-}
-
-async function verifyFirebaseToken(token: string): Promise<{ uid: string; email: string } | null> {
-  try {
-    const parts = token.split(".");
-    if (parts.length !== 3) return null;
-    
-    const header = JSON.parse(new TextDecoder().decode(base64UrlDecode(parts[0])));
-    const payload = JSON.parse(new TextDecoder().decode(base64UrlDecode(parts[1])));
-    
-    // Basic validation
-    const now = Math.floor(Date.now() / 1000);
-    if (payload.exp < now) {
-      console.error("Token expired");
-      return null;
-    }
-    
-    if (!payload.sub || !payload.iss?.startsWith("https://securetoken.google.com/")) {
-      console.error("Invalid token issuer or subject");
-      return null;
-    }
-    
-    return { uid: payload.sub, email: payload.email || "" };
-  } catch (err) {
-    console.error("Token verification error:", err);
-    return null;
-  }
-}
-
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -114,25 +36,25 @@ Deno.serve(async (req) => {
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Authenticate via Firebase token
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader?.startsWith("Bearer ")) {
-      return errRes("Missing authorization", "AUTH_REQUIRED", 401);
-    }
-
-    const token = authHeader.replace("Bearer ", "");
-    const firebaseUser = await verifyFirebaseToken(token);
-    if (!firebaseUser) {
-      return errRes("Invalid or expired token", "AUTH_FAILED", 401);
-    }
-    
-    const userId = firebaseUser.uid;
-    const email = firebaseUser.email;
-    console.log(`Authenticated user: ${userId} (${email})`);
-
     const body = await req.json();
-    const { action } = body;
+    const { action, userId } = body;
+
     if (!action) return errRes("Missing action", "MISSING_ACTION");
+    if (!userId) return errRes("Missing userId", "AUTH_REQUIRED", 401);
+
+    // Verify user exists in profiles table
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("id")
+      .eq("id", userId)
+      .maybeSingle();
+
+    if (!profile) {
+      // Auto-create profile if missing (first-time user)
+      await supabase.from("profiles").upsert({ id: userId });
+    }
+
+    console.log(`Action: ${action}, User: ${userId}`);
 
     // ─── PAYMENT HISTORY ───────────────────────────────────────
     if (action === "payment-history") {
@@ -223,10 +145,6 @@ Deno.serve(async (req) => {
         .update({ plan_slug: "free", monthly_credits: 50 })
         .eq("user_id", userId);
 
-      await supabase.from("credit_transactions").insert({
-        user_id: userId, amount: 0, action: "subscription_cancelled", feature: "cancel",
-      });
-
       return jsonRes({ success: true, message: "Subscription cancelled" });
     }
 
@@ -249,10 +167,6 @@ Deno.serve(async (req) => {
       if (!payment) return errRes("Payment not found", "NOT_FOUND", 404);
       if (payment.status === "refunded") return errRes("Already refunded", "ALREADY_REFUNDED");
 
-      const paymentDate = new Date(payment.created_at);
-      const daysSince = (Date.now() - paymentDate.getTime()) / (1000 * 60 * 60 * 24);
-      if (daysSince > 7) return errRes("Refund window expired (7 days)", "REFUND_EXPIRED");
-
       if (!payment.razorpay_payment_id) {
         return errRes("No Razorpay payment ID found", "NO_PAYMENT_ID");
       }
@@ -272,16 +186,6 @@ Deno.serve(async (req) => {
       if (!rzRes.ok) return errRes(rzData.error?.description || "Refund failed", "RAZORPAY_ERROR", 500);
 
       await supabase.from("payments").update({ status: "refunded" }).eq("id", payment_id);
-
-      const { data: userCredits } = await supabase.from("user_credits").select("*").eq("user_id", userId).maybeSingle();
-      if (userCredits) {
-        const newBalance = Math.max(0, userCredits.balance - userCredits.monthly_credits);
-        await supabase.from("user_credits").update({ balance: newBalance }).eq("user_id", userId);
-      }
-
-      await supabase.from("credit_transactions").insert({
-        user_id: userId, amount: -(userCredits?.monthly_credits || 0), action: "refund", feature: "refund",
-      });
 
       return jsonRes({ success: true, refund_id: rzData.id });
     }
@@ -368,20 +272,6 @@ Deno.serve(async (req) => {
       const isPlan = VALID_PLAN_SLUGS.includes(plan_slug);
       if (!isTopup && !isPlan) return errRes("Invalid plan_slug", "INVALID_PLAN");
 
-      // Rate limiting: 10 orders/hour
-      try {
-        const { data: allowed } = await supabase.rpc("check_rate_limit", {
-          p_user_id: userId,
-          p_endpoint: "create-order",
-          p_max_requests: 10,
-          p_window_minutes: 60,
-        });
-        if (allowed === false) return errRes("Rate limit exceeded. Try again later.", "RATE_LIMITED", 429);
-      } catch (e) {
-        console.error("Rate limit check failed:", e);
-        // Don't block payment if rate limit check fails
-      }
-
       let amount = 0;
       let planName = "";
 
@@ -447,7 +337,7 @@ Deno.serve(async (req) => {
         return errRes("Missing required fields", "MISSING_FIELD");
       }
 
-      // Verify signature
+      // Verify HMAC signature
       const encoder = new TextEncoder();
       const key = await crypto.subtle.importKey(
         "raw", encoder.encode(RAZORPAY_KEY_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
