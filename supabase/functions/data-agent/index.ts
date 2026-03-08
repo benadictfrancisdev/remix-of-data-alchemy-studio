@@ -67,9 +67,26 @@ function buildPrompt(action: string, params: Record<string, unknown>): { system:
     ? "\n\nIMPORTANT: This data has been pre-processed for privacy. PII columns have been tokenized (e.g., PERSON_1234, EMAIL_5678). Work with the statistical summary and anonymised samples provided. Do NOT attempt to infer or reconstruct original PII values.\n\nStatistical Summary:\n" + JSON.stringify((privacyPayload as Record<string, unknown>)?.dataSummary || {}, null, 2) + "\n"
     : "";
 
-  const sampleData = Array.isArray(data) ? data.slice(0, 100) : [];
+  // ─── Smart sampling: fewer rows/cols for cheaper models ───
+  const totalRows = Array.isArray(data) ? data.length : 0;
+  const sampleRows = getSampleSize(action, totalRows);
+  const maxCols = getMaxColumns(action);
+  const allColumns = columns as string[] || Object.keys((Array.isArray(data) ? data[0] : {}) || {});
+  const truncatedCols = allColumns.slice(0, maxCols);
+  const sampleData = Array.isArray(data) ? data.slice(0, sampleRows).map((row: Record<string, unknown>) => {
+    if (truncatedCols.length < allColumns.length) {
+      const trimmed: Record<string, unknown> = {};
+      for (const c of truncatedCols) trimmed[c] = row[c];
+      return trimmed;
+    }
+    return row;
+  }) : [];
+
+  const colNote = truncatedCols.length < allColumns.length
+    ? ` (showing ${truncatedCols.length} of ${allColumns.length} columns)`
+    : "";
   const dataSummary = sampleData.length > 0
-    ? `Dataset "${datasetName || "Dataset"}" with ${Array.isArray(data) ? data.length : 0} rows and columns: ${(columns as string[] || Object.keys(sampleData[0] || {})).join(", ")}.\n\nSample data (first ${Math.min(sampleData.length, 20)} rows):\n${JSON.stringify(sampleData.slice(0, 20), null, 2)}${privacyNote}`
+    ? `Dataset "${datasetName || "Dataset"}" with ${totalRows} rows and ${allColumns.length} columns${colNote}: ${truncatedCols.join(", ")}.\n\nSample data (first ${sampleData.length} rows):\n${JSON.stringify(sampleData, null, 2)}${privacyNote}`
     : "No data provided." + privacyNote;
 
   const chainOfThought = `Think step-by-step before answering:
