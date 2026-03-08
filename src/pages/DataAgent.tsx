@@ -610,6 +610,9 @@ const DataAgent = () => {
                   </div>
 
                   {/* Shared export tabs */}
+                  <div className={activeTab === "payments" ? "block" : "hidden"}>
+                    <Suspense fallback={<DashboardSkeleton />}><PaymentHistory /></Suspense>
+                  </div>
                   <div className={activeTab === "stakeholder" ? "block" : "hidden"}>
                     {dataset && <Suspense fallback={<DashboardSkeleton />}><StakeholderReport data={dataProps.data} columns={dataProps.columns} datasetName={dataProps.datasetName} /></Suspense>}
                   </div>
