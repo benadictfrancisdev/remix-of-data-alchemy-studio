@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, ArrowUpRight, ArrowDownRight, Sparkles } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { safeInvoke } from "@/services/api";
 import { toast } from "sonner";
 import FeatureGate from "./FeatureGate";
 
@@ -43,15 +43,12 @@ const KPIComparisonCards = ({ data, columns, columnTypes, datasetName }: Props) 
         return { column: col, prev_avg: avg1, current_avg: avg2 };
       });
 
-      const { data: result, error } = await supabase.functions.invoke("data-agent", {
-        body: {
-          action: "kpi_comparison",
-          data: kpiData,
-          columns: numericColumns,
-          datasetName,
-        },
+      const { data: result, error } = await safeInvoke("kpi_comparison", {
+        data: kpiData,
+        columns: numericColumns,
+        datasetName,
       });
-      if (error) throw error;
+      if (error) throw new Error(error);
       const parsed = typeof result?.result === "string" ? JSON.parse(result.result) : result?.result;
       if (parsed?.cards) {
         setCards(parsed.cards);

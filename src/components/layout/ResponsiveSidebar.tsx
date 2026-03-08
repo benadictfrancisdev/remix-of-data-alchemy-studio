@@ -6,6 +6,7 @@ import {
 import { useIsMobile } from "@/hooks/use-mobile";
 import ThemeToggle from "@/components/ThemeToggle";
 import CreditMeter from "@/components/data-agent/CreditMeter";
+import PrivacyShield from "@/components/data-agent/PrivacyShield";
 
 interface NavGroup {
   label: string;
@@ -153,6 +154,13 @@ const ResponsiveSidebar = ({
           </div>
         ))}
       </nav>
+
+      {/* Privacy Shield */}
+      {!collapsed && (
+        <div className="px-3 py-2 border-t border-border/50">
+          <PrivacyShield compact={false} />
+        </div>
+      )}
 
       {/* Credit Meter */}
       {!collapsed && (

@@ -18,7 +18,7 @@ import {
   Sparkles,
   Download,
 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { safeInvoke } from "@/services/api";
 import { toast } from "sonner";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -69,16 +69,13 @@ const ExplainabilityTrustLayer = ({ data, columns, datasetName, analysisResults 
   const analyze = async () => {
     setIsAnalyzing(true);
     try {
-      const { data: res, error } = await supabase.functions.invoke("data-agent", {
-        body: {
-          action: "explainability_audit",
-          data: data.slice(0, 200),
-          columns,
-          datasetName,
-          analysisResults: analysisResults || {},
-        },
+      const { data: res, error } = await safeInvoke("explainability_audit", {
+        data: data.slice(0, 200),
+        columns,
+        datasetName,
+        analysisResults: analysisResults || {},
       });
-      if (error) throw error;
+      if (error) throw new Error(error);
       setResult(res as ExplanationResult);
       toast.success("Explainability audit complete");
     } catch (err) {

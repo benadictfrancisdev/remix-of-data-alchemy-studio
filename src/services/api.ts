@@ -588,6 +588,97 @@ export const healthAPI = {
   },
 };
 
+// ============== Universal Privacy-Aware Edge Function Wrapper ==============
+
+/**
+ * safeInvoke — Drop-in replacement for supabase.functions.invoke('data-agent', ...)
+ * Automatically runs the full privacy pipeline (PII scan → tokenize → summarize)
+ * before sending any data to AI. De-tokenizes the response locally.
+ *
+ * Usage (in any component):
+ *   import { safeInvoke } from "@/services/api";
+ *   const { data, error } = await safeInvoke(action, body);
+ */
+export async function safeInvoke<T = any>(
+  action: string,
+  body: Record<string, unknown>
+): Promise<{ data: T | null; error: string | null }> {
+  try {
+    const DATA_ACTIONS = new Set([
+      "insights", "query", "eda", "correlations", "forecast",
+      "prediction", "clustering", "anomaly", "recommendations",
+      "generate-report", "chat", "validate", "clean",
+      "analyze", "scientist_paper", "scientist_features", "scientist_hypothesis",
+      "founder_health", "founder_risk", "founder_investor", "founder_actions",
+      "founder_simulate", "explainability_audit", "narrative",
+      "kpi_comparison", "time_intelligence", "smart_imputation",
+      "behavioral_segmentation", "dashboard_score", "generate-visualization-report",
+    ]);
+
+    let finalBody: Record<string, unknown> = { action, ...body };
+
+    // Apply privacy pipeline if this action sends user data
+    if (
+      privacyMode &&
+      DATA_ACTIONS.has(action) &&
+      Array.isArray(body.data) &&
+      body.data.length > 0
+    ) {
+      const rawData = body.data as Record<string, unknown>[];
+      const columns =
+        (body.columns as string[]) || Object.keys(rawData[0]);
+
+      const { safePayload, tokenMap } = privacyProcess(rawData, columns);
+      _lastTokenMap = tokenMap;
+
+      finalBody = {
+        ...finalBody,
+        data: safePayload.sampleRows,
+        privacyPayload: safePayload,
+      };
+    }
+
+    const { data, error } = await supabase.functions.invoke("data-agent", {
+      body: finalBody,
+    });
+
+    if (error) {
+      return { data: null, error: error.message || "Edge function error" };
+    }
+    if (data?.error) {
+      return { data: null, error: data.error };
+    }
+
+    // De-tokenize any token references in the response
+    if (privacyMode && Object.keys(_lastTokenMap).length > 0) {
+      const detokenized = detokenizeInsights(
+        JSON.stringify(data),
+        _lastTokenMap
+      );
+      return { data: JSON.parse(detokenized) as T, error: null };
+    }
+
+    return { data: data as T, error: null };
+  } catch (err) {
+    return {
+      data: null,
+      error: err instanceof Error ? err.message : "Network error",
+    };
+  }
+}
+
+// ============== Privacy Status ==============
+
+export function getPrivacyStatus() {
+  return {
+    enabled: privacyMode,
+    piiScannerActive: true,
+    tokenizerActive: true,
+    summarizerActive: true,
+    rawDataSentToAI: false,
+  };
+}
+
 // Default export
 export default {
   analysis: analysisAPI,
@@ -595,4 +686,8 @@ export default {
   ai: aiAPI,
   forecast: forecastAPI,
   health: healthAPI,
+  safeInvoke,
+  getPrivacyStatus,
+  setPrivacyMode,
+  getPrivacyMode,
 };

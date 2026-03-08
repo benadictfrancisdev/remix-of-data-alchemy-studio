@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, FileText, Download } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { safeInvoke } from "@/services/api";
 import { toast } from "sonner";
 import { usePdfExport } from "@/hooks/usePdfExport";
 
@@ -22,10 +22,10 @@ const InvestorReport = ({ data, columns, columnTypes, datasetName }: Props) => {
   const generate = async () => {
     setLoading(true);
     try {
-      const { data: result, error } = await supabase.functions.invoke("data-agent", {
-        body: { action: "founder_investor", data: data.slice(0, 200), columns, datasetName },
+      const { data: result, error } = await safeInvoke("founder_investor", {
+        data: data.slice(0, 200), columns, datasetName,
       });
-      if (error) throw error;
+      if (error) throw new Error(error);
       setReport(result);
     } catch (e: any) {
       toast.error(e.message || "Report generation failed");

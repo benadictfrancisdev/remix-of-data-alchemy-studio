@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { safeInvoke } from "@/services/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -32,15 +32,12 @@ const AutoInsightGenerator = ({ dataset, onNavigateToAnalyze }: AutoInsightGener
     setError(null);
     try {
       const dataToAnalyze = dataset.cleanedData || dataset.rawData;
-      const { data, error: fnError } = await supabase.functions.invoke("data-agent", {
-        body: {
-          action: "analyze",
-          data: dataToAnalyze.slice(0, 500),
-          columns: dataset.columns,
-          datasetName: dataset.name,
-        },
+      const { data, error: fnError } = await safeInvoke("analyze", {
+        data: dataToAnalyze.slice(0, 500),
+        columns: dataset.columns,
+        datasetName: dataset.name,
       });
-      if (fnError) throw fnError;
+      if (fnError) throw new Error(fnError);
       if (data?.error) throw new Error(data.error);
       setResult(data);
     } catch (e) {

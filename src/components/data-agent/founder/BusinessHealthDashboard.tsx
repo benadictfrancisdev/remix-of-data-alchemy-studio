@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Loader2, TrendingUp, TrendingDown, DollarSign, Users, Clock, Flame, Download } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { safeInvoke } from "@/services/api";
 import { toast } from "sonner";
 import { usePdfExport } from "@/hooks/usePdfExport";
 
@@ -23,10 +23,10 @@ const BusinessHealthDashboard = ({ data, columns, columnTypes, datasetName }: Pr
   const analyze = async () => {
     setLoading(true);
     try {
-      const { data: result, error } = await supabase.functions.invoke("data-agent", {
-        body: { action: "founder_health", data: data.slice(0, 200), columns, datasetName },
+      const { data: result, error } = await safeInvoke("founder_health", {
+        data: data.slice(0, 200), columns, datasetName,
       });
-      if (error) throw error;
+      if (error) throw new Error(error);
       setMetrics(result);
     } catch (e: any) {
       toast.error(e.message || "Analysis failed");

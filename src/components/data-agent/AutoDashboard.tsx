@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { usePdfExport } from "@/hooks/usePdfExport";
-import { supabase } from "@/integrations/supabase/client";
+import { safeInvoke } from "@/services/api";
 
 interface DashboardSuggestion {
   id: string;
@@ -101,14 +101,11 @@ const AutoDashboard = ({ data, columns, columnTypes, datasetName, onDashboardCre
     
     try {
       // Get AI insights via edge function
-      const { data: insightsData, error } = await supabase.functions.invoke('data-agent', {
-        body: {
-          action: 'insights',
-          data: data.slice(0, 500),
-          columns,
-          datasetName,
-          focusAreas: ["visualization", "trends", "key metrics"]
-        }
+      const { data: insightsData, error } = await safeInvoke('insights', {
+        data: data.slice(0, 500),
+        columns,
+        datasetName,
+        focusAreas: ["visualization", "trends", "key metrics"]
       });
 
       const newSuggestions: DashboardSuggestion[] = [];

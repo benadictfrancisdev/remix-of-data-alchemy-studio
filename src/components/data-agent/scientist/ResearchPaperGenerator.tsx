@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Loader2, FileText, BookOpen, Download } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { safeInvoke } from "@/services/api";
 import { toast } from "sonner";
 import { usePdfExport } from "@/hooks/usePdfExport";
 
@@ -21,10 +21,10 @@ const ResearchPaperGenerator = ({ data, columns, columnTypes, datasetName }: Pro
   const generate = async () => {
     setLoading(true);
     try {
-      const { data: result, error } = await supabase.functions.invoke("data-agent", {
-        body: { action: "scientist_paper", data: data.slice(0, 200), columns, datasetName },
+      const { data: result, error } = await safeInvoke("scientist_paper", {
+        data: data.slice(0, 200), columns, datasetName,
       });
-      if (error) throw error;
+      if (error) throw new Error(error);
       setPaper(result);
     } catch (e: any) {
       toast.error(e.message || "Generation failed");
