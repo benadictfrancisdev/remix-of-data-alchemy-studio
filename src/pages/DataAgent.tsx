@@ -51,6 +51,8 @@ import {
   CalendarDays,
   Bot,
   Wallet,
+  Workflow,
+  MemoryStick,
 } from "lucide-react";
 
 // Lazy load heavy components
