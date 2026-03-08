@@ -373,6 +373,11 @@ const getPageDescription = (tab: string) => {
     decision_intel: "AI recommends ranked actions based on data patterns",
     automl_forecast: "Zero-config ensemble forecasting with confidence bands",
     memory: "View and manage your Data Brain — persistent analysis memory",
+    auto_ingest: "Auto-detect column types, relationships, and data quality score",
+    auto_narrative: "Zero-prompt executive briefing with anomaly → root cause → action chain",
+    auto_experiment: "Auto-select and run the right statistical tests on your data",
+    causal_discovery: "Discover causal relationships, leading/lagging indicators",
+    anomaly_watch: "Proactive monitoring for point, contextual, and collective anomalies",
   };
   return descriptions[tab] || "";
 };
