@@ -332,6 +332,7 @@ const getPageDescription = (tab: string) => {
     segmentation: "Auto-create customer cohorts: New, Returning, Loyal",
     calendar_table: "Auto-build date dimension table for time analysis",
     kpi_cards: "Generate contextual KPI delta cards with business narratives",
+    payments: "Manage your payments, subscriptions, and refunds",
     ada_agent: "Schedule autonomous AI analysis runs on your datasets",
   };
   return descriptions[tab] || "";
