@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ArrowUpRight, Sparkles, TrendingUp, AlertTriangle, Clock, BarChart3 } from "lucide-react";
+import { ArrowUpRight, Upload, Sparkles, TrendingUp, AlertTriangle, Clock, BarChart3 } from "lucide-react";
 import { Link } from "react-router-dom";
 import DemoModal from "./DemoModal";
 
@@ -30,16 +30,16 @@ const Hero = () => {
               Upload your data and let our AI agents clean, analyze, and visualize it. Generate dashboards, export PDF reports, and chat with your data in seconds.
             </p>
 
-            {/* Email + CTA */}
+            {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row gap-3 mb-12 animate-slide-up" style={{ animationDelay: "0.2s" }}>
-              <input
-                type="email"
-                placeholder="Your business email"
-                className="flex-1 px-5 py-3 rounded-full border border-border bg-card text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-              />
               <Link to="/auth">
-                <Button className="rounded-full px-6 py-3 gap-1 bg-primary text-primary-foreground hover:bg-primary/90 whitespace-nowrap">
-                  Get Started <ArrowUpRight className="w-4 h-4" />
+                <Button className="rounded-full px-8 py-3 gap-2 bg-primary text-primary-foreground hover:bg-primary/90 whitespace-nowrap text-sm font-semibold">
+                  Get Started Free <ArrowUpRight className="w-4 h-4" />
+                </Button>
+              </Link>
+              <Link to="/data-agent">
+                <Button variant="outline" className="rounded-full px-8 py-3 gap-2 border-primary/30 text-primary hover:bg-primary/10 whitespace-nowrap text-sm font-semibold">
+                  <Upload className="w-4 h-4" /> Upload Data
                 </Button>
               </Link>
             </div>
