@@ -22,6 +22,7 @@ const Index = () => {
         <Suspense fallback={null}>
           <DemoSection />
           <Features />
+          <ADASection />
           <WhySpaceForge />
           <HowItWorks />
           <Integrations />
