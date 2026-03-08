@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { usePdfExport } from "@/hooks/usePdfExport";
-import { supabase } from "@/integrations/supabase/client";
+import { safeInvoke } from "@/services/api";
 
 interface DashboardSuggestion {
   id: string;
