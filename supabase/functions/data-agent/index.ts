@@ -21,6 +21,7 @@ function getModel(action: string): string {
     "hypothesis_testing", "causal_analysis", "executive_narrative",
     "founder_simulate", "founder_investor",
     "scientist_arena", "scientist_paper", "scientist_experiment",
+    "decision_intelligence", "automl_forecast",
   ]);
 
   // Tier 2: Flash — standard analysis, moderate complexity
