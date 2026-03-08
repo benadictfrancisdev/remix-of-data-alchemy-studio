@@ -48,6 +48,7 @@ import {
   Wand2,
   Users,
   CalendarDays,
+  Bot,
 } from "lucide-react";
 
 // Lazy load heavy components
