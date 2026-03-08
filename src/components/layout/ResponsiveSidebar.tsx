@@ -6,6 +6,7 @@ import {
 import { useIsMobile } from "@/hooks/use-mobile";
 import ThemeToggle from "@/components/ThemeToggle";
 import CreditMeter from "@/components/data-agent/CreditMeter";
+import PrivacyShield from "@/components/data-agent/PrivacyShield";
 
 interface NavGroup {
   label: string;
