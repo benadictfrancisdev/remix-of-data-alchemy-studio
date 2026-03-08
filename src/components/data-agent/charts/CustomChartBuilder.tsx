@@ -133,6 +133,12 @@ const CustomChartBuilder = ({ data, columns, columnTypes }: CustomChartBuilderPr
         return <DataPieChart {...props} nameKey={currentConfig.xAxis} valueKey={currentConfig.yAxis} />;
       case "scatter":
         return <DataScatterChart {...props} xKey={currentConfig.xAxis} yKey={currentConfig.yAxis} />;
+      case "heatmap":
+        return <HeatmapChart data={filteredData} rowKey={currentConfig.xAxis} colKey={currentConfig.yAxis} valueKey={currentConfig.filterColumn || currentConfig.yAxis} title={currentConfig.title} />;
+      case "stock":
+        return <AnnotatedStockChart data={filteredData} dateKey={currentConfig.xAxis} priceKey={currentConfig.yAxis} volumeKey={currentConfig.filterColumn} title={currentConfig.title} />;
+      case "delta":
+        return <DeltaBarChart data={filteredData} labelKey={currentConfig.xAxis} valueKey={currentConfig.yAxis} title={currentConfig.title} />;
       default:
         return null;
     }
