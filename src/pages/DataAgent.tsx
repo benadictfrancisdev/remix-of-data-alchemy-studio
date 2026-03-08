@@ -346,6 +346,10 @@ const getPageDescription = (tab: string) => {
     kpi_cards: "Generate contextual KPI delta cards with business narratives",
     payments: "Manage your payments, subscriptions, and refunds",
     ada_agent: "Schedule autonomous AI analysis runs on your datasets",
+    orchestrator: "Auto-detect intent and run all relevant pipelines in parallel",
+    decision_intel: "AI recommends ranked actions based on data patterns",
+    automl_forecast: "Zero-config ensemble forecasting with confidence bands",
+    memory: "View and manage your Data Brain — persistent analysis memory",
   };
   return descriptions[tab] || "";
 };
