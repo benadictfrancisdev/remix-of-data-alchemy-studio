@@ -94,6 +94,7 @@ const KPIComparisonCards = lazy(() => import("@/components/data-agent/KPICompari
 
 import ReportForge from "@/components/data-agent/ReportForge";
 const ADAAgentManager = lazy(() => import("@/components/data-agent/ADAAgentManager"));
+const PaymentHistory = lazy(() => import("@/components/data-agent/PaymentHistory"));
 
 export interface DatasetState {
   id?: string;
