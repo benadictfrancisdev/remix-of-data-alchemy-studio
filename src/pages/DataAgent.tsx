@@ -48,6 +48,7 @@ import {
   Wand2,
   Users,
   CalendarDays,
+  Bot,
 } from "lucide-react";
 
 // Lazy load heavy components
@@ -92,6 +93,7 @@ const CalendarTableGenerator = lazy(() => import("@/components/data-agent/Calend
 const KPIComparisonCards = lazy(() => import("@/components/data-agent/KPIComparisonCards"));
 
 import ReportForge from "@/components/data-agent/ReportForge";
+const ADAAgentManager = lazy(() => import("@/components/data-agent/ADAAgentManager"));
 
 export interface DatasetState {
   id?: string;
@@ -117,6 +119,13 @@ const getNavGroups = (mode: CognitiveMode) => {
     items: [
       { value: "sql_forge", label: "SQL Forge", icon: DatabaseIcon, requiresData: true },
       { value: "calendar_table", label: "Calendar Table", icon: CalendarDays, requiresData: true },
+    ]
+  };
+
+  const agentGroup = {
+    label: "AGENT",
+    items: [
+      { value: "ada_agent", label: "ADA Agent", icon: Bot },
     ]
   };
 
@@ -165,6 +174,7 @@ const getNavGroups = (mode: CognitiveMode) => {
         ]
       },
       sharedTools,
+      agentGroup,
       sharedExport,
     ];
   }
@@ -199,6 +209,7 @@ const getNavGroups = (mode: CognitiveMode) => {
         ]
       },
       sharedTools,
+      agentGroup,
       sharedExport,
     ];
   }
@@ -225,6 +236,7 @@ const getNavGroups = (mode: CognitiveMode) => {
         ]
       },
       sharedTools,
+      agentGroup,
       sharedExport,
     ];
   }
@@ -275,6 +287,7 @@ const getNavGroups = (mode: CognitiveMode) => {
       ]
     },
     sharedTools,
+    agentGroup,
     sharedExport,
   ];
 };
@@ -316,6 +329,7 @@ const getPageDescription = (tab: string) => {
     segmentation: "Auto-create customer cohorts: New, Returning, Loyal",
     calendar_table: "Auto-build date dimension table for time analysis",
     kpi_cards: "Generate contextual KPI delta cards with business narratives",
+    ada_agent: "Schedule autonomous AI analysis runs on your datasets",
   };
   return descriptions[tab] || "";
 };
@@ -584,6 +598,11 @@ const DataAgent = () => {
                   </div>
                   <div className={activeTab === "kpi_cards" ? "block" : "hidden"}>
                     {dataset && <Suspense fallback={<DashboardSkeleton />}><KPIComparisonCards {...dataProps} /></Suspense>}
+                  </div>
+
+                  {/* ADA Agent Manager */}
+                  <div className={activeTab === "ada_agent" ? "block" : "hidden"}>
+                    <Suspense fallback={<DashboardSkeleton />}><ADAAgentManager /></Suspense>
                   </div>
 
                   {/* Shared export tabs */}

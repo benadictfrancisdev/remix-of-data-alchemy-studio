@@ -17,3 +17,6 @@ verify_jwt = false
 
 [functions.predictive-forecast]
 verify_jwt = false
+
+[functions.ada-agent-run]
+verify_jwt = false

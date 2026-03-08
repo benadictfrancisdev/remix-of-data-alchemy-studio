@@ -14,6 +14,151 @@ export type Database = {
   }
   public: {
     Tables: {
+      agent_jobs: {
+        Row: {
+          analysis_config: Json
+          created_at: string
+          dataset_config: Json
+          dataset_source: string
+          id: string
+          is_active: boolean
+          last_error: string | null
+          last_run_at: string | null
+          last_status: string
+          name: string
+          next_run_at: string | null
+          retry_count: number
+          schedule_interval_hours: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          analysis_config?: Json
+          created_at?: string
+          dataset_config?: Json
+          dataset_source?: string
+          id?: string
+          is_active?: boolean
+          last_error?: string | null
+          last_run_at?: string | null
+          last_status?: string
+          name: string
+          next_run_at?: string | null
+          retry_count?: number
+          schedule_interval_hours?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          analysis_config?: Json
+          created_at?: string
+          dataset_config?: Json
+          dataset_source?: string
+          id?: string
+          is_active?: boolean
+          last_error?: string | null
+          last_run_at?: string | null
+          last_status?: string
+          name?: string
+          next_run_at?: string | null
+          retry_count?: number
+          schedule_interval_hours?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      agent_reports: {
+        Row: {
+          ai_narrative: string | null
+          anomalies: Json | null
+          confidence_score: number | null
+          cost_inr: number | null
+          created_at: string
+          forecasts: Json | null
+          id: string
+          insights: Json | null
+          job_id: string
+          tokens_used: number | null
+          user_id: string
+          visualisation_config: Json | null
+        }
+        Insert: {
+          ai_narrative?: string | null
+          anomalies?: Json | null
+          confidence_score?: number | null
+          cost_inr?: number | null
+          created_at?: string
+          forecasts?: Json | null
+          id?: string
+          insights?: Json | null
+          job_id: string
+          tokens_used?: number | null
+          user_id: string
+          visualisation_config?: Json | null
+        }
+        Update: {
+          ai_narrative?: string | null
+          anomalies?: Json | null
+          confidence_score?: number | null
+          cost_inr?: number | null
+          created_at?: string
+          forecasts?: Json | null
+          id?: string
+          insights?: Json | null
+          job_id?: string
+          tokens_used?: number | null
+          user_id?: string
+          visualisation_config?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agent_reports_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "agent_jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agent_run_logs: {
+        Row: {
+          created_at: string
+          duration_ms: number | null
+          id: string
+          job_id: string
+          message: string | null
+          status: string
+          step: string
+        }
+        Insert: {
+          created_at?: string
+          duration_ms?: number | null
+          id?: string
+          job_id: string
+          message?: string | null
+          status?: string
+          step: string
+        }
+        Update: {
+          created_at?: string
+          duration_ms?: number | null
+          id?: string
+          job_id?: string
+          message?: string | null
+          status?: string
+          step?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agent_run_logs_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "agent_jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       analyses: {
         Row: {
           analysis_type: string
