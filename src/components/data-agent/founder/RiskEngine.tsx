@@ -29,10 +29,10 @@ const RiskEngine = ({ data, columns, columnTypes, datasetName }: Props) => {
   const analyze = async () => {
     setLoading(true);
     try {
-      const { data: result, error } = await supabase.functions.invoke("data-agent", {
-        body: { action: "founder_risk", data: data.slice(0, 200), columns, datasetName },
+      const { data: result, error } = await safeInvoke("founder_risk", {
+        data: data.slice(0, 200), columns, datasetName,
       });
-      if (error) throw error;
+      if (error) throw new Error(error);
       setRisks(result);
     } catch (e: any) {
       toast.error(e.message || "Risk analysis failed");
