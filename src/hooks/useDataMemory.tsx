@@ -69,15 +69,15 @@ export const useDataMemory = (datasetName?: string) => {
     try {
       const { data, error } = await supabase
         .from("business_context_memory")
-        .insert({
+        .insert([{
           user_id: user.id,
           context_type: entry.contextType,
           title: entry.title,
-          content: entry.content,
+          content: entry.content as any,
           dataset_name: entry.datasetName || datasetName || null,
           tags: entry.tags || [],
           importance: entry.importance || "medium",
-        })
+        }])
         .select()
         .single();
 

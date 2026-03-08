@@ -194,7 +194,7 @@ const WorkflowOrchestrator = ({ data, columns, columnTypes, datasetName, onNavig
                       </div>
                       {step.status === "done" && step.result && (
                         <p className="text-xs text-muted-foreground mt-1 truncate">
-                          {step.result.summary || step.result.narrative?.toString().slice(0, 120) || "Complete"}
+                          {String((step.result as any).summary || (step.result as any).narrative?.toString().slice(0, 120) || "Complete")}
                         </p>
                       )}
                       {step.error && <p className="text-xs text-destructive mt-1">{step.error}</p>}
