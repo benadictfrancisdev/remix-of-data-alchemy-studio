@@ -33,6 +33,7 @@ const App = () => (
             <Toaster />
             <Sonner />
             <OnboardingOverlay />
+            <SpaceBotWidget />
             <BrowserRouter>
               <Routes>
                 <Route path="/" element={<Index />} />
