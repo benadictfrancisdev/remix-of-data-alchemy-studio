@@ -1,7 +1,7 @@
 import { useState, useCallback } from "react";
-import { auth } from "@/lib/firebase";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 declare global {
   interface Window {
@@ -20,27 +20,12 @@ const loadRazorpayScript = (): Promise<boolean> => {
   });
 };
 
-async function getFirebaseToken(): Promise<string> {
-  const currentUser = auth.currentUser;
-  if (!currentUser) throw new Error("Not authenticated");
-  return currentUser.getIdToken(true);
-}
-
 async function callPaymentApi(body: Record<string, unknown>) {
-  const token = await getFirebaseToken();
-  const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
-  const anonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-  const res = await fetch(`https://${projectId}.supabase.co/functions/v1/razorpay-payment`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-      apikey: anonKey,
-    },
-    body: JSON.stringify(body),
+  const { data, error } = await supabase.functions.invoke("razorpay-payment", {
+    body,
   });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || "Request failed");
+  if (error) throw new Error(error.message || "Request failed");
+  if (data?.error) throw new Error(data.error);
   return data;
 }
 
@@ -64,6 +49,7 @@ export const useRazorpay = () => {
           action: "create-order",
           plan_slug: planSlug,
           is_annual: isAnnual,
+          userId: user.id,
         });
 
         const options = {
@@ -83,6 +69,7 @@ export const useRazorpay = () => {
                 razorpay_signature: response.razorpay_signature,
                 plan_slug: planSlug,
                 is_annual: isAnnual,
+                userId: user.id,
               });
               toast({ title: "Payment successful!", description: `Your ${orderData.plan_name} plan is now active.` });
             } catch (err: any) {
@@ -104,20 +91,24 @@ export const useRazorpay = () => {
   );
 
   const getPaymentHistory = useCallback(async () => {
-    return callPaymentApi({ action: "payment-history" });
-  }, []);
+    if (!user) return null;
+    return callPaymentApi({ action: "payment-history", userId: user.id });
+  }, [user]);
 
   const getSubscriptionStatus = useCallback(async () => {
-    return callPaymentApi({ action: "subscription-status" });
-  }, []);
+    if (!user) return null;
+    return callPaymentApi({ action: "subscription-status", userId: user.id });
+  }, [user]);
 
   const cancelSubscription = useCallback(async (subscriptionId: string) => {
-    return callPaymentApi({ action: "cancel-subscription", subscription_id: subscriptionId });
-  }, []);
+    if (!user) return null;
+    return callPaymentApi({ action: "cancel-subscription", subscription_id: subscriptionId, userId: user.id });
+  }, [user]);
 
   const requestRefund = useCallback(async (paymentId: string) => {
-    return callPaymentApi({ action: "refund", payment_id: paymentId });
-  }, []);
+    if (!user) return null;
+    return callPaymentApi({ action: "refund", payment_id: paymentId, userId: user.id });
+  }, [user]);
 
   const createSubscription = useCallback(
     async (planSlug: string, isAnnual: boolean) => {
@@ -134,6 +125,7 @@ export const useRazorpay = () => {
           action: "create-subscription",
           plan_slug: planSlug,
           is_annual: isAnnual,
+          userId: user.id,
         });
 
         const options = {
@@ -151,6 +143,7 @@ export const useRazorpay = () => {
                 razorpay_signature: response.razorpay_signature,
                 plan_slug: planSlug,
                 is_annual: isAnnual,
+                userId: user.id,
               });
               toast({ title: "Subscription activated!", description: `Your ${subData.plan_name} plan will auto-renew.` });
             } catch (err: any) {
