@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, FlaskConical, CheckCircle, XCircle, Download } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { safeInvoke } from "@/services/api";
 import { toast } from "sonner";
 import { usePdfExport } from "@/hooks/usePdfExport";
 
