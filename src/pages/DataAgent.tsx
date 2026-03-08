@@ -134,6 +134,10 @@ const getNavGroups = (mode: CognitiveMode) => {
   const agentGroup = {
     label: "AGENT",
     items: [
+      { value: "orchestrator", label: "Orchestrator", icon: Workflow, requiresData: true },
+      { value: "decision_intel", label: "Decisions", icon: Target, requiresData: true },
+      { value: "automl_forecast", label: "AutoML Forecast", icon: TrendingUp, requiresData: true },
+      { value: "memory", label: "Data Memory", icon: MemoryStick },
       { value: "ada_agent", label: "ADA Agent", icon: Bot },
     ]
   };
