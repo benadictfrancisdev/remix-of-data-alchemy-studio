@@ -75,7 +75,7 @@ const ExplainabilityTrustLayer = ({ data, columns, datasetName, analysisResults 
         datasetName,
         analysisResults: analysisResults || {},
       });
-      if (error) throw error;
+      if (error) throw new Error(error);
       setResult(res as ExplanationResult);
       toast.success("Explainability audit complete");
     } catch (err) {
