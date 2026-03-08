@@ -6,6 +6,7 @@ import Navbar from "@/components/Navbar";
 import DataUpload from "@/components/data-agent/DataUpload";
 import DataPreview from "@/components/data-agent/DataPreview";
 import AutoInsightGenerator from "@/components/data-agent/AutoInsightGenerator";
+import FeatureGate from "@/components/data-agent/FeatureGate";
 import CognitiveModeSelector, { type CognitiveMode } from "@/components/data-agent/CognitiveModeSelector";
 import { MobileBottomNav, ResponsiveSidebar, ResponsiveContainer } from "@/components/layout";
 import { CollaborationProvider, JoinCollaborationDialog } from "@/components/data-agent/collaboration";
