@@ -691,7 +691,25 @@ const DataAgent = () => {
                     </FeatureGate>
                   </div>
 
-                  {/* ─── Always accessible ─── */}
+                  {/* ─── Agent & Intelligence tabs ─── */}
+                  <div className={activeTab === "orchestrator" ? "block" : "hidden"}>
+                    <FeatureGate feature="Workflow Orchestrator" creditCost={5} requiredPlan="standard">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><WorkflowOrchestrator {...dataProps} onNavigate={setActiveTab} /></Suspense>}
+                    </FeatureGate>
+                  </div>
+                  <div className={activeTab === "decision_intel" ? "block" : "hidden"}>
+                    <FeatureGate feature="Decision Intelligence" creditCost={5} requiredPlan="pro">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><DecisionIntelligence {...dataProps} /></Suspense>}
+                    </FeatureGate>
+                  </div>
+                  <div className={activeTab === "automl_forecast" ? "block" : "hidden"}>
+                    <FeatureGate feature="AutoML Forecasting" creditCost={5} requiredPlan="pro">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><AutoMLForecasting {...dataProps} /></Suspense>}
+                    </FeatureGate>
+                  </div>
+                  <div className={activeTab === "memory" ? "block" : "hidden"}>
+                    <Suspense fallback={<DashboardSkeleton />}><MemoryContextPanel datasetName={dataProps.datasetName} /></Suspense>
+                  </div>
                   <div className={activeTab === "ada_agent" ? "block" : "hidden"}>
                     <FeatureGate feature="ADA Agent" creditCost={3} requiredPlan="standard">
                       <Suspense fallback={<DashboardSkeleton />}><ADAAgentManager /></Suspense>
