@@ -21,10 +21,10 @@ const ResearchPaperGenerator = ({ data, columns, columnTypes, datasetName }: Pro
   const generate = async () => {
     setLoading(true);
     try {
-      const { data: result, error } = await supabase.functions.invoke("data-agent", {
-        body: { action: "scientist_paper", data: data.slice(0, 200), columns, datasetName },
+      const { data: result, error } = await safeInvoke("scientist_paper", {
+        data: data.slice(0, 200), columns, datasetName,
       });
-      if (error) throw error;
+      if (error) throw new Error(error);
       setPaper(result);
     } catch (e: any) {
       toast.error(e.message || "Generation failed");

@@ -25,10 +25,10 @@ const HypothesisBuilder = ({ data, columns, columnTypes, datasetName }: Props) =
     if (!hypothesis.trim()) { toast.error("Enter a hypothesis"); return; }
     setLoading(true);
     try {
-      const { data: result, error } = await supabase.functions.invoke("data-agent", {
-        body: { action: "scientist_hypothesis", data: data.slice(0, 200), columns, datasetName, hypothesis },
+      const { data: result, error } = await safeInvoke("scientist_hypothesis", {
+        data: data.slice(0, 200), columns, datasetName, hypothesis,
       });
-      if (error) throw error;
+      if (error) throw new Error(error);
       setResults(result);
     } catch (e: any) {
       toast.error(e.message || "Test failed");

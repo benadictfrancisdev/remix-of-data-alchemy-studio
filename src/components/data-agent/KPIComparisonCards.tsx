@@ -43,15 +43,12 @@ const KPIComparisonCards = ({ data, columns, columnTypes, datasetName }: Props) 
         return { column: col, prev_avg: avg1, current_avg: avg2 };
       });
 
-      const { data: result, error } = await supabase.functions.invoke("data-agent", {
-        body: {
-          action: "kpi_comparison",
-          data: kpiData,
-          columns: numericColumns,
-          datasetName,
-        },
+      const { data: result, error } = await safeInvoke("kpi_comparison", {
+        data: kpiData,
+        columns: numericColumns,
+        datasetName,
       });
-      if (error) throw error;
+      if (error) throw new Error(error);
       const parsed = typeof result?.result === "string" ? JSON.parse(result.result) : result?.result;
       if (parsed?.cards) {
         setCards(parsed.cards);

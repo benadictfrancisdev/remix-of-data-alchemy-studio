@@ -22,10 +22,10 @@ const FeatureEngineering = ({ data, columns, columnTypes, datasetName }: Props) 
   const analyze = async () => {
     setLoading(true);
     try {
-      const { data: result, error } = await supabase.functions.invoke("data-agent", {
-        body: { action: "scientist_features", data: data.slice(0, 200), columns, columnTypes, datasetName },
+      const { data: result, error } = await safeInvoke("scientist_features", {
+        data: data.slice(0, 200), columns, columnTypes, datasetName,
       });
-      if (error) throw error;
+      if (error) throw new Error(error);
       setResults(result);
     } catch (e: any) {
       toast.error(e.message || "Analysis failed");
