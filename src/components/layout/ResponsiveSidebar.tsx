@@ -155,6 +155,13 @@ const ResponsiveSidebar = ({
         ))}
       </nav>
 
+      {/* Privacy Shield */}
+      {!collapsed && (
+        <div className="px-3 py-2 border-t border-border/50">
+          <PrivacyShield compact={false} />
+        </div>
+      )}
+
       {/* Credit Meter */}
       {!collapsed && (
         <div className="px-3 py-2 border-t border-border/50">
