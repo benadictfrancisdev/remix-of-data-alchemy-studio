@@ -31,15 +31,15 @@ async function authenticateUser(req: Request) {
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+  const token = authHeader.replace("Bearer ", "");
   const userClient = createClient(supabaseUrl, anonKey, {
     global: { headers: { Authorization: authHeader } },
   });
 
-  const token = authHeader.replace("Bearer ", "");
-  const { data, error } = await userClient.auth.getClaims(token);
-  if (error || !data?.claims) return null;
+  const { data: { user }, error } = await userClient.auth.getUser(token);
+  if (error || !user) return null;
 
-  return { userId: data.claims.sub as string, email: (data.claims.email as string) || "" };
+  return { userId: user.id, email: user.email || "" };
 }
 
 Deno.serve(async (req) => {
