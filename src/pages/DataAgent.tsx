@@ -11,7 +11,7 @@ import { MobileBottomNav, ResponsiveSidebar, ResponsiveContainer } from "@/compo
 import { CollaborationProvider, JoinCollaborationDialog } from "@/components/data-agent/collaboration";
 import { DashboardSkeleton } from "@/components/data-agent/skeletons";
 import { cn } from "@/lib/utils";
-import { 
+import {
   Upload, 
   Table, 
   BarChart3, 
@@ -49,6 +49,7 @@ import {
   Users,
   CalendarDays,
   Bot,
+  Wallet,
 } from "lucide-react";
 
 // Lazy load heavy components
