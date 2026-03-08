@@ -87,11 +87,39 @@ Deno.serve(async (req) => {
 
     // ─── SUBSCRIPTION STATUS ──────────────────────────────────
     if (action === "subscription-status") {
-      const { data: credits } = await supabase
+      let { data: credits } = await supabase
         .from("user_credits")
         .select("*")
         .eq("user_id", userId)
         .maybeSingle();
+
+      // Auto-provision 50 free credits for new users
+      if (!credits) {
+        const { data: newCredits, error: insertErr } = await supabase
+          .from("user_credits")
+          .insert({
+            user_id: userId,
+            balance: 50,
+            monthly_credits: 50,
+            plan_slug: "free",
+          })
+          .select()
+          .single();
+
+        if (insertErr) {
+          console.error("Failed to provision free credits:", insertErr.message);
+          credits = { balance: 50, plan_slug: "free", monthly_credits: 50, user_id: userId, updated_at: new Date().toISOString(), credits_reset_at: new Date().toISOString() };
+        } else {
+          credits = newCredits;
+          // Log the initial grant
+          await supabase.from("credit_transactions").insert({
+            user_id: userId,
+            amount: 50,
+            action: "grant",
+            feature: "free_tier_signup",
+          });
+        }
+      }
 
       const { data: activeSub } = await supabase
         .from("user_subscriptions")
@@ -113,7 +141,7 @@ Deno.serve(async (req) => {
       }
 
       return jsonRes({
-        credits: credits || { balance: 0, plan_slug: "free", monthly_credits: 50 },
+        credits,
         subscription: activeSub ? { ...activeSub, plan: planInfo } : null,
       });
     }
