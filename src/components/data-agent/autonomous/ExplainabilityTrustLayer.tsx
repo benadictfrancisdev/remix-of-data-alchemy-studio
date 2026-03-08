@@ -69,14 +69,11 @@ const ExplainabilityTrustLayer = ({ data, columns, datasetName, analysisResults 
   const analyze = async () => {
     setIsAnalyzing(true);
     try {
-      const { data: res, error } = await supabase.functions.invoke("data-agent", {
-        body: {
-          action: "explainability_audit",
-          data: data.slice(0, 200),
-          columns,
-          datasetName,
-          analysisResults: analysisResults || {},
-        },
+      const { data: res, error } = await safeInvoke("explainability_audit", {
+        data: data.slice(0, 200),
+        columns,
+        datasetName,
+        analysisResults: analysisResults || {},
       });
       if (error) throw error;
       setResult(res as ExplanationResult);
