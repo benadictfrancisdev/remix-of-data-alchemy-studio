@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { auth } from "@/lib/firebase";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 
@@ -20,14 +20,21 @@ const loadRazorpayScript = (): Promise<boolean> => {
   });
 };
 
-async function callPaymentApi(session: { access_token: string }, body: Record<string, unknown>) {
+async function getFirebaseToken(): Promise<string> {
+  const currentUser = auth.currentUser;
+  if (!currentUser) throw new Error("Not authenticated");
+  return currentUser.getIdToken(true);
+}
+
+async function callPaymentApi(body: Record<string, unknown>) {
+  const token = await getFirebaseToken();
   const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
   const anonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
   const res = await fetch(`https://${projectId}.supabase.co/functions/v1/razorpay-payment`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${session.access_token}`,
+      Authorization: `Bearer ${token}`,
       apikey: anonKey,
     },
     body: JSON.stringify(body),
@@ -42,12 +49,6 @@ export const useRazorpay = () => {
   const { user } = useAuth();
   const { toast } = useToast();
 
-  const getSession = useCallback(async () => {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) throw new Error("Not authenticated");
-    return session;
-  }, []);
-
   const openCheckout = useCallback(
     async (planSlug: string, isAnnual: boolean) => {
       if (!user) {
@@ -59,8 +60,7 @@ export const useRazorpay = () => {
         const loaded = await loadRazorpayScript();
         if (!loaded) throw new Error("Failed to load payment gateway");
 
-        const session = await getSession();
-        const orderData = await callPaymentApi(session, {
+        const orderData = await callPaymentApi({
           action: "create-order",
           plan_slug: planSlug,
           is_annual: isAnnual,
@@ -76,7 +76,7 @@ export const useRazorpay = () => {
           prefill: { email: user.email },
           handler: async (response: any) => {
             try {
-              await callPaymentApi(session, {
+              await callPaymentApi({
                 action: "verify-payment",
                 razorpay_order_id: response.razorpay_order_id,
                 razorpay_payment_id: response.razorpay_payment_id,
@@ -100,28 +100,24 @@ export const useRazorpay = () => {
         setLoading(false);
       }
     },
-    [user, toast, getSession]
+    [user, toast]
   );
 
   const getPaymentHistory = useCallback(async () => {
-    const session = await getSession();
-    return callPaymentApi(session, { action: "payment-history" });
-  }, [getSession]);
+    return callPaymentApi({ action: "payment-history" });
+  }, []);
 
   const getSubscriptionStatus = useCallback(async () => {
-    const session = await getSession();
-    return callPaymentApi(session, { action: "subscription-status" });
-  }, [getSession]);
+    return callPaymentApi({ action: "subscription-status" });
+  }, []);
 
   const cancelSubscription = useCallback(async (subscriptionId: string) => {
-    const session = await getSession();
-    return callPaymentApi(session, { action: "cancel-subscription", subscription_id: subscriptionId });
-  }, [getSession]);
+    return callPaymentApi({ action: "cancel-subscription", subscription_id: subscriptionId });
+  }, []);
 
   const requestRefund = useCallback(async (paymentId: string) => {
-    const session = await getSession();
-    return callPaymentApi(session, { action: "refund", payment_id: paymentId });
-  }, [getSession]);
+    return callPaymentApi({ action: "refund", payment_id: paymentId });
+  }, []);
 
   const createSubscription = useCallback(
     async (planSlug: string, isAnnual: boolean) => {
@@ -134,8 +130,7 @@ export const useRazorpay = () => {
         const loaded = await loadRazorpayScript();
         if (!loaded) throw new Error("Failed to load payment gateway");
 
-        const session = await getSession();
-        const subData = await callPaymentApi(session, {
+        const subData = await callPaymentApi({
           action: "create-subscription",
           plan_slug: planSlug,
           is_annual: isAnnual,
@@ -149,7 +144,7 @@ export const useRazorpay = () => {
           prefill: { email: user.email },
           handler: async (response: any) => {
             try {
-              await callPaymentApi(session, {
+              await callPaymentApi({
                 action: "verify-payment",
                 razorpay_order_id: response.razorpay_order_id || subData.subscription_id,
                 razorpay_payment_id: response.razorpay_payment_id,
@@ -173,7 +168,7 @@ export const useRazorpay = () => {
         setLoading(false);
       }
     },
-    [user, toast, getSession]
+    [user, toast]
   );
 
   return {

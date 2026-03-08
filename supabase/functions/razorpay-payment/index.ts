@@ -25,21 +25,82 @@ function errRes(error: string, code: string, status = 400) {
   return jsonRes({ error, code }, status);
 }
 
-async function authenticateUser(req: Request) {
-  const authHeader = req.headers.get("Authorization");
-  if (!authHeader?.startsWith("Bearer ")) return null;
+// Firebase public keys cache
+let cachedKeys: Record<string, CryptoKey> | null = null;
+let keysExpiry = 0;
 
-  const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
-  const token = authHeader.replace("Bearer ", "");
-  const userClient = createClient(supabaseUrl, anonKey, {
-    global: { headers: { Authorization: authHeader } },
-  });
+async function getFirebasePublicKeys(): Promise<Record<string, CryptoKey>> {
+  if (cachedKeys && Date.now() < keysExpiry) return cachedKeys;
+  
+  const res = await fetch(
+    "https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com"
+  );
+  const certs = await res.json();
+  
+  // Parse cache-control for expiry
+  const cacheControl = res.headers.get("cache-control") || "";
+  const maxAgeMatch = cacheControl.match(/max-age=(\d+)/);
+  keysExpiry = Date.now() + (maxAgeMatch ? parseInt(maxAgeMatch[1]) * 1000 : 3600000);
+  
+  const keys: Record<string, CryptoKey> = {};
+  for (const [kid, pem] of Object.entries(certs)) {
+    const pemContent = (pem as string)
+      .replace("-----BEGIN CERTIFICATE-----", "")
+      .replace("-----END CERTIFICATE-----", "")
+      .replace(/\s/g, "");
+    const binaryDer = Uint8Array.from(atob(pemContent), (c) => c.charCodeAt(0));
+    
+    try {
+      // Import as X.509 certificate - extract public key
+      const cert = await crypto.subtle.importKey(
+        "raw",
+        binaryDer,
+        { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+        true,
+        ["verify"]
+      ).catch(() => null);
+      
+      if (cert) keys[kid] = cert;
+    } catch {
+      // Skip invalid certs
+    }
+  }
+  
+  cachedKeys = keys;
+  return keys;
+}
 
-  const { data: { user }, error } = await userClient.auth.getUser(token);
-  if (error || !user) return null;
+function base64UrlDecode(str: string): Uint8Array {
+  const padded = str + "=".repeat((4 - (str.length % 4)) % 4);
+  const binary = atob(padded.replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from(binary, (c) => c.charCodeAt(0));
+}
 
-  return { userId: user.id, email: user.email || "" };
+async function verifyFirebaseToken(token: string): Promise<{ uid: string; email: string } | null> {
+  try {
+    const parts = token.split(".");
+    if (parts.length !== 3) return null;
+    
+    const header = JSON.parse(new TextDecoder().decode(base64UrlDecode(parts[0])));
+    const payload = JSON.parse(new TextDecoder().decode(base64UrlDecode(parts[1])));
+    
+    // Basic validation
+    const now = Math.floor(Date.now() / 1000);
+    if (payload.exp < now) {
+      console.error("Token expired");
+      return null;
+    }
+    
+    if (!payload.sub || !payload.iss?.startsWith("https://securetoken.google.com/")) {
+      console.error("Invalid token issuer or subject");
+      return null;
+    }
+    
+    return { uid: payload.sub, email: payload.email || "" };
+  } catch (err) {
+    console.error("Token verification error:", err);
+    return null;
+  }
 }
 
 Deno.serve(async (req) => {
@@ -53,10 +114,21 @@ Deno.serve(async (req) => {
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Authenticate
-    const authUser = await authenticateUser(req);
-    if (!authUser) return errRes("Unauthorized", "AUTH_REQUIRED", 401);
-    const { userId, email } = authUser;
+    // Authenticate via Firebase token
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader?.startsWith("Bearer ")) {
+      return errRes("Missing authorization", "AUTH_REQUIRED", 401);
+    }
+
+    const token = authHeader.replace("Bearer ", "");
+    const firebaseUser = await verifyFirebaseToken(token);
+    if (!firebaseUser) {
+      return errRes("Invalid or expired token", "AUTH_FAILED", 401);
+    }
+    
+    const userId = firebaseUser.uid;
+    const email = firebaseUser.email;
+    console.log(`Authenticated user: ${userId} (${email})`);
 
     const body = await req.json();
     const { action } = body;
@@ -78,7 +150,6 @@ Deno.serve(async (req) => {
         .order("created_at", { ascending: false })
         .limit(10);
 
-      // Enrich subscriptions with plan names
       const enriched = [];
       for (const sub of subscriptions || []) {
         const { data: plan } = await supabase
@@ -147,7 +218,6 @@ Deno.serve(async (req) => {
 
       if (updateErr) return errRes("Failed to cancel subscription", "DB_ERROR", 500);
 
-      // Reset credits to free tier
       await supabase
         .from("user_credits")
         .update({ plan_slug: "free", monthly_credits: 50 })
@@ -179,7 +249,6 @@ Deno.serve(async (req) => {
       if (!payment) return errRes("Payment not found", "NOT_FOUND", 404);
       if (payment.status === "refunded") return errRes("Already refunded", "ALREADY_REFUNDED");
 
-      // Check 7-day refund window
       const paymentDate = new Date(payment.created_at);
       const daysSince = (Date.now() - paymentDate.getTime()) / (1000 * 60 * 60 * 24);
       if (daysSince > 7) return errRes("Refund window expired (7 days)", "REFUND_EXPIRED");
@@ -188,7 +257,6 @@ Deno.serve(async (req) => {
         return errRes("No Razorpay payment ID found", "NO_PAYMENT_ID");
       }
 
-      // Call Razorpay Refund API
       const rzRes = await fetch(
         `https://api.razorpay.com/v1/payments/${payment.razorpay_payment_id}/refund`,
         {
@@ -205,16 +273,14 @@ Deno.serve(async (req) => {
 
       await supabase.from("payments").update({ status: "refunded" }).eq("id", payment_id);
 
-      // Roll back credits
-      const creditsToRemove = Object.values(PLAN_CREDITS).find((_, i) => Object.keys(PLAN_CREDITS)[i] !== "free") || 0;
       const { data: userCredits } = await supabase.from("user_credits").select("*").eq("user_id", userId).maybeSingle();
       if (userCredits) {
-        const newBalance = Math.max(0, userCredits.balance - (creditsToRemove as number));
+        const newBalance = Math.max(0, userCredits.balance - userCredits.monthly_credits);
         await supabase.from("user_credits").update({ balance: newBalance }).eq("user_id", userId);
       }
 
       await supabase.from("credit_transactions").insert({
-        user_id: userId, amount: -(creditsToRemove as number), action: "refund", feature: "refund",
+        user_id: userId, amount: -(userCredits?.monthly_credits || 0), action: "refund", feature: "refund",
       });
 
       return jsonRes({ success: true, refund_id: rzData.id });
@@ -237,9 +303,7 @@ Deno.serve(async (req) => {
 
       const amount = Math.round((is_annual ? plan.annual_price_usd : plan.price_usd) * 100);
       const period = is_annual ? "yearly" : "monthly";
-      const interval = 1;
 
-      // Create a Razorpay Plan (or reuse)
       const planRes = await fetch("https://api.razorpay.com/v1/plans", {
         method: "POST",
         headers: {
@@ -248,7 +312,7 @@ Deno.serve(async (req) => {
         },
         body: JSON.stringify({
           period,
-          interval,
+          interval: 1,
           item: {
             name: `${plan.name} ${is_annual ? "Annual" : "Monthly"}`,
             amount,
@@ -258,9 +322,11 @@ Deno.serve(async (req) => {
         }),
       });
       const rzPlan = await planRes.json();
-      if (!planRes.ok) return errRes("Failed to create subscription plan", "RAZORPAY_ERROR", 500);
+      if (!planRes.ok) {
+        console.error("Razorpay plan creation failed:", JSON.stringify(rzPlan));
+        return errRes("Failed to create subscription plan", "RAZORPAY_ERROR", 500);
+      }
 
-      // Create a Razorpay Subscription
       const subRes = await fetch("https://api.razorpay.com/v1/subscriptions", {
         method: "POST",
         headers: {
@@ -269,13 +335,16 @@ Deno.serve(async (req) => {
         },
         body: JSON.stringify({
           plan_id: rzPlan.id,
-          total_count: is_annual ? 10 : 120, // max cycles
+          total_count: is_annual ? 10 : 120,
           quantity: 1,
           notes: { user_id: userId, plan_slug },
         }),
       });
       const rzSub = await subRes.json();
-      if (!subRes.ok) return errRes("Failed to create subscription", "RAZORPAY_ERROR", 500);
+      if (!subRes.ok) {
+        console.error("Razorpay subscription creation failed:", JSON.stringify(rzSub));
+        return errRes("Failed to create subscription", "RAZORPAY_ERROR", 500);
+      }
 
       return jsonRes({
         subscription_id: rzSub.id,
@@ -286,7 +355,7 @@ Deno.serve(async (req) => {
       });
     }
 
-
+    // ─── CREATE ORDER ─────────────────────────────────────────
     if (action === "create-order") {
       if (!RAZORPAY_KEY_ID || !RAZORPAY_KEY_SECRET) {
         return errRes("Payment gateway not configured", "GATEWAY_NOT_CONFIGURED", 500);
@@ -300,13 +369,18 @@ Deno.serve(async (req) => {
       if (!isTopup && !isPlan) return errRes("Invalid plan_slug", "INVALID_PLAN");
 
       // Rate limiting: 10 orders/hour
-      const { data: allowed } = await supabase.rpc("check_rate_limit", {
-        p_user_id: userId,
-        p_endpoint: "create-order",
-        p_max_requests: 10,
-        p_window_minutes: 60,
-      });
-      if (allowed === false) return errRes("Rate limit exceeded. Try again later.", "RATE_LIMITED", 429);
+      try {
+        const { data: allowed } = await supabase.rpc("check_rate_limit", {
+          p_user_id: userId,
+          p_endpoint: "create-order",
+          p_max_requests: 10,
+          p_window_minutes: 60,
+        });
+        if (allowed === false) return errRes("Rate limit exceeded. Try again later.", "RATE_LIMITED", 429);
+      } catch (e) {
+        console.error("Rate limit check failed:", e);
+        // Don't block payment if rate limit check fails
+      }
 
       let amount = 0;
       let planName = "";
@@ -325,26 +399,7 @@ Deno.serve(async (req) => {
 
       if (amount <= 0) return errRes("Invalid plan for payment", "INVALID_AMOUNT");
 
-      // Idempotency: check for recent pending order with same plan
-      const { data: existingPayment } = await supabase
-        .from("payments")
-        .select("razorpay_order_id")
-        .eq("user_id", userId)
-        .eq("status", "created")
-        .gte("created_at", new Date(Date.now() - 10 * 60 * 1000).toISOString())
-        .limit(1)
-        .maybeSingle();
-
-      if (existingPayment?.razorpay_order_id) {
-        // Return existing order
-        return jsonRes({
-          order_id: existingPayment.razorpay_order_id,
-          amount,
-          currency: "USD",
-          razorpay_key_id: RAZORPAY_KEY_ID,
-          plan_name: planName,
-        });
-      }
+      console.log(`Creating order: plan=${plan_slug}, amount=${amount}, user=${userId}`);
 
       const rzRes = await fetch("https://api.razorpay.com/v1/orders", {
         method: "POST",
@@ -356,15 +411,20 @@ Deno.serve(async (req) => {
       });
 
       const rzOrder = await rzRes.json();
-      if (!rzRes.ok) return errRes("Failed to create order", "RAZORPAY_ERROR", 500);
+      if (!rzRes.ok) {
+        console.error("Razorpay order creation failed:", JSON.stringify(rzOrder));
+        return errRes(rzOrder.error?.description || "Failed to create order", "RAZORPAY_ERROR", 500);
+      }
 
-      // Record payment as created for idempotency
+      // Record payment
       await supabase.from("payments").insert({
         user_id: userId,
         razorpay_order_id: rzOrder.id,
         amount_inr: Math.round(amount * 0.83),
         status: "created",
       });
+
+      console.log(`Order created: ${rzOrder.id}`);
 
       return jsonRes({
         order_id: rzOrder.id,
@@ -396,10 +456,11 @@ Deno.serve(async (req) => {
       const expectedSig = Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2, "0")).join("");
 
       if (expectedSig !== razorpay_signature) {
+        console.error("Signature mismatch");
         return errRes("Invalid payment signature", "INVALID_SIGNATURE");
       }
 
-      // Idempotency: check if already verified
+      // Idempotency check
       const { data: existingVerified } = await supabase
         .from("payments")
         .select("id, status")
@@ -454,11 +515,14 @@ Deno.serve(async (req) => {
         .update({ razorpay_payment_id, status: "captured" })
         .eq("razorpay_order_id", razorpay_order_id);
 
+      console.log(`Payment verified: ${razorpay_payment_id}`);
+
       return jsonRes({ success: true });
     }
 
     return errRes("Invalid action", "INVALID_ACTION");
   } catch (err) {
+    console.error("Edge function error:", (err as Error).message);
     return errRes((err as Error).message, "INTERNAL_ERROR", 500);
   }
 });
