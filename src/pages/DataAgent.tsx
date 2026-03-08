@@ -137,6 +137,7 @@ const getNavGroups = (mode: CognitiveMode) => {
       { value: "stakeholder", label: "Stakeholder", icon: FileBarChart, requiresData: true },
       { value: "report", label: "Full Report", icon: FileText, requiresData: true },
       { value: "chat", label: "Chat", icon: MessageSquare, requiresData: true },
+      { value: "payments", label: "Payments", icon: Wallet },
     ]
   };
 
