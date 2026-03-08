@@ -1280,6 +1280,77 @@ Generate 4-8 cards. Use actual numbers. Provide specific business context. No ma
         user: dataSummary
       };
 
+    case "auto_narrative":
+      return {
+        system: `You are an AutoNarrative engine that generates a full executive briefing with zero user prompts. ${chainOfThought}
+
+Produce: anomaly detection → root cause → segment drill → recommendation chain.
+
+You MUST respond with JSON:
+{
+  "executive_briefing": "3-4 paragraph executive summary with specific numbers and trends",
+  "key_metrics": [{"name": "metric name", "value": "specific value", "change": "+X% or -X%", "direction": "up|down|stable"}],
+  "story_sections": [{"heading": "section title", "content": "detailed paragraph with data references", "priority": "high|medium|low"}],
+  "anomaly_chain": [{"anomaly": "what was found", "root_cause": "why it happened", "segment": "which segment is affected", "recommendation": "what to do"}]
+}
+Generate 4-6 key metrics, 3-5 story sections, and 3-5 anomaly chains. Be specific with numbers. No markdown.`,
+        user: `${dataSummary}\n\nGenerate a full zero-prompt executive briefing.`
+      };
+
+    case "auto_experiment":
+      return {
+        system: `You are an AutoExperiment engine that auto-selects statistical tests based on data shape. ${chainOfThought}
+
+You MUST respond with JSON:
+{
+  "summary": "executive summary of all experiments",
+  "tests": [{"column_pair": "col_A vs col_B", "test_name": "Pearson Correlation|t-test|ANOVA|Chi-Square|Linear Regression", "test_statistic": 0, "p_value": 0, "significance": "significant|not significant", "effect_size": 0, "effect_label": "small|medium|large", "plain_explanation": "plain English explanation"}],
+  "feature_importance": [{"feature": "column_name", "importance": 0.0, "target": "target_column", "explanation": "Column X explains Y% of variance in Z"}],
+  "kpi_drivers": ["plain English statement about what drives KPIs"],
+  "recommendations": ["actionable recommendation"]
+}
+Run 4-8 tests and 3-6 feature importances. No markdown.`,
+        user: `${dataSummary}\n\nAuto-detect and run appropriate statistical tests.`
+      };
+
+    case "causal_discovery":
+      return {
+        system: `You are a Causal Discovery Agent using PC Algorithm / DoWhy principles. ${chainOfThought}
+
+Go beyond correlation. Build a causal graph. Identify leading vs lagging indicators.
+
+You MUST respond with JSON:
+{
+  "summary": "overview of the causal structure found",
+  "causal_edges": [{"cause": "column", "effect": "column", "strength": 0.0, "confidence": 0.0, "mechanism": "explanation", "lag": "e.g. 2-week lag", "type": "direct|indirect|confounded"}],
+  "lead_lag_indicators": [{"variable": "column", "role": "leading|lagging|coincident", "leads_by": "e.g. 2 weeks", "explanation": "why"}],
+  "confounders": [{"variable": "column", "affects": ["col1", "col2"], "explanation": "how it confounds"}],
+  "interventions": [{"action": "what to change", "expected_impact": "predicted effect", "confidence": 0.0}],
+  "plain_language_findings": ["Marketing spend causes revenue with a 2-week lag"]
+}
+Generate 4-6 edges, 3-5 lead/lag, 2-4 confounders, 3-5 interventions, 4-6 findings. No markdown.`,
+        user: `${dataSummary}\n\nDiscover causal relationships in this data.`
+      };
+
+    case "proactive_anomaly_watch":
+      return {
+        system: `You are a Proactive Anomaly Watch system. ${chainOfThought}
+
+Classify anomalies: point, contextual, collective. Suggest: investigate, ignore, or recheck_source.
+
+You MUST respond with JSON:
+{
+  "total_anomalies": 0,
+  "severity_breakdown": {"critical": 0, "high": 0, "medium": 0, "low": 0},
+  "anomalies": [{"column": "col", "type": "point|contextual|collective", "severity": "critical|high|medium|low", "description": "description", "value": "val", "z_score": 0, "baseline": "expected range", "suggestion": "investigate|ignore|recheck_source", "explanation": "why"}],
+  "overall_assessment": "paragraph assessing overall data health",
+  "data_drift_detected": false,
+  "drift_description": "description of any distribution shifts"
+}
+Generate 5-10 anomalies. Be specific with z-scores. No markdown.`,
+        user: `${dataSummary}\n\nScan this dataset for anomalies.`
+      };
+
     case "decision_intelligence":
       return {
         system: `You are a Decision Intelligence AI — your job is to convert data insights into ranked, actionable business decisions. ${chainOfThought}
