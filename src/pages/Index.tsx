@@ -12,9 +12,7 @@ const Features = lazy(() => import("@/components/Features"));
 const WhySpaceForge = lazy(() => import("@/components/WhySpaceForge"));
 const HowItWorks = lazy(() => import("@/components/HowItWorks"));
 const Integrations = lazy(() => import("@/components/Integrations"));
-
-const CTASection = lazy(() => import("@/components/CTASection"));
-const Footer = lazy(() => import("@/components/Footer"));
+azy(() => import("@/components/Footer"));
 
 const Index = () => {
   return (
@@ -35,8 +33,7 @@ const Index = () => {
           <ArchitectureSection />
           <Integrations />
           <CTASection />
-        </Suspense>
-      </main>
+       in>
       <Suspense fallback={null}>
         <Footer />
       </Suspense>
