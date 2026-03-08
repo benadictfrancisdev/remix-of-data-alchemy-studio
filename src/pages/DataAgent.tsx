@@ -20,7 +20,8 @@ import {
   PieChart, 
   Loader2, 
   FileText, 
-  Activity, 
+  Activity,
+  TrendingUp,
   LayoutDashboard, 
   Zap, 
   Radio, 
@@ -51,6 +52,8 @@ import {
   CalendarDays,
   Bot,
   Wallet,
+  Workflow,
+  MemoryStick,
 } from "lucide-react";
 
 // Lazy load heavy components
@@ -97,6 +100,10 @@ const KPIComparisonCards = lazy(() => import("@/components/data-agent/KPICompari
 import ReportForge from "@/components/data-agent/ReportForge";
 const ADAAgentManager = lazy(() => import("@/components/data-agent/ADAAgentManager"));
 const PaymentHistory = lazy(() => import("@/components/data-agent/PaymentHistory"));
+const DecisionIntelligence = lazy(() => import("@/components/data-agent/DecisionIntelligence"));
+const AutoMLForecasting = lazy(() => import("@/components/data-agent/AutoMLForecasting"));
+const WorkflowOrchestrator = lazy(() => import("@/components/data-agent/WorkflowOrchestrator"));
+const MemoryContextPanel = lazy(() => import("@/components/data-agent/MemoryContextPanel"));
 
 export interface DatasetState {
   id?: string;
@@ -128,6 +135,10 @@ const getNavGroups = (mode: CognitiveMode) => {
   const agentGroup = {
     label: "AGENT",
     items: [
+      { value: "orchestrator", label: "Orchestrator", icon: Workflow, requiresData: true },
+      { value: "decision_intel", label: "Decisions", icon: Target, requiresData: true },
+      { value: "automl_forecast", label: "AutoML Forecast", icon: TrendingUp, requiresData: true },
+      { value: "memory", label: "Data Memory", icon: MemoryStick },
       { value: "ada_agent", label: "ADA Agent", icon: Bot },
     ]
   };
@@ -335,6 +346,10 @@ const getPageDescription = (tab: string) => {
     kpi_cards: "Generate contextual KPI delta cards with business narratives",
     payments: "Manage your payments, subscriptions, and refunds",
     ada_agent: "Schedule autonomous AI analysis runs on your datasets",
+    orchestrator: "Auto-detect intent and run all relevant pipelines in parallel",
+    decision_intel: "AI recommends ranked actions based on data patterns",
+    automl_forecast: "Zero-config ensemble forecasting with confidence bands",
+    memory: "View and manage your Data Brain — persistent analysis memory",
   };
   return descriptions[tab] || "";
 };
@@ -676,7 +691,25 @@ const DataAgent = () => {
                     </FeatureGate>
                   </div>
 
-                  {/* ─── Always accessible ─── */}
+                  {/* ─── Agent & Intelligence tabs ─── */}
+                  <div className={activeTab === "orchestrator" ? "block" : "hidden"}>
+                    <FeatureGate feature="Workflow Orchestrator" creditCost={5} requiredPlan="standard">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><WorkflowOrchestrator {...dataProps} onNavigate={setActiveTab} /></Suspense>}
+                    </FeatureGate>
+                  </div>
+                  <div className={activeTab === "decision_intel" ? "block" : "hidden"}>
+                    <FeatureGate feature="Decision Intelligence" creditCost={5} requiredPlan="pro">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><DecisionIntelligence {...dataProps} /></Suspense>}
+                    </FeatureGate>
+                  </div>
+                  <div className={activeTab === "automl_forecast" ? "block" : "hidden"}>
+                    <FeatureGate feature="AutoML Forecasting" creditCost={5} requiredPlan="pro">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><AutoMLForecasting {...dataProps} /></Suspense>}
+                    </FeatureGate>
+                  </div>
+                  <div className={activeTab === "memory" ? "block" : "hidden"}>
+                    <Suspense fallback={<DashboardSkeleton />}><MemoryContextPanel datasetName={dataProps.datasetName} /></Suspense>
+                  </div>
                   <div className={activeTab === "ada_agent" ? "block" : "hidden"}>
                     <FeatureGate feature="ADA Agent" creditCost={3} requiredPlan="standard">
                       <Suspense fallback={<DashboardSkeleton />}><ADAAgentManager /></Suspense>
