@@ -233,7 +233,7 @@ const SpaceBotWidget = () => {
             <h3 className="text-sm font-semibold text-foreground">SpaceBot</h3>
             <p className="text-[10px] text-muted-foreground">AI Data Assistant</p>
           </div>
-          <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse ml-1" />
+          <div className="w-2 h-2 rounded-full bg-primary animate-pulse ml-1" />
         </div>
         <div className="flex items-center gap-1">
           {messages.length > 0 && (
