@@ -126,9 +126,9 @@ const ADAAgentManager = () => {
     const channel = supabase
       .channel("agent-reports-realtime")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "agent_reports" }, (payload) => {
-        const newReport = payload.new as AgentReport;
+        const newReport = payload.new as any;
         if (newReport.user_id === user.id) {
-          setReports((prev) => [newReport, ...prev]);
+          setReports((prev) => [newReport as AgentReport, ...prev]);
           toast.success("New agent report ready!", { description: `Confidence: ${newReport.confidence_score}%` });
           fetchJobs(); // refresh job statuses
         }
