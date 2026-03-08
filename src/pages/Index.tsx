@@ -4,6 +4,9 @@ import Hero from "@/components/Hero";
 import SpaceBackground from "@/components/SpaceBackground";
 
 const ADASection = lazy(() => import("@/components/ADASection"));
+const ADAFutureSection = lazy(() => import("@/components/ADAFutureSection"));
+const SpaceBotSection = lazy(() => import("@/components/SpaceBotSection"));
+const CognitiveLayersSection = lazy(() => import("@/components/CognitiveLayersSection"));
 const DemoSection = lazy(() => import("@/components/DemoSection"));
 const Features = lazy(() => import("@/components/Features"));
 const WhySpaceForge = lazy(() => import("@/components/WhySpaceForge"));
@@ -23,6 +26,9 @@ const Index = () => {
           <DemoSection />
           <Features />
           <ADASection />
+          <ADAFutureSection />
+          <SpaceBotSection />
+          <CognitiveLayersSection />
           <WhySpaceForge />
           <HowItWorks />
           <Integrations />
