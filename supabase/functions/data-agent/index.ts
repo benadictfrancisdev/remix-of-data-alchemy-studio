@@ -8,19 +8,55 @@ const corsHeaders = {
 
 const AI_GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 
-// Model selection based on task complexity
+// ─── 3-Tier Model Selection: Pro → Flash → Flash-Lite ───
+// Pro  = complex reasoning, multi-step ML, long reports (highest quality, highest cost)
+// Flash = standard analysis, dashboards, moderate reasoning (balanced)
+// Lite  = simple lookups, chat, validation, calendar, cleaning (fastest, cheapest)
+
 function getModel(action: string): string {
+  // Tier 1: Pro — heavy reasoning, multi-model ML, long-form generation
   const proActions = new Set([
-    "prediction", "clustering", "anomaly", "hyperparameter_tuning",
-    "correlations", "forecast", "generate-report", "hypothesis_testing",
-    "stakeholder_report", "ai_dashboard", "causal_analysis", "executive_narrative",
-    "explainability_audit",
-    "founder_health", "founder_risk", "founder_actions", "founder_simulate", "founder_investor",
-    "scientist_hypothesis", "scientist_experiment", "scientist_features", "scientist_arena", "scientist_paper",
-    "intent_dashboard", "kpi_dependency", "dashboard_score",
-    "time_intelligence", "smart_imputation", "behavioral_segmentation", "calendar_table", "kpi_comparison"
+    "prediction", "hyperparameter_tuning", "generate-report",
+    "hypothesis_testing", "causal_analysis", "executive_narrative",
+    "founder_simulate", "founder_investor",
+    "scientist_arena", "scientist_paper", "scientist_experiment",
   ]);
-  return proActions.has(action) ? "google/gemini-2.5-pro" : "google/gemini-2.5-flash";
+
+  // Tier 2: Flash — standard analysis, moderate complexity
+  const flashActions = new Set([
+    "insights", "query", "eda", "correlations", "forecast",
+    "clustering", "anomaly", "recommendations", "explain",
+    "nlp-query", "analyze", "stakeholder_report", "ai_dashboard",
+    "explainability_audit",
+    "founder_health", "founder_risk", "founder_actions",
+    "scientist_hypothesis", "scientist_features",
+    "intent_dashboard", "kpi_dependency",
+    "time_intelligence", "smart_imputation", "behavioral_segmentation",
+    "kpi_comparison", "generate-visualization-report",
+  ]);
+
+  // Tier 3: Flash-Lite — lightweight, fast tasks
+  // Everything else: chat, validate, clean, calendar_table, dashboard_explain, dashboard_score
+
+  if (proActions.has(action)) return "google/gemini-2.5-pro";
+  if (flashActions.has(action)) return "google/gemini-2.5-flash";
+  return "google/gemini-2.5-flash-lite";
+}
+
+// ─── Smart Data Sampling — send fewer rows for lighter models ───
+function getSampleSize(action: string, totalRows: number): number {
+  const model = getModel(action);
+  if (model === "google/gemini-2.5-flash-lite") return Math.min(totalRows, 10);
+  if (model === "google/gemini-2.5-flash") return Math.min(totalRows, 20);
+  return Math.min(totalRows, 50); // Pro gets more context for better reasoning
+}
+
+// ─── Max columns to send (truncate wide datasets) ───
+function getMaxColumns(action: string): number {
+  const model = getModel(action);
+  if (model === "google/gemini-2.5-flash-lite") return 20;
+  if (model === "google/gemini-2.5-flash") return 40;
+  return 60;
 }
 
 function buildPrompt(action: string, params: Record<string, unknown>): { system: string; user: string } | null {
@@ -31,9 +67,26 @@ function buildPrompt(action: string, params: Record<string, unknown>): { system:
     ? "\n\nIMPORTANT: This data has been pre-processed for privacy. PII columns have been tokenized (e.g., PERSON_1234, EMAIL_5678). Work with the statistical summary and anonymised samples provided. Do NOT attempt to infer or reconstruct original PII values.\n\nStatistical Summary:\n" + JSON.stringify((privacyPayload as Record<string, unknown>)?.dataSummary || {}, null, 2) + "\n"
     : "";
 
-  const sampleData = Array.isArray(data) ? data.slice(0, 100) : [];
+  // ─── Smart sampling: fewer rows/cols for cheaper models ───
+  const totalRows = Array.isArray(data) ? data.length : 0;
+  const sampleRows = getSampleSize(action, totalRows);
+  const maxCols = getMaxColumns(action);
+  const allColumns = columns as string[] || Object.keys((Array.isArray(data) ? data[0] : {}) || {});
+  const truncatedCols = allColumns.slice(0, maxCols);
+  const sampleData = Array.isArray(data) ? data.slice(0, sampleRows).map((row: Record<string, unknown>) => {
+    if (truncatedCols.length < allColumns.length) {
+      const trimmed: Record<string, unknown> = {};
+      for (const c of truncatedCols) trimmed[c] = row[c];
+      return trimmed;
+    }
+    return row;
+  }) : [];
+
+  const colNote = truncatedCols.length < allColumns.length
+    ? ` (showing ${truncatedCols.length} of ${allColumns.length} columns)`
+    : "";
   const dataSummary = sampleData.length > 0
-    ? `Dataset "${datasetName || "Dataset"}" with ${Array.isArray(data) ? data.length : 0} rows and columns: ${(columns as string[] || Object.keys(sampleData[0] || {})).join(", ")}.\n\nSample data (first ${Math.min(sampleData.length, 20)} rows):\n${JSON.stringify(sampleData.slice(0, 20), null, 2)}${privacyNote}`
+    ? `Dataset "${datasetName || "Dataset"}" with ${totalRows} rows and ${allColumns.length} columns${colNote}: ${truncatedCols.join(", ")}.\n\nSample data (first ${sampleData.length} rows):\n${JSON.stringify(sampleData, null, 2)}${privacyNote}`
     : "No data provided." + privacyNote;
 
   const chainOfThought = `Think step-by-step before answering:
@@ -1235,9 +1288,9 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
-  try {
-    // Auth key fetched below before AI call
+  const startTime = Date.now();
 
+  try {
     const body = await req.json();
     const { action } = body;
 
@@ -1250,7 +1303,12 @@ serve(async (req) => {
     }
 
     const model = getModel(action);
-    console.log(`Action: ${action}, Model: ${model}`);
+    const tier = model.includes("pro") ? "PRO" : model.includes("flash-lite") ? "LITE" : "FLASH";
+
+    // Estimate token usage for logging
+    const inputChars = prompt.system.length + prompt.user.length;
+    const estInputTokens = Math.round(inputChars / 4);
+    console.log(`[AI] action=${action} tier=${tier} model=${model} est_input_tokens=~${estInputTokens}`);
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {
@@ -1278,37 +1336,52 @@ serve(async (req) => {
 
     const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 
-    // Retry logic with backoff for 429/503/500
+    // ─── Tiered fallback: Pro → Flash → Lite ───
     const modelsToTry = model === "google/gemini-2.5-pro"
       ? ["google/gemini-2.5-pro", "google/gemini-2.5-flash", "google/gemini-2.5-flash-lite"]
-      : ["google/gemini-2.5-flash", "google/gemini-2.5-flash-lite"];
+      : model === "google/gemini-2.5-flash"
+        ? ["google/gemini-2.5-flash", "google/gemini-2.5-flash-lite"]
+        : ["google/gemini-2.5-flash-lite", "google/gemini-2.5-flash"]; // Lite fallback → Flash
 
     let aiResponse: Response | null = null;
     let lastStatus = 0;
+    let usedModel = model;
 
     for (const tryModel of modelsToTry) {
-      for (let attempt = 0; attempt < 3; attempt++) {
+      for (let attempt = 0; attempt < 2; attempt++) { // 2 retries per model (not 3 — saves time)
+        const callStart = Date.now();
         aiResponse = await callAI(tryModel);
         lastStatus = aiResponse.status;
+        const callMs = Date.now() - callStart;
 
-        if (aiResponse.ok) break;
+        if (aiResponse.ok) {
+          usedModel = tryModel;
+          console.log(`[AI] ✓ ${tryModel} responded in ${callMs}ms`);
+          break;
+        }
+
+        if (lastStatus === 402) {
+          // Payment required — don't retry, surface immediately
+          return new Response(JSON.stringify({ error: "AI credits exhausted. Please add credits in Settings > Workspace > Usage." }), {
+            status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
 
         if (lastStatus === 429) {
-          // Exponential backoff: 2s, 4s, 8s
-          const delay = Math.pow(2, attempt + 1) * 1000;
-          console.log(`Rate limited (429) on ${tryModel}, attempt ${attempt + 1}, waiting ${delay}ms...`);
-          await aiResponse.text(); // consume body
+          const delay = Math.pow(2, attempt + 1) * 1000; // 2s, 4s
+          console.log(`[AI] ⚠ 429 on ${tryModel}, attempt ${attempt + 1}, backoff ${delay}ms`);
+          await aiResponse.text();
           await sleep(delay);
           continue;
         }
 
         if (lastStatus === 503 || lastStatus === 500) {
-          console.log(`${tryModel} returned ${lastStatus}, trying next model...`);
-          await aiResponse.text(); // consume body
+          console.log(`[AI] ⚠ ${tryModel} returned ${lastStatus} in ${callMs}ms, falling back...`);
+          await aiResponse.text();
           break; // try next model
         }
 
-        // Other error, stop retrying
+        // Other error, stop retrying this model
         break;
       }
 
@@ -1317,17 +1390,12 @@ serve(async (req) => {
 
     if (!aiResponse || !aiResponse.ok) {
       if (lastStatus === 429) {
-        return new Response(JSON.stringify({ error: "Rate limit exceeded. Please wait a moment and try again, or add credits in Settings > Workspace > Usage." }), {
+        return new Response(JSON.stringify({ error: "Rate limit exceeded. Please wait a moment and try again." }), {
           status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
-      if (lastStatus === 402) {
-        return new Response(JSON.stringify({ error: "AI credits exhausted. Please add credits in Settings > Workspace > Usage." }), {
-          status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
       const errText = aiResponse ? await aiResponse.text() : "No response";
-      console.error("AI gateway error:", lastStatus, errText);
+      console.error(`[AI] ✗ All models failed. Last status: ${lastStatus}`, errText);
       return new Response(JSON.stringify({ error: "AI analysis failed. The model may be temporarily unavailable — please try again." }), {
         status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -1335,6 +1403,11 @@ serve(async (req) => {
 
     const aiData = await aiResponse.json();
     const content = aiData.choices?.[0]?.message?.content || "";
+
+    // Extract token usage from response if available
+    const usage = aiData.usage || {};
+    const totalMs = Date.now() - startTime;
+    console.log(`[AI] ✓ action=${action} model=${usedModel} prompt_tokens=${usage.prompt_tokens || "?"} completion_tokens=${usage.completion_tokens || "?"} total_ms=${totalMs}`);
 
     let parsed;
     try {
@@ -1345,7 +1418,18 @@ serve(async (req) => {
       parsed = { raw_response: content };
     }
 
-    const result = { success: true, action, ...parsed };
+    const result = {
+      success: true,
+      action,
+      _meta: {
+        model: usedModel,
+        tier,
+        prompt_tokens: usage.prompt_tokens || null,
+        completion_tokens: usage.completion_tokens || null,
+        latency_ms: totalMs,
+      },
+      ...parsed,
+    };
 
     return new Response(JSON.stringify(result), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
