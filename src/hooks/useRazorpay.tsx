@@ -123,8 +123,62 @@ export const useRazorpay = () => {
     return callPaymentApi(session, { action: "refund", payment_id: paymentId });
   }, [getSession]);
 
+  const createSubscription = useCallback(
+    async (planSlug: string, isAnnual: boolean) => {
+      if (!user) {
+        toast({ title: "Please sign in first", variant: "destructive" });
+        return;
+      }
+      setLoading(true);
+      try {
+        const loaded = await loadRazorpayScript();
+        if (!loaded) throw new Error("Failed to load payment gateway");
+
+        const session = await getSession();
+        const subData = await callPaymentApi(session, {
+          action: "create-subscription",
+          plan_slug: planSlug,
+          is_annual: isAnnual,
+        });
+
+        const options = {
+          key: subData.razorpay_key_id,
+          subscription_id: subData.subscription_id,
+          name: "SpaceForge",
+          description: `${subData.plan_name} Plan (Auto-Renew)`,
+          prefill: { email: user.email },
+          handler: async (response: any) => {
+            try {
+              await callPaymentApi(session, {
+                action: "verify-payment",
+                razorpay_order_id: response.razorpay_order_id || subData.subscription_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+                plan_slug: planSlug,
+                is_annual: isAnnual,
+              });
+              toast({ title: "Subscription activated!", description: `Your ${subData.plan_name} plan will auto-renew.` });
+            } catch (err: any) {
+              toast({ title: "Verification failed", description: err.message, variant: "destructive" });
+            }
+          },
+          theme: { color: "#1a6ff4" },
+        };
+
+        const rzp = new window.Razorpay(options);
+        rzp.open();
+      } catch (err: any) {
+        toast({ title: "Subscription error", description: err.message, variant: "destructive" });
+      } finally {
+        setLoading(false);
+      }
+    },
+    [user, toast, getSession]
+  );
+
   return {
     openCheckout,
+    createSubscription,
     getPaymentHistory,
     getSubscriptionStatus,
     cancelSubscription,
