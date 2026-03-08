@@ -54,6 +54,10 @@ import {
   Wallet,
   Workflow,
   MemoryStick,
+  Scan,
+  BookOpen,
+  TestTubes,
+  Eye,
 } from "lucide-react";
 
 // Lazy load heavy components
