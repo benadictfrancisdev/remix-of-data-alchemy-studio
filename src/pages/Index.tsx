@@ -32,6 +32,7 @@ const Index = () => {
           <CognitiveLayersSection />
           <WhySpaceForge />
           <HowItWorks />
+          <ArchitectureSection />
           <Integrations />
           <CTASection />
         </Suspense>
