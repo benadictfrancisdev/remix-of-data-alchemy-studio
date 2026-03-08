@@ -1288,9 +1288,9 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
-  try {
-    // Auth key fetched below before AI call
+  const startTime = Date.now();
 
+  try {
     const body = await req.json();
     const { action } = body;
 
@@ -1303,7 +1303,12 @@ serve(async (req) => {
     }
 
     const model = getModel(action);
-    console.log(`Action: ${action}, Model: ${model}`);
+    const tier = model.includes("pro") ? "PRO" : model.includes("flash-lite") ? "LITE" : "FLASH";
+
+    // Estimate token usage for logging
+    const inputChars = prompt.system.length + prompt.user.length;
+    const estInputTokens = Math.round(inputChars / 4);
+    console.log(`[AI] action=${action} tier=${tier} model=${model} est_input_tokens=~${estInputTokens}`);
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {
@@ -1331,37 +1336,52 @@ serve(async (req) => {
 
     const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 
-    // Retry logic with backoff for 429/503/500
+    // ─── Tiered fallback: Pro → Flash → Lite ───
     const modelsToTry = model === "google/gemini-2.5-pro"
       ? ["google/gemini-2.5-pro", "google/gemini-2.5-flash", "google/gemini-2.5-flash-lite"]
-      : ["google/gemini-2.5-flash", "google/gemini-2.5-flash-lite"];
+      : model === "google/gemini-2.5-flash"
+        ? ["google/gemini-2.5-flash", "google/gemini-2.5-flash-lite"]
+        : ["google/gemini-2.5-flash-lite", "google/gemini-2.5-flash"]; // Lite fallback → Flash
 
     let aiResponse: Response | null = null;
     let lastStatus = 0;
+    let usedModel = model;
 
     for (const tryModel of modelsToTry) {
-      for (let attempt = 0; attempt < 3; attempt++) {
+      for (let attempt = 0; attempt < 2; attempt++) { // 2 retries per model (not 3 — saves time)
+        const callStart = Date.now();
         aiResponse = await callAI(tryModel);
         lastStatus = aiResponse.status;
+        const callMs = Date.now() - callStart;
 
-        if (aiResponse.ok) break;
+        if (aiResponse.ok) {
+          usedModel = tryModel;
+          console.log(`[AI] ✓ ${tryModel} responded in ${callMs}ms`);
+          break;
+        }
+
+        if (lastStatus === 402) {
+          // Payment required — don't retry, surface immediately
+          return new Response(JSON.stringify({ error: "AI credits exhausted. Please add credits in Settings > Workspace > Usage." }), {
+            status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
 
         if (lastStatus === 429) {
-          // Exponential backoff: 2s, 4s, 8s
-          const delay = Math.pow(2, attempt + 1) * 1000;
-          console.log(`Rate limited (429) on ${tryModel}, attempt ${attempt + 1}, waiting ${delay}ms...`);
-          await aiResponse.text(); // consume body
+          const delay = Math.pow(2, attempt + 1) * 1000; // 2s, 4s
+          console.log(`[AI] ⚠ 429 on ${tryModel}, attempt ${attempt + 1}, backoff ${delay}ms`);
+          await aiResponse.text();
           await sleep(delay);
           continue;
         }
 
         if (lastStatus === 503 || lastStatus === 500) {
-          console.log(`${tryModel} returned ${lastStatus}, trying next model...`);
-          await aiResponse.text(); // consume body
+          console.log(`[AI] ⚠ ${tryModel} returned ${lastStatus} in ${callMs}ms, falling back...`);
+          await aiResponse.text();
           break; // try next model
         }
 
-        // Other error, stop retrying
+        // Other error, stop retrying this model
         break;
       }
 
@@ -1370,17 +1390,12 @@ serve(async (req) => {
 
     if (!aiResponse || !aiResponse.ok) {
       if (lastStatus === 429) {
-        return new Response(JSON.stringify({ error: "Rate limit exceeded. Please wait a moment and try again, or add credits in Settings > Workspace > Usage." }), {
+        return new Response(JSON.stringify({ error: "Rate limit exceeded. Please wait a moment and try again." }), {
           status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
-      if (lastStatus === 402) {
-        return new Response(JSON.stringify({ error: "AI credits exhausted. Please add credits in Settings > Workspace > Usage." }), {
-          status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
       const errText = aiResponse ? await aiResponse.text() : "No response";
-      console.error("AI gateway error:", lastStatus, errText);
+      console.error(`[AI] ✗ All models failed. Last status: ${lastStatus}`, errText);
       return new Response(JSON.stringify({ error: "AI analysis failed. The model may be temporarily unavailable — please try again." }), {
         status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -1388,6 +1403,11 @@ serve(async (req) => {
 
     const aiData = await aiResponse.json();
     const content = aiData.choices?.[0]?.message?.content || "";
+
+    // Extract token usage from response if available
+    const usage = aiData.usage || {};
+    const totalMs = Date.now() - startTime;
+    console.log(`[AI] ✓ action=${action} model=${usedModel} prompt_tokens=${usage.prompt_tokens || "?"} completion_tokens=${usage.completion_tokens || "?"} total_ms=${totalMs}`);
 
     let parsed;
     try {
@@ -1398,7 +1418,18 @@ serve(async (req) => {
       parsed = { raw_response: content };
     }
 
-    const result = { success: true, action, ...parsed };
+    const result = {
+      success: true,
+      action,
+      _meta: {
+        model: usedModel,
+        tier,
+        prompt_tokens: usage.prompt_tokens || null,
+        completion_tokens: usage.completion_tokens || null,
+        latency_ms: totalMs,
+      },
+      ...parsed,
+    };
 
     return new Response(JSON.stringify(result), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
