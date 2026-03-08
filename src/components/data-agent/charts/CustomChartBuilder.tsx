@@ -102,6 +102,9 @@ const CustomChartBuilder = ({ data, columns, columnTypes }: CustomChartBuilderPr
     { value: "area" as ChartType, label: "Area", icon: <AreaChart className="h-4 w-4" /> },
     { value: "pie" as ChartType, label: "Pie", icon: <PieChart className="h-4 w-4" /> },
     { value: "scatter" as ChartType, label: "Scatter", icon: <ScatterChart className="h-4 w-4" /> },
+    { value: "heatmap" as ChartType, label: "Heatmap", icon: <Grid3X3 className="h-4 w-4" /> },
+    { value: "stock" as ChartType, label: "Stock", icon: <LineChart className="h-4 w-4" /> },
+    { value: "delta" as ChartType, label: "Delta Bar", icon: <BarChart3 className="h-4 w-4" /> },
   ];
 
   const renderChart = () => {
