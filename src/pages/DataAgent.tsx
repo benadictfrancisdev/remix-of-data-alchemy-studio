@@ -93,6 +93,7 @@ const CalendarTableGenerator = lazy(() => import("@/components/data-agent/Calend
 const KPIComparisonCards = lazy(() => import("@/components/data-agent/KPIComparisonCards"));
 
 import ReportForge from "@/components/data-agent/ReportForge";
+const ADAAgentManager = lazy(() => import("@/components/data-agent/ADAAgentManager"));
 
 export interface DatasetState {
   id?: string;
