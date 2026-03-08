@@ -600,6 +600,11 @@ const DataAgent = () => {
                     {dataset && <Suspense fallback={<DashboardSkeleton />}><KPIComparisonCards {...dataProps} /></Suspense>}
                   </div>
 
+                  {/* ADA Agent Manager */}
+                  <div className={activeTab === "ada_agent" ? "block" : "hidden"}>
+                    <Suspense fallback={<DashboardSkeleton />}><ADAAgentManager /></Suspense>
+                  </div>
+
                   {/* Shared export tabs */}
                   <div className={activeTab === "stakeholder" ? "block" : "hidden"}>
                     {dataset && <Suspense fallback={<DashboardSkeleton />}><StakeholderReport data={dataProps.data} columns={dataProps.columns} datasetName={dataProps.datasetName} /></Suspense>}
