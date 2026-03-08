@@ -104,6 +104,11 @@ const DecisionIntelligence = lazy(() => import("@/components/data-agent/Decision
 const AutoMLForecasting = lazy(() => import("@/components/data-agent/AutoMLForecasting"));
 const WorkflowOrchestrator = lazy(() => import("@/components/data-agent/WorkflowOrchestrator"));
 const MemoryContextPanel = lazy(() => import("@/components/data-agent/MemoryContextPanel"));
+const AutoIngestPanel = lazy(() => import("@/components/data-agent/AutoIngestPanel"));
+const AutoNarrativeEngine = lazy(() => import("@/components/data-agent/AutoNarrativeEngine"));
+const AutoExperimentEngine = lazy(() => import("@/components/data-agent/AutoExperimentEngine"));
+const CausalDiscoveryAgent = lazy(() => import("@/components/data-agent/CausalDiscoveryAgent"));
+const ProactiveAnomalyWatch = lazy(() => import("@/components/data-agent/ProactiveAnomalyWatch"));
 
 export interface DatasetState {
   id?: string;
