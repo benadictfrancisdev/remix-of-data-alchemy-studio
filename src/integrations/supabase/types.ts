@@ -473,6 +473,75 @@ export type Database = {
         }
         Relationships: []
       }
+      forecasts: {
+        Row: {
+          ai_narrative: string | null
+          ai_recommendations: Json | null
+          anomalies_detected: Json | null
+          change_percent: number | null
+          confidence_intervals: Json
+          confidence_score: number
+          cost_inr: number | null
+          created_at: string
+          current_value: number | null
+          dataset_name: string
+          decomposition: Json | null
+          forecast_horizon: string
+          id: string
+          method: string
+          patterns: Json | null
+          predicted_values: Json
+          target_column: string
+          tokens_used: number | null
+          trend: string
+          user_id: string
+        }
+        Insert: {
+          ai_narrative?: string | null
+          ai_recommendations?: Json | null
+          anomalies_detected?: Json | null
+          change_percent?: number | null
+          confidence_intervals?: Json
+          confidence_score?: number
+          cost_inr?: number | null
+          created_at?: string
+          current_value?: number | null
+          dataset_name: string
+          decomposition?: Json | null
+          forecast_horizon?: string
+          id?: string
+          method?: string
+          patterns?: Json | null
+          predicted_values?: Json
+          target_column: string
+          tokens_used?: number | null
+          trend?: string
+          user_id: string
+        }
+        Update: {
+          ai_narrative?: string | null
+          ai_recommendations?: Json | null
+          anomalies_detected?: Json | null
+          change_percent?: number | null
+          confidence_intervals?: Json
+          confidence_score?: number
+          cost_inr?: number | null
+          created_at?: string
+          current_value?: number | null
+          dataset_name?: string
+          decomposition?: Json | null
+          forecast_horizon?: string
+          id?: string
+          method?: string
+          patterns?: Json | null
+          predicted_values?: Json
+          target_column?: string
+          tokens_used?: number | null
+          trend?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       job_history: {
         Row: {
           completed_at: string | null
