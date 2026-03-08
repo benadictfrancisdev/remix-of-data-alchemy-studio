@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Loader2, FileText, BookOpen, Download } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { safeInvoke } from "@/services/api";
 import { toast } from "sonner";
 import { usePdfExport } from "@/hooks/usePdfExport";
 
