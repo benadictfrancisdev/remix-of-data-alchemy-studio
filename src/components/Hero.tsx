@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ArrowUpRight, Sparkles, TrendingUp, AlertTriangle, Clock, BarChart3 } from "lucide-react";
+import { ArrowUpRight, Upload, Sparkles, TrendingUp, AlertTriangle, Clock, BarChart3 } from "lucide-react";
 import { Link } from "react-router-dom";
 import DemoModal from "./DemoModal";
 
