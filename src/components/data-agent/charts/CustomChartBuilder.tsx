@@ -28,9 +28,12 @@ import DataLineChart from "./DataLineChart";
 import DataPieChart from "./DataPieChart";
 import DataAreaChart from "./DataAreaChart";
 import DataScatterChart from "./DataScatterChart";
+import HeatmapChart from "./HeatmapChart";
+import AnnotatedStockChart from "./AnnotatedStockChart";
+import DeltaBarChart from "./DeltaBarChart";
 import { toast } from "sonner";
 
-type ChartType = "bar" | "line" | "pie" | "area" | "scatter";
+type ChartType = "bar" | "line" | "pie" | "area" | "scatter" | "heatmap" | "stock" | "delta";
 
 interface CustomChartBuilderProps {
   data: Record<string, unknown>[];
