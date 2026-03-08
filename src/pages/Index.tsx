@@ -3,6 +3,7 @@ import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import SpaceBackground from "@/components/SpaceBackground";
 
+const ADASection = lazy(() => import("@/components/ADASection"));
 const DemoSection = lazy(() => import("@/components/DemoSection"));
 const Features = lazy(() => import("@/components/Features"));
 const WhySpaceForge = lazy(() => import("@/components/WhySpaceForge"));
@@ -21,6 +22,7 @@ const Index = () => {
         <Suspense fallback={null}>
           <DemoSection />
           <Features />
+          <ADASection />
           <WhySpaceForge />
           <HowItWorks />
           <Integrations />
