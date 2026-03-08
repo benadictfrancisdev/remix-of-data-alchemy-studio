@@ -140,6 +140,17 @@ const getNavGroups = (mode: CognitiveMode) => {
     ]
   };
 
+  const intelligenceGroup = {
+    label: "INTELLIGENCE",
+    items: [
+      { value: "auto_ingest", label: "Schema Intel", icon: Scan, requiresData: true },
+      { value: "auto_narrative", label: "AutoNarrative", icon: BookOpen, requiresData: true },
+      { value: "auto_experiment", label: "AutoExperiment", icon: TestTubes, requiresData: true },
+      { value: "causal_discovery", label: "Causal Agent", icon: GitBranch, requiresData: true },
+      { value: "anomaly_watch", label: "Anomaly Watch", icon: Eye, requiresData: true },
+    ]
+  };
+
   const agentGroup = {
     label: "AGENT",
     items: [
