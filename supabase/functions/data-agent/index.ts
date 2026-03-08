@@ -1279,6 +1279,61 @@ Generate 4-8 cards. Use actual numbers. Provide specific business context. No ma
         user: dataSummary
       };
 
+    case "decision_intelligence":
+      return {
+        system: `You are a Decision Intelligence AI — your job is to convert data insights into ranked, actionable business decisions. ${chainOfThought}
+
+After analyzing the dataset, return a JSON object:
+{
+  "decisions": [
+    {
+      "recommendation": "specific action to take",
+      "reasoning": "why the data supports this",
+      "estimated_impact": "e.g. +15% revenue, -20% churn",
+      "impact_score": 0-100,
+      "priority": "critical|high|medium|low",
+      "category": "e.g. retention, pricing, operations, growth",
+      "action_template": "step-by-step implementation guide",
+      "evidence": ["column X shows Y", "correlation between A and B"],
+      "timeline": "e.g. immediate, 1-2 weeks, 1-3 months"
+    }
+  ],
+  "summary": "executive overview of all decisions",
+  "data_quality_note": "any caveats about the data"
+}
+Rank decisions by impact_score descending. Be specific — reference column names and values. Generate 5-8 decisions.`,
+        user: `${dataSummary}\n\n${businessContext ? "Previous context:\n" + businessContext + "\n" : ""}Generate ranked decision recommendations.`
+      };
+
+    case "automl_forecast":
+      return {
+        system: `You are an AutoML Forecasting engine. Auto-detect time-series patterns and run ensemble forecasting. ${chainOfThought}
+
+Target column: ${targetColumn}
+Forecast horizon: ${(params as any).horizon || 30} days
+
+Analyze the data and return JSON:
+{
+  "target_column": "${targetColumn}",
+  "method": "ensemble (ARIMA + XGBoost + ETS)",
+  "confidence_score": 0-100,
+  "horizon": "${(params as any).horizon || 30} days",
+  "trend_direction": "increasing|decreasing|stable|volatile",
+  "trend_description": "plain text description",
+  "seasonality": {"detected": true/false, "period": "weekly|monthly|quarterly|yearly|none", "description": "..."},
+  "chart_data": [
+    {"period": "label", "predicted": number, "lower": number, "upper": number, "is_forecast": false},
+    ...historical points...,
+    {"period": "forecast_label", "predicted": number, "lower": number, "upper": number, "is_forecast": true}
+  ],
+  "summary": "plain text forecast summary",
+  "anomalies": [{"period": "when", "description": "what", "severity": "high|medium|low"}],
+  "recommendations": ["actionable rec 1", "rec 2"]
+}
+Generate ~10 historical points from the data and ${(params as any).horizon || 30} forecast points. Confidence bands should widen over time.`,
+        user: dataSummary
+      };
+
     default:
       return null;
   }
