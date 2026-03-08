@@ -33,6 +33,9 @@ export const useCredits = () => {
           planSlug: data.credits.plan_slug ?? "free",
           monthlyCredits: data.credits.monthly_credits ?? 50,
         });
+      } else {
+        // Fallback for new users - edge function should auto-provision but safety net
+        setCredits({ balance: 50, planSlug: "free", monthlyCredits: 50 });
       }
     } catch (err) {
       console.error("Credit fetch error:", err);

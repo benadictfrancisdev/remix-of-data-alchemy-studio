@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -1290,9 +1291,38 @@ serve(async (req) => {
 
   const startTime = Date.now();
 
+  // ─── Credit check & deduction setup ───
+  const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+  const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
   try {
     const body = await req.json();
-    const { action } = body;
+    const { action, userId } = body;
+
+    // ─── Credit pre-check ───
+    if (userId) {
+      const { data: credits } = await supabase
+        .from("user_credits")
+        .select("balance")
+        .eq("user_id", userId)
+        .maybeSingle();
+
+      const model = getModel(action);
+      const creditCost = model.includes("pro") ? 5 : model.includes("flash-lite") ? 1 : 2;
+      const balance = credits?.balance ?? 0;
+
+      if (balance < creditCost) {
+        return new Response(JSON.stringify({ 
+          error: `Insufficient credits. This action costs ${creditCost} credits but you have ${balance}. Please top up.`,
+          code: "INSUFFICIENT_CREDITS",
+          balance,
+          cost: creditCost,
+        }), {
+          status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
 
     const prompt = buildPrompt(action, body);
     if (!prompt) {
@@ -1416,6 +1446,28 @@ serve(async (req) => {
       parsed = JSON.parse(jsonStr);
     } catch {
       parsed = { raw_response: content };
+    }
+
+    // ─── Deduct credits after successful AI call ───
+    const creditCost = usedModel.includes("pro") ? 5 : usedModel.includes("flash-lite") ? 1 : 2;
+    if (body.userId) {
+      const { data: currentCredits } = await supabase
+        .from("user_credits")
+        .select("balance")
+        .eq("user_id", body.userId)
+        .maybeSingle();
+
+      if (currentCredits) {
+        const newBalance = Math.max(0, currentCredits.balance - creditCost);
+        await supabase.from("user_credits").update({ balance: newBalance }).eq("user_id", body.userId);
+        await supabase.from("credit_transactions").insert({
+          user_id: body.userId,
+          amount: -creditCost,
+          action: "deduct",
+          feature: action,
+        });
+        console.log(`[Credits] Deducted ${creditCost} from user ${body.userId}, new balance: ${newBalance}`);
+      }
     }
 
     const result = {
