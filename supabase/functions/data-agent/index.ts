@@ -8,19 +8,55 @@ const corsHeaders = {
 
 const AI_GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 
-// Model selection based on task complexity
+// ─── 3-Tier Model Selection: Pro → Flash → Flash-Lite ───
+// Pro  = complex reasoning, multi-step ML, long reports (highest quality, highest cost)
+// Flash = standard analysis, dashboards, moderate reasoning (balanced)
+// Lite  = simple lookups, chat, validation, calendar, cleaning (fastest, cheapest)
+
 function getModel(action: string): string {
+  // Tier 1: Pro — heavy reasoning, multi-model ML, long-form generation
   const proActions = new Set([
-    "prediction", "clustering", "anomaly", "hyperparameter_tuning",
-    "correlations", "forecast", "generate-report", "hypothesis_testing",
-    "stakeholder_report", "ai_dashboard", "causal_analysis", "executive_narrative",
-    "explainability_audit",
-    "founder_health", "founder_risk", "founder_actions", "founder_simulate", "founder_investor",
-    "scientist_hypothesis", "scientist_experiment", "scientist_features", "scientist_arena", "scientist_paper",
-    "intent_dashboard", "kpi_dependency", "dashboard_score",
-    "time_intelligence", "smart_imputation", "behavioral_segmentation", "calendar_table", "kpi_comparison"
+    "prediction", "hyperparameter_tuning", "generate-report",
+    "hypothesis_testing", "causal_analysis", "executive_narrative",
+    "founder_simulate", "founder_investor",
+    "scientist_arena", "scientist_paper", "scientist_experiment",
   ]);
-  return proActions.has(action) ? "google/gemini-2.5-pro" : "google/gemini-2.5-flash";
+
+  // Tier 2: Flash — standard analysis, moderate complexity
+  const flashActions = new Set([
+    "insights", "query", "eda", "correlations", "forecast",
+    "clustering", "anomaly", "recommendations", "explain",
+    "nlp-query", "analyze", "stakeholder_report", "ai_dashboard",
+    "explainability_audit",
+    "founder_health", "founder_risk", "founder_actions",
+    "scientist_hypothesis", "scientist_features",
+    "intent_dashboard", "kpi_dependency",
+    "time_intelligence", "smart_imputation", "behavioral_segmentation",
+    "kpi_comparison", "generate-visualization-report",
+  ]);
+
+  // Tier 3: Flash-Lite — lightweight, fast tasks
+  // Everything else: chat, validate, clean, calendar_table, dashboard_explain, dashboard_score
+
+  if (proActions.has(action)) return "google/gemini-2.5-pro";
+  if (flashActions.has(action)) return "google/gemini-2.5-flash";
+  return "google/gemini-2.5-flash-lite";
+}
+
+// ─── Smart Data Sampling — send fewer rows for lighter models ───
+function getSampleSize(action: string, totalRows: number): number {
+  const model = getModel(action);
+  if (model === "google/gemini-2.5-flash-lite") return Math.min(totalRows, 10);
+  if (model === "google/gemini-2.5-flash") return Math.min(totalRows, 20);
+  return Math.min(totalRows, 50); // Pro gets more context for better reasoning
+}
+
+// ─── Max columns to send (truncate wide datasets) ───
+function getMaxColumns(action: string): number {
+  const model = getModel(action);
+  if (model === "google/gemini-2.5-flash-lite") return 20;
+  if (model === "google/gemini-2.5-flash") return 40;
+  return 60;
 }
 
 function buildPrompt(action: string, params: Record<string, unknown>): { system: string; user: string } | null {
