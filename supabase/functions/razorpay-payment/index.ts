@@ -117,6 +117,32 @@ Deno.serve(async (req) => {
         subscription: activeSub ? { ...activeSub, plan: planInfo } : null,
       });
     }
+    // ─── DEDUCT CREDITS ──────────────────────────────────────
+    if (action === "deduct-credits") {
+      const { amount, feature } = body;
+      if (!amount || amount <= 0) return errRes("Invalid amount", "INVALID_AMOUNT");
+
+      const { data: existing } = await supabase
+        .from("user_credits")
+        .select("*")
+        .eq("user_id", userId)
+        .maybeSingle();
+
+      if (!existing || existing.balance < amount) {
+        return errRes("Insufficient credits", "INSUFFICIENT_CREDITS");
+      }
+
+      const newBalance = existing.balance - amount;
+      await supabase.from("user_credits").update({ balance: newBalance }).eq("user_id", userId);
+      await supabase.from("credit_transactions").insert({
+        user_id: userId,
+        amount: -amount,
+        action: "deduct",
+        feature: feature || "unknown",
+      });
+
+      return jsonRes({ success: true, balance: newBalance });
+    }
 
     // ─── CANCEL SUBSCRIPTION ──────────────────────────────────
     if (action === "cancel-subscription") {
