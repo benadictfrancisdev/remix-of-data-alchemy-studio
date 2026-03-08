@@ -55,7 +55,6 @@ import {
   Workflow,
   MemoryStick,
   Scan,
-  BookOpen,
   TestTubes,
   Eye,
 } from "lucide-react";
