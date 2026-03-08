@@ -122,6 +122,13 @@ const getNavGroups = (mode: CognitiveMode) => {
     ]
   };
 
+  const agentGroup = {
+    label: "AGENT",
+    items: [
+      { value: "ada_agent", label: "ADA Agent", icon: Bot },
+    ]
+  };
+
   const sharedExport = {
     label: "EXPORT",
     items: [
