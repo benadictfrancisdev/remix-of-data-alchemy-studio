@@ -20,10 +20,33 @@ const loadRazorpayScript = (): Promise<boolean> => {
   });
 };
 
+async function callPaymentApi(session: { access_token: string }, body: Record<string, unknown>) {
+  const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
+  const anonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+  const res = await fetch(`https://${projectId}.supabase.co/functions/v1/razorpay-payment`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${session.access_token}`,
+      apikey: anonKey,
+    },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Request failed");
+  return data;
+}
+
 export const useRazorpay = () => {
   const [loading, setLoading] = useState(false);
   const { user } = useAuth();
   const { toast } = useToast();
+
+  const getSession = useCallback(async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) throw new Error("Not authenticated");
+    return session;
+  }, []);
 
   const openCheckout = useCallback(
     async (planSlug: string, isAnnual: boolean) => {
@@ -31,32 +54,17 @@ export const useRazorpay = () => {
         toast({ title: "Please sign in first", variant: "destructive" });
         return;
       }
-
       setLoading(true);
       try {
         const loaded = await loadRazorpayScript();
         if (!loaded) throw new Error("Failed to load payment gateway");
 
-        const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
-        const anonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-        const { data: { session } } = await supabase.auth.getSession();
-
-        // Create order
-        const createRes = await fetch(
-          `https://${projectId}.supabase.co/functions/v1/razorpay-payment`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${session?.access_token}`,
-              apikey: anonKey,
-            },
-            body: JSON.stringify({ action: "create-order", plan_slug: planSlug, is_annual: isAnnual }),
-          }
-        );
-
-        const orderData = await createRes.json();
-        if (!createRes.ok) throw new Error(orderData.error || "Failed to create order");
+        const session = await getSession();
+        const orderData = await callPaymentApi(session, {
+          action: "create-order",
+          plan_slug: planSlug,
+          is_annual: isAnnual,
+        });
 
         const options = {
           key: orderData.razorpay_key_id,
@@ -68,27 +76,14 @@ export const useRazorpay = () => {
           prefill: { email: user.email },
           handler: async (response: any) => {
             try {
-              const verifyRes = await fetch(
-                `https://${projectId}.supabase.co/functions/v1/razorpay-payment`,
-                {
-                  method: "POST",
-                  headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${session?.access_token}`,
-                    apikey: anonKey,
-                  },
-                  body: JSON.stringify({
-                    action: "verify-payment",
-                    razorpay_order_id: response.razorpay_order_id,
-                    razorpay_payment_id: response.razorpay_payment_id,
-                    razorpay_signature: response.razorpay_signature,
-                    plan_slug: planSlug,
-                    is_annual: isAnnual,
-                  }),
-                }
-              );
-              const verifyData = await verifyRes.json();
-              if (!verifyRes.ok) throw new Error(verifyData.error);
+              await callPaymentApi(session, {
+                action: "verify-payment",
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+                plan_slug: planSlug,
+                is_annual: isAnnual,
+              });
               toast({ title: "Payment successful!", description: `Your ${orderData.plan_name} plan is now active.` });
             } catch (err: any) {
               toast({ title: "Verification failed", description: err.message, variant: "destructive" });
@@ -105,8 +100,35 @@ export const useRazorpay = () => {
         setLoading(false);
       }
     },
-    [user, toast]
+    [user, toast, getSession]
   );
 
-  return { openCheckout, loading };
+  const getPaymentHistory = useCallback(async () => {
+    const session = await getSession();
+    return callPaymentApi(session, { action: "payment-history" });
+  }, [getSession]);
+
+  const getSubscriptionStatus = useCallback(async () => {
+    const session = await getSession();
+    return callPaymentApi(session, { action: "subscription-status" });
+  }, [getSession]);
+
+  const cancelSubscription = useCallback(async (subscriptionId: string) => {
+    const session = await getSession();
+    return callPaymentApi(session, { action: "cancel-subscription", subscription_id: subscriptionId });
+  }, [getSession]);
+
+  const requestRefund = useCallback(async (paymentId: string) => {
+    const session = await getSession();
+    return callPaymentApi(session, { action: "refund", payment_id: paymentId });
+  }, [getSession]);
+
+  return {
+    openCheckout,
+    getPaymentHistory,
+    getSubscriptionStatus,
+    cancelSubscription,
+    requestRefund,
+    loading,
+  };
 };

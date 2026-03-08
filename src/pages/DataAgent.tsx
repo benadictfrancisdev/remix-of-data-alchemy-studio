@@ -11,7 +11,7 @@ import { MobileBottomNav, ResponsiveSidebar, ResponsiveContainer } from "@/compo
 import { CollaborationProvider, JoinCollaborationDialog } from "@/components/data-agent/collaboration";
 import { DashboardSkeleton } from "@/components/data-agent/skeletons";
 import { cn } from "@/lib/utils";
-import { 
+import {
   Upload, 
   Table, 
   BarChart3, 
@@ -49,6 +49,7 @@ import {
   Users,
   CalendarDays,
   Bot,
+  Wallet,
 } from "lucide-react";
 
 // Lazy load heavy components
@@ -94,6 +95,7 @@ const KPIComparisonCards = lazy(() => import("@/components/data-agent/KPICompari
 
 import ReportForge from "@/components/data-agent/ReportForge";
 const ADAAgentManager = lazy(() => import("@/components/data-agent/ADAAgentManager"));
+const PaymentHistory = lazy(() => import("@/components/data-agent/PaymentHistory"));
 
 export interface DatasetState {
   id?: string;
@@ -135,6 +137,7 @@ const getNavGroups = (mode: CognitiveMode) => {
       { value: "stakeholder", label: "Stakeholder", icon: FileBarChart, requiresData: true },
       { value: "report", label: "Full Report", icon: FileText, requiresData: true },
       { value: "chat", label: "Chat", icon: MessageSquare, requiresData: true },
+      { value: "payments", label: "Payments", icon: Wallet },
     ]
   };
 
@@ -329,6 +332,7 @@ const getPageDescription = (tab: string) => {
     segmentation: "Auto-create customer cohorts: New, Returning, Loyal",
     calendar_table: "Auto-build date dimension table for time analysis",
     kpi_cards: "Generate contextual KPI delta cards with business narratives",
+    payments: "Manage your payments, subscriptions, and refunds",
     ada_agent: "Schedule autonomous AI analysis runs on your datasets",
   };
   return descriptions[tab] || "";
@@ -606,6 +610,9 @@ const DataAgent = () => {
                   </div>
 
                   {/* Shared export tabs */}
+                  <div className={activeTab === "payments" ? "block" : "hidden"}>
+                    <Suspense fallback={<DashboardSkeleton />}><PaymentHistory /></Suspense>
+                  </div>
                   <div className={activeTab === "stakeholder" ? "block" : "hidden"}>
                     {dataset && <Suspense fallback={<DashboardSkeleton />}><StakeholderReport data={dataProps.data} columns={dataProps.columns} datasetName={dataProps.datasetName} /></Suspense>}
                   </div>
