@@ -31,6 +31,7 @@ const Index = () => {
           <SpaceBotSection />
           <CognitiveLayersSection />
           <WhySpaceForge />
+          <PainPoints />
           <HowItWorks />
           <Integrations />
           <CTASection />
