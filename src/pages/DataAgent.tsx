@@ -211,6 +211,15 @@ const getNavGroups = (mode: CognitiveMode) => {
     ]
   };
 
+  const testingGroup = {
+    label: "TESTING",
+    items: [
+      { value: "ab_testing", label: "A/B Testing", icon: Split, requiresData: true },
+      { value: "cohort_analysis", label: "Cohort Analysis", icon: Users, requiresData: true },
+      { value: "data_testing", label: "Data Quality Tests", icon: ClipboardCheck, requiresData: true },
+    ]
+  };
+
   const sharedExport = {
     label: "EXPORT",
     items: [
