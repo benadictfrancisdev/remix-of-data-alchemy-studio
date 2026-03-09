@@ -184,6 +184,7 @@ const getNavGroups = (mode: CognitiveMode) => {
 
   if (mode === "analyst") {
     return [
+      autonomousGroup,
       dataGroup,
       {
         label: "ANALYSIS",
