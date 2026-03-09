@@ -431,8 +431,12 @@ const DataAgent = () => {
 
   const handleDataLoaded = (data: DatasetState) => {
     setDataset(data);
-    setActiveTab("preview");
+    setActiveTab("autonomous_run");
   };
+
+  const handlePipelineComplete = useCallback((results: any) => {
+    setPipelineResults(results);
+  }, []);
 
   const handleDataCleaned = (cleanedData: Record<string, unknown>[]) => {
     if (dataset) setDataset({ ...dataset, cleanedData, status: "cleaned" });
