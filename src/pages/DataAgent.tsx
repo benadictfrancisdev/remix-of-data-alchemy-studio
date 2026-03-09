@@ -128,6 +128,9 @@ const CausalDiscoveryAgent = lazy(() => import("@/components/data-agent/CausalDi
 const ProactiveAnomalyWatch = lazy(() => import("@/components/data-agent/ProactiveAnomalyWatch"));
 const AutonomousPipeline = lazy(() => import("@/components/data-agent/AutonomousPipeline"));
 const DataLayerMonitor = lazy(() => import("@/components/data-agent/DataLayerMonitor"));
+const ABTestingPanel = lazy(() => import("@/components/data-agent/ABTestingPanel"));
+const CohortAnalysisPanel = lazy(() => import("@/components/data-agent/CohortAnalysisPanel"));
+const DataAnalyticsTestingPanel = lazy(() => import("@/components/data-agent/DataAnalyticsTestingPanel"));
 const UnifiedResultsView = lazy(() => import("@/components/data-agent/UnifiedResultsView"));
 const SegmentDiscoveryAgent = lazy(() => import("@/components/data-agent/SegmentDiscoveryAgent"));
 const RootCauseAgent = lazy(() => import("@/components/data-agent/RootCauseAgent"));
