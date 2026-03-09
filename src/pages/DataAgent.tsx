@@ -891,6 +891,11 @@ const DataAgent = () => {
                       {dataset && <Suspense fallback={<DashboardSkeleton />}><ProactiveAnomalyWatch {...dataProps} /></Suspense>}
                     </FeatureGate>
                   </div>
+                  <div className={activeTab === "data_monitor" ? "block" : "hidden"}>
+                    <FeatureGate feature="Data Layer Monitor" creditCost={1} requiredPlan="free">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><DataLayerMonitor {...dataProps} /></Suspense>}
+                    </FeatureGate>
+                  </div>
                   <div className={activeTab === "ada_agent" ? "block" : "hidden"}>
                     <FeatureGate feature="ADA Agent" creditCost={3} requiredPlan="standard">
                       <Suspense fallback={<DashboardSkeleton />}><ADAAgentManager /></Suspense>
