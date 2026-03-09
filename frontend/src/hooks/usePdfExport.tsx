@@ -196,6 +196,11 @@ export const usePdfExport = () => {
         });
       }
 
+      // Glossary & Workflow appendix
+      if (options.includeGlossary !== false) {
+        renderGlossaryAndWorkflow(pdf);
+      }
+
       const pageCount = pdf.getNumberOfPages();
       for (let i = 1; i <= pageCount; i++) {
         pdf.setPage(i);

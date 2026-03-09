@@ -312,7 +312,12 @@ Write 3-5 paragraphs of professional analysis. Use specific numbers from the dat
         y += 10;
       }
 
+      // ── GLOSSARY & WORKFLOW APPENDIX ──
+      renderGlossaryAndWorkflow(pdf);
+
       // ── DISCLAIMER ──
+      pdf.addPage();
+      y = margin;
       checkPage(30);
       y += 4;
       pdf.setFillColor(245, 245, 250);

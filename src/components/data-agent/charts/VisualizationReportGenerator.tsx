@@ -429,6 +429,9 @@ const VisualizationReportGenerator = ({ data, columns, columnTypes, datasetName 
       yPos += 6;
     });
 
+    // Glossary & Workflow appendix
+    renderGlossaryAndWorkflow(doc);
+
     // Footer
     const pageCount = doc.getNumberOfPages();
     for (let i = 1; i <= pageCount; i++) {
