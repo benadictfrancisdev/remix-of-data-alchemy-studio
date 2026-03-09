@@ -58,6 +58,8 @@ import {
   TestTubes,
   Eye,
   Cpu,
+  Search,
+  Network,
 } from "lucide-react";
 
 // Lazy load heavy components
