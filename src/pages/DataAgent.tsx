@@ -333,16 +333,17 @@ const getNavGroups = (mode: CognitiveMode) => {
         { value: "investor", label: "Investor Report", icon: Briefcase, requiresData: true },
       ]
     },
-    {
-      label: "VISUALIZE",
-      items: [
-        { value: "powerbi", label: "Dashboard", icon: Layers, requiresData: true },
-        { value: "visualize", label: "Charts", icon: PieChart, requiresData: true },
-        { value: "dashboard", label: "Auto Dashboard", icon: LayoutDashboard, requiresData: true },
-        { value: "kpi_cards", label: "KPI Cards", icon: Sparkles, requiresData: true },
-        { value: "stream", label: "Live Stream", icon: Radio, requiresData: true },
-      ]
-    },
+      {
+        label: "VISUALIZE",
+        items: [
+          { value: "master_dashboard", label: "Master Dashboard", icon: LayoutDashboard, requiresData: true },
+          { value: "powerbi", label: "Dashboard", icon: Layers, requiresData: true },
+          { value: "visualize", label: "Charts", icon: PieChart, requiresData: true },
+          { value: "dashboard", label: "Auto Dashboard", icon: LayoutDashboard, requiresData: true },
+          { value: "kpi_cards", label: "KPI Cards", icon: Sparkles, requiresData: true },
+          { value: "stream", label: "Live Stream", icon: Radio, requiresData: true },
+        ]
+      },
     {
       label: "AI ENGINE",
       items: [
