@@ -39,6 +39,7 @@ function getModel(action: string): string {
     "auto_experiment", "proactive_anomaly_watch",
     "auto_profile", "trend_intelligence_auto",
     "segment_discovery", "root_cause_analysis", "kpi_intelligence",
+    "nl_to_sql",
   ]);
 
   // Tier 3: Flash-Lite — lightweight, fast tasks
