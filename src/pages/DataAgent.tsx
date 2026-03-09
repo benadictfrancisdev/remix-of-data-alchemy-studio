@@ -58,6 +58,8 @@ import {
   TestTubes,
   Eye,
   Cpu,
+  Search,
+  Network,
 } from "lucide-react";
 
 // Lazy load heavy components
@@ -115,6 +117,9 @@ const CausalDiscoveryAgent = lazy(() => import("@/components/data-agent/CausalDi
 const ProactiveAnomalyWatch = lazy(() => import("@/components/data-agent/ProactiveAnomalyWatch"));
 const AutonomousPipeline = lazy(() => import("@/components/data-agent/AutonomousPipeline"));
 const UnifiedResultsView = lazy(() => import("@/components/data-agent/UnifiedResultsView"));
+const SegmentDiscoveryAgent = lazy(() => import("@/components/data-agent/SegmentDiscoveryAgent"));
+const RootCauseAgent = lazy(() => import("@/components/data-agent/RootCauseAgent"));
+const KPIIntelligenceLayer = lazy(() => import("@/components/data-agent/KPIIntelligenceLayer"));
 
 export interface DatasetState {
   id?: string;
@@ -155,6 +160,9 @@ const getNavGroups = (mode: CognitiveMode) => {
     items: [
       { value: "auto_ingest", label: "Schema Intel", icon: Scan, requiresData: true },
       { value: "auto_narrative", label: "AutoNarrative", icon: BookOpen, requiresData: true },
+      { value: "segment_discovery", label: "Segments", icon: PieChart, requiresData: true },
+      { value: "root_cause", label: "Root Cause", icon: Search, requiresData: true },
+      { value: "kpi_intel", label: "KPI Intelligence", icon: Network, requiresData: true },
       { value: "auto_experiment", label: "AutoExperiment", icon: TestTubes, requiresData: true },
       { value: "causal_discovery", label: "Causal Agent", icon: GitBranch, requiresData: true },
       { value: "anomaly_watch", label: "Anomaly Watch", icon: Eye, requiresData: true },
@@ -388,7 +396,10 @@ const getPageDescription = (tab: string) => {
     automl_forecast: "Zero-config ensemble forecasting with confidence bands",
     memory: "View and manage your Data Brain — persistent analysis memory",
     auto_ingest: "Auto-detect column types, relationships, and data quality score",
-    auto_narrative: "Zero-prompt executive briefing with anomaly → root cause → action chain",
+    auto_narrative: "Structured business story: What → Why → Where → When → Risk with audience targeting",
+    segment_discovery: "Auto-slice every metric by every dimension with statistical significance testing",
+    root_cause: "Automatic waterfall contribution analysis — finds why KPIs changed",
+    kpi_intel: "Auto-discovers KPIs from raw columns, builds formula tree, monitors health",
     auto_experiment: "Auto-select and run the right statistical tests on your data",
     causal_discovery: "Discover causal relationships, leading/lagging indicators",
     anomaly_watch: "Proactive monitoring for point, contextual, and collective anomalies",
@@ -784,6 +795,21 @@ const DataAgent = () => {
                   <div className={activeTab === "auto_narrative" ? "block" : "hidden"}>
                     <FeatureGate feature="AutoNarrative Engine" creditCost={5} requiredPlan="pro">
                       {dataset && <Suspense fallback={<DashboardSkeleton />}><AutoNarrativeEngine {...dataProps} /></Suspense>}
+                    </FeatureGate>
+                  </div>
+                  <div className={activeTab === "segment_discovery" ? "block" : "hidden"}>
+                    <FeatureGate feature="Segment Discovery Agent" creditCost={3} requiredPlan="standard">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><SegmentDiscoveryAgent {...dataProps} /></Suspense>}
+                    </FeatureGate>
+                  </div>
+                  <div className={activeTab === "root_cause" ? "block" : "hidden"}>
+                    <FeatureGate feature="Root Cause Agent" creditCost={3} requiredPlan="standard">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><RootCauseAgent {...dataProps} /></Suspense>}
+                    </FeatureGate>
+                  </div>
+                  <div className={activeTab === "kpi_intel" ? "block" : "hidden"}>
+                    <FeatureGate feature="KPI Intelligence Layer" creditCost={3} requiredPlan="standard">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><KPIIntelligenceLayer {...dataProps} /></Suspense>}
                     </FeatureGate>
                   </div>
                   <div className={activeTab === "auto_experiment" ? "block" : "hidden"}>

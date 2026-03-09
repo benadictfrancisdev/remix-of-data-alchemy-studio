@@ -38,6 +38,7 @@ function getModel(action: string): string {
     "kpi_comparison", "generate-visualization-report",
     "auto_experiment", "proactive_anomaly_watch",
     "auto_profile", "trend_intelligence_auto",
+    "segment_discovery", "root_cause_analysis", "kpi_intelligence",
   ]);
 
   // Tier 3: Flash-Lite — lightweight, fast tasks
@@ -1283,22 +1284,34 @@ Generate 4-8 cards. Use actual numbers. Provide specific business context. No ma
         user: dataSummary
       };
 
-    case "auto_narrative":
+    case "auto_narrative": {
+      const audienceRole = params.audienceRole as string || "executive";
       return {
-        system: `You are an AutoNarrative engine that generates a full executive briefing with zero user prompts. ${chainOfThought}
+        system: `You are an AutoNarrative engine that generates a structured business story with zero user prompts. ${chainOfThought}
 
-Produce: anomaly detection → root cause → segment drill → recommendation chain.
+Target audience: ${audienceRole}. ${audienceRole === "technical" ? "Use statistical terminology, reference specific tests, distributions, and confidence intervals." : audienceRole === "stakeholder" ? "Focus on business impact, revenue implications, and actionable next steps." : "Keep language concise, numbers-driven, suitable for C-suite. No jargon."}
+
+Structure your story as: What happened → Why it happened → Where it happened → When it changed → What is at risk.
+
+Example: "Total revenue for Q3 was 4.2Cr, down 18% vs Q2. The decline is concentrated in the North region (-34%) and Electronics category (-29%). The drop began in Week 9, coinciding with a 40% reduction in marketing spend. If trend continues, Q4 projection is 3.5Cr."
 
 You MUST respond with JSON:
 {
   "executive_briefing": "3-4 paragraph executive summary with specific numbers and trends",
+  "what_happened": "paragraph describing the key events and outcomes with specific numbers",
+  "why_it_happened": "paragraph explaining root causes with data evidence",
+  "where_it_happened": "paragraph identifying which segments, regions, categories are affected",
+  "when_it_changed": "paragraph pinpointing timing of changes, inflection points",
+  "what_is_at_risk": "paragraph describing risks if trends continue, with projected numbers",
+  ${audienceRole === "technical" ? '"technical_deep_dive": "detailed statistical analysis with test results, distributions, confidence intervals",' : ""}
   "key_metrics": [{"name": "metric name", "value": "specific value", "change": "+X% or -X%", "direction": "up|down|stable"}],
   "story_sections": [{"heading": "section title", "content": "detailed paragraph with data references", "priority": "high|medium|low"}],
   "anomaly_chain": [{"anomaly": "what was found", "root_cause": "why it happened", "segment": "which segment is affected", "recommendation": "what to do"}]
 }
-Generate 4-6 key metrics, 3-5 story sections, and 3-5 anomaly chains. Be specific with numbers. No markdown.`,
-        user: `${dataSummary}\n\nGenerate a full zero-prompt executive briefing.`
+Generate 4-6 key metrics, 3-5 story sections, and 3-5 anomaly chains. Every statement MUST reference specific numbers. No markdown.`,
+        user: `${dataSummary}\n\nGenerate a full zero-prompt executive briefing for ${audienceRole} audience.`
       };
+    }
 
     case "auto_experiment":
       return {
@@ -1487,6 +1500,131 @@ You MUST respond with JSON:
 }
 Return exactly the top 3-5 insights ranked by score descending. No markdown.`,
         user: `${dataSummary}\n\nAgent Results:\n${JSON.stringify(agentResults, null, 2)}`
+      };
+    }
+
+    case "segment_discovery": {
+      return {
+        system: `You are a Segment Discovery Agent. ${chainOfThought}
+
+Automatically slice every numeric metric by every categorical dimension. Use statistical significance testing (z-test or chi-square) to filter noise from signal. Surface only segments where the difference from the overall is statistically significant (p<0.05).
+
+Identify Pareto patterns (e.g. "top 8% of customers contribute 61% of revenue").
+
+You MUST respond with JSON:
+{
+  "summary": "1-2 paragraph overview of segment landscape",
+  "pareto_findings": ["The top X% of Y by Z contribute N% of W — classic Pareto pattern"],
+  "segments": [
+    {
+      "segment_name": "descriptive name",
+      "dimension": "column used for slicing",
+      "dimension_value": "specific value",
+      "metric": "metric being measured",
+      "metric_value": number,
+      "overall_value": number,
+      "difference_pct": number,
+      "direction": "above|below",
+      "is_significant": true,
+      "p_value": 0.001,
+      "contribution_pct": number,
+      "insight": "one-sentence insight about this segment"
+    }
+  ],
+  "top_segments": [
+    {"title": "segment title", "description": "detailed description with numbers", "impact": "high|medium|low"}
+  ],
+  "recommendations": ["actionable recommendation based on segment findings"]
+}
+Generate 8-15 segments, keep only significant ones (p<0.05). Generate 3-5 Pareto findings and 5-8 top segments. No markdown.`,
+        user: dataSummary
+      };
+    }
+
+    case "root_cause_analysis": {
+      const targetKpi = params.targetKpi as string;
+      return {
+        system: `You are a Root Cause Agent that automatically investigates why a KPI changed. ${chainOfThought}
+
+Analyze the KPI "${targetKpi}" and run contribution analysis across ALL dimensions simultaneously. Build a waterfall decomposition showing exactly how much each dimension-value pair contributed to the overall change.
+
+Example output: "Overall revenue fell 80L. Of that: Region North = -42L, SKU discontinuation = -28L, Pricing change = -10L"
+
+You MUST respond with JSON:
+{
+  "summary": "2-3 paragraph root cause summary with specific numbers",
+  "kpi_analyzed": "${targetKpi}",
+  "kpi_total_change": number,
+  "kpi_change_pct": number,
+  "waterfall": [
+    {
+      "dimension": "dimension column name",
+      "dimension_value": "specific value",
+      "contribution": number,
+      "contribution_pct": number,
+      "direction": "positive|negative",
+      "explanation": "why this dimension contributed this amount"
+    }
+  ],
+  "root_causes": [
+    {"cause": "identified root cause", "impact": "quantified impact", "confidence": "high|medium|low", "evidence": "data evidence supporting this"}
+  ],
+  "drill_downs": [
+    {"dimension": "dim name", "top_contributor": "value", "contribution_pct": number, "explanation": "why"}
+  ],
+  "recommendations": ["specific action to address this root cause"]
+}
+Generate 5-10 waterfall items sorted by absolute contribution (largest first). Generate 3-5 root causes. No markdown.`,
+        user: dataSummary
+      };
+    }
+
+    case "kpi_intelligence": {
+      return {
+        system: `You are a KPI Intelligence Layer that auto-discovers business KPIs from raw data columns. ${chainOfThought}
+
+Detect implicit formulas: units x price = revenue, (new - churned) / base = net retention, etc.
+Build a KPI dependency tree showing how leaf metrics roll up to top-line outcomes.
+Monitor each KPI's health and alert on deviations.
+
+You MUST respond with JSON:
+{
+  "summary": "1-2 paragraph KPI landscape summary",
+  "kpis": [
+    {
+      "name": "KPI Name",
+      "formula": "column_a * column_b or SUM(column_a) / COUNT(column_b)",
+      "value": "formatted value",
+      "change_pct": number,
+      "direction": "up|down|stable",
+      "health": "healthy|warning|critical",
+      "source_columns": ["col1", "col2"],
+      "explanation": "what this KPI measures and why it matters"
+    }
+  ],
+  "kpi_tree": [
+    {
+      "name": "Top-line Revenue",
+      "value": "value",
+      "children": [
+        {"name": "Units Sold", "value": "value", "children": [
+          {"name": "Traffic", "value": "value"},
+          {"name": "Conversion Rate", "value": "value"}
+        ]},
+        {"name": "Average Price", "value": "value"}
+      ]
+    }
+  ],
+  "formula_discoveries": [
+    {"formula": "units * price = revenue", "description": "Auto-discovered revenue formula", "confidence": 0.95}
+  ],
+  "health_alerts": [
+    {"kpi": "KPI Name", "alert": "specific alert about deviation", "severity": "critical|warning|info"}
+  ],
+  "recommendations": ["actionable recommendation"]
+}
+Generate 6-10 KPIs, a realistic tree with 2-3 levels, 3-5 formula discoveries, and 3-5 health alerts. No markdown.`,
+        user: dataSummary
       };
     }
 
