@@ -44,6 +44,15 @@ const Hero = () => {
               </Link>
             </div>
 
+            {/* Trust Badge */}
+            <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-emerald-500/8 border border-emerald-500/20 backdrop-blur-sm animate-slide-up max-w-fit" style={{ animationDelay: "0.25s" }}>
+              <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
+              <p className="text-xs text-muted-foreground leading-snug">
+                <span className="font-semibold text-emerald-500">Your raw data never leaves your browser.</span>{" "}
+                Only anonymized statistical summaries are processed by AI.
+              </p>
+            </div>
+
             {/* Stats bar */}
             <div className="flex items-center gap-8 pt-8 border-t border-border animate-slide-up" style={{ animationDelay: "0.3s" }}>
               {[
