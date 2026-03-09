@@ -13,6 +13,7 @@ import DataAgent from "./pages/DataAgent";
 import Auth from "./pages/Auth";
 import Pricing from "./pages/Pricing";
 import CognitiveLanding from "./pages/CognitiveLanding";
+import PersonaReports from "./pages/PersonaReports";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient({
