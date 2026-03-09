@@ -716,6 +716,11 @@ const DataAgent = () => {
                       {dataset && <Suspense fallback={<DashboardSkeleton />}><SQLInjector {...dataProps} /></Suspense>}
                     </FeatureGate>
                   </div>
+                  <div className={activeTab === "sql_query" ? "block" : "hidden"}>
+                    <FeatureGate feature="SQL Query Builder" creditCost={2} requiredPlan="standard">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><SQLQueryBuilder {...dataProps} /></Suspense>}
+                    </FeatureGate>
+                  </div>
 
                   {/* ─── Team tier tabs (Founder mode) ─── */}
                   <div className={activeTab === "biz_health" ? "block" : "hidden"}>
