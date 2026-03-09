@@ -871,6 +871,35 @@ const DataAgent = () => {
                   <div className={activeTab === "payments" ? "block" : "hidden"}>
                     <Suspense fallback={<DashboardSkeleton />}><PaymentHistory /></Suspense>
                   </div>
+                  <div className={activeTab === "rollback" ? "block" : "hidden"}>
+                    <Suspense fallback={<DashboardSkeleton />}>
+                      <RollbackPanel
+                        history={rollback.history}
+                        redoStack={rollback.redoStack}
+                        snapshots={rollback.snapshots}
+                        canUndo={rollback.canUndo}
+                        canRedo={rollback.canRedo}
+                        onUndo={rollback.undo}
+                        onRedo={rollback.redo}
+                        onCreateSnapshot={() => {
+                          if (dataset) {
+                            rollback.createSnapshot(
+                              `${dataset.name} — ${new Date().toLocaleTimeString()}`,
+                              "dataset",
+                              dataset,
+                              `Manual snapshot of ${dataset.name} (${dataset.rawData.length} rows)`
+                            );
+                          }
+                        }}
+                        onRestoreSnapshot={(id) => {
+                          const restored = rollback.restoreSnapshot(id);
+                          if (restored) setDataset(restored as DatasetState);
+                        }}
+                        onDeleteSnapshot={rollback.deleteSnapshot}
+                        onClearHistory={rollback.clearHistory}
+                      />
+                    </Suspense>
+                  </div>
 
                   {/* ─── Master Dashboard & Auto Report ─── */}
                   <div className={activeTab === "master_dashboard" ? "block" : "hidden"}>
