@@ -62,6 +62,7 @@ import {
   Search,
   Network,
   Terminal,
+  RotateCcw,
 } from "lucide-react";
 
 // Lazy load heavy components
