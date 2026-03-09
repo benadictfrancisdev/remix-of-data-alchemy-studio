@@ -2,11 +2,13 @@ import { useCallback } from "react";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { toast } from "sonner";
+import { renderGlossaryAndWorkflow } from "@/lib/pdfGlossaryRenderer";
 
 interface ExportOptions {
   title: string;
   subtitle?: string;
   datasetName?: string;
+  includeGlossary?: boolean;
   sections?: {
     title: string;
     content: string | string[];
@@ -192,6 +194,11 @@ export const usePdfExport = () => {
           pdf.text(lines, margin, yPosition);
           yPosition += lines.length * 5 + 4;
         });
+      }
+
+      // Glossary & Workflow appendix
+      if (options.includeGlossary !== false) {
+        renderGlossaryAndWorkflow(pdf);
       }
 
       const pageCount = pdf.getNumberOfPages();

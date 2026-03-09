@@ -33,6 +33,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import { renderGlossaryAndWorkflow } from "@/lib/pdfGlossaryRenderer";
 
 interface VisualizationReportGeneratorProps {
   data: Record<string, unknown>[];
@@ -427,6 +428,9 @@ const VisualizationReportGenerator = ({ data, columns, columnTypes, datasetName 
       doc.text(`${i + 1}. ${rec}`, margin, yPos);
       yPos += 6;
     });
+
+    // Glossary & Workflow appendix
+    renderGlossaryAndWorkflow(doc);
 
     // Footer
     const pageCount = doc.getNumberOfPages();
