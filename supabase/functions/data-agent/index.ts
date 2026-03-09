@@ -1629,6 +1629,35 @@ Generate 6-10 KPIs, a realistic tree with 2-3 levels, 3-5 formula discoveries, a
       };
     }
 
+    case "nl_to_sql": {
+      const tableName = (params.datasetName as string) || "dataset";
+      const colTypes = params.columnTypes as Record<string, string> || {};
+      const schemaDesc = (columns as string[]).map(c => `${c} (${colTypes[c] || "text"})`).join(", ");
+      return {
+        system: `You are an expert SQL query writer. Given a table schema and a natural language question, generate an accurate SQL query. ${chainOfThought}
+
+Table: "${tableName}" with columns: ${schemaDesc}
+
+You MUST respond with JSON (no markdown):
+{
+  "sql": "SELECT ... FROM ${tableName} ...",
+  "explanation": "Plain English explanation of what this query does step by step",
+  "query_type": "SELECT|AGGREGATE|JOIN|SUBQUERY|WINDOW",
+  "optimisation_notes": ["index suggestion or performance tip", ...]
+}
+
+Rules:
+- Use standard SQL (PostgreSQL dialect)
+- Use the exact column names provided
+- For aggregations, always include GROUP BY
+- For ordering, always specify ASC or DESC
+- Include LIMIT for top-N queries
+- Alias computed columns with readable names
+- If the question is ambiguous, make reasonable assumptions and explain them`,
+        user: `${dataSummary}\n\nUser question: ${query}`
+      };
+    }
+
     default:
       return null;
   }
