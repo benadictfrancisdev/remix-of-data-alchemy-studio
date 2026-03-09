@@ -37,6 +37,7 @@ function getModel(action: string): string {
     "time_intelligence", "smart_imputation", "behavioral_segmentation",
     "kpi_comparison", "generate-visualization-report",
     "auto_experiment", "proactive_anomaly_watch",
+    "auto_profile", "trend_intelligence_auto",
   ]);
 
   // Tier 3: Flash-Lite — lightweight, fast tasks
