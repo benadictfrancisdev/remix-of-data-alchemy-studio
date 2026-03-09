@@ -45,7 +45,7 @@ import {
   Trophy,
   BookOpen,
   Database as DatabaseIcon,
-  PanelRightOpen,
+  
   Building2,
   Calendar,
   Wand2,
@@ -115,7 +115,6 @@ const BehavioralSegmentation = lazy(() => import("@/components/data-agent/Behavi
 const CalendarTableGenerator = lazy(() => import("@/components/data-agent/CalendarTableGenerator"));
 const KPIComparisonCards = lazy(() => import("@/components/data-agent/KPIComparisonCards"));
 
-import ReportForge from "@/components/data-agent/ReportForge";
 const ADAAgentManager = lazy(() => import("@/components/data-agent/ADAAgentManager"));
 const PaymentHistory = lazy(() => import("@/components/data-agent/PaymentHistory"));
 const DecisionIntelligence = lazy(() => import("@/components/data-agent/DecisionIntelligence"));
@@ -481,7 +480,6 @@ const DataAgent = () => {
   const [activeTab, setActiveTab] = useState("upload");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [cognitiveMode, setCognitiveMode] = useState<CognitiveMode>("analyst");
-  const [reportForgeOpen, setReportForgeOpen] = useState(false);
   const [modeSelected, setModeSelected] = useState(false);
   const [pipelineResults, setPipelineResults] = useState<any>(null);
   const rollback = useRollback();
@@ -1046,28 +1044,6 @@ const DataAgent = () => {
           />
         )}
 
-        {/* Report Forge floating button + panel */}
-        {dataset && (
-          <>
-            {!reportForgeOpen && (
-              <button
-                onClick={() => setReportForgeOpen(true)}
-                className="fixed right-4 bottom-20 md:bottom-6 z-40 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground shadow-lg hover:shadow-xl transition-all hover:scale-105"
-              >
-                <PanelRightOpen className="w-4 h-4" />
-                <span className="text-xs font-semibold">Report Forge</span>
-              </button>
-            )}
-            <ReportForge
-              mode={cognitiveMode}
-              data={dataProps.data}
-              columns={dataProps.columns}
-              datasetName={dataProps.datasetName}
-              open={reportForgeOpen}
-              onClose={() => setReportForgeOpen(false)}
-            />
-          </>
-        )}
       </div>
     </CollaborationProvider>
   );
