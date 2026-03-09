@@ -80,6 +80,12 @@ const MLWorkbench = lazy(() => import("@/components/data-agent/ml").then(m => ({
 const HypothesisTestingPanel = lazy(() => import("@/components/data-agent/HypothesisTestingPanel"));
 const StakeholderReport = lazy(() => import("@/components/data-agent/StakeholderReport"));
 
+// Roadmap features
+const MultiSourceJoiner = lazy(() => import("@/components/data-agent/MultiSourceJoiner"));
+const PIIGovernanceScanner = lazy(() => import("@/components/data-agent/PIIGovernanceScanner"));
+const ScheduledReportsPanel = lazy(() => import("@/components/data-agent/ScheduledReportsPanel"));
+const TeamCollaborationHub = lazy(() => import("@/components/data-agent/TeamCollaborationHub"));
+
 // Autonomous AI features
 const AutonomousInsightEngine = lazy(() => import("@/components/data-agent/autonomous/AutonomousInsightEngine"));
 const PredictiveCausalModeling = lazy(() => import("@/components/data-agent/autonomous/PredictiveCausalModeling"));
