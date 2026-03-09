@@ -24,6 +24,7 @@ function getModel(action: string): string {
     "decision_intelligence", "automl_forecast",
     "auto_narrative", "causal_discovery",
     "what_if_simulation",
+    "auto_report_narrative",
   ]);
 
   // Tier 2: Flash — standard analysis, moderate complexity
