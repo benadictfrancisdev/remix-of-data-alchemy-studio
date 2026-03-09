@@ -126,6 +126,13 @@ export interface DatasetState {
 }
 
 const getNavGroups = (mode: CognitiveMode) => {
+  const autonomousGroup = {
+    label: "AUTONOMOUS",
+    items: [
+      { value: "autonomous_run", label: "Auto-Analyze", icon: Cpu, requiresData: true },
+    ]
+  };
+
   const dataGroup = {
     label: "DATA",
     items: [
