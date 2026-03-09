@@ -108,8 +108,7 @@ const ExperimentDesign = lazy(() => import("@/components/data-agent/scientist/Ex
 const FeatureEngineering = lazy(() => import("@/components/data-agent/scientist/FeatureEngineering"));
 const ModelArena = lazy(() => import("@/components/data-agent/scientist/ModelArena"));
 const ResearchPaperGenerator = lazy(() => import("@/components/data-agent/scientist/ResearchPaperGenerator"));
-const SQLInjector = lazy(() => import("@/components/data-agent/SQLInjector"));
-const SQLQueryBuilder = lazy(() => import("@/components/data-agent/SQLQueryBuilder"));
+const SQLForge = lazy(() => import("@/components/data-agent/SQLForge"));
 const TimeIntelligenceEngine = lazy(() => import("@/components/data-agent/TimeIntelligenceEngine"));
 const SmartImputation = lazy(() => import("@/components/data-agent/SmartImputation"));
 const BehavioralSegmentation = lazy(() => import("@/components/data-agent/BehavioralSegmentation"));
