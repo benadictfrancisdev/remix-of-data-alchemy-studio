@@ -8,7 +8,7 @@ const Footer = () => {
   return (
     <footer className="py-16 border-t border-border bg-background">
       <div className="container mx-auto px-6">
-        <div className="grid md:grid-cols-4 gap-12 mb-12">
+        <div className="grid md:grid-cols-5 gap-12 mb-12">
           <div className="md:col-span-1">
             <Logo size="md" className="mb-4" />
             <p className="text-sm text-muted-foreground leading-relaxed">
@@ -33,6 +33,21 @@ const Footer = () => {
               <li><a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Blog</a></li>
               <li><a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Tutorials</a></li>
               <li><a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Support</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="text-xs font-bold tracking-widest uppercase text-foreground mb-4">Workflow</h4>
+            <ul className="space-y-3">
+              <li><span className="text-sm text-muted-foreground">🎯 Define Problem</span></li>
+              <li><span className="text-sm text-muted-foreground">🗂️ Collect Data</span></li>
+              <li><span className="text-sm text-muted-foreground">🧹 Clean Data</span></li>
+              <li><span className="text-sm text-muted-foreground">🔍 Explore (EDA)</span></li>
+              <li><span className="text-sm text-muted-foreground">📐 Analyze</span></li>
+              <li><span className="text-sm text-muted-foreground">🤖 Model</span></li>
+              <li><span className="text-sm text-muted-foreground">📊 Visualize</span></li>
+              <li><span className="text-sm text-muted-foreground">📝 Report</span></li>
+              <li><span className="text-sm text-muted-foreground">🔁 Monitor</span></li>
             </ul>
           </div>
 
