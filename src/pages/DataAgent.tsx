@@ -470,7 +470,17 @@ const DataAgent = () => {
   }, []);
 
   const handleDataCleaned = (cleanedData: Record<string, unknown>[]) => {
-    if (dataset) setDataset({ ...dataset, cleanedData, status: "cleaned" });
+    if (dataset) {
+      const prevData = dataset.cleanedData || dataset.rawData;
+      rollback.pushAction({
+        type: "clean",
+        label: `Cleaned ${dataset.name}`,
+        category: "data",
+        undoFn: () => setDataset(d => d ? { ...d, cleanedData: prevData === dataset.rawData ? undefined : prevData, status: prevData === dataset.rawData ? "uploaded" : "cleaned" } : d),
+        redoFn: () => setDataset(d => d ? { ...d, cleanedData, status: "cleaned" } : d),
+      });
+      setDataset({ ...dataset, cleanedData, status: "cleaned" });
+    }
   };
 
   const getColumnTypes = () => {
