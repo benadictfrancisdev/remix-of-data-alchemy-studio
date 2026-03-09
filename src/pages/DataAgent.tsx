@@ -419,6 +419,7 @@ const getPageDescription = (tab: string) => {
     autonomous_run: "AI runs all agents in parallel — zero prompts, full intelligence output",
     master_dashboard: "Unified editable dashboard with KPIs, charts, anomalies, and recommendations",
     auto_report: "One-click structured report: Executive Summary → KPI → Anomalies → Forecast → Recommendations",
+    rollback: "Undo changes, save snapshots, and restore previous states across data, dashboards, and datasets",
   };
   return descriptions[tab] || "";
 };
