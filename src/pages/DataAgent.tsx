@@ -851,6 +851,18 @@ const DataAgent = () => {
                   <div className={activeTab === "payments" ? "block" : "hidden"}>
                     <Suspense fallback={<DashboardSkeleton />}><PaymentHistory /></Suspense>
                   </div>
+
+                  {/* ─── Master Dashboard & Auto Report ─── */}
+                  <div className={activeTab === "master_dashboard" ? "block" : "hidden"}>
+                    <FeatureGate feature="Master Dashboard" creditCost={0} requiredPlan="free">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><MasterDashboard {...dataProps} pipelineResults={pipelineResults} /></Suspense>}
+                    </FeatureGate>
+                  </div>
+                  <div className={activeTab === "auto_report" ? "block" : "hidden"}>
+                    <FeatureGate feature="Auto Report Engine" creditCost={5} requiredPlan="pro">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><AutoReportEngine {...dataProps} pipelineResults={pipelineResults} /></Suspense>}
+                    </FeatureGate>
+                  </div>
                 </div>
               </ResponsiveContainer>
             )}
