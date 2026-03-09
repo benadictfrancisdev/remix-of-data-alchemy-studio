@@ -83,8 +83,8 @@ const executeSimpleQuery = (sql: string, data: Record<string, unknown>[], column
         
         const gtMatch = cond.match(/(\w+)\s*>\s*(\d+)/);
         if (gtMatch) {
-          const [, col, val] = gtMatch;
-          filteredData = filteredData.filter((row) => Number(row[col]) > Number(val));
+          const [, gtCol, gtVal] = gtMatch;
+          filteredData = filteredData.filter((row) => Number(row[gtCol]) > Number(gtVal));
         }
         
         const ltMatch = cond.match(/(\w+)\s*<\s*(\d+)/);
