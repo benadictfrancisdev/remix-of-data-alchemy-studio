@@ -293,6 +293,7 @@ const getNavGroups = (mode: CognitiveMode) => {
 
   // Organization mode — combined Analyst + Founder
   return [
+    autonomousGroup,
     dataGroup,
     {
       label: "ANALYSIS",
