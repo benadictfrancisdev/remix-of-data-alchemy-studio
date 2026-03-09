@@ -42,6 +42,7 @@ const App = () => (
                 <Route path="/data-agent" element={<DataAgent />} />
                 <Route path="/cognitive" element={<CognitiveLanding />} />
                 <Route path="/pricing" element={<Pricing />} />
+                <Route path="/persona-reports" element={<PersonaReports />} />
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                 <Route path="*" element={<NotFound />} />
               </Routes>
