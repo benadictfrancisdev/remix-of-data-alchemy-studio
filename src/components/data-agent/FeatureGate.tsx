@@ -2,6 +2,9 @@ import { Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { useCredits } from "@/hooks/useCredits";
+import { useAuth } from "@/hooks/useAuth";
+
+const ADMIN_EMAILS = ["spaceforgeai@gmail.com"];
 
 interface FeatureGateProps {
   feature: string;
@@ -14,7 +17,14 @@ const planRank: Record<string, number> = { free: 0, standard: 1, pro: 2, team: 3
 
 const FeatureGate = ({ feature, creditCost = 1, requiredPlan = "free", children }: FeatureGateProps) => {
   const { credits, deductCredits } = useCredits();
+  const { user } = useAuth();
   const navigate = useNavigate();
+
+  // Admin bypass — full access for admin emails
+  const isAdmin = user?.email && ADMIN_EMAILS.includes(user.email.toLowerCase());
+  if (isAdmin) {
+    return <>{children}</>;
+  }
 
   const userRank = planRank[credits.planSlug] ?? 0;
   const requiredRank = planRank[requiredPlan] ?? 0;
