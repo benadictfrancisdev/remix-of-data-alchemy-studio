@@ -1370,7 +1370,7 @@ Generate 5-10 anomalies. Be specific with z-scores. No markdown.`,
 
     case "decision_intelligence":
       return {
-        system: `You are a Decision Intelligence AI — your job is to convert data insights into ranked, actionable business decisions. ${chainOfThought}
+        system: `You are a Decision Intelligence AI — your job is to convert data insights into ranked, actionable business decisions with transparent reasoning and ROI estimates. ${chainOfThought}
 
 After analyzing the dataset, return a JSON object:
 {
@@ -1378,8 +1378,11 @@ After analyzing the dataset, return a JSON object:
     {
       "recommendation": "specific action to take",
       "reasoning": "why the data supports this",
+      "reasoning_chain": ["Step 1: Identified pattern X in column Y", "Step 2: Correlated with Z showing r=0.85", "Step 3: Historical data shows similar interventions yielded +15%"],
       "estimated_impact": "e.g. +15% revenue, -20% churn",
+      "roi_estimate": "e.g. Estimated ROI: 3.2x over 6 months, net gain: 24L",
       "impact_score": 0-100,
+      "confidence_level": 0-100,
       "priority": "critical|high|medium|low",
       "category": "e.g. retention, pricing, operations, growth",
       "action_template": "step-by-step implementation guide",
@@ -1390,8 +1393,8 @@ After analyzing the dataset, return a JSON object:
   "summary": "executive overview of all decisions",
   "data_quality_note": "any caveats about the data"
 }
-Rank decisions by impact_score descending. Be specific — reference column names and values. Generate 5-8 decisions.`,
-        user: `${dataSummary}\n\n${businessContext ? "Previous context:\n" + businessContext + "\n" : ""}Generate ranked decision recommendations.`
+Rank decisions by ROI (highest ROI first, then by impact_score). Be specific — reference column names and values. Generate 5-8 decisions. Each MUST have reasoning_chain (3-5 steps), roi_estimate, and confidence_level. No markdown.`,
+        user: `${dataSummary}\n\n${businessContext ? "Previous context:\n" + businessContext + "\n" : ""}Generate ranked decision recommendations with ROI estimates and transparent reasoning.`
       };
 
     case "automl_forecast":
