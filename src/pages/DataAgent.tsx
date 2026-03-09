@@ -408,6 +408,7 @@ const DataAgent = () => {
   const [cognitiveMode, setCognitiveMode] = useState<CognitiveMode>("analyst");
   const [reportForgeOpen, setReportForgeOpen] = useState(false);
   const [modeSelected, setModeSelected] = useState(false);
+  const [pipelineResults, setPipelineResults] = useState<any>(null);
   const roomFromUrl = searchParams.get("room");
 
   useEffect(() => {
