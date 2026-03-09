@@ -1,4 +1,4 @@
-import { useState, useEffect, lazy, Suspense, useCallback } from "react";
+import { useState, useEffect, lazy, Suspense, useCallback, useMemo } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -12,6 +12,7 @@ import { MobileBottomNav, ResponsiveSidebar, ResponsiveContainer } from "@/compo
 import { CollaborationProvider, JoinCollaborationDialog } from "@/components/data-agent/collaboration";
 import { DashboardSkeleton } from "@/components/data-agent/skeletons";
 import { cn } from "@/lib/utils";
+import { useRollback } from "@/hooks/useRollback";
 import {
   Upload, 
   Table, 
@@ -61,6 +62,7 @@ import {
   Search,
   Network,
   Terminal,
+  RotateCcw,
 } from "lucide-react";
 
 // Lazy load heavy components
@@ -124,6 +126,7 @@ const RootCauseAgent = lazy(() => import("@/components/data-agent/RootCauseAgent
 const KPIIntelligenceLayer = lazy(() => import("@/components/data-agent/KPIIntelligenceLayer"));
 const MasterDashboard = lazy(() => import("@/components/data-agent/MasterDashboard"));
 const AutoReportEngine = lazy(() => import("@/components/data-agent/AutoReportEngine"));
+const RollbackPanel = lazy(() => import("@/components/data-agent/RollbackPanel"));
 
 export interface DatasetState {
   id?: string;
@@ -193,6 +196,7 @@ const getNavGroups = (mode: CognitiveMode) => {
       { value: "report", label: "Full Report", icon: FileText, requiresData: true },
       { value: "chat", label: "Chat", icon: MessageSquare, requiresData: true },
       { value: "payments", label: "Payments", icon: Wallet },
+      { value: "rollback", label: "Rollback", icon: RotateCcw },
     ]
   };
 
@@ -415,6 +419,7 @@ const getPageDescription = (tab: string) => {
     autonomous_run: "AI runs all agents in parallel — zero prompts, full intelligence output",
     master_dashboard: "Unified editable dashboard with KPIs, charts, anomalies, and recommendations",
     auto_report: "One-click structured report: Executive Summary → KPI → Anomalies → Forecast → Recommendations",
+    rollback: "Undo changes, save snapshots, and restore previous states across data, dashboards, and datasets",
   };
   return descriptions[tab] || "";
 };
@@ -431,6 +436,7 @@ const DataAgent = () => {
   const [reportForgeOpen, setReportForgeOpen] = useState(false);
   const [modeSelected, setModeSelected] = useState(false);
   const [pipelineResults, setPipelineResults] = useState<any>(null);
+  const rollback = useRollback();
   const roomFromUrl = searchParams.get("room");
 
   useEffect(() => {
@@ -452,6 +458,10 @@ const DataAgent = () => {
   }, [user, loading, navigate, searchParams]);
 
   const handleDataLoaded = (data: DatasetState) => {
+    // Save snapshot on data load
+    if (dataset) {
+      rollback.createSnapshot(`Before loading ${data.name}`, "dataset", dataset, "Auto-saved before new dataset load");
+    }
     setDataset(data);
     setActiveTab("autonomous_run");
   };
@@ -461,7 +471,17 @@ const DataAgent = () => {
   }, []);
 
   const handleDataCleaned = (cleanedData: Record<string, unknown>[]) => {
-    if (dataset) setDataset({ ...dataset, cleanedData, status: "cleaned" });
+    if (dataset) {
+      const prevData = dataset.cleanedData || dataset.rawData;
+      rollback.pushAction({
+        type: "clean",
+        label: `Cleaned ${dataset.name}`,
+        category: "data",
+        undoFn: () => setDataset(d => d ? { ...d, cleanedData: prevData === dataset.rawData ? undefined : prevData, status: prevData === dataset.rawData ? "uploaded" : "cleaned" } : d),
+        redoFn: () => setDataset(d => d ? { ...d, cleanedData, status: "cleaned" } : d),
+      });
+      setDataset({ ...dataset, cleanedData, status: "cleaned" });
+    }
   };
 
   const getColumnTypes = () => {
@@ -850,6 +870,35 @@ const DataAgent = () => {
                   </div>
                   <div className={activeTab === "payments" ? "block" : "hidden"}>
                     <Suspense fallback={<DashboardSkeleton />}><PaymentHistory /></Suspense>
+                  </div>
+                  <div className={activeTab === "rollback" ? "block" : "hidden"}>
+                    <Suspense fallback={<DashboardSkeleton />}>
+                      <RollbackPanel
+                        history={rollback.history}
+                        redoStack={rollback.redoStack}
+                        snapshots={rollback.snapshots}
+                        canUndo={rollback.canUndo}
+                        canRedo={rollback.canRedo}
+                        onUndo={rollback.undo}
+                        onRedo={rollback.redo}
+                        onCreateSnapshot={() => {
+                          if (dataset) {
+                            rollback.createSnapshot(
+                              `${dataset.name} — ${new Date().toLocaleTimeString()}`,
+                              "dataset",
+                              dataset,
+                              `Manual snapshot of ${dataset.name} (${dataset.rawData.length} rows)`
+                            );
+                          }
+                        }}
+                        onRestoreSnapshot={(id) => {
+                          const restored = rollback.restoreSnapshot(id);
+                          if (restored) setDataset(restored as DatasetState);
+                        }}
+                        onDeleteSnapshot={rollback.deleteSnapshot}
+                        onClearHistory={rollback.clearHistory}
+                      />
+                    </Suspense>
                   </div>
 
                   {/* ─── Master Dashboard & Auto Report ─── */}
