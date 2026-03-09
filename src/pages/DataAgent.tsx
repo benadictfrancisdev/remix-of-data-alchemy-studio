@@ -12,6 +12,7 @@ import { MobileBottomNav, ResponsiveSidebar, ResponsiveContainer } from "@/compo
 import { CollaborationProvider, JoinCollaborationDialog } from "@/components/data-agent/collaboration";
 import { DashboardSkeleton } from "@/components/data-agent/skeletons";
 import { cn } from "@/lib/utils";
+import { useRollback } from "@/hooks/useRollback";
 import {
   Upload, 
   Table, 
