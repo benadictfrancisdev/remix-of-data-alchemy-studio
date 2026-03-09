@@ -1,40 +1,56 @@
+## Plan: Add Organization Mode, Reorder Cognitive Lens, Update Colors, Fix Sidebar Font Size
+
+### 1. Add "Organization" as 4th Cognitive Mode
+
+**File: `src/components/data-agent/CognitiveModeSelector.tsx**`
+
+- Update `CognitiveMode` type: `"analyst" | "scientist" | "founder" | "organization"`
+- Reorder modes array to: Analyst → Scientist → Founder → Organization
+- Update colors per mode (dark/light aware via `useTheme`):
+  - **Analyst**: dark = cyan-blue (`#00c8ff`), light = `#ACB9CC`
+  - **Scientist**: dark = neon green (`#39ff14`), light = `#008000`
+  - **Founder**: dark = neon red (`#ff073a`), light = `#cc0000`
+  - **Organization**: dark = yellow (`#ffe600`), light = `#be29ec`
+- Import `useTheme` hook and compute colors dynamically based on current theme
+- Update labels: Founder stays "Founder", Organization gets label "Organization" with `Building2` icon  
+  
+  
+SQL forge should be work properly it should generate correct anser and provide report and add the option to download the report   
+the report forge function should work properly without any error 
+
+### 2. Add Organization Mode Nav Groups
+
+**File: `src/pages/DataAgent.tsx**`
+
+- Add `"organization"` to CognitiveMode type import
+- Add `getNavGroups("organization")` case — copy structure from Analyst + Founder combined:
+  - **Data**: Upload, Connect, Preview
+  - **Analysis**: NLP Engine, Statistics, Hypothesis, Predict, ML Workbench, Causal Model
+  - **Business Intelligence**: Biz KPIs, Risk Engine, Actions, Simulate, Investor Report
+  - **Visualize**: Dashboard, Charts, Auto Dashboard, Live Stream
+  - **AI Engine**: Insight Engine, Narratives, Trust Layer
+  - **Tools**: SQL Forge
+  - **Export**: Stakeholder, Full Report, Chat
+
+### 3. Cognitive Lens as Landing Page (No Data Yet)
+
+**File: `src/pages/DataAgent.tsx**`
+
+- When `activeTab === "upload"` and no dataset loaded, show the Cognitive Lens selector prominently (full-page centered card with the 4 options)
+- After selecting a mode, show the upload panel below it
+- The cognitive lens remains visible above upload as it currently is
+
+### 4. Sidebar Group Label Font Size
+
+**File: `src/components/layout/ResponsiveSidebar.tsx**`
+
+- Find where group labels ("DATA", "ANALYSIS", etc.) are rendered — reduce font size to `text-[10px]` and ensure uppercase styling is maintained
+
+### Files Changed
 
 
-## Plan: Upgrade Decision Intelligence Layer (Steps 20–22)
-
-### What Exists
-- **Insight Prioritisation** (`insight_prioritisation` action): Already scores insights by Impact × Confidence × Urgency. Used in `AutonomousPipeline` and rendered in `UnifiedResultsView`. Needs upgrade to surface top 3 with paired recommendations.
-- **Decision Intelligence** (`DecisionIntelligence.tsx`): Manual "Generate Decisions" button. Returns ranked recommendations with impact scores, priorities, evidence, and action templates. Needs upgrade to pair each insight with a recommendation and explain reasoning with ROI ranking.
-- **Scenario Simulation** (`ScenarioSimulation.tsx`): Basic variable + slider → 3-5 scenarios. Needs upgrade to accept natural language "What if..." questions, use causal model context, and return structured results with confidence intervals and payback periods.
-
-### What to Build
-
-#### 1. Upgrade Insight Prioritisation — auto-pair recommendations
-- Update the `insight_prioritisation` prompt in the edge function to include a `recommended_action` and `estimated_roi` field per insight
-- Update `UnifiedResultsView.tsx` to show the paired recommendation inline under each priority insight
-- Surface exactly top 3 with "Act Now" styling; remaining insights collapsible
-
-#### 2. Upgrade Decision Intelligence — ROI-ranked with transparent reasoning
-- Update the `decision_intelligence` prompt to require `roi_estimate`, `reasoning_chain` (step-by-step logic), and `confidence_level` fields
-- Update `DecisionIntelligence.tsx` UI to show a reasoning expandable section per decision, ROI badge, and confidence meter
-- Add auto-run option: when navigated from autonomous pipeline, auto-trigger analysis
-
-#### 3. Upgrade What-If Simulation — Natural Language + Causal Context
-- Rewrite `ScenarioSimulation.tsx` to accept free-text "What if..." questions (textarea) alongside the existing variable+slider mode
-- Add new edge function action `what_if_simulation` (Pro tier) that takes:
-  - Natural language scenario description
-  - Causal graph context (from prior causal_discovery results if available)
-  - Historical data patterns
-  - Returns: `{ scenario, estimated_impact, confidence_interval, affected_kpis: [{name, current, projected, change_pct}], payback_period, cac_impact, reasoning }`
-- Add example scenario chips ("What if we increase marketing budget by 20%?", "What if we reduce prices by 10%?")
-- Display results as structured impact cards with confidence bands
-
-### Files to Modify
-- `supabase/functions/data-agent/index.ts` — update `insight_prioritisation` prompt, update `decision_intelligence` prompt, add `what_if_simulation` action
-- `src/components/data-agent/UnifiedResultsView.tsx` — show paired recommendations per insight, top-3 "Act Now" styling
-- `src/components/data-agent/DecisionIntelligence.tsx` — add ROI badges, reasoning chain expansion, confidence meter, auto-run support
-- `src/components/data-agent/founder/ScenarioSimulation.tsx` — add NL input mode, causal context, structured impact cards with confidence intervals
-
-### No New Files Needed
-All changes are upgrades to existing components and prompts.
-
+| File                                                  | Action                                                |
+| ----------------------------------------------------- | ----------------------------------------------------- |
+| `src/components/data-agent/CognitiveModeSelector.tsx` | Add organization mode, reorder, theme-aware colors    |
+| `src/pages/DataAgent.tsx`                             | Add organization nav group, cognitive lens landing UX |
+| `src/components/layout/ResponsiveSidebar.tsx`         | Reduce group label font size                          |

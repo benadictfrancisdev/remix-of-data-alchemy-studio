@@ -23,6 +23,7 @@ function getModel(action: string): string {
     "scientist_arena", "scientist_paper", "scientist_experiment",
     "decision_intelligence", "automl_forecast",
     "auto_narrative", "causal_discovery",
+    "what_if_simulation",
   ]);
 
   // Tier 2: Flash — standard analysis, moderate complexity
@@ -962,6 +963,35 @@ Generate 3-5 scenarios. Be specific. No markdown.`,
       };
     }
 
+    case "what_if_simulation": {
+      const scenarioQuestion = params.scenarioQuestion as string;
+      const causalContext = params.causalContext as Record<string, unknown> || {};
+      return {
+        system: `You are a What-If Simulation Agent. Given a natural language scenario question, use causal reasoning and historical data patterns to simulate the outcome. ${chainOfThought}
+
+${Object.keys(causalContext).length > 0 ? "Causal context from prior analysis:\n" + JSON.stringify(causalContext, null, 2) + "\n" : ""}
+
+You MUST respond with JSON:
+{
+  "scenario": "restated scenario in precise terms",
+  "estimated_impact": "e.g. Estimated revenue increase: 34L ± 8L",
+  "confidence_interval": {"lower": number, "upper": number, "unit": "e.g. Lakhs, %, units"},
+  "confidence_score": 0-100,
+  "affected_kpis": [
+    {"name": "KPI name", "current": "current value", "projected": "projected value", "change_pct": number, "direction": "up|down|stable"}
+  ],
+  "payback_period": "e.g. 6 weeks",
+  "cac_impact": "e.g. +12% CAC increase",
+  "second_order_effects": ["effect 1", "effect 2"],
+  "reasoning": "3-4 sentence explanation of the causal chain and assumptions used",
+  "risks": ["risk 1 if this change is made", "risk 2"],
+  "recommendation": "should this change be made? Yes/No with justification"
+}
+Be specific with numbers. Reference actual data patterns. No markdown.`,
+        user: `${dataSummary}\n\nScenario question: "${scenarioQuestion}"`
+      };
+    }
+
     case "founder_investor": {
       return {
         system: `You are a startup advisor creating an investor-ready report. ${chainOfThought}
@@ -1370,7 +1400,7 @@ Generate 5-10 anomalies. Be specific with z-scores. No markdown.`,
 
     case "decision_intelligence":
       return {
-        system: `You are a Decision Intelligence AI — your job is to convert data insights into ranked, actionable business decisions. ${chainOfThought}
+        system: `You are a Decision Intelligence AI — your job is to convert data insights into ranked, actionable business decisions with transparent reasoning and ROI estimates. ${chainOfThought}
 
 After analyzing the dataset, return a JSON object:
 {
@@ -1378,8 +1408,11 @@ After analyzing the dataset, return a JSON object:
     {
       "recommendation": "specific action to take",
       "reasoning": "why the data supports this",
+      "reasoning_chain": ["Step 1: Identified pattern X in column Y", "Step 2: Correlated with Z showing r=0.85", "Step 3: Historical data shows similar interventions yielded +15%"],
       "estimated_impact": "e.g. +15% revenue, -20% churn",
+      "roi_estimate": "e.g. Estimated ROI: 3.2x over 6 months, net gain: 24L",
       "impact_score": 0-100,
+      "confidence_level": 0-100,
       "priority": "critical|high|medium|low",
       "category": "e.g. retention, pricing, operations, growth",
       "action_template": "step-by-step implementation guide",
@@ -1390,8 +1423,8 @@ After analyzing the dataset, return a JSON object:
   "summary": "executive overview of all decisions",
   "data_quality_note": "any caveats about the data"
 }
-Rank decisions by impact_score descending. Be specific — reference column names and values. Generate 5-8 decisions.`,
-        user: `${dataSummary}\n\n${businessContext ? "Previous context:\n" + businessContext + "\n" : ""}Generate ranked decision recommendations.`
+Rank decisions by ROI (highest ROI first, then by impact_score). Be specific — reference column names and values. Generate 5-8 decisions. Each MUST have reasoning_chain (3-5 steps), roi_estimate, and confidence_level. No markdown.`,
+        user: `${dataSummary}\n\n${businessContext ? "Previous context:\n" + businessContext + "\n" : ""}Generate ranked decision recommendations with ROI estimates and transparent reasoning.`
       };
 
     case "automl_forecast":
@@ -1478,7 +1511,7 @@ Analyze all numeric columns against the detected time column. Be specific with n
       return {
         system: `You are a senior data strategist who prioritises insights by business impact. ${chainOfThought}
 
-You are given the combined outputs of multiple analysis agents (profiling, anomaly detection, trend analysis, narrative, and decision intelligence). Your job is to score and rank the most important insights.
+You are given the combined outputs of multiple analysis agents (profiling, anomaly detection, trend analysis, narrative, and decision intelligence). Your job is to score and rank the most important insights AND pair each with a concrete recommended action with estimated ROI.
 
 Score each insight by: Impact (0-10) × Confidence (0-10) × Urgency (0-10) = composite score.
 
@@ -1493,13 +1526,15 @@ You MUST respond with JSON:
       "urgency": 0-10,
       "score": number,
       "source_agent": "profile|anomaly|trend|narrative|decisions",
-      "recommended_action": "what to do about this"
+      "recommended_action": "specific action to take right now — e.g. 'Deploy re-engagement campaign for 31-45 age segment with loyalty offer within 14 days'",
+      "estimated_roi": "quantified expected outcome — e.g. 'Estimated revenue recovery: 18L, payback: 3 weeks'",
+      "reasoning": "2-3 sentence explanation of why this action is recommended based on the data evidence"
     }
   ],
   "report_ready": true,
   "summary": "one-sentence summary of the most critical finding"
 }
-Return exactly the top 3-5 insights ranked by score descending. No markdown.`,
+Return exactly the top 3-5 insights ranked by score descending. Every insight MUST have a paired recommended_action and estimated_roi. No markdown.`,
         user: `${dataSummary}\n\nAgent Results:\n${JSON.stringify(agentResults, null, 2)}`
       };
     }
