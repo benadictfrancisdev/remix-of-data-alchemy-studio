@@ -45,7 +45,7 @@ import {
   Trophy,
   BookOpen,
   Database as DatabaseIcon,
-  PanelRightOpen,
+  
   Building2,
   Calendar,
   Wand2,
