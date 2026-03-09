@@ -153,6 +153,7 @@ const getNavGroups = (mode: CognitiveMode) => {
     label: "TOOLS",
     items: [
       { value: "sql_forge", label: "SQL Forge", icon: DatabaseIcon, requiresData: true },
+      { value: "sql_query", label: "SQL Query", icon: Terminal, requiresData: true },
       { value: "calendar_table", label: "Calendar Table", icon: CalendarDays, requiresData: true },
     ]
   };
