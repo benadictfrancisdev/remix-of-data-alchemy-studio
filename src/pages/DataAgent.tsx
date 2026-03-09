@@ -443,6 +443,7 @@ const getPageDescription = (tab: string) => {
     auto_experiment: "Auto-select and run the right statistical tests on your data",
     causal_discovery: "Discover causal relationships, leading/lagging indicators",
     anomaly_watch: "Proactive monitoring for point, contextual, and collective anomalies",
+    data_monitor: "Track data health, quality metrics, completeness, outliers, and alerts across your dataset",
     autonomous_run: "AI runs all agents in parallel — zero prompts, full intelligence output",
     master_dashboard: "Unified editable dashboard with KPIs, charts, anomalies, and recommendations",
     auto_report: "One-click structured report: Executive Summary → KPI → Anomalies → Forecast → Recommendations",
