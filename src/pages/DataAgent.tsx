@@ -188,6 +188,7 @@ const getNavGroups = (mode: CognitiveMode) => {
   const sharedExport = {
     label: "EXPORT",
     items: [
+      { value: "auto_report", label: "Auto Report", icon: FileText, requiresData: true },
       { value: "stakeholder", label: "Stakeholder", icon: FileBarChart, requiresData: true },
       { value: "report", label: "Full Report", icon: FileText, requiresData: true },
       { value: "chat", label: "Chat", icon: MessageSquare, requiresData: true },
