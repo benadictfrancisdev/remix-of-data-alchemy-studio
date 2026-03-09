@@ -466,6 +466,9 @@ const getPageDescription = (tab: string) => {
     master_dashboard: "Unified editable dashboard with KPIs, charts, anomalies, and recommendations",
     auto_report: "One-click structured report: Executive Summary → KPI → Anomalies → Forecast → Recommendations",
     rollback: "Undo changes, save snapshots, and restore previous states across data, dashboards, and datasets",
+    ab_testing: "Design and analyze A/B tests with statistical significance, power analysis, and lift calculation",
+    cohort_analysis: "Track retention by cohort, compare KPIs across user segments, and visualize retention heatmaps",
+    data_testing: "Run normality, stationarity, outlier detection, and completeness tests on your data",
   };
   return descriptions[tab] || "";
 };
