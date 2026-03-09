@@ -333,6 +333,7 @@ const getNavGroups = (mode: CognitiveMode) => {
   return [
     autonomousGroup,
     dataGroup,
+    governanceGroup,
     {
       label: "ANALYSIS",
       items: [
