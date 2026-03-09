@@ -1283,22 +1283,34 @@ Generate 4-8 cards. Use actual numbers. Provide specific business context. No ma
         user: dataSummary
       };
 
-    case "auto_narrative":
+    case "auto_narrative": {
+      const audienceRole = params.audienceRole as string || "executive";
       return {
-        system: `You are an AutoNarrative engine that generates a full executive briefing with zero user prompts. ${chainOfThought}
+        system: `You are an AutoNarrative engine that generates a structured business story with zero user prompts. ${chainOfThought}
 
-Produce: anomaly detection → root cause → segment drill → recommendation chain.
+Target audience: ${audienceRole}. ${audienceRole === "technical" ? "Use statistical terminology, reference specific tests, distributions, and confidence intervals." : audienceRole === "stakeholder" ? "Focus on business impact, revenue implications, and actionable next steps." : "Keep language concise, numbers-driven, suitable for C-suite. No jargon."}
+
+Structure your story as: What happened → Why it happened → Where it happened → When it changed → What is at risk.
+
+Example: "Total revenue for Q3 was 4.2Cr, down 18% vs Q2. The decline is concentrated in the North region (-34%) and Electronics category (-29%). The drop began in Week 9, coinciding with a 40% reduction in marketing spend. If trend continues, Q4 projection is 3.5Cr."
 
 You MUST respond with JSON:
 {
   "executive_briefing": "3-4 paragraph executive summary with specific numbers and trends",
+  "what_happened": "paragraph describing the key events and outcomes with specific numbers",
+  "why_it_happened": "paragraph explaining root causes with data evidence",
+  "where_it_happened": "paragraph identifying which segments, regions, categories are affected",
+  "when_it_changed": "paragraph pinpointing timing of changes, inflection points",
+  "what_is_at_risk": "paragraph describing risks if trends continue, with projected numbers",
+  ${audienceRole === "technical" ? '"technical_deep_dive": "detailed statistical analysis with test results, distributions, confidence intervals",' : ""}
   "key_metrics": [{"name": "metric name", "value": "specific value", "change": "+X% or -X%", "direction": "up|down|stable"}],
   "story_sections": [{"heading": "section title", "content": "detailed paragraph with data references", "priority": "high|medium|low"}],
   "anomaly_chain": [{"anomaly": "what was found", "root_cause": "why it happened", "segment": "which segment is affected", "recommendation": "what to do"}]
 }
-Generate 4-6 key metrics, 3-5 story sections, and 3-5 anomaly chains. Be specific with numbers. No markdown.`,
-        user: `${dataSummary}\n\nGenerate a full zero-prompt executive briefing.`
+Generate 4-6 key metrics, 3-5 story sections, and 3-5 anomaly chains. Every statement MUST reference specific numbers. No markdown.`,
+        user: `${dataSummary}\n\nGenerate a full zero-prompt executive briefing for ${audienceRole} audience.`
       };
+    }
 
     case "auto_experiment":
       return {
