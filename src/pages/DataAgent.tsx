@@ -112,6 +112,8 @@ const AutoNarrativeEngine = lazy(() => import("@/components/data-agent/AutoNarra
 const AutoExperimentEngine = lazy(() => import("@/components/data-agent/AutoExperimentEngine"));
 const CausalDiscoveryAgent = lazy(() => import("@/components/data-agent/CausalDiscoveryAgent"));
 const ProactiveAnomalyWatch = lazy(() => import("@/components/data-agent/ProactiveAnomalyWatch"));
+const AutonomousPipeline = lazy(() => import("@/components/data-agent/AutonomousPipeline"));
+const UnifiedResultsView = lazy(() => import("@/components/data-agent/UnifiedResultsView"));
 
 export interface DatasetState {
   id?: string;
