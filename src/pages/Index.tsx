@@ -10,6 +10,7 @@ const CognitiveLayersSection = lazy(() => import("@/components/CognitiveLayersSe
 const DemoSection = lazy(() => import("@/components/DemoSection"));
 const Features = lazy(() => import("@/components/Features"));
 const WhySpaceForge = lazy(() => import("@/components/WhySpaceForge"));
+const PainPoints = lazy(() => import("@/components/PainPoints"));
 const HowItWorks = lazy(() => import("@/components/HowItWorks"));
 const Integrations = lazy(() => import("@/components/Integrations"));
 const CTASection = lazy(() => import("@/components/CTASection"));
