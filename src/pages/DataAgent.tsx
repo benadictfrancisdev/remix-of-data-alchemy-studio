@@ -227,6 +227,7 @@ const getNavGroups = (mode: CognitiveMode) => {
 
   if (mode === "scientist") {
     return [
+      autonomousGroup,
       dataGroup,
       {
         label: "RESEARCH",
