@@ -387,6 +387,7 @@ const getPageDescription = (tab: string) => {
     arena: "Train multiple models, auto leaderboard",
     paper: "Generate Abstract, Methodology, Results, Conclusion",
     sql_forge: "Generate SQL schema and analytical queries from your dataset",
+    sql_query: "Describe what you want in plain English → get SQL",
     time_intel: "Auto-generate YTD, MTD, YoY KPIs with delta comparison",
     imputation: "Context-aware smart imputation with category-wise strategies",
     segmentation: "Auto-create customer cohorts: New, Returning, Loyal",
