@@ -797,6 +797,21 @@ const DataAgent = () => {
                       {dataset && <Suspense fallback={<DashboardSkeleton />}><AutoNarrativeEngine {...dataProps} /></Suspense>}
                     </FeatureGate>
                   </div>
+                  <div className={activeTab === "segment_discovery" ? "block" : "hidden"}>
+                    <FeatureGate feature="Segment Discovery Agent" creditCost={3} requiredPlan="standard">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><SegmentDiscoveryAgent {...dataProps} /></Suspense>}
+                    </FeatureGate>
+                  </div>
+                  <div className={activeTab === "root_cause" ? "block" : "hidden"}>
+                    <FeatureGate feature="Root Cause Agent" creditCost={3} requiredPlan="standard">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><RootCauseAgent {...dataProps} /></Suspense>}
+                    </FeatureGate>
+                  </div>
+                  <div className={activeTab === "kpi_intel" ? "block" : "hidden"}>
+                    <FeatureGate feature="KPI Intelligence Layer" creditCost={3} requiredPlan="standard">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><KPIIntelligenceLayer {...dataProps} /></Suspense>}
+                    </FeatureGate>
+                  </div>
                   <div className={activeTab === "auto_experiment" ? "block" : "hidden"}>
                     <FeatureGate feature="AutoExperiment Engine" creditCost={3} requiredPlan="standard">
                       {dataset && <Suspense fallback={<DashboardSkeleton />}><AutoExperimentEngine {...dataProps} /></Suspense>}
