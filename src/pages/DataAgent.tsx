@@ -58,6 +58,7 @@ import {
   Scan,
   TestTubes,
   Eye,
+  MonitorCheck,
   Cpu,
   Search,
   Network,
@@ -126,6 +127,7 @@ const AutoExperimentEngine = lazy(() => import("@/components/data-agent/AutoExpe
 const CausalDiscoveryAgent = lazy(() => import("@/components/data-agent/CausalDiscoveryAgent"));
 const ProactiveAnomalyWatch = lazy(() => import("@/components/data-agent/ProactiveAnomalyWatch"));
 const AutonomousPipeline = lazy(() => import("@/components/data-agent/AutonomousPipeline"));
+const DataLayerMonitor = lazy(() => import("@/components/data-agent/DataLayerMonitor"));
 const UnifiedResultsView = lazy(() => import("@/components/data-agent/UnifiedResultsView"));
 const SegmentDiscoveryAgent = lazy(() => import("@/components/data-agent/SegmentDiscoveryAgent"));
 const RootCauseAgent = lazy(() => import("@/components/data-agent/RootCauseAgent"));
@@ -164,6 +166,7 @@ const getNavGroups = (mode: CognitiveMode) => {
   const governanceGroup = {
     label: "GOVERNANCE",
     items: [
+      { value: "data_monitor", label: "Data Monitor", icon: MonitorCheck, requiresData: true },
       { value: "pii_scanner", label: "PII Scanner", icon: Shield, requiresData: true },
       { value: "collab", label: "Team Collab", icon: Users, requiresData: true },
     ]
@@ -440,6 +443,7 @@ const getPageDescription = (tab: string) => {
     auto_experiment: "Auto-select and run the right statistical tests on your data",
     causal_discovery: "Discover causal relationships, leading/lagging indicators",
     anomaly_watch: "Proactive monitoring for point, contextual, and collective anomalies",
+    data_monitor: "Track data health, quality metrics, completeness, outliers, and alerts across your dataset",
     autonomous_run: "AI runs all agents in parallel — zero prompts, full intelligence output",
     master_dashboard: "Unified editable dashboard with KPIs, charts, anomalies, and recommendations",
     auto_report: "One-click structured report: Executive Summary → KPI → Anomalies → Forecast → Recommendations",
@@ -885,6 +889,11 @@ const DataAgent = () => {
                   <div className={activeTab === "anomaly_watch" ? "block" : "hidden"}>
                     <FeatureGate feature="Proactive Anomaly Watch" creditCost={3} requiredPlan="standard">
                       {dataset && <Suspense fallback={<DashboardSkeleton />}><ProactiveAnomalyWatch {...dataProps} /></Suspense>}
+                    </FeatureGate>
+                  </div>
+                  <div className={activeTab === "data_monitor" ? "block" : "hidden"}>
+                    <FeatureGate feature="Data Layer Monitor" creditCost={1} requiredPlan="free">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><DataLayerMonitor {...dataProps} /></Suspense>}
                     </FeatureGate>
                   </div>
                   <div className={activeTab === "ada_agent" ? "block" : "hidden"}>
