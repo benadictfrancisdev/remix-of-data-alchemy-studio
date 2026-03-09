@@ -925,6 +925,61 @@ const DataAgent = () => {
                     </Suspense>
                   </div>
 
+                  {/* ─── New Roadmap Features ─── */}
+                  <div className={activeTab === "multi_join" ? "block" : "hidden"}>
+                    <FeatureGate feature="Multi-Source Data Joins" creditCost={2} requiredPlan="standard">
+                      {dataset && (
+                        <Suspense fallback={<DashboardSkeleton />}>
+                          <MultiSourceJoiner 
+                            primaryDataset={dataset} 
+                            onJoinComplete={(joinedData, columns) => {
+                              const joinedDataset: DatasetState = {
+                                ...dataset,
+                                name: `${dataset.name}_joined`,
+                                rawData: joinedData,
+                                cleanedData: joinedData,
+                                columns,
+                                status: "cleaned"
+                              };
+                              setDataset(joinedDataset);
+                              setActiveTab("preview");
+                            }}
+                          />
+                        </Suspense>
+                      )}
+                    </FeatureGate>
+                  </div>
+                  <div className={activeTab === "pii_scanner" ? "block" : "hidden"}>
+                    <FeatureGate feature="PII Governance Scanner" creditCost={3} requiredPlan="pro">
+                      {dataset && (
+                        <Suspense fallback={<DashboardSkeleton />}>
+                          <PIIGovernanceScanner 
+                            dataset={dataset} 
+                            onDataMasked={handleDataCleaned}
+                          />
+                        </Suspense>
+                      )}
+                    </FeatureGate>
+                  </div>
+                  <div className={activeTab === "collab" ? "block" : "hidden"}>
+                    <FeatureGate feature="Team Collaboration Hub" creditCost={1} requiredPlan="team">
+                      {dataset && (
+                        <Suspense fallback={<DashboardSkeleton />}>
+                          <TeamCollaborationHub dataset={dataset} sessionId={roomFromUrl || undefined} />
+                        </Suspense>
+                      )}
+                    </FeatureGate>
+                  </div>
+                  <div className={activeTab === "scheduled" ? "block" : "hidden"}>
+                    <FeatureGate feature="Scheduled Reports" creditCost={2} requiredPlan="pro">
+                      {dataset && (
+                        <Suspense fallback={<DashboardSkeleton />}>
+                          <ScheduledReportsPanel dataset={dataset} />
+                        </Suspense>
+                      )}
+                    </FeatureGate>
+                  </div>
+
                   {/* ─── Master Dashboard & Auto Report ─── */}
                   <div className={activeTab === "master_dashboard" ? "block" : "hidden"}>
                     <FeatureGate feature="Master Dashboard" creditCost={0} requiredPlan="free">
