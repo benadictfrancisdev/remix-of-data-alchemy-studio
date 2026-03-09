@@ -58,6 +58,7 @@ import {
   Scan,
   TestTubes,
   Eye,
+  MonitorCheck,
   Cpu,
   Search,
   Network,
