@@ -124,6 +124,7 @@ const RootCauseAgent = lazy(() => import("@/components/data-agent/RootCauseAgent
 const KPIIntelligenceLayer = lazy(() => import("@/components/data-agent/KPIIntelligenceLayer"));
 const MasterDashboard = lazy(() => import("@/components/data-agent/MasterDashboard"));
 const AutoReportEngine = lazy(() => import("@/components/data-agent/AutoReportEngine"));
+const RollbackPanel = lazy(() => import("@/components/data-agent/RollbackPanel"));
 
 export interface DatasetState {
   id?: string;
