@@ -115,6 +115,9 @@ const CausalDiscoveryAgent = lazy(() => import("@/components/data-agent/CausalDi
 const ProactiveAnomalyWatch = lazy(() => import("@/components/data-agent/ProactiveAnomalyWatch"));
 const AutonomousPipeline = lazy(() => import("@/components/data-agent/AutonomousPipeline"));
 const UnifiedResultsView = lazy(() => import("@/components/data-agent/UnifiedResultsView"));
+const SegmentDiscoveryAgent = lazy(() => import("@/components/data-agent/SegmentDiscoveryAgent"));
+const RootCauseAgent = lazy(() => import("@/components/data-agent/RootCauseAgent"));
+const KPIIntelligenceLayer = lazy(() => import("@/components/data-agent/KPIIntelligenceLayer"));
 
 export interface DatasetState {
   id?: string;
