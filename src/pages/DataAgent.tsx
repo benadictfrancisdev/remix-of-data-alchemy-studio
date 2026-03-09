@@ -1021,6 +1021,23 @@ const DataAgent = () => {
                       {dataset && <Suspense fallback={<DashboardSkeleton />}><AutoReportEngine {...dataProps} pipelineResults={pipelineResults} /></Suspense>}
                     </FeatureGate>
                   </div>
+
+                  {/* ─── Testing Suite ─── */}
+                  <div className={activeTab === "ab_testing" ? "block" : "hidden"}>
+                    <FeatureGate feature="A/B Testing" creditCost={3} requiredPlan="standard">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><ABTestingPanel {...dataProps} /></Suspense>}
+                    </FeatureGate>
+                  </div>
+                  <div className={activeTab === "cohort_analysis" ? "block" : "hidden"}>
+                    <FeatureGate feature="Cohort Analysis" creditCost={3} requiredPlan="standard">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><CohortAnalysisPanel {...dataProps} /></Suspense>}
+                    </FeatureGate>
+                  </div>
+                  <div className={activeTab === "data_testing" ? "block" : "hidden"}>
+                    <FeatureGate feature="Data Analytics Testing" creditCost={2} requiredPlan="standard">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><DataAnalyticsTestingPanel {...dataProps} /></Suspense>}
+                    </FeatureGate>
+                  </div>
                 </div>
               </ResponsiveContainer>
             )}
