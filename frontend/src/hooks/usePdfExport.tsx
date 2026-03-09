@@ -8,6 +8,7 @@ interface ExportOptions {
   title: string;
   subtitle?: string;
   datasetName?: string;
+  includeGlossary?: boolean;
   sections?: {
     title: string;
     content: string | string[];
