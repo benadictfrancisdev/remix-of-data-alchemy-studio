@@ -160,6 +160,9 @@ const getNavGroups = (mode: CognitiveMode) => {
     items: [
       { value: "auto_ingest", label: "Schema Intel", icon: Scan, requiresData: true },
       { value: "auto_narrative", label: "AutoNarrative", icon: BookOpen, requiresData: true },
+      { value: "segment_discovery", label: "Segments", icon: PieChart, requiresData: true },
+      { value: "root_cause", label: "Root Cause", icon: Search, requiresData: true },
+      { value: "kpi_intel", label: "KPI Intelligence", icon: Network, requiresData: true },
       { value: "auto_experiment", label: "AutoExperiment", icon: TestTubes, requiresData: true },
       { value: "causal_discovery", label: "Causal Agent", icon: GitBranch, requiresData: true },
       { value: "anomaly_watch", label: "Anomaly Watch", icon: Eye, requiresData: true },
