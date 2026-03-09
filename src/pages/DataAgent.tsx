@@ -57,6 +57,7 @@ import {
   Scan,
   TestTubes,
   Eye,
+  Cpu,
 } from "lucide-react";
 
 // Lazy load heavy components
