@@ -64,6 +64,8 @@ import {
   Network,
   Terminal,
   RotateCcw,
+  Split,
+  ClipboardCheck,
 } from "lucide-react";
 
 // Lazy load heavy components
