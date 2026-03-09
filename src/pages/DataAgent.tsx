@@ -115,7 +115,7 @@ const BehavioralSegmentation = lazy(() => import("@/components/data-agent/Behavi
 const CalendarTableGenerator = lazy(() => import("@/components/data-agent/CalendarTableGenerator"));
 const KPIComparisonCards = lazy(() => import("@/components/data-agent/KPIComparisonCards"));
 
-import ReportForge from "@/components/data-agent/ReportForge";
+
 const ADAAgentManager = lazy(() => import("@/components/data-agent/ADAAgentManager"));
 const PaymentHistory = lazy(() => import("@/components/data-agent/PaymentHistory"));
 const DecisionIntelligence = lazy(() => import("@/components/data-agent/DecisionIntelligence"));
