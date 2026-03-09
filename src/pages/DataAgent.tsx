@@ -60,6 +60,7 @@ import {
   Cpu,
   Search,
   Network,
+  Terminal,
 } from "lucide-react";
 
 // Lazy load heavy components
