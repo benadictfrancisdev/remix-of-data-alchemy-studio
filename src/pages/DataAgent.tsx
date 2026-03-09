@@ -1,4 +1,4 @@
-import { useState, useEffect, lazy, Suspense } from "react";
+import { useState, useEffect, lazy, Suspense, useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -57,6 +57,7 @@ import {
   Scan,
   TestTubes,
   Eye,
+  Cpu,
 } from "lucide-react";
 
 // Lazy load heavy components
@@ -112,6 +113,8 @@ const AutoNarrativeEngine = lazy(() => import("@/components/data-agent/AutoNarra
 const AutoExperimentEngine = lazy(() => import("@/components/data-agent/AutoExperimentEngine"));
 const CausalDiscoveryAgent = lazy(() => import("@/components/data-agent/CausalDiscoveryAgent"));
 const ProactiveAnomalyWatch = lazy(() => import("@/components/data-agent/ProactiveAnomalyWatch"));
+const AutonomousPipeline = lazy(() => import("@/components/data-agent/AutonomousPipeline"));
+const UnifiedResultsView = lazy(() => import("@/components/data-agent/UnifiedResultsView"));
 
 export interface DatasetState {
   id?: string;
@@ -123,6 +126,13 @@ export interface DatasetState {
 }
 
 const getNavGroups = (mode: CognitiveMode) => {
+  const autonomousGroup = {
+    label: "AUTONOMOUS",
+    items: [
+      { value: "autonomous_run", label: "Auto-Analyze", icon: Cpu, requiresData: true },
+    ]
+  };
+
   const dataGroup = {
     label: "DATA",
     items: [
@@ -174,6 +184,7 @@ const getNavGroups = (mode: CognitiveMode) => {
 
   if (mode === "analyst") {
     return [
+      autonomousGroup,
       dataGroup,
       {
         label: "ANALYSIS",
@@ -216,6 +227,7 @@ const getNavGroups = (mode: CognitiveMode) => {
 
   if (mode === "scientist") {
     return [
+      autonomousGroup,
       dataGroup,
       {
         label: "RESEARCH",
@@ -252,6 +264,7 @@ const getNavGroups = (mode: CognitiveMode) => {
 
   if (mode === "founder") {
     return [
+      autonomousGroup,
       dataGroup,
       {
         label: "BUSINESS INTELLIGENCE",
@@ -280,6 +293,7 @@ const getNavGroups = (mode: CognitiveMode) => {
 
   // Organization mode — combined Analyst + Founder
   return [
+    autonomousGroup,
     dataGroup,
     {
       label: "ANALYSIS",
@@ -378,6 +392,7 @@ const getPageDescription = (tab: string) => {
     auto_experiment: "Auto-select and run the right statistical tests on your data",
     causal_discovery: "Discover causal relationships, leading/lagging indicators",
     anomaly_watch: "Proactive monitoring for point, contextual, and collective anomalies",
+    autonomous_run: "AI runs all agents in parallel — zero prompts, full intelligence output",
   };
   return descriptions[tab] || "";
 };
@@ -393,6 +408,7 @@ const DataAgent = () => {
   const [cognitiveMode, setCognitiveMode] = useState<CognitiveMode>("analyst");
   const [reportForgeOpen, setReportForgeOpen] = useState(false);
   const [modeSelected, setModeSelected] = useState(false);
+  const [pipelineResults, setPipelineResults] = useState<any>(null);
   const roomFromUrl = searchParams.get("room");
 
   useEffect(() => {
@@ -415,8 +431,12 @@ const DataAgent = () => {
 
   const handleDataLoaded = (data: DatasetState) => {
     setDataset(data);
-    setActiveTab("preview");
+    setActiveTab("autonomous_run");
   };
+
+  const handlePipelineComplete = useCallback((results: any) => {
+    setPipelineResults(results);
+  }, []);
 
   const handleDataCleaned = (cleanedData: Record<string, unknown>[]) => {
     if (dataset) setDataset({ ...dataset, cleanedData, status: "cleaned" });
@@ -533,6 +553,24 @@ const DataAgent = () => {
                 </div>
 
                 <div className="animate-fade-in">
+                  {/* ─── Autonomous Pipeline ─── */}
+                  <div className={activeTab === "autonomous_run" ? "block" : "hidden"}>
+                    {dataset && (
+                      <Suspense fallback={<DashboardSkeleton />}>
+                        <div className="space-y-4">
+                          <AutonomousPipeline
+                            {...dataProps}
+                            onComplete={handlePipelineComplete}
+                            autoStart={true}
+                          />
+                          {pipelineResults && (
+                            <UnifiedResultsView results={pipelineResults} onNavigate={setActiveTab} />
+                          )}
+                        </div>
+                      </Suspense>
+                    )}
+                  </div>
+
                   {/* ─── Free tier tabs ─── */}
                   <div className={activeTab === "upload" ? "block" : "hidden"}>
                     <DataUpload onDataLoaded={handleDataLoaded} />

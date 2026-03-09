@@ -37,6 +37,7 @@ function getModel(action: string): string {
     "time_intelligence", "smart_imputation", "behavioral_segmentation",
     "kpi_comparison", "generate-visualization-report",
     "auto_experiment", "proactive_anomaly_watch",
+    "auto_profile", "trend_intelligence_auto",
   ]);
 
   // Tier 3: Flash-Lite — lightweight, fast tasks
@@ -1407,6 +1408,87 @@ Analyze the data and return JSON:
 Generate ~10 historical points from the data and ${(params as any).horizon || 30} forecast points. Confidence bands should widen over time.`,
         user: dataSummary
       };
+
+    case "auto_profile": {
+      return {
+        system: `You are an expert statistical data profiler. ${chainOfThought}
+
+Run a comprehensive statistical profile on every column. Detect distribution shapes and top correlations. Do NOT use any markdown formatting. You MUST respond with JSON:
+{
+  "columns_profiled": [
+    {"name": "col", "mean": number, "median": number, "std": number, "skewness": number, "kurtosis": number, "distribution_shape": "normal|log-normal|bimodal|power-law|uniform|skewed-right|skewed-left", "percentiles": {"p5": number, "p25": number, "p50": number, "p75": number, "p95": number}, "cardinality": number, "missing_pct": number}
+  ],
+  "correlation_matrix": [
+    {"col1": "a", "col2": "b", "r": 0.85, "strength": "strong|moderate|weak"}
+  ],
+  "top_5_correlations": [
+    {"col1": "a", "col2": "b", "r": 0.92, "interpretation": "what this means"}
+  ],
+  "summary": "1-2 sentence overall profile summary"
+}
+Profile ALL numeric columns. Compute approximate but realistic statistics from the sample data provided. No markdown.`,
+        user: dataSummary
+      };
+    }
+
+    case "trend_intelligence_auto": {
+      return {
+        system: `You are a time-series intelligence expert. ${chainOfThought}
+
+Auto-detect which columns are time-indexed and run trend analysis on all numeric columns against time. Compute period-over-period comparisons. Do NOT use markdown. You MUST respond with JSON:
+{
+  "time_column": "detected date column name",
+  "time_range": {"start": "earliest date", "end": "latest date"},
+  "trends": [
+    {
+      "column": "metric column name",
+      "direction": "uptrend|downtrend|plateau|seasonal|cyclical",
+      "inflection_points": [{"date": "when", "description": "what changed"}],
+      "yoy": number_or_null,
+      "mom": number_or_null,
+      "wow": number_or_null,
+      "ytd_change_pct": number_or_null,
+      "structural_breaks": [{"date": "when", "description": "what broke"}]
+    }
+  ],
+  "seasonality": {"detected": true, "period": "daily|weekly|monthly|quarterly|yearly", "strength": 0.0-1.0},
+  "summary": "1-2 sentence trend intelligence summary"
+}
+Analyze all numeric columns against the detected time column. Be specific with numbers. No markdown.`,
+        user: dataSummary
+      };
+    }
+
+    case "insight_prioritisation": {
+      const agentResults = params.agentResults as Record<string, unknown>;
+      return {
+        system: `You are a senior data strategist who prioritises insights by business impact. ${chainOfThought}
+
+You are given the combined outputs of multiple analysis agents (profiling, anomaly detection, trend analysis, narrative, and decision intelligence). Your job is to score and rank the most important insights.
+
+Score each insight by: Impact (0-10) × Confidence (0-10) × Urgency (0-10) = composite score.
+
+You MUST respond with JSON:
+{
+  "top_insights": [
+    {
+      "title": "concise insight title",
+      "description": "specific insight with numbers",
+      "impact": 0-10,
+      "confidence": 0-10,
+      "urgency": 0-10,
+      "score": number,
+      "source_agent": "profile|anomaly|trend|narrative|decisions",
+      "recommended_action": "what to do about this"
+    }
+  ],
+  "report_ready": true,
+  "summary": "one-sentence summary of the most critical finding"
+}
+Return exactly the top 3-5 insights ranked by score descending. No markdown.`,
+        user: `${dataSummary}\n\nAgent Results:\n${JSON.stringify(agentResults, null, 2)}`
+      };
+    }
 
     default:
       return null;
