@@ -787,14 +787,9 @@ const DataAgent = () => {
                       {dataset && <Suspense fallback={<DashboardSkeleton />}><ExplainabilityTrustLayer data={dataProps.data} columns={dataProps.columns} datasetName={dataProps.datasetName} /></Suspense>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "sql_forge" ? "block" : "hidden"}>
-                    <FeatureGate feature="SQL Forge" creditCost={2} requiredPlan="pro">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><SQLInjector {...dataProps} /></Suspense>}
-                    </FeatureGate>
-                  </div>
-                  <div className={activeTab === "sql_query" ? "block" : "hidden"}>
-                    <FeatureGate feature="SQL Query Builder" creditCost={2} requiredPlan="standard">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><SQLQueryBuilder {...dataProps} /></Suspense>}
+                  <div className={activeTab === "sql_forge" || activeTab === "sql_query" ? "block" : "hidden"}>
+                    <FeatureGate feature="SQL Forge" creditCost={2} requiredPlan="standard">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><SQLForge {...dataProps} /></Suspense>}
                     </FeatureGate>
                   </div>
 
