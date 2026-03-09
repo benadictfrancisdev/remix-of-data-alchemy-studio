@@ -216,6 +216,7 @@ const getNavGroups = (mode: CognitiveMode) => {
       {
         label: "VISUALIZE",
         items: [
+          { value: "master_dashboard", label: "Master Dashboard", icon: LayoutDashboard, requiresData: true },
           { value: "powerbi", label: "Dashboard", icon: Layers, requiresData: true },
           { value: "visualize", label: "Charts", icon: PieChart, requiresData: true },
           { value: "dashboard", label: "Auto Dashboard", icon: LayoutDashboard, requiresData: true },
