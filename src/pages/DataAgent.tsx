@@ -155,8 +155,17 @@ const getNavGroups = (mode: CognitiveMode) => {
     label: "DATA",
     items: [
       { value: "upload", label: "Upload", icon: Upload },
+      { value: "multi_join", label: "Multi Join", icon: Link2, requiresData: true },
       { value: "connect", label: "Connect", icon: Link2 },
       { value: "preview", label: "Preview", icon: Table, requiresData: true },
+    ]
+  };
+
+  const governanceGroup = {
+    label: "GOVERNANCE",
+    items: [
+      { value: "pii_scanner", label: "PII Scanner", icon: Shield, requiresData: true },
+      { value: "collab", label: "Team Collab", icon: Users, requiresData: true },
     ]
   };
 
@@ -201,6 +210,7 @@ const getNavGroups = (mode: CognitiveMode) => {
       { value: "stakeholder", label: "Stakeholder", icon: FileBarChart, requiresData: true },
       { value: "report", label: "Full Report", icon: FileText, requiresData: true },
       { value: "chat", label: "Chat", icon: MessageSquare, requiresData: true },
+      { value: "scheduled", label: "Scheduled", icon: Calendar, requiresData: true },
       { value: "payments", label: "Payments", icon: Wallet },
       { value: "rollback", label: "Rollback", icon: RotateCcw },
     ]
