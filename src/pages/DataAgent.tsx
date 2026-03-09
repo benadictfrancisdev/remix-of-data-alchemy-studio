@@ -115,8 +115,7 @@ const BehavioralSegmentation = lazy(() => import("@/components/data-agent/Behavi
 const CalendarTableGenerator = lazy(() => import("@/components/data-agent/CalendarTableGenerator"));
 const KPIComparisonCards = lazy(() => import("@/components/data-agent/KPIComparisonCards"));
 
-
-const ADAAgentManager = lazy(() => import("@/components/data-agent/ADAAgentManager"));
+agent/ADAAgentManager"));
 const PaymentHistory = lazy(() => import("@/components/data-agent/PaymentHistory"));
 const DecisionIntelligence = lazy(() => import("@/components/data-agent/DecisionIntelligence"));
 const AutoMLForecasting = lazy(() => import("@/components/data-agent/AutoMLForecasting"));
@@ -481,9 +480,7 @@ const DataAgent = () => {
   const [activeTab, setActiveTab] = useState("upload");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [cognitiveMode, setCognitiveMode] = useState<CognitiveMode>("analyst");
-  const [reportForgeOpen, setReportForgeOpen] = useState(false);
-  const [modeSelected, setModeSelected] = useState(false);
-  const [pipelineResults, setPipelineResults] = useState<any>(null);
+  const [reportForgeOpen, setReportForgeOpen] = useState(false);const [pipelineResults, setPipelineResults] = useState<any>(null);
   const rollback = useRollback();
   const roomFromUrl = searchParams.get("room");
 
