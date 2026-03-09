@@ -64,6 +64,8 @@ import {
   Network,
   Terminal,
   RotateCcw,
+  Split,
+  ClipboardCheck,
 } from "lucide-react";
 
 // Lazy load heavy components
@@ -128,6 +130,9 @@ const CausalDiscoveryAgent = lazy(() => import("@/components/data-agent/CausalDi
 const ProactiveAnomalyWatch = lazy(() => import("@/components/data-agent/ProactiveAnomalyWatch"));
 const AutonomousPipeline = lazy(() => import("@/components/data-agent/AutonomousPipeline"));
 const DataLayerMonitor = lazy(() => import("@/components/data-agent/DataLayerMonitor"));
+const ABTestingPanel = lazy(() => import("@/components/data-agent/ABTestingPanel"));
+const CohortAnalysisPanel = lazy(() => import("@/components/data-agent/CohortAnalysisPanel"));
+const DataAnalyticsTestingPanel = lazy(() => import("@/components/data-agent/DataAnalyticsTestingPanel"));
 const UnifiedResultsView = lazy(() => import("@/components/data-agent/UnifiedResultsView"));
 const SegmentDiscoveryAgent = lazy(() => import("@/components/data-agent/SegmentDiscoveryAgent"));
 const RootCauseAgent = lazy(() => import("@/components/data-agent/RootCauseAgent"));
@@ -206,6 +211,15 @@ const getNavGroups = (mode: CognitiveMode) => {
     ]
   };
 
+  const testingGroup = {
+    label: "TESTING",
+    items: [
+      { value: "ab_testing", label: "A/B Testing", icon: Split, requiresData: true },
+      { value: "cohort_analysis", label: "Cohort Analysis", icon: Users, requiresData: true },
+      { value: "data_testing", label: "Data Quality Tests", icon: ClipboardCheck, requiresData: true },
+    ]
+  };
+
   const sharedExport = {
     label: "EXPORT",
     items: [
@@ -258,6 +272,7 @@ const getNavGroups = (mode: CognitiveMode) => {
         ]
       },
       sharedTools,
+      testingGroup,
       intelligenceGroup,
       agentGroup,
       sharedExport,
@@ -296,6 +311,7 @@ const getNavGroups = (mode: CognitiveMode) => {
         ]
       },
       sharedTools,
+      testingGroup,
       intelligenceGroup,
       agentGroup,
       sharedExport,
@@ -326,6 +342,7 @@ const getNavGroups = (mode: CognitiveMode) => {
         ]
       },
       sharedTools,
+      testingGroup,
       intelligenceGroup,
       agentGroup,
       sharedExport,
@@ -381,6 +398,7 @@ const getNavGroups = (mode: CognitiveMode) => {
       ]
     },
     sharedTools,
+    testingGroup,
     intelligenceGroup,
     agentGroup,
     sharedExport,
@@ -448,6 +466,9 @@ const getPageDescription = (tab: string) => {
     master_dashboard: "Unified editable dashboard with KPIs, charts, anomalies, and recommendations",
     auto_report: "One-click structured report: Executive Summary → KPI → Anomalies → Forecast → Recommendations",
     rollback: "Undo changes, save snapshots, and restore previous states across data, dashboards, and datasets",
+    ab_testing: "Design and analyze A/B tests with statistical significance, power analysis, and lift calculation",
+    cohort_analysis: "Track retention by cohort, compare KPIs across user segments, and visualize retention heatmaps",
+    data_testing: "Run normality, stationarity, outlier detection, and completeness tests on your data",
   };
   return descriptions[tab] || "";
 };
@@ -998,6 +1019,23 @@ const DataAgent = () => {
                   <div className={activeTab === "auto_report" ? "block" : "hidden"}>
                     <FeatureGate feature="Auto Report Engine" creditCost={5} requiredPlan="pro">
                       {dataset && <Suspense fallback={<DashboardSkeleton />}><AutoReportEngine {...dataProps} pipelineResults={pipelineResults} /></Suspense>}
+                    </FeatureGate>
+                  </div>
+
+                  {/* ─── Testing Suite ─── */}
+                  <div className={activeTab === "ab_testing" ? "block" : "hidden"}>
+                    <FeatureGate feature="A/B Testing" creditCost={3} requiredPlan="standard">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><ABTestingPanel {...dataProps} /></Suspense>}
+                    </FeatureGate>
+                  </div>
+                  <div className={activeTab === "cohort_analysis" ? "block" : "hidden"}>
+                    <FeatureGate feature="Cohort Analysis" creditCost={3} requiredPlan="standard">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><CohortAnalysisPanel {...dataProps} /></Suspense>}
+                    </FeatureGate>
+                  </div>
+                  <div className={activeTab === "data_testing" ? "block" : "hidden"}>
+                    <FeatureGate feature="Data Analytics Testing" creditCost={2} requiredPlan="standard">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><DataAnalyticsTestingPanel {...dataProps} /></Suspense>}
                     </FeatureGate>
                   </div>
                 </div>
