@@ -196,6 +196,7 @@ const getNavGroups = (mode: CognitiveMode) => {
       { value: "report", label: "Full Report", icon: FileText, requiresData: true },
       { value: "chat", label: "Chat", icon: MessageSquare, requiresData: true },
       { value: "payments", label: "Payments", icon: Wallet },
+      { value: "rollback", label: "Rollback", icon: RotateCcw },
     ]
   };
 
