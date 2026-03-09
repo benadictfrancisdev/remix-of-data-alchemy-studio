@@ -166,6 +166,7 @@ const getNavGroups = (mode: CognitiveMode) => {
   const governanceGroup = {
     label: "GOVERNANCE",
     items: [
+      { value: "data_monitor", label: "Data Monitor", icon: MonitorCheck, requiresData: true },
       { value: "pii_scanner", label: "PII Scanner", icon: Shield, requiresData: true },
       { value: "collab", label: "Team Collab", icon: Users, requiresData: true },
     ]
