@@ -1,99 +1,56 @@
+## Plan: Add Organization Mode, Reorder Cognitive Lens, Update Colors, Fix Sidebar Font Size
+
+### 1. Add "Organization" as 4th Cognitive Mode
+
+**File: `src/components/data-agent/CognitiveModeSelector.tsx**`
+
+- Update `CognitiveMode` type: `"analyst" | "scientist" | "founder" | "organization"`
+- Reorder modes array to: Analyst → Scientist → Founder → Organization
+- Update colors per mode (dark/light aware via `useTheme`):
+  - **Analyst**: dark = cyan-blue (`#00c8ff`), light = `#ACB9CC`
+  - **Scientist**: dark = neon green (`#39ff14`), light = `#008000`
+  - **Founder**: dark = neon red (`#ff073a`), light = `#cc0000`
+  - **Organization**: dark = yellow (`#ffe600`), light = `#be29ec`
+- Import `useTheme` hook and compute colors dynamically based on current theme
+- Update labels: Founder stays "Founder", Organization gets label "Organization" with `Building2` icon  
+  
+  
+SQL forge should be work properly it should generate correct anser and provide report and add the option to download the report   
+the report forge function should work properly without any error 
+
+### 2. Add Organization Mode Nav Groups
+
+**File: `src/pages/DataAgent.tsx**`
+
+- Add `"organization"` to CognitiveMode type import
+- Add `getNavGroups("organization")` case — copy structure from Analyst + Founder combined:
+  - **Data**: Upload, Connect, Preview
+  - **Analysis**: NLP Engine, Statistics, Hypothesis, Predict, ML Workbench, Causal Model
+  - **Business Intelligence**: Biz KPIs, Risk Engine, Actions, Simulate, Investor Report
+  - **Visualize**: Dashboard, Charts, Auto Dashboard, Live Stream
+  - **AI Engine**: Insight Engine, Narratives, Trust Layer
+  - **Tools**: SQL Forge
+  - **Export**: Stakeholder, Full Report, Chat
+
+### 3. Cognitive Lens as Landing Page (No Data Yet)
+
+**File: `src/pages/DataAgent.tsx**`
+
+- When `activeTab === "upload"` and no dataset loaded, show the Cognitive Lens selector prominently (full-page centered card with the 4 options)
+- After selecting a mode, show the upload panel below it
+- The cognitive lens remains visible above upload as it currently is
+
+### 4. Sidebar Group Label Font Size
+
+**File: `src/components/layout/ResponsiveSidebar.tsx**`
+
+- Find where group labels ("DATA", "ANALYSIS", etc.) are rendered — reduce font size to `text-[10px]` and ensure uppercase styling is maintained
+
+### Files Changed
 
 
-## SQL Forge Enhancement Plan
-
-### Current State Analysis
-After reviewing the codebase, I found two SQL-related components:
-
-1. **SQLInjector** (`src/components/data-agent/SQLInjector.tsx`) - Basic schema generator
-   - Generates `CREATE TABLE` and `INSERT` statements
-   - Shows column mapping table
-   - Client-side only (no AI)
-
-2. **SQLQueryBuilder** (`src/components/data-agent/SQLQueryBuilder.tsx`) - NL→SQL engine
-   - Uses edge function `data-agent` with action `nl_to_sql`
-   - Simulates query results client-side
-   - Has query history and export features
-
-### Issues Identified
-1. **SQLInjector is too basic** - lacks advanced features like:
-   - Behavioral SQL templates (RFM, Cohort, Funnel, Churn)
-   - Window functions toggle
-   - Index suggestions
-   - Schema customization options
-
-2. **Missing unified SQL Forge experience** - two separate tabs instead of a unified tool
-
-3. **No validation/error handling** for edge cases (empty data, special characters)
-
----
-
-## Implementation Plan
-
-### 1. Create Enhanced SQL Forge Component
-Replace basic SQLInjector with a comprehensive SQL Forge panel that combines:
-
-**Tab 1: Schema Generator**
-- CREATE TABLE with customizable options (indexes, constraints, primary key choice)
-- Batch INSERT generator with configurable batch size
-- Full data export to SQL file
-- Index recommendations based on column analysis
-
-**Tab 2: Behavioral Templates**
-Pre-built analytical SQL patterns:
-- **RFM Analysis** - Recency, Frequency, Monetary segmentation
-- **Cohort Analysis** - User retention by signup period
-- **Funnel Analysis** - Multi-step conversion tracking
-- **Churn Detection** - At-risk customer identification
-- **YoY/MoM Growth** - Period-over-period comparisons
-
-**Tab 3: NL→SQL Query Builder**
-- Integrate existing SQLQueryBuilder functionality
-- Add window function examples
-- Dual explanation mode (technical + business)
-
-**Tab 4: Query Runner** (simulated)
-- Execute queries against in-memory data
-- Display results in sortable table
-- Export results to CSV
-
-### 2. Update DataAgent Integration
-- Replace `sql_forge` tab to use new enhanced component
-- Keep `sql_query` as alias pointing to same unified tool
-- Add proper error boundaries
-
-### 3. Key Technical Details
-
-**Files to create/modify:**
-```text
-CREATE: src/components/data-agent/SQLForge.tsx (main unified component)
-CREATE: src/components/data-agent/sql/BehavioralTemplates.tsx
-CREATE: src/components/data-agent/sql/SchemaGenerator.tsx  
-CREATE: src/components/data-agent/sql/QueryRunner.tsx
-MODIFY: src/pages/DataAgent.tsx (update imports and tabs)
-```
-
-**Behavioral Template Structure:**
-```typescript
-interface SQLTemplate {
-  name: string;
-  description: string;
-  category: "segmentation" | "retention" | "growth" | "funnel";
-  requiredColumns: { type: "date" | "numeric" | "categorical"; role: string }[];
-  generateSQL: (mapping: Record<string, string>, tableName: string) => string;
-}
-```
-
-**Schema Generator Features:**
-- Column type overrides (user can change inferred types)
-- Add indexes checkbox per column
-- NOT NULL constraints toggle
-- DEFAULT value input
-- Primary key selection
-
-### 4. Error Handling
-- Validate dataset exists before rendering
-- Handle empty columns/data gracefully
-- Escape special characters in SQL strings
-- Show clear error states with recovery options
-
+| File                                                  | Action                                                |
+| ----------------------------------------------------- | ----------------------------------------------------- |
+| `src/components/data-agent/CognitiveModeSelector.tsx` | Add organization mode, reorder, theme-aware colors    |
+| `src/pages/DataAgent.tsx`                             | Add organization nav group, cognitive lens landing UX |
+| `src/components/layout/ResponsiveSidebar.tsx`         | Reduce group label font size                          |
