@@ -1,41 +1,56 @@
+## Plan: Add Organization Mode, Reorder Cognitive Lens, Update Colors, Fix Sidebar Font Size
+
+### 1. Add "Organization" as 4th Cognitive Mode
+
+**File: `src/components/data-agent/CognitiveModeSelector.tsx**`
+
+- Update `CognitiveMode` type: `"analyst" | "scientist" | "founder" | "organization"`
+- Reorder modes array to: Analyst → Scientist → Founder → Organization
+- Update colors per mode (dark/light aware via `useTheme`):
+  - **Analyst**: dark = cyan-blue (`#00c8ff`), light = `#ACB9CC`
+  - **Scientist**: dark = neon green (`#39ff14`), light = `#008000`
+  - **Founder**: dark = neon red (`#ff073a`), light = `#cc0000`
+  - **Organization**: dark = yellow (`#ffe600`), light = `#be29ec`
+- Import `useTheme` hook and compute colors dynamically based on current theme
+- Update labels: Founder stays "Founder", Organization gets label "Organization" with `Building2` icon  
+  
+  
+SQL forge should be work properly it should generate correct anser and provide report and add the option to download the report   
+the report forge function should work properly without any error 
+
+### 2. Add Organization Mode Nav Groups
+
+**File: `src/pages/DataAgent.tsx**`
+
+- Add `"organization"` to CognitiveMode type import
+- Add `getNavGroups("organization")` case — copy structure from Analyst + Founder combined:
+  - **Data**: Upload, Connect, Preview
+  - **Analysis**: NLP Engine, Statistics, Hypothesis, Predict, ML Workbench, Causal Model
+  - **Business Intelligence**: Biz KPIs, Risk Engine, Actions, Simulate, Investor Report
+  - **Visualize**: Dashboard, Charts, Auto Dashboard, Live Stream
+  - **AI Engine**: Insight Engine, Narratives, Trust Layer
+  - **Tools**: SQL Forge
+  - **Export**: Stakeholder, Full Report, Chat
+
+### 3. Cognitive Lens as Landing Page (No Data Yet)
+
+**File: `src/pages/DataAgent.tsx**`
+
+- When `activeTab === "upload"` and no dataset loaded, show the Cognitive Lens selector prominently (full-page centered card with the 4 options)
+- After selecting a mode, show the upload panel below it
+- The cognitive lens remains visible above upload as it currently is
+
+### 4. Sidebar Group Label Font Size
+
+**File: `src/components/layout/ResponsiveSidebar.tsx**`
+
+- Find where group labels ("DATA", "ANALYSIS", etc.) are rendered — reduce font size to `text-[10px]` and ensure uppercase styling is maintained
+
+### Files Changed
 
 
-## Plan: SQL Query Builder — Natural Language to SQL
-
-### What Exists
-- `SQLInjector.tsx`: Static schema display (CREATE TABLE, INSERT, column mapping). No query generation.
-- No NL-to-SQL functionality exists anywhere in the codebase.
-
-### What to Build
-
-A new `SQLQueryBuilder.tsx` component where the user types a plain English question (e.g., "Top 10 products by revenue last quarter excluding returns") and gets:
-1. Generated SQL query with syntax highlighting
-2. Plain English explanation of what the query does
-3. Simulated results from the in-memory dataset
-4. Query history with re-run capability
-5. Copy-to-clipboard for the SQL
-
-### Implementation
-
-#### 1. New Component: `src/components/data-agent/SQLQueryBuilder.tsx`
-- Input: Textarea for natural language question + example prompts as chips
-- Calls the `data-agent` edge function with action `nl_to_sql`
-- Displays: generated SQL (in `<pre>` with copy button), plain English explanation, and result preview table
-- Runs the query logic client-side against the in-memory dataset (filter/sort/aggregate using JS) to show approximate results
-- Maintains a query history list (session-local state)
-
-#### 2. Edge Function Update: `supabase/functions/data-agent/index.ts`
-- New action `nl_to_sql` (Flash tier, 2cr)
-- Prompt: receives schema (column names, types, sample rows, table name) + natural language question
-- Returns JSON: `{ sql: string, explanation: string, query_type: "SELECT"|"AGGREGATE"|"JOIN", optimisation_notes: string[] }`
-
-#### 3. Wire into DataAgent sidebar
-- Add to the `TOOLS` group: `{ value: "sql_query", label: "SQL Query", icon: Terminal, requiresData: true }`
-- Lazy load the component
-- Wrap with `FeatureGate` (standard tier)
-
-### Files
-- **Create**: `src/components/data-agent/SQLQueryBuilder.tsx`
-- **Edit**: `supabase/functions/data-agent/index.ts` (add `nl_to_sql` action + prompt)
-- **Edit**: `src/pages/DataAgent.tsx` (add nav item, lazy import, render block)
-
+| File                                                  | Action                                                |
+| ----------------------------------------------------- | ----------------------------------------------------- |
+| `src/components/data-agent/CognitiveModeSelector.tsx` | Add organization mode, reorder, theme-aware colors    |
+| `src/pages/DataAgent.tsx`                             | Add organization nav group, cognitive lens landing UX |
+| `src/components/layout/ResponsiveSidebar.tsx`         | Reduce group label font size                          |

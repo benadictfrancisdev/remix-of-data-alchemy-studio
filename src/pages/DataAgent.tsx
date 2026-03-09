@@ -60,6 +60,7 @@ import {
   Cpu,
   Search,
   Network,
+  Terminal,
 } from "lucide-react";
 
 // Lazy load heavy components
@@ -97,6 +98,7 @@ const FeatureEngineering = lazy(() => import("@/components/data-agent/scientist/
 const ModelArena = lazy(() => import("@/components/data-agent/scientist/ModelArena"));
 const ResearchPaperGenerator = lazy(() => import("@/components/data-agent/scientist/ResearchPaperGenerator"));
 const SQLInjector = lazy(() => import("@/components/data-agent/SQLInjector"));
+const SQLQueryBuilder = lazy(() => import("@/components/data-agent/SQLQueryBuilder"));
 const TimeIntelligenceEngine = lazy(() => import("@/components/data-agent/TimeIntelligenceEngine"));
 const SmartImputation = lazy(() => import("@/components/data-agent/SmartImputation"));
 const BehavioralSegmentation = lazy(() => import("@/components/data-agent/BehavioralSegmentation"));
@@ -151,6 +153,7 @@ const getNavGroups = (mode: CognitiveMode) => {
     label: "TOOLS",
     items: [
       { value: "sql_forge", label: "SQL Forge", icon: DatabaseIcon, requiresData: true },
+      { value: "sql_query", label: "SQL Query", icon: Terminal, requiresData: true },
       { value: "calendar_table", label: "Calendar Table", icon: CalendarDays, requiresData: true },
     ]
   };
@@ -384,6 +387,7 @@ const getPageDescription = (tab: string) => {
     arena: "Train multiple models, auto leaderboard",
     paper: "Generate Abstract, Methodology, Results, Conclusion",
     sql_forge: "Generate SQL schema and analytical queries from your dataset",
+    sql_query: "Describe what you want in plain English → get SQL",
     time_intel: "Auto-generate YTD, MTD, YoY KPIs with delta comparison",
     imputation: "Context-aware smart imputation with category-wise strategies",
     segmentation: "Auto-create customer cohorts: New, Returning, Loyal",
@@ -711,6 +715,11 @@ const DataAgent = () => {
                   <div className={activeTab === "sql_forge" ? "block" : "hidden"}>
                     <FeatureGate feature="SQL Forge" creditCost={2} requiredPlan="pro">
                       {dataset && <Suspense fallback={<DashboardSkeleton />}><SQLInjector {...dataProps} /></Suspense>}
+                    </FeatureGate>
+                  </div>
+                  <div className={activeTab === "sql_query" ? "block" : "hidden"}>
+                    <FeatureGate feature="SQL Query Builder" creditCost={2} requiredPlan="standard">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><SQLQueryBuilder {...dataProps} /></Suspense>}
                     </FeatureGate>
                   </div>
 
