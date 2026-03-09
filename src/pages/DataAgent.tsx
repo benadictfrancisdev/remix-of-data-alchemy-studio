@@ -264,6 +264,7 @@ const getNavGroups = (mode: CognitiveMode) => {
 
   if (mode === "founder") {
     return [
+      autonomousGroup,
       dataGroup,
       {
         label: "BUSINESS INTELLIGENCE",
