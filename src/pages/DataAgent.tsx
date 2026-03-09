@@ -553,6 +553,24 @@ const DataAgent = () => {
                 </div>
 
                 <div className="animate-fade-in">
+                  {/* ─── Autonomous Pipeline ─── */}
+                  <div className={activeTab === "autonomous_run" ? "block" : "hidden"}>
+                    {dataset && (
+                      <Suspense fallback={<DashboardSkeleton />}>
+                        <div className="space-y-4">
+                          <AutonomousPipeline
+                            {...dataProps}
+                            onComplete={handlePipelineComplete}
+                            autoStart={true}
+                          />
+                          {pipelineResults && (
+                            <UnifiedResultsView results={pipelineResults} onNavigate={setActiveTab} />
+                          )}
+                        </div>
+                      </Suspense>
+                    )}
+                  </div>
+
                   {/* ─── Free tier tabs ─── */}
                   <div className={activeTab === "upload" ? "block" : "hidden"}>
                     <DataUpload onDataLoaded={handleDataLoaded} />
