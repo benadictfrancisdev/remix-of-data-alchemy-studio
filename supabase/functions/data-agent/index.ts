@@ -962,6 +962,35 @@ Generate 3-5 scenarios. Be specific. No markdown.`,
       };
     }
 
+    case "what_if_simulation": {
+      const scenarioQuestion = params.scenarioQuestion as string;
+      const causalContext = params.causalContext as Record<string, unknown> || {};
+      return {
+        system: `You are a What-If Simulation Agent. Given a natural language scenario question, use causal reasoning and historical data patterns to simulate the outcome. ${chainOfThought}
+
+${Object.keys(causalContext).length > 0 ? "Causal context from prior analysis:\n" + JSON.stringify(causalContext, null, 2) + "\n" : ""}
+
+You MUST respond with JSON:
+{
+  "scenario": "restated scenario in precise terms",
+  "estimated_impact": "e.g. Estimated revenue increase: 34L ± 8L",
+  "confidence_interval": {"lower": number, "upper": number, "unit": "e.g. Lakhs, %, units"},
+  "confidence_score": 0-100,
+  "affected_kpis": [
+    {"name": "KPI name", "current": "current value", "projected": "projected value", "change_pct": number, "direction": "up|down|stable"}
+  ],
+  "payback_period": "e.g. 6 weeks",
+  "cac_impact": "e.g. +12% CAC increase",
+  "second_order_effects": ["effect 1", "effect 2"],
+  "reasoning": "3-4 sentence explanation of the causal chain and assumptions used",
+  "risks": ["risk 1 if this change is made", "risk 2"],
+  "recommendation": "should this change be made? Yes/No with justification"
+}
+Be specific with numbers. Reference actual data patterns. No markdown.`,
+        user: `${dataSummary}\n\nScenario question: "${scenarioQuestion}"`
+      };
+    }
+
     case "founder_investor": {
       return {
         system: `You are a startup advisor creating an investor-ready report. ${chainOfThought}
