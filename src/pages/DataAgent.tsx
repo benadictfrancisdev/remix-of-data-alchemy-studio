@@ -480,7 +480,8 @@ const DataAgent = () => {
   const [activeTab, setActiveTab] = useState("upload");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [cognitiveMode, setCognitiveMode] = useState<CognitiveMode>("analyst");
-  const [reportForgeOpen, setReportForgeOpen] = useState(false);const [pipelineResults, setPipelineResults] = useState<any>(null);
+  const [modeSelected, setModeSelected] = useState(false);
+  const [pipelineResults, setPipelineResults] = useState<any>(null);
   const rollback = useRollback();
   const roomFromUrl = searchParams.get("room");
 
