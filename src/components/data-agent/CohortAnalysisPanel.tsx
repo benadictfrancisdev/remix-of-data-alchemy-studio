@@ -166,8 +166,12 @@ const CohortAnalysisPanel = ({ data, columns, columnTypes, datasetName }: Props)
             data: retentionSummary
           }
         });
-        insights = aiData?.analysis?.insights || [];
-        if (typeof insights === "string") insights = insights.split("\n").filter(Boolean);
+        const rawInsights = aiData?.analysis?.insights;
+        if (Array.isArray(rawInsights)) {
+          insights = rawInsights as string[];
+        } else if (typeof rawInsights === "string") {
+          insights = (rawInsights as string).split("\n").filter(Boolean);
+        }
       } catch { insights = ["Cohort analysis complete. Review retention trends above."]; }
 
       const bestCohort = retentionTable.reduce((best, r) => (r.periods[1]?.retention || 0) > (best.periods[1]?.retention || 0) ? r : best, retentionTable[0])?.cohort || "";
