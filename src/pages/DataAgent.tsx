@@ -457,6 +457,10 @@ const DataAgent = () => {
   }, [user, loading, navigate, searchParams]);
 
   const handleDataLoaded = (data: DatasetState) => {
+    // Save snapshot on data load
+    if (dataset) {
+      rollback.createSnapshot(`Before loading ${data.name}`, "dataset", dataset, "Auto-saved before new dataset load");
+    }
     setDataset(data);
     setActiveTab("autonomous_run");
   };
