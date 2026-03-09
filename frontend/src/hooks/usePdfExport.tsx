@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { toast } from "sonner";
+import { renderGlossaryAndWorkflow } from "@/lib/pdfGlossaryRenderer";
 
 interface ExportOptions {
   title: string;
