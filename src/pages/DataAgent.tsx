@@ -392,6 +392,7 @@ const getPageDescription = (tab: string) => {
     auto_experiment: "Auto-select and run the right statistical tests on your data",
     causal_discovery: "Discover causal relationships, leading/lagging indicators",
     anomaly_watch: "Proactive monitoring for point, contextual, and collective anomalies",
+    autonomous_run: "AI runs all agents in parallel — zero prompts, full intelligence output",
   };
   return descriptions[tab] || "";
 };
