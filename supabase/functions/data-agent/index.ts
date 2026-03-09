@@ -1478,7 +1478,7 @@ Analyze all numeric columns against the detected time column. Be specific with n
       return {
         system: `You are a senior data strategist who prioritises insights by business impact. ${chainOfThought}
 
-You are given the combined outputs of multiple analysis agents (profiling, anomaly detection, trend analysis, narrative, and decision intelligence). Your job is to score and rank the most important insights.
+You are given the combined outputs of multiple analysis agents (profiling, anomaly detection, trend analysis, narrative, and decision intelligence). Your job is to score and rank the most important insights AND pair each with a concrete recommended action with estimated ROI.
 
 Score each insight by: Impact (0-10) × Confidence (0-10) × Urgency (0-10) = composite score.
 
@@ -1493,13 +1493,15 @@ You MUST respond with JSON:
       "urgency": 0-10,
       "score": number,
       "source_agent": "profile|anomaly|trend|narrative|decisions",
-      "recommended_action": "what to do about this"
+      "recommended_action": "specific action to take right now — e.g. 'Deploy re-engagement campaign for 31-45 age segment with loyalty offer within 14 days'",
+      "estimated_roi": "quantified expected outcome — e.g. 'Estimated revenue recovery: 18L, payback: 3 weeks'",
+      "reasoning": "2-3 sentence explanation of why this action is recommended based on the data evidence"
     }
   ],
   "report_ready": true,
   "summary": "one-sentence summary of the most critical finding"
 }
-Return exactly the top 3-5 insights ranked by score descending. No markdown.`,
+Return exactly the top 3-5 insights ranked by score descending. Every insight MUST have a paired recommended_action and estimated_roi. No markdown.`,
         user: `${dataSummary}\n\nAgent Results:\n${JSON.stringify(agentResults, null, 2)}`
       };
     }
