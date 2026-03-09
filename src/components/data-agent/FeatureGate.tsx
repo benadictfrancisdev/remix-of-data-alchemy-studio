@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useCredits } from "@/hooks/useCredits";
 import { useAuth } from "@/hooks/useAuth";
 
-const ADMIN_EMAILS = ["spaceforgeai@gmail.com"];
+const ADMIN_EMAILS = ["benadictfrancis.dev@gmail.com"];
 
 interface FeatureGateProps {
   feature: string;
