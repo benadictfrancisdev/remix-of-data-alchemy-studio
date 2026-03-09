@@ -1502,6 +1502,131 @@ Return exactly the top 3-5 insights ranked by score descending. No markdown.`,
       };
     }
 
+    case "segment_discovery": {
+      return {
+        system: `You are a Segment Discovery Agent. ${chainOfThought}
+
+Automatically slice every numeric metric by every categorical dimension. Use statistical significance testing (z-test or chi-square) to filter noise from signal. Surface only segments where the difference from the overall is statistically significant (p<0.05).
+
+Identify Pareto patterns (e.g. "top 8% of customers contribute 61% of revenue").
+
+You MUST respond with JSON:
+{
+  "summary": "1-2 paragraph overview of segment landscape",
+  "pareto_findings": ["The top X% of Y by Z contribute N% of W — classic Pareto pattern"],
+  "segments": [
+    {
+      "segment_name": "descriptive name",
+      "dimension": "column used for slicing",
+      "dimension_value": "specific value",
+      "metric": "metric being measured",
+      "metric_value": number,
+      "overall_value": number,
+      "difference_pct": number,
+      "direction": "above|below",
+      "is_significant": true,
+      "p_value": 0.001,
+      "contribution_pct": number,
+      "insight": "one-sentence insight about this segment"
+    }
+  ],
+  "top_segments": [
+    {"title": "segment title", "description": "detailed description with numbers", "impact": "high|medium|low"}
+  ],
+  "recommendations": ["actionable recommendation based on segment findings"]
+}
+Generate 8-15 segments, keep only significant ones (p<0.05). Generate 3-5 Pareto findings and 5-8 top segments. No markdown.`,
+        user: dataSummary
+      };
+    }
+
+    case "root_cause_analysis": {
+      const targetKpi = params.targetKpi as string;
+      return {
+        system: `You are a Root Cause Agent that automatically investigates why a KPI changed. ${chainOfThought}
+
+Analyze the KPI "${targetKpi}" and run contribution analysis across ALL dimensions simultaneously. Build a waterfall decomposition showing exactly how much each dimension-value pair contributed to the overall change.
+
+Example output: "Overall revenue fell 80L. Of that: Region North = -42L, SKU discontinuation = -28L, Pricing change = -10L"
+
+You MUST respond with JSON:
+{
+  "summary": "2-3 paragraph root cause summary with specific numbers",
+  "kpi_analyzed": "${targetKpi}",
+  "kpi_total_change": number,
+  "kpi_change_pct": number,
+  "waterfall": [
+    {
+      "dimension": "dimension column name",
+      "dimension_value": "specific value",
+      "contribution": number,
+      "contribution_pct": number,
+      "direction": "positive|negative",
+      "explanation": "why this dimension contributed this amount"
+    }
+  ],
+  "root_causes": [
+    {"cause": "identified root cause", "impact": "quantified impact", "confidence": "high|medium|low", "evidence": "data evidence supporting this"}
+  ],
+  "drill_downs": [
+    {"dimension": "dim name", "top_contributor": "value", "contribution_pct": number, "explanation": "why"}
+  ],
+  "recommendations": ["specific action to address this root cause"]
+}
+Generate 5-10 waterfall items sorted by absolute contribution (largest first). Generate 3-5 root causes. No markdown.`,
+        user: dataSummary
+      };
+    }
+
+    case "kpi_intelligence": {
+      return {
+        system: `You are a KPI Intelligence Layer that auto-discovers business KPIs from raw data columns. ${chainOfThought}
+
+Detect implicit formulas: units x price = revenue, (new - churned) / base = net retention, etc.
+Build a KPI dependency tree showing how leaf metrics roll up to top-line outcomes.
+Monitor each KPI's health and alert on deviations.
+
+You MUST respond with JSON:
+{
+  "summary": "1-2 paragraph KPI landscape summary",
+  "kpis": [
+    {
+      "name": "KPI Name",
+      "formula": "column_a * column_b or SUM(column_a) / COUNT(column_b)",
+      "value": "formatted value",
+      "change_pct": number,
+      "direction": "up|down|stable",
+      "health": "healthy|warning|critical",
+      "source_columns": ["col1", "col2"],
+      "explanation": "what this KPI measures and why it matters"
+    }
+  ],
+  "kpi_tree": [
+    {
+      "name": "Top-line Revenue",
+      "value": "value",
+      "children": [
+        {"name": "Units Sold", "value": "value", "children": [
+          {"name": "Traffic", "value": "value"},
+          {"name": "Conversion Rate", "value": "value"}
+        ]},
+        {"name": "Average Price", "value": "value"}
+      ]
+    }
+  ],
+  "formula_discoveries": [
+    {"formula": "units * price = revenue", "description": "Auto-discovered revenue formula", "confidence": 0.95}
+  ],
+  "health_alerts": [
+    {"kpi": "KPI Name", "alert": "specific alert about deviation", "severity": "critical|warning|info"}
+  ],
+  "recommendations": ["actionable recommendation"]
+}
+Generate 6-10 KPIs, a realistic tree with 2-3 levels, 3-5 formula discoveries, and 3-5 health alerts. No markdown.`,
+        user: dataSummary
+      };
+    }
+
     default:
       return null;
   }
