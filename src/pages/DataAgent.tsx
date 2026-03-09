@@ -122,6 +122,8 @@ const UnifiedResultsView = lazy(() => import("@/components/data-agent/UnifiedRes
 const SegmentDiscoveryAgent = lazy(() => import("@/components/data-agent/SegmentDiscoveryAgent"));
 const RootCauseAgent = lazy(() => import("@/components/data-agent/RootCauseAgent"));
 const KPIIntelligenceLayer = lazy(() => import("@/components/data-agent/KPIIntelligenceLayer"));
+const MasterDashboard = lazy(() => import("@/components/data-agent/MasterDashboard"));
+const AutoReportEngine = lazy(() => import("@/components/data-agent/AutoReportEngine"));
 
 export interface DatasetState {
   id?: string;
