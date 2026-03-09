@@ -37,6 +37,21 @@ const Footer = () => {
           </div>
 
           <div>
+            <h4 className="text-xs font-bold tracking-widest uppercase text-foreground mb-4">Workflow</h4>
+            <ul className="space-y-3">
+              <li><span className="text-sm text-muted-foreground">🎯 Define Problem</span></li>
+              <li><span className="text-sm text-muted-foreground">🗂️ Collect Data</span></li>
+              <li><span className="text-sm text-muted-foreground">🧹 Clean Data</span></li>
+              <li><span className="text-sm text-muted-foreground">🔍 Explore (EDA)</span></li>
+              <li><span className="text-sm text-muted-foreground">📐 Analyze</span></li>
+              <li><span className="text-sm text-muted-foreground">🤖 Model</span></li>
+              <li><span className="text-sm text-muted-foreground">📊 Visualize</span></li>
+              <li><span className="text-sm text-muted-foreground">📝 Report</span></li>
+              <li><span className="text-sm text-muted-foreground">🔁 Monitor</span></li>
+            </ul>
+          </div>
+
+          <div>
             <h4 className="text-xs font-bold tracking-widest uppercase text-foreground mb-4">Company</h4>
             <ul className="space-y-3">
               <li><a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">About Us</a></li>
