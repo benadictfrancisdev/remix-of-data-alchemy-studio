@@ -80,6 +80,12 @@ const MLWorkbench = lazy(() => import("@/components/data-agent/ml").then(m => ({
 const HypothesisTestingPanel = lazy(() => import("@/components/data-agent/HypothesisTestingPanel"));
 const StakeholderReport = lazy(() => import("@/components/data-agent/StakeholderReport"));
 
+// Roadmap features
+const MultiSourceJoiner = lazy(() => import("@/components/data-agent/MultiSourceJoiner"));
+const PIIGovernanceScanner = lazy(() => import("@/components/data-agent/PIIGovernanceScanner"));
+const ScheduledReportsPanel = lazy(() => import("@/components/data-agent/ScheduledReportsPanel"));
+const TeamCollaborationHub = lazy(() => import("@/components/data-agent/TeamCollaborationHub"));
+
 // Autonomous AI features
 const AutonomousInsightEngine = lazy(() => import("@/components/data-agent/autonomous/AutonomousInsightEngine"));
 const PredictiveCausalModeling = lazy(() => import("@/components/data-agent/autonomous/PredictiveCausalModeling"));
@@ -149,8 +155,17 @@ const getNavGroups = (mode: CognitiveMode) => {
     label: "DATA",
     items: [
       { value: "upload", label: "Upload", icon: Upload },
+      { value: "multi_join", label: "Multi Join", icon: Link2, requiresData: true },
       { value: "connect", label: "Connect", icon: Link2 },
       { value: "preview", label: "Preview", icon: Table, requiresData: true },
+    ]
+  };
+
+  const governanceGroup = {
+    label: "GOVERNANCE",
+    items: [
+      { value: "pii_scanner", label: "PII Scanner", icon: Shield, requiresData: true },
+      { value: "collab", label: "Team Collab", icon: Users, requiresData: true },
     ]
   };
 
@@ -195,6 +210,7 @@ const getNavGroups = (mode: CognitiveMode) => {
       { value: "stakeholder", label: "Stakeholder", icon: FileBarChart, requiresData: true },
       { value: "report", label: "Full Report", icon: FileText, requiresData: true },
       { value: "chat", label: "Chat", icon: MessageSquare, requiresData: true },
+      { value: "scheduled", label: "Scheduled", icon: Calendar, requiresData: true },
       { value: "payments", label: "Payments", icon: Wallet },
       { value: "rollback", label: "Rollback", icon: RotateCcw },
     ]
@@ -204,6 +220,7 @@ const getNavGroups = (mode: CognitiveMode) => {
     return [
       autonomousGroup,
       dataGroup,
+      governanceGroup,
       {
         label: "ANALYSIS",
         items: [
@@ -248,6 +265,7 @@ const getNavGroups = (mode: CognitiveMode) => {
     return [
       autonomousGroup,
       dataGroup,
+      governanceGroup,
       {
         label: "RESEARCH",
         items: [
@@ -285,6 +303,7 @@ const getNavGroups = (mode: CognitiveMode) => {
     return [
       autonomousGroup,
       dataGroup,
+      governanceGroup,
       {
         label: "BUSINESS INTELLIGENCE",
         items: [
@@ -314,6 +333,7 @@ const getNavGroups = (mode: CognitiveMode) => {
   return [
     autonomousGroup,
     dataGroup,
+    governanceGroup,
     {
       label: "ANALYSIS",
       items: [
@@ -369,6 +389,10 @@ const getPageDescription = (tab: string) => {
     upload: "Upload your data files to get started",
     connect: "Connect to external data sources",
     preview: "Preview and clean your dataset",
+    multi_join: "Join multiple datasets with visual join builder — SQL-style inner, left, right, full joins",
+    pii_scanner: "Detect and mask sensitive PII — emails, SSNs, credit cards, addresses with GDPR compliance",
+    collab: "Real-time team collaboration with shared cursors, comments, and synchronized workspaces",
+    scheduled: "Automate report delivery with email scheduling — daily, weekly, monthly reports",
     nlp: "Query your data using natural language",
     powerbi: "Build interactive dashboards",
     stream: "Monitor real-time data streams",
@@ -899,6 +923,61 @@ const DataAgent = () => {
                         onClearHistory={rollback.clearHistory}
                       />
                     </Suspense>
+                  </div>
+
+                  {/* ─── New Roadmap Features ─── */}
+                  <div className={activeTab === "multi_join" ? "block" : "hidden"}>
+                    <FeatureGate feature="Multi-Source Data Joins" creditCost={2} requiredPlan="standard">
+                      {dataset && (
+                        <Suspense fallback={<DashboardSkeleton />}>
+                          <MultiSourceJoiner 
+                            primaryDataset={dataset} 
+                            onJoinComplete={(joinedData, columns) => {
+                              const joinedDataset: DatasetState = {
+                                ...dataset,
+                                name: `${dataset.name}_joined`,
+                                rawData: joinedData,
+                                cleanedData: joinedData,
+                                columns,
+                                status: "cleaned"
+                              };
+                              setDataset(joinedDataset);
+                              setActiveTab("preview");
+                            }}
+                          />
+                        </Suspense>
+                      )}
+                    </FeatureGate>
+                  </div>
+                  <div className={activeTab === "pii_scanner" ? "block" : "hidden"}>
+                    <FeatureGate feature="PII Governance Scanner" creditCost={3} requiredPlan="pro">
+                      {dataset && (
+                        <Suspense fallback={<DashboardSkeleton />}>
+                          <PIIGovernanceScanner 
+                            dataset={dataset} 
+                            onDataMasked={handleDataCleaned}
+                          />
+                        </Suspense>
+                      )}
+                    </FeatureGate>
+                  </div>
+                  <div className={activeTab === "collab" ? "block" : "hidden"}>
+                    <FeatureGate feature="Team Collaboration Hub" creditCost={1} requiredPlan="team">
+                      {dataset && (
+                        <Suspense fallback={<DashboardSkeleton />}>
+                          <TeamCollaborationHub dataset={dataset} sessionId={roomFromUrl || undefined} />
+                        </Suspense>
+                      )}
+                    </FeatureGate>
+                  </div>
+                  <div className={activeTab === "scheduled" ? "block" : "hidden"}>
+                    <FeatureGate feature="Scheduled Reports" creditCost={2} requiredPlan="pro">
+                      {dataset && (
+                        <Suspense fallback={<DashboardSkeleton />}>
+                          <ScheduledReportsPanel dataset={dataset} />
+                        </Suspense>
+                      )}
+                    </FeatureGate>
                   </div>
 
                   {/* ─── Master Dashboard & Auto Report ─── */}
