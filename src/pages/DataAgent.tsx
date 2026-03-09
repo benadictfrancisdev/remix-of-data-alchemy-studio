@@ -272,6 +272,7 @@ const getNavGroups = (mode: CognitiveMode) => {
         ]
       },
       sharedTools,
+      testingGroup,
       intelligenceGroup,
       agentGroup,
       sharedExport,
