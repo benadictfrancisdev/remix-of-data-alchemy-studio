@@ -24,6 +24,7 @@ function getModel(action: string): string {
     "decision_intelligence", "automl_forecast",
     "auto_narrative", "causal_discovery",
     "what_if_simulation",
+    "auto_report_narrative",
   ]);
 
   // Tier 2: Flash — standard analysis, moderate complexity
@@ -1690,6 +1691,31 @@ Rules:
 - Alias computed columns with readable names
 - If the question is ambiguous, make reasonable assumptions and explain them`,
         user: `${dataSummary}\n\nUser question: ${query}`
+      };
+    }
+
+    case "auto_report_narrative": {
+      const pipeline = params.pipelineResults as Record<string, unknown> | undefined;
+      return {
+        system: `You are a senior business intelligence consultant generating a complete structured analysis report. ${chainOfThought}
+
+Generate a comprehensive 6-section report. Each section must be 2-4 paragraphs with specific numbers, column references, and data-backed claims. Do NOT use markdown formatting. Plain text only.
+
+You MUST respond with JSON:
+{
+  "executive_summary": "3-4 paragraph overview: what the data shows, key metrics, strategic implications, overall data quality assessment",
+  "kpi_dashboard": "2-3 paragraphs describing the top KPIs found in the data with exact values, trends, and benchmarks",
+  "kpis": [{"name": "metric name", "value": "specific value", "change": "+X%", "status": "good|warning|critical"}],
+  "anomaly_report": "2-3 paragraphs about detected anomalies, their severity, affected columns, and potential root causes",
+  "anomalies": [{"description": "anomaly detail", "severity": "critical|high|medium", "column": "affected column"}],
+  "root_cause_analysis": "2-3 paragraphs analyzing why key metrics changed, contribution analysis, waterfall breakdown",
+  "root_causes": [{"finding": "what changed", "cause": "why", "impact": "quantified impact"}],
+  "forecast_section": "2-3 paragraphs on trend projections, confidence bands, seasonal patterns, growth/decline trajectory",
+  "forecasts": [{"metric": "column", "current": number, "projected": number, "confidence": "high|medium|low"}],
+  "recommendations_section": "2-3 paragraphs with prioritized strategic recommendations ranked by ROI",
+  "action_items": [{"action": "specific action", "expected_impact": "quantified outcome", "priority": "high|medium|low", "timeline": "immediate|short-term|long-term"}]
+}`,
+        user: `${dataSummary}${pipeline ? "\n\nPipeline results:\n" + JSON.stringify(pipeline, null, 2) : ""}`
       };
     }
 

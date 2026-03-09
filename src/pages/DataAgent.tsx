@@ -122,6 +122,8 @@ const UnifiedResultsView = lazy(() => import("@/components/data-agent/UnifiedRes
 const SegmentDiscoveryAgent = lazy(() => import("@/components/data-agent/SegmentDiscoveryAgent"));
 const RootCauseAgent = lazy(() => import("@/components/data-agent/RootCauseAgent"));
 const KPIIntelligenceLayer = lazy(() => import("@/components/data-agent/KPIIntelligenceLayer"));
+const MasterDashboard = lazy(() => import("@/components/data-agent/MasterDashboard"));
+const AutoReportEngine = lazy(() => import("@/components/data-agent/AutoReportEngine"));
 
 export interface DatasetState {
   id?: string;
@@ -186,6 +188,7 @@ const getNavGroups = (mode: CognitiveMode) => {
   const sharedExport = {
     label: "EXPORT",
     items: [
+      { value: "auto_report", label: "Auto Report", icon: FileText, requiresData: true },
       { value: "stakeholder", label: "Stakeholder", icon: FileBarChart, requiresData: true },
       { value: "report", label: "Full Report", icon: FileText, requiresData: true },
       { value: "chat", label: "Chat", icon: MessageSquare, requiresData: true },
@@ -214,6 +217,7 @@ const getNavGroups = (mode: CognitiveMode) => {
       {
         label: "VISUALIZE",
         items: [
+          { value: "master_dashboard", label: "Master Dashboard", icon: LayoutDashboard, requiresData: true },
           { value: "powerbi", label: "Dashboard", icon: Layers, requiresData: true },
           { value: "visualize", label: "Charts", icon: PieChart, requiresData: true },
           { value: "dashboard", label: "Auto Dashboard", icon: LayoutDashboard, requiresData: true },
@@ -330,16 +334,17 @@ const getNavGroups = (mode: CognitiveMode) => {
         { value: "investor", label: "Investor Report", icon: Briefcase, requiresData: true },
       ]
     },
-    {
-      label: "VISUALIZE",
-      items: [
-        { value: "powerbi", label: "Dashboard", icon: Layers, requiresData: true },
-        { value: "visualize", label: "Charts", icon: PieChart, requiresData: true },
-        { value: "dashboard", label: "Auto Dashboard", icon: LayoutDashboard, requiresData: true },
-        { value: "kpi_cards", label: "KPI Cards", icon: Sparkles, requiresData: true },
-        { value: "stream", label: "Live Stream", icon: Radio, requiresData: true },
-      ]
-    },
+      {
+        label: "VISUALIZE",
+        items: [
+          { value: "master_dashboard", label: "Master Dashboard", icon: LayoutDashboard, requiresData: true },
+          { value: "powerbi", label: "Dashboard", icon: Layers, requiresData: true },
+          { value: "visualize", label: "Charts", icon: PieChart, requiresData: true },
+          { value: "dashboard", label: "Auto Dashboard", icon: LayoutDashboard, requiresData: true },
+          { value: "kpi_cards", label: "KPI Cards", icon: Sparkles, requiresData: true },
+          { value: "stream", label: "Live Stream", icon: Radio, requiresData: true },
+        ]
+      },
     {
       label: "AI ENGINE",
       items: [
@@ -408,6 +413,8 @@ const getPageDescription = (tab: string) => {
     causal_discovery: "Discover causal relationships, leading/lagging indicators",
     anomaly_watch: "Proactive monitoring for point, contextual, and collective anomalies",
     autonomous_run: "AI runs all agents in parallel — zero prompts, full intelligence output",
+    master_dashboard: "Unified editable dashboard with KPIs, charts, anomalies, and recommendations",
+    auto_report: "One-click structured report: Executive Summary → KPI → Anomalies → Forecast → Recommendations",
   };
   return descriptions[tab] || "";
 };
@@ -843,6 +850,18 @@ const DataAgent = () => {
                   </div>
                   <div className={activeTab === "payments" ? "block" : "hidden"}>
                     <Suspense fallback={<DashboardSkeleton />}><PaymentHistory /></Suspense>
+                  </div>
+
+                  {/* ─── Master Dashboard & Auto Report ─── */}
+                  <div className={activeTab === "master_dashboard" ? "block" : "hidden"}>
+                    <FeatureGate feature="Master Dashboard" creditCost={0} requiredPlan="free">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><MasterDashboard {...dataProps} pipelineResults={pipelineResults} /></Suspense>}
+                    </FeatureGate>
+                  </div>
+                  <div className={activeTab === "auto_report" ? "block" : "hidden"}>
+                    <FeatureGate feature="Auto Report Engine" creditCost={5} requiredPlan="pro">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><AutoReportEngine {...dataProps} pipelineResults={pipelineResults} /></Suspense>}
+                    </FeatureGate>
                   </div>
                 </div>
               </ResponsiveContainer>

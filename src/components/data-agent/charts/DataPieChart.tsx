@@ -8,8 +8,7 @@ interface DataPieChartProps {
   title: string;
 }
 
-// Tableau-inspired color palette
-const TABLEAU_COLORS = [
+const CHART_COLORS = [
   "hsl(var(--chart-1))",
   "hsl(var(--chart-2))",
   "hsl(var(--chart-3))",
@@ -21,7 +20,6 @@ const TABLEAU_COLORS = [
 ];
 
 const DataPieChart = ({ data, valueKey, nameKey, title }: DataPieChartProps) => {
-  // Aggregate data by category
   const aggregated = data.reduce<Record<string, number>>((acc, item) => {
     const key = String(item[nameKey] || "Other");
     acc[key] = (acc[key] || 0) + (Number(item[valueKey]) || 1);
@@ -29,9 +27,10 @@ const DataPieChart = ({ data, valueKey, nameKey, title }: DataPieChartProps) => 
   }, {});
 
   const chartData = Object.entries(aggregated)
+    .sort((a, b) => b[1] - a[1])
     .slice(0, 8)
     .map(([name, value]) => ({
-      name: name.slice(0, 15),
+      name: name.slice(0, 18),
       value,
     }));
 
@@ -39,16 +38,16 @@ const DataPieChart = ({ data, valueKey, nameKey, title }: DataPieChartProps) => 
 
   const CustomTooltip = ({ active, payload }: any) => {
     if (active && payload && payload.length) {
-      const percentage = ((payload[0].value / total) * 100).toFixed(1);
+      const pct = ((payload[0].value / total) * 100).toFixed(1);
       return (
-        <div className="bg-card border border-border rounded-md px-3 py-2 shadow-lg">
-          <p className="text-xs font-medium text-foreground mb-1">{payload[0].name}</p>
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-semibold text-foreground">
+        <div className="bg-card/95 backdrop-blur-sm border border-border rounded-lg px-4 py-3 shadow-xl">
+          <p className="text-xs font-semibold text-foreground mb-1">{payload[0].name}</p>
+          <div className="flex items-baseline gap-2">
+            <span className="text-base font-bold text-foreground">
               {payload[0].value.toLocaleString()}
             </span>
-            <span className="text-xs text-muted-foreground">
-              ({percentage}%)
+            <span className="text-[10px] font-medium text-primary">
+              {pct}%
             </span>
           </div>
         </div>
@@ -57,22 +56,20 @@ const DataPieChart = ({ data, valueKey, nameKey, title }: DataPieChartProps) => 
     return null;
   };
 
-  const renderCustomLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent }: any) => {
+  const renderLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent }: any) => {
     if (percent < 0.05) return null;
     const RADIAN = Math.PI / 180;
     const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
     const x = cx + radius * Math.cos(-midAngle * RADIAN);
     const y = cy + radius * Math.sin(-midAngle * RADIAN);
-
     return (
-      <text 
-        x={x} 
-        y={y} 
-        fill="white" 
-        textAnchor="middle" 
+      <text
+        x={x}
+        y={y}
+        fill="white"
+        textAnchor="middle"
         dominantBaseline="central"
-        className="text-xs font-medium"
-        style={{ textShadow: '0 1px 2px rgba(0,0,0,0.3)' }}
+        style={{ fontSize: 11, fontWeight: 600, textShadow: "0 1px 3px rgba(0,0,0,0.4)" }}
       >
         {`${(percent * 100).toFixed(0)}%`}
       </text>
@@ -80,7 +77,7 @@ const DataPieChart = ({ data, valueKey, nameKey, title }: DataPieChartProps) => 
   };
 
   return (
-    <Card className="linear-card h-full">
+    <Card className="linear-card h-full overflow-hidden">
       <CardHeader className="pb-2 border-b border-border">
         <CardTitle className="text-sm font-semibold text-foreground flex items-center justify-between">
           {title}
@@ -96,31 +93,38 @@ const DataPieChart = ({ data, valueKey, nameKey, title }: DataPieChartProps) => 
               data={chartData}
               cx="50%"
               cy="45%"
-              innerRadius={50}
-              outerRadius={85}
-              paddingAngle={2}
+              innerRadius={55}
+              outerRadius={90}
+              paddingAngle={3}
               dataKey="value"
               labelLine={false}
-              label={renderCustomLabel}
-              animationDuration={600}
+              label={renderLabel}
+              animationDuration={800}
               animationEasing="ease-out"
             >
               {chartData.map((_, index) => (
-                <Cell 
-                  key={`cell-${index}`} 
-                  fill={TABLEAU_COLORS[index % TABLEAU_COLORS.length]}
+                <Cell
+                  key={`cell-${index}`}
+                  fill={CHART_COLORS[index % CHART_COLORS.length]}
                   stroke="hsl(var(--background))"
                   strokeWidth={2}
                   className="transition-opacity duration-200 hover:opacity-80"
                 />
               ))}
             </Pie>
+            {/* Center label */}
+            <text x="50%" y="43%" textAnchor="middle" dominantBaseline="central" className="fill-foreground" style={{ fontSize: 18, fontWeight: 700 }}>
+              {total >= 1000 ? `${(total / 1000).toFixed(1)}K` : total.toLocaleString()}
+            </text>
+            <text x="50%" y="50%" textAnchor="middle" dominantBaseline="central" className="fill-muted-foreground" style={{ fontSize: 9 }}>
+              TOTAL
+            </text>
             <Tooltip content={<CustomTooltip />} />
-            <Legend 
-              wrapperStyle={{ fontSize: 11, paddingTop: 8 }}
-              formatter={(value) => <span className="text-muted-foreground text-xs">{value}</span>}
+            <Legend
+              wrapperStyle={{ fontSize: 10, paddingTop: 8 }}
+              formatter={(value) => <span className="text-muted-foreground text-[10px]">{value}</span>}
               iconType="circle"
-              iconSize={8}
+              iconSize={7}
             />
           </PieChart>
         </ResponsiveContainer>
