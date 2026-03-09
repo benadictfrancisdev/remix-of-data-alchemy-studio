@@ -435,6 +435,7 @@ const DataAgent = () => {
   const [reportForgeOpen, setReportForgeOpen] = useState(false);
   const [modeSelected, setModeSelected] = useState(false);
   const [pipelineResults, setPipelineResults] = useState<any>(null);
+  const rollback = useRollback();
   const roomFromUrl = searchParams.get("room");
 
   useEffect(() => {
