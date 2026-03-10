@@ -83,39 +83,39 @@ const CognitiveModeSelector = ({ mode, onModeChange, collapsed, layout = "horizo
             const Icon = m.icon;
             const isActive = mode === m.value;
             return (
-              <button
+                <button
                 key={m.value}
                 onClick={() => onModeChange(m.value)}
                 className={cn(
-                  "aspect-square flex flex-col items-center justify-center gap-2 rounded-xl border transition-all duration-200",
+                  "flex flex-col items-center justify-center gap-1.5 rounded-lg border transition-all duration-200 p-2.5",
                   "hover:translate-y-[-1px] hover:scale-[1.02]"
                 )}
                 style={{
                   borderColor: isActive ? m.color : "hsl(var(--border))",
                   background: isActive ? `${m.color}14` : "hsl(var(--card) / 0.6)",
-                  boxShadow: isActive ? `0 0 20px ${m.color}40, 0 0 40px ${m.color}15` : "none",
+                  boxShadow: isActive ? `0 0 14px ${m.color}35` : "none",
                   backdropFilter: "blur(12px)",
                 }}
               >
                 <div
-                  className="w-10 h-10 rounded-lg flex items-center justify-center"
+                  className="w-7 h-7 rounded-md flex items-center justify-center"
                   style={{
                     background: isActive ? `${m.color}20` : "hsl(var(--muted) / 0.5)",
                   }}
                 >
                   <Icon
-                    className="w-5 h-5"
+                    className="w-3.5 h-3.5"
                     style={{ color: isActive ? m.color : "hsl(var(--muted-foreground))" }}
                   />
                 </div>
                 <div className="text-center">
                   <p className={cn(
-                    "text-xs font-semibold",
+                    "text-[10px] font-semibold leading-tight",
                     isActive ? "text-foreground" : "text-muted-foreground"
                   )}>
                     {m.label}
                   </p>
-                  <p className="text-[9px] text-muted-foreground mt-0.5">
+                  <p className="text-[8px] text-muted-foreground mt-0.5 leading-tight">
                     {m.tagline}
                   </p>
                 </div>
