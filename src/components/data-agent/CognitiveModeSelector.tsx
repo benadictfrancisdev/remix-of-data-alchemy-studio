@@ -75,10 +75,10 @@ const CognitiveModeSelector = ({ mode, onModeChange, collapsed, layout = "horizo
   if (layout === "horizontal") {
     return (
       <div className="w-full mb-4">
-        <div className="flex items-center gap-1 mb-2">
+        <div className="flex items-center gap-1 mb-3">
           <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Cognitive Lens</span>
         </div>
-        <div className="flex gap-2">
+        <div className="grid grid-cols-2 gap-2">
           {modes.map((m) => {
             const Icon = m.icon;
             const isActive = mode === m.value;
@@ -87,28 +87,35 @@ const CognitiveModeSelector = ({ mode, onModeChange, collapsed, layout = "horizo
                 key={m.value}
                 onClick={() => onModeChange(m.value)}
                 className={cn(
-                  "flex-1 flex items-center gap-2 px-3 py-2.5 rounded-xl border transition-all duration-200",
-                  "hover:translate-y-[-1px]"
+                  "aspect-square flex flex-col items-center justify-center gap-2 rounded-xl border transition-all duration-200",
+                  "hover:translate-y-[-1px] hover:scale-[1.02]"
                 )}
                 style={{
                   borderColor: isActive ? m.color : "hsl(var(--border))",
                   background: isActive ? `${m.color}14` : "hsl(var(--card) / 0.6)",
-                  boxShadow: isActive ? `0 0 18px ${m.color}35, 0 0 36px ${m.color}12` : "none",
+                  boxShadow: isActive ? `0 0 20px ${m.color}40, 0 0 40px ${m.color}15` : "none",
                   backdropFilter: "blur(12px)",
                 }}
               >
-                <Icon
-                  className="w-4 h-4 shrink-0"
-                  style={{ color: isActive ? m.color : "hsl(var(--muted-foreground))" }}
-                />
-                <div className="text-left min-w-0">
+                <div
+                  className="w-10 h-10 rounded-lg flex items-center justify-center"
+                  style={{
+                    background: isActive ? `${m.color}20` : "hsl(var(--muted) / 0.5)",
+                  }}
+                >
+                  <Icon
+                    className="w-5 h-5"
+                    style={{ color: isActive ? m.color : "hsl(var(--muted-foreground))" }}
+                  />
+                </div>
+                <div className="text-center">
                   <p className={cn(
-                    "text-xs font-semibold truncate",
+                    "text-xs font-semibold",
                     isActive ? "text-foreground" : "text-muted-foreground"
                   )}>
                     {m.label}
                   </p>
-                  <p className="text-[9px] text-muted-foreground truncate hidden sm:block">
+                  <p className="text-[9px] text-muted-foreground mt-0.5">
                     {m.tagline}
                   </p>
                 </div>
