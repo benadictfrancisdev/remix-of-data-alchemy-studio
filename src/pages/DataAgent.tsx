@@ -207,6 +207,7 @@ const getNavGroups = (mode: CognitiveMode) => {
       { value: "automl_forecast", label: "AutoML Forecast", icon: TrendingUp, requiresData: true },
       { value: "memory", label: "Data Memory", icon: MemoryStick },
       { value: "ada_agent", label: "ADA Agent", icon: Bot },
+      { value: "insight_inbox", label: "Insight Inbox", icon: Bell },
     ]
   };
 
