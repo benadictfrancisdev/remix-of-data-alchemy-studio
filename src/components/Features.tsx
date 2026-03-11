@@ -58,7 +58,7 @@ const Features = () => {
           </p>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-x-12 gap-y-12 max-w-5xl mx-auto">
+        <div className="grid md:grid-cols-4 gap-x-10 gap-y-12 max-w-6xl mx-auto">
           {features.map((feature, index) => (
             <div key={index} className="text-left">
               {/* Icon */}
