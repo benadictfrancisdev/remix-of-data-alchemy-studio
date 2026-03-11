@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { Bot, LayoutDashboard, FileText, MessageSquare, Database, ShieldCheck } from "lucide-react";
+import { Bot, LayoutDashboard, FileText, MessageSquare, Database, ShieldCheck, Bell, Landmark } from "lucide-react";
 
 const features = [
   {
@@ -13,9 +13,14 @@ const features = [
     description: "Transform raw data into beautiful, interactive dashboards with a single click. Customize charts, graphs, and visualizations effortlessly.",
   },
   {
-    icon: FileText,
-    title: "PDF Export",
-    description: "Generate professional reports and export your insights as polished PDF documents ready for presentations and stakeholders.",
+    icon: Bell,
+    title: "Insight Inbox — Proactive Intelligence",
+    description: "Receive top 3 daily insights via WhatsApp or email before you even open SpaceForge. Reply to ask follow-up questions in real time.",
+  },
+  {
+    icon: Landmark,
+    title: "Indian SMB Connectors",
+    description: "One-click integration with Tally Prime, Zoho Books, Busy & Vyapar. Auto-ingest ledgers, invoices, GST data — no CSV exports needed.",
   },
   {
     icon: MessageSquare,
@@ -25,12 +30,17 @@ const features = [
   {
     icon: Database,
     title: "Multiple Data Sources",
-    description: "Connect Excel, SQL, CSV, JSON and more. Run operations across any data source and generate unified insights instantly.",
+    description: "Connect Excel, SQL, CSV, JSON, S3, webhooks and more. Run operations across any data source and generate unified insights instantly.",
+  },
+  {
+    icon: FileText,
+    title: "AI Reporting Agents",
+    description: "Recommendation, summary, authoring & sharing agents that build, explain, and distribute reports via PDF, Excel, HTML — even to Slack.",
   },
   {
     icon: ShieldCheck,
     title: "Unmatched Security",
-    description: "Enterprise MFA, data-locking, account-level controls. GDPR compliant, 99.9% uptime SLA. Your data never leaves your control.",
+    description: "Enterprise MFA, data-locking, PII governance & privacy shield. GDPR compliant, 99.9% uptime. Your data never leaves your control.",
   },
 ];
 
