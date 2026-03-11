@@ -96,7 +96,11 @@ const CONNECTOR_TEMPLATES: Omit<DataConnector, "id" | "status" | "config" | "las
   { name: "Webhook", type: "webhook", icon: Webhook, description: "Receive data via webhook endpoint" },
   { name: "Amazon S3", type: "s3", icon: Cloud, description: "Import files from S3 buckets" },
   { name: "Airtable", type: "airtable", icon: Table, description: "Sync data from Airtable bases" },
-  { name: "Notion", type: "notion", icon: FileText, description: "Import databases from Notion" }
+  { name: "Notion", type: "notion", icon: FileText, description: "Import databases from Notion" },
+  { name: "Tally Prime", type: "tally", icon: FileSpreadsheet, description: "Connect to Tally Prime — India's #1 accounting software" },
+  { name: "Zoho Books", type: "zoho_books", icon: FileText, description: "Import ledgers, invoices & P&L from Zoho Books" },
+  { name: "Busy Accounting", type: "busy", icon: Server, description: "Sync purchase/sales registers from Busy Software" },
+  { name: "Vyapar", type: "vyapar", icon: Activity, description: "Import GST invoices & business reports from Vyapar" },
 ];
 
 const SCHEDULE_OPTIONS = [
