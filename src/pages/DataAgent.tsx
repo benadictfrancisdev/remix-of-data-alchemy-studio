@@ -66,6 +66,7 @@ import {
   RotateCcw,
   Split,
   ClipboardCheck,
+  Bell,
 } from "lucide-react";
 
 // Lazy load heavy components
