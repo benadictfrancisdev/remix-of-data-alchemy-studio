@@ -66,6 +66,7 @@ import {
   RotateCcw,
   Split,
   ClipboardCheck,
+  Bell,
 } from "lucide-react";
 
 // Lazy load heavy components
@@ -138,6 +139,7 @@ const KPIIntelligenceLayer = lazy(() => import("@/components/data-agent/KPIIntel
 const MasterDashboard = lazy(() => import("@/components/data-agent/MasterDashboard"));
 const AutoReportEngine = lazy(() => import("@/components/data-agent/AutoReportEngine"));
 const RollbackPanel = lazy(() => import("@/components/data-agent/RollbackPanel"));
+const InsightInbox = lazy(() => import("@/components/data-agent/InsightInbox"));
 
 export interface DatasetState {
   id?: string;
@@ -206,6 +208,7 @@ const getNavGroups = (mode: CognitiveMode) => {
       { value: "automl_forecast", label: "AutoML Forecast", icon: TrendingUp, requiresData: true },
       { value: "memory", label: "Data Memory", icon: MemoryStick },
       { value: "ada_agent", label: "ADA Agent", icon: Bot },
+      { value: "insight_inbox", label: "Insight Inbox", icon: Bell },
     ]
   };
 
@@ -913,6 +916,11 @@ const DataAgent = () => {
                     <FeatureGate feature="ADA Agent" creditCost={3} requiredPlan="standard">
                       <Suspense fallback={<DashboardSkeleton />}><ADAAgentManager /></Suspense>
                     </FeatureGate>
+                  </div>
+                  <div className={activeTab === "insight_inbox" ? "block" : "hidden"}>
+                    <Suspense fallback={<DashboardSkeleton />}>
+                      <InsightInbox datasetName={dataset?.name} />
+                    </Suspense>
                   </div>
                   <div className={activeTab === "payments" ? "block" : "hidden"}>
                     <Suspense fallback={<DashboardSkeleton />}><PaymentHistory /></Suspense>

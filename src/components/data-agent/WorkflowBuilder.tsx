@@ -55,7 +55,7 @@ interface DataConnector {
   lastSync?: string;
 }
 
-type ConnectorType = "google_sheets" | "csv_url" | "json_api" | "database" | "webhook" | "s3" | "airtable" | "notion";
+type ConnectorType = "google_sheets" | "csv_url" | "json_api" | "database" | "webhook" | "s3" | "airtable" | "notion" | "tally" | "zoho_books" | "busy" | "vyapar";
 
 interface ScheduledJob {
   id: string;
@@ -96,7 +96,11 @@ const CONNECTOR_TEMPLATES: Omit<DataConnector, "id" | "status" | "config" | "las
   { name: "Webhook", type: "webhook", icon: Webhook, description: "Receive data via webhook endpoint" },
   { name: "Amazon S3", type: "s3", icon: Cloud, description: "Import files from S3 buckets" },
   { name: "Airtable", type: "airtable", icon: Table, description: "Sync data from Airtable bases" },
-  { name: "Notion", type: "notion", icon: FileText, description: "Import databases from Notion" }
+  { name: "Notion", type: "notion", icon: FileText, description: "Import databases from Notion" },
+  { name: "Tally Prime", type: "tally", icon: FileSpreadsheet, description: "Connect to Tally Prime — India's #1 accounting software" },
+  { name: "Zoho Books", type: "zoho_books", icon: FileText, description: "Import ledgers, invoices & P&L from Zoho Books" },
+  { name: "Busy Accounting", type: "busy", icon: Server, description: "Sync purchase/sales registers from Busy Software" },
+  { name: "Vyapar", type: "vyapar", icon: Activity, description: "Import GST invoices & business reports from Vyapar" },
 ];
 
 const SCHEDULE_OPTIONS = [
@@ -690,6 +694,138 @@ const WorkflowBuilder = ({ onDataLoaded }: WorkflowBuilderProps) => {
           <div className="space-y-2">
             <Label>Database ID</Label>
             <Input placeholder="Database ID from URL" value={formConfig.databaseId || ""} onChange={(e) => setFormConfig(prev => ({ ...prev, databaseId: e.target.value }))} />
+          </div>
+        </div>
+      ),
+      tally: (
+        <div className="space-y-4">
+          <div className="p-3 rounded-lg bg-primary/5 border border-primary/20 mb-2">
+            <p className="text-xs font-semibold text-primary mb-1">🇮🇳 Tally Prime Integration</p>
+            <p className="text-xs text-muted-foreground">Connects to Tally's ODBC/XML interface. Requires Tally Prime running with TallyPrime Server enabled.</p>
+          </div>
+          <div className="space-y-2">
+            <Label>Connection Name</Label>
+            <Input placeholder="My Tally Company" value={formConfig.name || ""} onChange={(e) => setFormConfig(prev => ({ ...prev, name: e.target.value }))} />
+          </div>
+          <div className="space-y-2">
+            <Label>Tally Server IP</Label>
+            <Input placeholder="192.168.1.100 or localhost" value={formConfig.tallyHost || ""} onChange={(e) => setFormConfig(prev => ({ ...prev, tallyHost: e.target.value }))} />
+          </div>
+          <div className="space-y-2">
+            <Label>Tally Port</Label>
+            <Input placeholder="9000" value={formConfig.tallyPort || "9000"} onChange={(e) => setFormConfig(prev => ({ ...prev, tallyPort: e.target.value }))} />
+          </div>
+          <div className="space-y-2">
+            <Label>Company Name</Label>
+            <Input placeholder="Your Tally Company Name" value={formConfig.companyName || ""} onChange={(e) => setFormConfig(prev => ({ ...prev, companyName: e.target.value }))} />
+          </div>
+          <div className="space-y-2">
+            <Label>Data to Import</Label>
+            <Select value={formConfig.tallyModule || "ledgers"} onValueChange={(value) => setFormConfig(prev => ({ ...prev, tallyModule: value }))}>
+              <SelectTrigger><SelectValue placeholder="Select data type" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ledgers">Ledger Masters</SelectItem>
+                <SelectItem value="vouchers">Sales & Purchase Vouchers</SelectItem>
+                <SelectItem value="stock">Stock Items & Groups</SelectItem>
+                <SelectItem value="pnl">Profit & Loss Statement</SelectItem>
+                <SelectItem value="balance_sheet">Balance Sheet</SelectItem>
+                <SelectItem value="gst">GST Summary (GSTR-1/3B)</SelectItem>
+                <SelectItem value="outstanding">Receivables & Payables</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      ),
+      zoho_books: (
+        <div className="space-y-4">
+          <div className="p-3 rounded-lg bg-primary/5 border border-primary/20 mb-2">
+            <p className="text-xs font-semibold text-primary mb-1">🇮🇳 Zoho Books Integration</p>
+            <p className="text-xs text-muted-foreground">Connects via Zoho Books API. Generate an API token from Zoho Developer Console.</p>
+          </div>
+          <div className="space-y-2">
+            <Label>Connection Name</Label>
+            <Input placeholder="My Zoho Books" value={formConfig.name || ""} onChange={(e) => setFormConfig(prev => ({ ...prev, name: e.target.value }))} />
+          </div>
+          <div className="space-y-2">
+            <Label>Organization ID</Label>
+            <Input placeholder="Your Zoho Org ID" value={formConfig.zohoOrgId || ""} onChange={(e) => setFormConfig(prev => ({ ...prev, zohoOrgId: e.target.value }))} />
+          </div>
+          <div className="space-y-2">
+            <Label>API Token</Label>
+            <Input type="password" placeholder="Zoho API Access Token" value={formConfig.zohoToken || ""} onChange={(e) => setFormConfig(prev => ({ ...prev, zohoToken: e.target.value }))} />
+          </div>
+          <div className="space-y-2">
+            <Label>Data Module</Label>
+            <Select value={formConfig.zohoModule || "invoices"} onValueChange={(value) => setFormConfig(prev => ({ ...prev, zohoModule: value }))}>
+              <SelectTrigger><SelectValue placeholder="Select data type" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="invoices">Invoices</SelectItem>
+                <SelectItem value="expenses">Expenses</SelectItem>
+                <SelectItem value="contacts">Customers & Vendors</SelectItem>
+                <SelectItem value="bills">Bills</SelectItem>
+                <SelectItem value="payments">Payments Received</SelectItem>
+                <SelectItem value="journal">Journal Entries</SelectItem>
+                <SelectItem value="pnl">Profit & Loss</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      ),
+      busy: (
+        <div className="space-y-4">
+          <div className="p-3 rounded-lg bg-primary/5 border border-primary/20 mb-2">
+            <p className="text-xs font-semibold text-primary mb-1">🇮🇳 Busy Accounting Integration</p>
+            <p className="text-xs text-muted-foreground">Import data exported from Busy Software. Upload CSV/Excel exports from Busy's report module.</p>
+          </div>
+          <div className="space-y-2">
+            <Label>Connection Name</Label>
+            <Input placeholder="My Busy Export" value={formConfig.name || ""} onChange={(e) => setFormConfig(prev => ({ ...prev, name: e.target.value }))} />
+          </div>
+          <div className="space-y-2">
+            <Label>Export File URL or Path</Label>
+            <Input placeholder="https://... or local file path" value={formConfig.busyUrl || ""} onChange={(e) => setFormConfig(prev => ({ ...prev, busyUrl: e.target.value }))} />
+          </div>
+          <div className="space-y-2">
+            <Label>Report Type</Label>
+            <Select value={formConfig.busyModule || "sales"} onValueChange={(value) => setFormConfig(prev => ({ ...prev, busyModule: value }))}>
+              <SelectTrigger><SelectValue placeholder="Select report type" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="sales">Sales Register</SelectItem>
+                <SelectItem value="purchase">Purchase Register</SelectItem>
+                <SelectItem value="ledger">Ledger Report</SelectItem>
+                <SelectItem value="stock">Stock Summary</SelectItem>
+                <SelectItem value="gst">GST Report</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      ),
+      vyapar: (
+        <div className="space-y-4">
+          <div className="p-3 rounded-lg bg-primary/5 border border-primary/20 mb-2">
+            <p className="text-xs font-semibold text-primary mb-1">🇮🇳 Vyapar Integration</p>
+            <p className="text-xs text-muted-foreground">Import GST invoices, business reports and party ledgers from Vyapar app.</p>
+          </div>
+          <div className="space-y-2">
+            <Label>Connection Name</Label>
+            <Input placeholder="My Vyapar Business" value={formConfig.name || ""} onChange={(e) => setFormConfig(prev => ({ ...prev, name: e.target.value }))} />
+          </div>
+          <div className="space-y-2">
+            <Label>Vyapar Export URL</Label>
+            <Input placeholder="Export URL from Vyapar Cloud Backup" value={formConfig.vyaparUrl || ""} onChange={(e) => setFormConfig(prev => ({ ...prev, vyaparUrl: e.target.value }))} />
+          </div>
+          <div className="space-y-2">
+            <Label>Data Type</Label>
+            <Select value={formConfig.vyaparModule || "invoices"} onValueChange={(value) => setFormConfig(prev => ({ ...prev, vyaparModule: value }))}>
+              <SelectTrigger><SelectValue placeholder="Select data type" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="invoices">GST Invoices</SelectItem>
+                <SelectItem value="purchase">Purchase Orders</SelectItem>
+                <SelectItem value="parties">Party Ledger</SelectItem>
+                <SelectItem value="stock">Inventory</SelectItem>
+                <SelectItem value="expenses">Expenses</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         </div>
       ),
