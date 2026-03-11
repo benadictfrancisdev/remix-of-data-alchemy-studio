@@ -917,6 +917,11 @@ const DataAgent = () => {
                       <Suspense fallback={<DashboardSkeleton />}><ADAAgentManager /></Suspense>
                     </FeatureGate>
                   </div>
+                  <div className={activeTab === "insight_inbox" ? "block" : "hidden"}>
+                    <Suspense fallback={<DashboardSkeleton />}>
+                      <InsightInbox datasetName={dataset?.name} />
+                    </Suspense>
+                  </div>
                   <div className={activeTab === "payments" ? "block" : "hidden"}>
                     <Suspense fallback={<DashboardSkeleton />}><PaymentHistory /></Suspense>
                   </div>
