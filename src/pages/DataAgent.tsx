@@ -138,6 +138,7 @@ const KPIIntelligenceLayer = lazy(() => import("@/components/data-agent/KPIIntel
 const MasterDashboard = lazy(() => import("@/components/data-agent/MasterDashboard"));
 const AutoReportEngine = lazy(() => import("@/components/data-agent/AutoReportEngine"));
 const RollbackPanel = lazy(() => import("@/components/data-agent/RollbackPanel"));
+const InsightInbox = lazy(() => import("@/components/data-agent/InsightInbox"));
 
 export interface DatasetState {
   id?: string;
