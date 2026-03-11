@@ -55,7 +55,7 @@ interface DataConnector {
   lastSync?: string;
 }
 
-type ConnectorType = "google_sheets" | "csv_url" | "json_api" | "database" | "webhook" | "s3" | "airtable" | "notion";
+type ConnectorType = "google_sheets" | "csv_url" | "json_api" | "database" | "webhook" | "s3" | "airtable" | "notion" | "tally" | "zoho_books" | "busy" | "vyapar";
 
 interface ScheduledJob {
   id: string;
