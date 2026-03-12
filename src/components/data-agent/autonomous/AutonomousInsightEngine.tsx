@@ -52,7 +52,7 @@ const AutonomousInsightEngine = ({ data, columns, columnTypes, datasetName, onIn
   const [autoMode, setAutoMode] = useState(false);
   const [progress, setProgress] = useState(0);
   const [analysisPhase, setAnalysisPhase] = useState("");
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const lastDataHash = useRef("");
 
   const dataHash = JSON.stringify(data.slice(0, 5));
