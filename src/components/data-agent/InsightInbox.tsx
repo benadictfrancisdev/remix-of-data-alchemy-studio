@@ -90,11 +90,47 @@ const InsightInbox = ({ datasetName }: InsightInboxProps) => {
   };
 
   const handleSendTestInsight = async () => {
+    if (!user) {
+      toast.error("Please sign in first");
+      return;
+    }
+    if (deliveryChannel !== "email" && !whatsappNumber) {
+      toast.error("Please enter your WhatsApp number first");
+      return;
+    }
+
     setIsSending(true);
-    // Simulate sending
-    await new Promise(r => setTimeout(r, 2000));
-    toast.success("Test insight delivered! Check your " + (deliveryChannel === "email" ? "email" : "WhatsApp"));
-    setIsSending(false);
+    try {
+      const { data, error } = await supabase.functions.invoke('send-whatsapp-insight', {
+        body: {
+          action: 'send_test',
+          whatsappNumber: deliveryChannel !== "email" ? whatsappNumber : undefined,
+          email: deliveryChannel !== "whatsapp" ? email : undefined,
+          datasetName: datasetName || 'Sample Dataset',
+          insights: SAMPLE_INSIGHTS.map(i => ({
+            title: i.title,
+            summary: i.summary,
+            urgency: i.urgency,
+          })),
+        }
+      });
+
+      if (error) throw new Error(error.message);
+
+      if (data?.whatsapp?.requires_setup) {
+        toast.error("WhatsApp not configured yet. Please connect Twilio to enable WhatsApp delivery.", { duration: 5000 });
+      } else if (data?.whatsapp?.success) {
+        toast.success("✅ Test insight sent to your WhatsApp!");
+      } else if (data?.whatsapp?.error) {
+        toast.error(`WhatsApp: ${data.whatsapp.error}`);
+      } else {
+        toast.success("Test insight processed! Check your " + (deliveryChannel === "email" ? "email" : "WhatsApp"));
+      }
+    } catch (err: any) {
+      toast.error(err.message || "Failed to send test insight");
+    } finally {
+      setIsSending(false);
+    }
   };
 
   // Load saved config
