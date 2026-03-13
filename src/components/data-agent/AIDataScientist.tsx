@@ -140,7 +140,7 @@ const AIDataScientist = ({ data, columns, columnTypes, datasetName }: Props) => 
       const assistantMsg: Message = {
         id: `a-${Date.now()}`,
         role: "assistant",
-        content: agentResult.business_explanation || agentResult.raw_response || "Analysis complete.",
+        content: agentResult.business_explanation || (res as any).raw_response || "Analysis complete.",
         agentResult,
         timestamp: new Date(),
       };
