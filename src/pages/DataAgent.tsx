@@ -140,6 +140,7 @@ const MasterDashboard = lazy(() => import("@/components/data-agent/MasterDashboa
 const AutoReportEngine = lazy(() => import("@/components/data-agent/AutoReportEngine"));
 const RollbackPanel = lazy(() => import("@/components/data-agent/RollbackPanel"));
 const InsightInbox = lazy(() => import("@/components/data-agent/InsightInbox"));
+const AIDataScientist = lazy(() => import("@/components/data-agent/AIDataScientist"));
 
 export interface DatasetState {
   id?: string;
@@ -155,6 +156,7 @@ const getNavGroups = (mode: CognitiveMode) => {
     label: "AUTONOMOUS",
     items: [
       { value: "autonomous_run", label: "Auto-Analyze", icon: Cpu, requiresData: true },
+      { value: "ai_scientist", label: "AI Scientist", icon: Sparkles, requiresData: true },
     ]
   };
 
@@ -470,6 +472,7 @@ const getPageDescription = (tab: string) => {
     ab_testing: "Design and analyze A/B tests with statistical significance, power analysis, and lift calculation",
     cohort_analysis: "Track retention by cohort, compare KPIs across user segments, and visualize retention heatmaps",
     data_testing: "Run normality, stationarity, outlier detection, and completeness tests on your data",
+    ai_scientist: "Your virtual data scientist — ask in plain English to clean, predict, forecast, and analyze. Shows model confidence and assumptions.",
   };
   return descriptions[tab] || "";
 };
@@ -921,6 +924,11 @@ const DataAgent = () => {
                     <Suspense fallback={<DashboardSkeleton />}>
                       <InsightInbox datasetName={dataset?.name} />
                     </Suspense>
+                  </div>
+                  <div className={activeTab === "ai_scientist" ? "block" : "hidden"}>
+                    <FeatureGate feature="AI Data Scientist" creditCost={5} requiredPlan="free">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><AIDataScientist {...dataProps} /></Suspense>}
+                    </FeatureGate>
                   </div>
                   <div className={activeTab === "payments" ? "block" : "hidden"}>
                     <Suspense fallback={<DashboardSkeleton />}><PaymentHistory /></Suspense>
