@@ -140,6 +140,7 @@ const MasterDashboard = lazy(() => import("@/components/data-agent/MasterDashboa
 const AutoReportEngine = lazy(() => import("@/components/data-agent/AutoReportEngine"));
 const RollbackPanel = lazy(() => import("@/components/data-agent/RollbackPanel"));
 const InsightInbox = lazy(() => import("@/components/data-agent/InsightInbox"));
+const AIDataScientist = lazy(() => import("@/components/data-agent/AIDataScientist"));
 
 export interface DatasetState {
   id?: string;
