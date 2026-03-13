@@ -156,6 +156,7 @@ const getNavGroups = (mode: CognitiveMode) => {
     label: "AUTONOMOUS",
     items: [
       { value: "autonomous_run", label: "Auto-Analyze", icon: Cpu, requiresData: true },
+      { value: "ai_scientist", label: "AI Scientist", icon: Sparkles, requiresData: true },
     ]
   };
 
