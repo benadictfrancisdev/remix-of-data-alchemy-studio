@@ -472,6 +472,7 @@ const getPageDescription = (tab: string) => {
     ab_testing: "Design and analyze A/B tests with statistical significance, power analysis, and lift calculation",
     cohort_analysis: "Track retention by cohort, compare KPIs across user segments, and visualize retention heatmaps",
     data_testing: "Run normality, stationarity, outlier detection, and completeness tests on your data",
+    ai_scientist: "Your virtual data scientist — ask in plain English to clean, predict, forecast, and analyze. Shows model confidence and assumptions.",
   };
   return descriptions[tab] || "";
 };
