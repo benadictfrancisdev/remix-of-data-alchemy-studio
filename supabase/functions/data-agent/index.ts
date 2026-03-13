@@ -16,7 +16,7 @@ const AI_GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 
 function getModel(action: string): string {
   // Tier 1: Pro — heavy reasoning, multi-model ML, long-form generation
-  const proActions = new Set([
+    const proActions = new Set([
     "prediction", "hyperparameter_tuning", "generate-report",
     "hypothesis_testing", "causal_analysis", "executive_narrative",
     "founder_simulate", "founder_investor",
@@ -25,6 +25,7 @@ function getModel(action: string): string {
     "auto_narrative", "causal_discovery",
     "what_if_simulation",
     "auto_report_narrative",
+    "data_scientist_agent",
   ]);
 
   // Tier 2: Flash — standard analysis, moderate complexity
