@@ -67,6 +67,7 @@ import {
   Split,
   ClipboardCheck,
   Bell,
+  Radar,
 } from "lucide-react";
 
 // Lazy load heavy components
