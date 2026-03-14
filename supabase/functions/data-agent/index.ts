@@ -26,6 +26,7 @@ function getModel(action: string): string {
     "what_if_simulation",
     "auto_report_narrative",
     "data_scientist_agent",
+    "forge_autopilot",
   ]);
 
   // Tier 2: Flash — standard analysis, moderate complexity
