@@ -67,6 +67,7 @@ import {
   Split,
   ClipboardCheck,
   Bell,
+  Radar,
 } from "lucide-react";
 
 // Lazy load heavy components
@@ -141,6 +142,7 @@ const AutoReportEngine = lazy(() => import("@/components/data-agent/AutoReportEn
 const RollbackPanel = lazy(() => import("@/components/data-agent/RollbackPanel"));
 const InsightInbox = lazy(() => import("@/components/data-agent/InsightInbox"));
 const AIDataScientist = lazy(() => import("@/components/data-agent/AIDataScientist"));
+const ForgeAutopilot = lazy(() => import("@/components/data-agent/ForgeAutopilot"));
 
 export interface DatasetState {
   id?: string;
@@ -156,6 +158,7 @@ const getNavGroups = (mode: CognitiveMode) => {
     label: "AUTONOMOUS",
     items: [
       { value: "autonomous_run", label: "Auto-Analyze", icon: Cpu, requiresData: true },
+      { value: "forge_autopilot", label: "Autopilot", icon: Radar, requiresData: true },
       { value: "ai_scientist", label: "AI Scientist", icon: Sparkles, requiresData: true },
     ]
   };
@@ -473,6 +476,7 @@ const getPageDescription = (tab: string) => {
     cohort_analysis: "Track retention by cohort, compare KPIs across user segments, and visualize retention heatmaps",
     data_testing: "Run normality, stationarity, outlier detection, and completeness tests on your data",
     ai_scientist: "Your virtual data scientist — ask in plain English to clean, predict, forecast, and analyze. Shows model confidence and assumptions.",
+    forge_autopilot: "Continuous AI business analyst — monitors data, detects anomalies/trends/risks, and recommends prioritized actions with expected impact.",
   };
   return descriptions[tab] || "";
 };
@@ -924,6 +928,11 @@ const DataAgent = () => {
                     <Suspense fallback={<DashboardSkeleton />}>
                       <InsightInbox datasetName={dataset?.name} />
                     </Suspense>
+                  </div>
+                  <div className={activeTab === "forge_autopilot" ? "block" : "hidden"}>
+                    <FeatureGate feature="Forge Autopilot" creditCost={5} requiredPlan="pro">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><ForgeAutopilot {...dataProps} /></Suspense>}
+                    </FeatureGate>
                   </div>
                   <div className={activeTab === "ai_scientist" ? "block" : "hidden"}>
                     <FeatureGate feature="AI Data Scientist" creditCost={5} requiredPlan="free">

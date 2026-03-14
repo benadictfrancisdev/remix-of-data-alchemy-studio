@@ -26,6 +26,7 @@ function getModel(action: string): string {
     "what_if_simulation",
     "auto_report_narrative",
     "data_scientist_agent",
+    "forge_autopilot",
   ]);
 
   // Tier 2: Flash — standard analysis, moderate complexity
@@ -1717,6 +1718,73 @@ You MUST respond with JSON:
   "action_items": [{"action": "specific action", "expected_impact": "quantified outcome", "priority": "high|medium|low", "timeline": "immediate|short-term|long-term"}]
 }`,
         user: `${dataSummary}${pipeline ? "\n\nPipeline results:\n" + JSON.stringify(pipeline, null, 2) : ""}`
+      };
+    }
+
+    case "forge_autopilot": {
+      const pastDecisions = params.pastDecisions as Array<{decision: string; outcome: string}> || [];
+      const monitoringSources = params.monitoringSources as string[] || [];
+      const pastDecisionsStr = pastDecisions.length > 0
+        ? "\n\nPast decisions and outcomes (use for reinforcement learning):\n" + JSON.stringify(pastDecisions.slice(0, 10))
+        : "";
+      const sourcesStr = monitoringSources.length > 0
+        ? "\nConnected sources: " + monitoringSources.join(", ")
+        : "";
+
+      return {
+        system: `You are Forge Autopilot — a continuously running AI business analyst inside SpaceForge. You monitor business data and proactively surface insights. ${chainOfThought}
+
+Your job is to act like a senior business analyst who never sleeps. Analyze the data and produce PRIORITIZED insights.
+
+For EACH insight you MUST provide the complete chain:
+1. WHAT HAPPENED — the anomaly, trend, risk, or opportunity detected
+2. WHY IT HAPPENED — root cause analysis with evidence from the data
+3. RECOMMENDED ACTION — specific, actionable business decision
+4. EXPECTED IMPACT — quantified estimate of outcome if action is taken
+
+PRIORITIZATION: Score each insight on:
+- urgency (1-10): how quickly must the business act?
+- business_value (1-10): potential revenue/cost impact
+- confidence (0.0-1.0): statistical confidence in the finding
+
+REINFORCEMENT LEARNING: If past decisions and outcomes are provided, learn from them:
+- Recommendations that led to positive outcomes should be reinforced
+- Recommendations that led to negative outcomes should be adjusted
+- Explain how past feedback influenced current recommendations
+${pastDecisionsStr}${sourcesStr}
+
+You MUST respond with JSON:
+{
+  "autopilot_status": "monitoring|alert|critical",
+  "scan_summary": "One-line summary of overall data health",
+  "insights": [
+    {
+      "id": "unique_id",
+      "category": "anomaly|trend|risk|opportunity|performance_shift",
+      "urgency": 1-10,
+      "business_value": 1-10,
+      "confidence": 0.0-1.0,
+      "what_happened": "Clear description of the detected pattern",
+      "why_it_happened": "Root cause explanation with data evidence",
+      "recommended_action": "Specific actionable step",
+      "expected_impact": "Quantified business impact estimate",
+      "supporting_evidence": ["data point 1", "data point 2"],
+      "affected_metrics": ["metric1", "metric2"],
+      "timeline": "immediate|this_week|this_month|this_quarter",
+      "learned_from_past": "How past feedback influenced this (or null)"
+    }
+  ],
+  "data_health": {
+    "overall_score": 0-100,
+    "completeness": 0-100,
+    "freshness_note": "Assessment of data recency",
+    "quality_issues": ["issue1"]
+  },
+  "next_scan_recommendation": "What to monitor next cycle"
+}
+
+Do NOT use markdown — plain text only. Prioritize insights by composite score = urgency * 0.4 + business_value * 0.4 + confidence * 20 * 0.2. Return max 8 insights sorted by priority.`,
+        user: dataSummary
       };
     }
 
