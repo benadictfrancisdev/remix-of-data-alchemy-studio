@@ -929,6 +929,11 @@ const DataAgent = () => {
                       <InsightInbox datasetName={dataset?.name} />
                     </Suspense>
                   </div>
+                  <div className={activeTab === "forge_autopilot" ? "block" : "hidden"}>
+                    <FeatureGate feature="Forge Autopilot" creditCost={5} requiredPlan="pro">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><ForgeAutopilot {...dataProps} /></Suspense>}
+                    </FeatureGate>
+                  </div>
                   <div className={activeTab === "ai_scientist" ? "block" : "hidden"}>
                     <FeatureGate feature="AI Data Scientist" creditCost={5} requiredPlan="free">
                       {dataset && <Suspense fallback={<DashboardSkeleton />}><AIDataScientist {...dataProps} /></Suspense>}
