@@ -68,6 +68,7 @@ import {
   ClipboardCheck,
   Bell,
   Radar,
+  Crown,
 } from "lucide-react";
 
 // Lazy load heavy components
@@ -143,6 +144,7 @@ const RollbackPanel = lazy(() => import("@/components/data-agent/RollbackPanel")
 const InsightInbox = lazy(() => import("@/components/data-agent/InsightInbox"));
 const AIDataScientist = lazy(() => import("@/components/data-agent/AIDataScientist"));
 const ForgeAutopilot = lazy(() => import("@/components/data-agent/ForgeAutopilot"));
+const CEOMode = lazy(() => import("@/components/data-agent/CEOMode"));
 
 export interface DatasetState {
   id?: string;
@@ -157,6 +159,7 @@ const getNavGroups = (mode: CognitiveMode) => {
   const autonomousGroup = {
     label: "AUTONOMOUS",
     items: [
+      { value: "ceo_mode", label: "CEO Mode", icon: Crown, requiresData: true },
       { value: "autonomous_run", label: "Auto-Analyze", icon: Cpu, requiresData: true },
       { value: "forge_autopilot", label: "Autopilot", icon: Radar, requiresData: true },
       { value: "ai_scientist", label: "AI Scientist", icon: Sparkles, requiresData: true },
@@ -477,6 +480,7 @@ const getPageDescription = (tab: string) => {
     data_testing: "Run normality, stationarity, outlier detection, and completeness tests on your data",
     ai_scientist: "Your virtual data scientist — ask in plain English to clean, predict, forecast, and analyze. Shows model confidence and assumptions.",
     forge_autopilot: "Continuous AI business analyst — monitors data, detects anomalies/trends/risks, and recommends prioritized actions with expected impact.",
+    ceo_mode: "AI COO — full executive intelligence. Revenue risks, churn signals, growth levers, and dollar-impact action plans in one briefing.",
   };
   return descriptions[tab] || "";
 };
@@ -932,6 +936,11 @@ const DataAgent = () => {
                   <div className={activeTab === "forge_autopilot" ? "block" : "hidden"}>
                     <FeatureGate feature="Forge Autopilot" creditCost={5} requiredPlan="pro">
                       {dataset && <Suspense fallback={<DashboardSkeleton />}><ForgeAutopilot {...dataProps} /></Suspense>}
+                    </FeatureGate>
+                  </div>
+                  <div className={activeTab === "ceo_mode" ? "block" : "hidden"}>
+                    <FeatureGate feature="CEO Mode" creditCost={8} requiredPlan="pro">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><CEOMode {...dataProps} /></Suspense>}
                     </FeatureGate>
                   </div>
                   <div className={activeTab === "ai_scientist" ? "block" : "hidden"}>

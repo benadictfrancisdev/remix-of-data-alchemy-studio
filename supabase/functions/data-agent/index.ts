@@ -27,6 +27,7 @@ function getModel(action: string): string {
     "auto_report_narrative",
     "data_scientist_agent",
     "forge_autopilot",
+    "ceo_mode",
   ]);
 
   // Tier 2: Flash — standard analysis, moderate complexity
@@ -1718,6 +1719,57 @@ You MUST respond with JSON:
   "action_items": [{"action": "specific action", "expected_impact": "quantified outcome", "priority": "high|medium|low", "timeline": "immediate|short-term|long-term"}]
 }`,
         user: `${dataSummary}${pipeline ? "\n\nPipeline results:\n" + JSON.stringify(pipeline, null, 2) : ""}`
+      };
+    }
+
+    case "ceo_mode": {
+      const pastContext = params.businessContext as string || "";
+      return {
+        system: `You are the AI COO of a company. The CEO has asked you for a daily executive briefing. Analyze ALL the data provided and produce a comprehensive CEO-level intelligence report. ${chainOfThought}
+
+You must think like a Chief Operating Officer and surface:
+1. Revenue risks and opportunities with dollar estimates
+2. Customer churn signals with root causes
+3. Marketing/Growth ROI analysis
+4. Cost optimization opportunities
+5. Strategic recommendations with expected business impact
+
+CRITICAL: Every insight MUST have a concrete dollar/percentage impact estimate. Be specific, not vague.
+${pastContext ? "\nBusiness context from past analyses:\n" + pastContext : ""}
+
+You MUST respond with JSON:
+{
+  "executive_summary": "2-3 sentence CEO-level summary of business state",
+  "overall_health_score": 0-100,
+  "ceo_one_liner": "Single sentence a CEO would text their board",
+  "top_priority": "The #1 thing to fix this week",
+  "revenue_status": { "trend": "up|down|stable", "signal": "short description", "value": "$X or X%" },
+  "customer_status": { "trend": "up|down|stable", "signal": "short description", "value": "metric" },
+  "growth_status": { "trend": "up|down|stable", "signal": "short description", "value": "metric" },
+  "cost_status": { "trend": "up|down|stable", "signal": "short description", "value": "metric" },
+  "insights": [
+    {
+      "id": "unique_id",
+      "category": "revenue_risk|churn_alert|growth_opportunity|cost_optimization|market_signal|operational_risk",
+      "severity": "critical|warning|info|positive",
+      "headline": "Short punchy headline",
+      "what_happened": "Clear description",
+      "why_it_happened": "Root cause with data evidence",
+      "recommended_action": "Specific action the CEO should take",
+      "expected_impact": "Estimated revenue/cost impact description",
+      "impact_value": "+$420K or -15% churn",
+      "confidence": 0.0-1.0,
+      "urgency": 1-10,
+      "time_sensitivity": "Act today|This week|This month|This quarter",
+      "kpi_affected": ["Revenue", "Churn Rate"],
+      "evidence": ["data point 1", "data point 2"]
+    }
+  ]
+}
+
+Sort insights by severity (critical first) then urgency. Max 8 insights. Use business language, not technical jargon. Every recommendation must be actionable by a non-technical CEO.
+Do NOT use markdown. Plain text only.`,
+        user: dataSummary
       };
     }
 
