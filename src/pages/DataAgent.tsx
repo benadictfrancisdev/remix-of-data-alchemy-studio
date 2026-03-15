@@ -68,6 +68,7 @@ import {
   ClipboardCheck,
   Bell,
   Radar,
+  Crown,
 } from "lucide-react";
 
 // Lazy load heavy components
