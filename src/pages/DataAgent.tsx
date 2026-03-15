@@ -938,6 +938,11 @@ const DataAgent = () => {
                       {dataset && <Suspense fallback={<DashboardSkeleton />}><ForgeAutopilot {...dataProps} /></Suspense>}
                     </FeatureGate>
                   </div>
+                  <div className={activeTab === "ceo_mode" ? "block" : "hidden"}>
+                    <FeatureGate feature="CEO Mode" creditCost={8} requiredPlan="pro">
+                      {dataset && <Suspense fallback={<DashboardSkeleton />}><CEOMode {...dataProps} /></Suspense>}
+                    </FeatureGate>
+                  </div>
                   <div className={activeTab === "ai_scientist" ? "block" : "hidden"}>
                     <FeatureGate feature="AI Data Scientist" creditCost={5} requiredPlan="free">
                       {dataset && <Suspense fallback={<DashboardSkeleton />}><AIDataScientist {...dataProps} /></Suspense>}
