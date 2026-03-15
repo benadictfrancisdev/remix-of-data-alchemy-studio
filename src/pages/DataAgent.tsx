@@ -143,6 +143,7 @@ const RollbackPanel = lazy(() => import("@/components/data-agent/RollbackPanel")
 const InsightInbox = lazy(() => import("@/components/data-agent/InsightInbox"));
 const AIDataScientist = lazy(() => import("@/components/data-agent/AIDataScientist"));
 const ForgeAutopilot = lazy(() => import("@/components/data-agent/ForgeAutopilot"));
+const CEOMode = lazy(() => import("@/components/data-agent/CEOMode"));
 
 export interface DatasetState {
   id?: string;
