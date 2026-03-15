@@ -480,6 +480,7 @@ const getPageDescription = (tab: string) => {
     data_testing: "Run normality, stationarity, outlier detection, and completeness tests on your data",
     ai_scientist: "Your virtual data scientist — ask in plain English to clean, predict, forecast, and analyze. Shows model confidence and assumptions.",
     forge_autopilot: "Continuous AI business analyst — monitors data, detects anomalies/trends/risks, and recommends prioritized actions with expected impact.",
+    ceo_mode: "AI COO — full executive intelligence. Revenue risks, churn signals, growth levers, and dollar-impact action plans in one briefing.",
   };
   return descriptions[tab] || "";
 };
