@@ -41,14 +41,14 @@
     --radius: 0.75rem;
 
     /* Glass tokens - light */
-    --glass-bg: 0 0% 100% / 0.8;
-    --glass-border: 200 25% 15% / 0.08;
-    --glass-card-bg: 0 0% 100% / 0.95;
-    --glass-card-border: 200 25% 15% / 0.08;
-    --glass-nav-bg: 180 20% 97% / 0.9;
-    --glass-nav-border: 200 25% 15% / 0.06;
-    --glass-hover-shadow: 0 10px 40px hsl(200 25% 15% / 0.08);
-    --glass-section-overlay: hsl(180 20% 97% / 0.3);
+    --glass-bg: 160 15% 99% / 0.8;
+    --glass-border: 165 30% 12% / 0.08;
+    --glass-card-bg: 160 15% 99% / 0.95;
+    --glass-card-border: 165 30% 12% / 0.08;
+    --glass-nav-bg: 160 18% 96% / 0.9;
+    --glass-nav-border: 165 30% 12% / 0.06;
+    --glass-hover-shadow: 0 10px 40px hsl(165 30% 12% / 0.08);
+    --glass-section-overlay: hsl(160 18% 96% / 0.3);
 
     /* Chart colors */
     --chart-1: 175 82% 32%;
