@@ -14,23 +14,23 @@ const DemoSection = () => {
           <div
             className="relative w-full flex flex-col items-center justify-center py-32"
             style={{
-              background: "linear-gradient(135deg, hsl(180 33% 10%) 0%, hsl(180 30% 15%) 100%)",
+              background: "linear-gradient(135deg, hsl(222 38% 10%) 0%, hsl(222 35% 14%) 100%)",
             }}
           >
             {/* Grid pattern */}
             <div className="absolute inset-0 opacity-10" style={{
-              backgroundImage: "linear-gradient(hsl(175 82% 32% / 0.3) 1px, transparent 1px), linear-gradient(90deg, hsl(175 82% 32% / 0.3) 1px, transparent 1px)",
+              backgroundImage: "linear-gradient(hsl(190 95% 50% / 0.3) 1px, transparent 1px), linear-gradient(90deg, hsl(190 95% 50% / 0.3) 1px, transparent 1px)",
               backgroundSize: "40px 40px",
             }} />
 
             {/* Play button */}
             <div className="relative z-10 w-20 h-20 rounded-full bg-primary flex items-center justify-center mb-5 cursor-pointer hover:scale-105 transition-transform shadow-lg"
-              style={{ boxShadow: "0 0 40px hsl(175 82% 32% / 0.4)" }}
+              style={{ boxShadow: "0 0 40px hsl(190 95% 50% / 0.4)" }}
             >
               <Play className="w-8 h-8 text-primary-foreground ml-1" />
             </div>
-            <p className="relative z-10 text-white font-semibold text-lg">Product Demo — SpaceForge AI</p>
-            <p className="relative z-10 text-white/60 text-sm mt-1">2 min · See raw data become insights instantly</p>
+            <p className="relative z-10 text-foreground font-semibold text-lg">Product Demo — SpaceForge AI</p>
+            <p className="relative z-10 text-muted-foreground text-sm mt-1">2 min · See raw data become insights instantly</p>
           </div>
         </div>
       </div>
