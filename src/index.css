@@ -98,94 +98,94 @@
   }
 
   .dark {
-    /* Deep dark teal — #0a1a1a */
-    --background: 180 33% 7%;
-    --foreground: 180 20% 95%;
+    /* Deep space green-black */
+    --background: 160 40% 4%;
+    --foreground: 158 25% 90%;
 
-    --card: 180 30% 10%;
-    --card-foreground: 180 20% 95%;
+    --card: 158 35% 7%;
+    --card-foreground: 158 25% 90%;
 
-    --popover: 180 30% 10%;
-    --popover-foreground: 180 20% 95%;
+    --popover: 158 35% 7%;
+    --popover-foreground: 158 25% 90%;
 
-    /* Teal primary — bright teal */
-    --primary: 175 82% 45%;
-    --primary-foreground: 0 0% 100%;
+    /* Nebula teal-green primary */
+    --primary: 168 65% 42%;
+    --primary-foreground: 160 40% 4%;
 
-    --secondary: 180 25% 12%;
-    --secondary-foreground: 180 20% 95%;
+    --secondary: 160 30% 10%;
+    --secondary-foreground: 158 25% 90%;
 
-    --muted: 180 20% 14%;
-    --muted-foreground: 180 15% 55%;
+    --muted: 160 25% 12%;
+    --muted-foreground: 158 18% 50%;
 
-    --accent: 175 82% 45%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 168 65% 42%;
+    --accent-foreground: 160 40% 4%;
 
-    --cyan-acc: 175 82% 45%;
-    --blue-glow: 175 80% 50%;
+    --cyan-acc: 168 65% 42%;
+    --blue-glow: 168 60% 48%;
 
     --destructive: 0 72% 51%;
-    --destructive-foreground: 180 20% 95%;
+    --destructive-foreground: 158 25% 90%;
 
-    --border: 180 15% 18%;
-    --input: 180 20% 14%;
-    --ring: 175 82% 45%;
+    --border: 158 20% 15%;
+    --input: 160 25% 12%;
+    --ring: 168 65% 42%;
 
     /* Chart colors */
-    --chart-1: 175 82% 50%;
-    --chart-2: 175 65% 55%;
-    --chart-3: 200 70% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 200 85% 55%;
-    --chart-6: 320 60% 60%;
-    --chart-7: 160 80% 42%;
-    --chart-8: 230 85% 65%;
+    --chart-1: 168 65% 48%;
+    --chart-2: 168 50% 52%;
+    --chart-3: 185 60% 50%;
+    --chart-4: 275 50% 55%;
+    --chart-5: 195 70% 50%;
+    --chart-6: 320 50% 55%;
+    --chart-7: 150 65% 40%;
+    --chart-8: 210 70% 58%;
 
     /* Design tokens - dark */
-    --linear-border: 180 20% 20%;
-    --linear-hover: 180 25% 14%;
-    --linear-active: 175 82% 45%;
+    --linear-border: 158 20% 17%;
+    --linear-hover: 160 25% 12%;
+    --linear-active: 168 65% 42%;
 
     /* Status */
-    --success: 160 84% 39%;
-    --warning: 38 90% 55%;
-    --info: 175 82% 45%;
+    --success: 155 75% 36%;
+    --warning: 38 85% 52%;
+    --info: 168 65% 42%;
 
     /* Dark gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(175 82% 45%) 0%, hsl(175 65% 35%) 100%);
-    --gradient-subtle: linear-gradient(180deg, hsl(180 33% 7%) 0%, hsl(180 30% 9%) 100%);
-    --gradient-glass: linear-gradient(135deg, hsl(180 30% 10% / 0.8) 0%, hsl(180 30% 8% / 0.6) 100%);
-    --gradient-hero: radial-gradient(ellipse at 50% 0%, hsl(175 82% 45% / 0.1) 0%, hsl(175 65% 35% / 0.05) 40%, transparent 70%);
-    --gradient-accent: linear-gradient(135deg, hsl(175 65% 35%) 0%, hsl(175 82% 45%) 100%);
+    --gradient-primary: linear-gradient(135deg, hsl(168 65% 42%) 0%, hsl(168 50% 32%) 100%);
+    --gradient-subtle: linear-gradient(180deg, hsl(160 40% 4%) 0%, hsl(158 35% 6%) 100%);
+    --gradient-glass: linear-gradient(135deg, hsl(158 35% 7% / 0.8) 0%, hsl(158 35% 5% / 0.6) 100%);
+    --gradient-hero: radial-gradient(ellipse at 50% 0%, hsl(168 65% 42% / 0.1) 0%, hsl(168 50% 32% / 0.05) 40%, transparent 70%);
+    --gradient-accent: linear-gradient(135deg, hsl(168 50% 32%) 0%, hsl(168 65% 42%) 100%);
 
     /* Dark shadows */
-    --shadow-xs: 0 1px 2px hsl(0 0% 0% / 0.3);
-    --shadow-sm: 0 1px 3px hsl(0 0% 0% / 0.4);
-    --shadow-md: 0 4px 6px -1px hsl(0 0% 0% / 0.5);
-    --shadow-lg: 0 10px 15px -3px hsl(0 0% 0% / 0.5);
-    --shadow-card: 0 2px 8px hsl(0 0% 0% / 0.3);
-    --shadow-button: 0 2px 8px rgba(13,148,136,0.3);
-    --shadow-glow: 0 0 20px rgba(13,148,136,0.3);
-    --shadow-glow-strong: 0 0 30px rgba(13,148,136,0.4);
+    --shadow-xs: 0 1px 2px hsl(160 40% 2% / 0.4);
+    --shadow-sm: 0 1px 3px hsl(160 40% 2% / 0.5);
+    --shadow-md: 0 4px 6px -1px hsl(160 40% 2% / 0.6);
+    --shadow-lg: 0 10px 15px -3px hsl(160 40% 2% / 0.6);
+    --shadow-card: 0 2px 8px hsl(160 40% 2% / 0.4);
+    --shadow-button: 0 2px 8px hsl(168 65% 42% / 0.3);
+    --shadow-glow: 0 0 20px hsl(168 65% 42% / 0.25);
+    --shadow-glow-strong: 0 0 30px hsl(168 65% 42% / 0.35);
 
     /* Glass tokens - dark */
-    --glass-bg: 180 30% 8% / 0.6;
-    --glass-border: 175 82% 45% / 0.15;
-    --glass-card-bg: 180 30% 10% / 0.7;
-    --glass-card-border: 175 82% 45% / 0.12;
-    --glass-nav-bg: 180 33% 7% / 0.8;
-    --glass-nav-border: 175 82% 45% / 0.1;
-    --glass-hover-shadow: 0 10px 40px hsl(175 82% 45% / 0.15);
-    --glass-section-overlay: hsl(180 30% 8% / 0.3);
+    --glass-bg: 158 35% 6% / 0.6;
+    --glass-border: 168 65% 42% / 0.15;
+    --glass-card-bg: 158 35% 7% / 0.7;
+    --glass-card-border: 168 65% 42% / 0.12;
+    --glass-nav-bg: 160 40% 4% / 0.8;
+    --glass-nav-border: 168 65% 42% / 0.1;
+    --glass-hover-shadow: 0 10px 40px hsl(168 65% 42% / 0.15);
+    --glass-section-overlay: hsl(158 35% 6% / 0.3);
 
-    --sidebar-background: 180 33% 7%;
-    --sidebar-foreground: 180 20% 95%;
-    --sidebar-primary: 175 82% 45%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 180 25% 12%;
-    --sidebar-accent-foreground: 180 20% 95%;
-    --sidebar-border: 180 15% 18%;
-    --sidebar-ring: 175 82% 45%;
+    --sidebar-background: 160 40% 4%;
+    --sidebar-foreground: 158 25% 90%;
+    --sidebar-primary: 168 65% 42%;
+    --sidebar-primary-foreground: 160 40% 4%;
+    --sidebar-accent: 160 30% 10%;
+    --sidebar-accent-foreground: 158 25% 90%;
+    --sidebar-border: 158 20% 15%;
+    --sidebar-ring: 168 65% 42%;
   }
 }
 
