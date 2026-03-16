@@ -6,39 +6,37 @@
 
 @layer base {
   :root {
-    /* Light mode — Clean teal/slate palette matching screenshots */
-    --background: 180 20% 97%;
-    --foreground: 200 25% 15%;
+    /* Light mode — Nebula-tinted greens */
+    --background: 160 18% 96%;
+    --foreground: 165 30% 12%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 200 25% 15%;
+    --card: 160 15% 99%;
+    --card-foreground: 165 30% 12%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 200 25% 15%;
+    --popover: 160 15% 99%;
+    --popover-foreground: 165 30% 12%;
 
-    /* Teal primary — #0d9488 */
-    --primary: 175 82% 32%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 168 72% 30%;
+    --primary-foreground: 160 20% 98%;
 
-    --secondary: 180 15% 94%;
-    --secondary-foreground: 200 25% 15%;
+    --secondary: 160 14% 93%;
+    --secondary-foreground: 165 30% 12%;
 
-    --muted: 180 10% 92%;
-    --muted-foreground: 200 10% 40%;
+    --muted: 160 10% 91%;
+    --muted-foreground: 165 12% 40%;
 
-    /* Teal accent */
-    --accent: 175 82% 32%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 168 72% 30%;
+    --accent-foreground: 160 20% 98%;
 
-    --cyan-acc: 175 82% 32%;
-    --blue-glow: 175 80% 40%;
+    --cyan-acc: 168 72% 30%;
+    --blue-glow: 168 65% 38%;
 
     --destructive: 0 72% 51%;
-    --destructive-foreground: 0 0% 100%;
+    --destructive-foreground: 160 20% 98%;
 
-    --border: 200 15% 88%;
-    --input: 200 15% 88%;
-    --ring: 175 82% 32%;
+    --border: 160 12% 87%;
+    --input: 160 12% 87%;
+    --ring: 168 72% 30%;
 
     --radius: 0.75rem;
 
