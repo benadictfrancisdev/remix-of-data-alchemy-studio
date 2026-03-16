@@ -11,12 +11,12 @@ const CTASection = () => {
         <div className="max-w-5xl mx-auto rounded-2xl bg-card border border-border p-8 md:p-10 mb-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="flex-1">
-              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary bg-primary/10 px-3 py-1 rounded-full mb-3">
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent bg-accent/10 px-3 py-1 rounded-full mb-3">
                 ⭐ ENTERPRISE
               </div>
               <h3 className="text-xl font-bold text-foreground mb-2">Built for scale — custom everything.</h3>
               <p className="text-sm text-muted-foreground mb-4 max-w-xl">
-                For large organizations that need dedicated infrastructure, custom AI models, SLAs, and white-glove onboarding. We'll build a plan around your needs.
+                For large organizations that need dedicated infrastructure, custom AI models, SLAs, and white-glove onboarding.
               </p>
               <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-foreground">
                 {["Unlimited Datasets", "Unlimited Rows", "Unlimited Users", "Dedicated AI Cluster", "Custom SLA", "SSO / SAML", "On-premise Option", "Priority Support 24/7"].map((f) => (
@@ -36,7 +36,7 @@ const CTASection = () => {
           </div>
         </div>
 
-        {/* Pricing highlight cards */}
+        {/* Pricing cards */}
         <div className="max-w-5xl mx-auto mb-8">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {[
@@ -61,11 +61,9 @@ const CTASection = () => {
                 <h4 className="font-bold text-foreground">{p.plan}</h4>
                 <p className="text-xl font-bold text-foreground mt-1">{p.price}</p>
                 <p className="text-xs text-muted-foreground flex items-center justify-center gap-1 mt-1">
-                  <Zap className="w-3 h-3 text-yellow-500" /> {p.credits}
+                  <Zap className="w-3 h-3 text-accent" /> {p.credits}
                 </p>
-                <span className="inline-block mt-3 text-xs font-semibold text-primary">
-                  View Plan →
-                </span>
+                <span className="inline-block mt-3 text-xs font-semibold text-primary">View Plan →</span>
               </Link>
             ))}
           </div>
@@ -74,15 +72,15 @@ const CTASection = () => {
         {/* CTA banner */}
         <div
           className="max-w-5xl mx-auto rounded-2xl p-10 md:p-14"
-          style={{ background: "linear-gradient(135deg, hsl(180 33% 10%) 0%, hsl(175 60% 20%) 100%)" }}
+          style={{ background: "linear-gradient(135deg, hsl(222 38% 10%) 0%, hsl(210 60% 18%) 100%)" }}
         >
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-8">
             <div>
               <p className="text-xs font-semibold tracking-widest uppercase text-primary mb-3">Try It Now</p>
-              <h2 className="text-2xl md:text-3xl font-bold text-white mb-3">
+              <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-3">
                 Ready to transform<br />your data process?
               </h2>
-              <p className="text-sm text-white/60 max-w-md">
+              <p className="text-sm text-muted-foreground max-w-md">
                 Supports teams of all sizes with simple data ingestion, powerful AI agents, and insight management tools.
               </p>
             </div>
@@ -93,13 +91,10 @@ const CTASection = () => {
                 </Button>
               </Link>
               <Link to="/auth">
-                <Button className="rounded-full bg-white text-background hover:bg-white/90 px-6">
+                <Button className="rounded-full bg-foreground text-background hover:bg-foreground/90 px-6">
                   Get Started Free
                 </Button>
               </Link>
-              <Button variant="outline" className="rounded-full border-white/20 text-white hover:bg-white/10 px-6">
-                Schedule a Demo
-              </Button>
             </div>
           </div>
         </div>
