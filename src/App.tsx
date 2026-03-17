@@ -14,6 +14,9 @@ import Auth from "./pages/Auth";
 import Pricing from "./pages/Pricing";
 import CognitiveLanding from "./pages/CognitiveLanding";
 import PersonaReports from "./pages/PersonaReports";
+import About from "./pages/About";
+import Privacy from "./pages/Privacy";
+import Terms from "./pages/Terms";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient({
