@@ -1,8 +1,44 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Play, FileText, ShieldCheck } from "lucide-react";
+import { ArrowRight, Play, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 import DemoModal from "./DemoModal";
+
+const stats = [
+  { value: "2.4B+", label: "EVENTS/SEC PROCESSED" },
+  { value: "0.3ms", label: "AVERAGE LATENCY" },
+  { value: "99.99%", label: "UPTIME SLA" },
+  { value: "850+", label: "ENTERPRISE CLIENTS" },
+];
+
+const AnimatedCounter = ({ target, suffix = "" }: { target: string; suffix?: string }) => {
+  const [display, setDisplay] = useState(target);
+
+  useEffect(() => {
+    // Simple number flicker animation
+    const numMatch = target.match(/([\d.]+)/);
+    if (!numMatch) return;
+    const finalNum = parseFloat(numMatch[1]);
+    const prefix = target.slice(0, target.indexOf(numMatch[1]));
+    const postfix = target.slice(target.indexOf(numMatch[1]) + numMatch[1].length);
+    let frame = 0;
+    const totalFrames = 30;
+    const interval = setInterval(() => {
+      frame++;
+      if (frame >= totalFrames) {
+        setDisplay(target);
+        clearInterval(interval);
+        return;
+      }
+      const progress = frame / totalFrames;
+      const current = (finalNum * progress).toFixed(numMatch[1].includes(".") ? 1 : 0);
+      setDisplay(`${prefix}${current}${postfix}`);
+    }, 40);
+    return () => clearInterval(interval);
+  }, [target]);
+
+  return <span>{display}{suffix}</span>;
+};
 
 const Hero = () => {
   const [demoOpen, setDemoOpen] = useState(false);
@@ -14,12 +50,7 @@ const Hero = () => {
         <h1 className="text-5xl md:text-6xl lg:text-[5.5rem] font-extrabold text-foreground mb-8 animate-slide-up leading-[1.05] tracking-tight">
           Data that moves{" "}
           <br className="hidden md:block" />
-          <span
-            className="bg-clip-text text-transparent"
-            style={{
-              backgroundImage: "linear-gradient(135deg, hsl(190 95% 55%), hsl(200 90% 65%), hsl(190 100% 45%))",
-            }}
-          >
+          <span className="gradient-text">
             at the speed of light
           </span>
         </h1>
@@ -52,33 +83,25 @@ const Hero = () => {
 
         {/* Planet / globe visual */}
         <div className="relative w-full max-w-3xl mx-auto mb-10 animate-slide-up" style={{ animationDelay: "0.3s" }}>
-          <div
-            className="w-full h-[200px] rounded-t-full"
-            style={{
-              background: "radial-gradient(ellipse at 50% 100%, hsl(210 80% 30% / 0.3) 0%, hsl(220 70% 20% / 0.1) 50%, transparent 70%)",
-            }}
-          />
-          {/* Glow line */}
-          <div
-            className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[80%] h-[2px]"
-            style={{
-              background: "linear-gradient(90deg, transparent, hsl(190 95% 50% / 0.6), hsl(190 95% 50%), hsl(190 95% 50% / 0.6), transparent)",
-              boxShadow: "0 0 20px hsl(190 95% 50% / 0.4), 0 0 60px hsl(190 95% 50% / 0.2)",
-            }}
-          />
+          <div className="w-full h-[200px] rounded-t-full" style={{
+            background: "radial-gradient(ellipse at 50% 100%, hsl(210 80% 30% / 0.3) 0%, hsl(220 70% 20% / 0.1) 50%, transparent 70%)",
+          }} />
+          {/* Animated glow line */}
+          <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[80%] h-[2px]" style={{
+            background: "linear-gradient(90deg, transparent, hsl(var(--primary) / 0.6), hsl(var(--primary)), hsl(var(--primary) / 0.6), transparent)",
+            boxShadow: "0 0 20px hsl(var(--primary) / 0.4), 0 0 60px hsl(var(--primary) / 0.2)",
+            animation: "glow-pulse 2s ease-in-out infinite",
+          }} />
         </div>
 
-        {/* Stats Bar */}
+        {/* Stats Bar with animated counters */}
         <div className="max-w-4xl mx-auto rounded-2xl border border-border bg-card/80 backdrop-blur-sm p-6 animate-slide-up" style={{ animationDelay: "0.35s" }}>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            {[
-              { value: "2.4B+", label: "EVENTS/SEC PROCESSED" },
-              { value: "0.3ms", label: "AVERAGE LATENCY" },
-              { value: "99.99%", label: "UPTIME SLA" },
-              { value: "850+", label: "ENTERPRISE CLIENTS" },
-            ].map((stat) => (
+            {stats.map((stat) => (
               <div key={stat.label} className="text-center">
-                <p className="text-2xl md:text-3xl font-bold text-primary mb-1">{stat.value}</p>
+                <p className="text-2xl md:text-3xl font-bold text-primary mb-1">
+                  <AnimatedCounter target={stat.value} />
+                </p>
                 <p className="text-[10px] font-semibold tracking-[0.15em] uppercase text-muted-foreground">{stat.label}</p>
               </div>
             ))}
@@ -94,6 +117,13 @@ const Hero = () => {
           </p>
         </div>
       </div>
+
+      <style>{`
+        @keyframes glow-pulse {
+          0%, 100% { opacity: 0.7; }
+          50% { opacity: 1; }
+        }
+      `}</style>
       <DemoModal open={demoOpen} onOpenChange={setDemoOpen} />
     </section>
   );
