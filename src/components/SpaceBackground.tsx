@@ -110,64 +110,74 @@ const SpaceBackground = () => {
       )}
 
       {/* === PLANETS === */}
-      {/* Earth */}
+      {/* Earth - left side */}
       <div className="absolute animate-planet-float-1" style={{
-        bottom: "15%",
-        left: "10%",
-        width: "clamp(120px, 15vw, 200px)",
-        height: "clamp(120px, 15vw, 200px)",
+        top: "55%",
+        left: "5%",
+        width: "clamp(100px, 14vw, 180px)",
+        height: "clamp(100px, 14vw, 180px)",
+        zIndex: 1,
       }}>
         <img
           src={planetEarth}
           alt=""
-          className="w-full h-full object-contain drop-shadow-[0_0_40px_rgba(59,142,248,0.4)]"
-          style={{ opacity: isLight ? 0.7 : 0.9 }}
+          className="w-full h-full object-contain"
+          style={{
+            opacity: isLight ? 0.5 : 0.85,
+            filter: `drop-shadow(0 0 30px rgba(59,142,248,${isLight ? 0.2 : 0.5}))`,
+          }}
         />
-        {/* Atmosphere glow */}
         {!isLight && (
           <div className="absolute inset-[-20%] rounded-full" style={{
-            background: "radial-gradient(circle, rgba(59,142,248,0.15) 30%, transparent 70%)",
+            background: "radial-gradient(circle, rgba(59,142,248,0.12) 30%, transparent 70%)",
           }} />
         )}
       </div>
 
-      {/* Mars */}
+      {/* Mars - center */}
       <div className="absolute animate-planet-float-2" style={{
-        bottom: "20%",
-        left: "50%",
-        transform: "translateX(-50%)",
-        width: "clamp(100px, 12vw, 170px)",
-        height: "clamp(100px, 12vw, 170px)",
+        top: "60%",
+        left: "45%",
+        width: "clamp(80px, 11vw, 150px)",
+        height: "clamp(80px, 11vw, 150px)",
+        zIndex: 1,
       }}>
         <img
           src={planetMars}
           alt=""
-          className="w-full h-full object-contain drop-shadow-[0_0_30px_rgba(220,100,50,0.4)]"
-          style={{ opacity: isLight ? 0.65 : 0.85 }}
+          className="w-full h-full object-contain"
+          style={{
+            opacity: isLight ? 0.45 : 0.8,
+            filter: `drop-shadow(0 0 25px rgba(220,100,50,${isLight ? 0.15 : 0.4}))`,
+          }}
         />
         {!isLight && (
           <div className="absolute inset-[-15%] rounded-full" style={{
-            background: "radial-gradient(circle, rgba(220,100,50,0.1) 30%, transparent 70%)",
+            background: "radial-gradient(circle, rgba(220,100,50,0.08) 30%, transparent 70%)",
           }} />
         )}
       </div>
 
-      {/* Saturn */}
+      {/* Saturn - right side */}
       <div className="absolute animate-planet-float-3" style={{
-        bottom: "12%",
-        right: "8%",
-        width: "clamp(160px, 18vw, 260px)",
-        height: "clamp(120px, 14vw, 200px)",
+        top: "50%",
+        right: "3%",
+        width: "clamp(140px, 17vw, 240px)",
+        height: "clamp(110px, 13vw, 180px)",
+        zIndex: 1,
       }}>
         <img
           src={planetSaturn}
           alt=""
-          className="w-full h-full object-contain drop-shadow-[0_0_50px_rgba(200,170,100,0.35)]"
-          style={{ opacity: isLight ? 0.6 : 0.85 }}
+          className="w-full h-full object-contain"
+          style={{
+            opacity: isLight ? 0.4 : 0.8,
+            filter: `drop-shadow(0 0 40px rgba(200,170,100,${isLight ? 0.15 : 0.35}))`,
+          }}
         />
         {!isLight && (
           <div className="absolute inset-[-25%] rounded-full" style={{
-            background: "radial-gradient(circle, rgba(200,170,100,0.08) 30%, transparent 70%)",
+            background: "radial-gradient(circle, rgba(200,170,100,0.06) 30%, transparent 70%)",
           }} />
         )}
       </div>
