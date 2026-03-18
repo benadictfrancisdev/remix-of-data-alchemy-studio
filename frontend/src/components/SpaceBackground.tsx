@@ -45,7 +45,7 @@ const SpaceBackground = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       for (const s of starsRef.current) {
         const twinkle = Math.sin(t * s.speed * Math.PI * 2) * 0.35 + 0.65;
-        const alpha = s.base * twinkle * (isLight ? 0.15 : 1);
+        const alpha = s.base * twinkle * (isLight ? 0.4 : 1);
         ctx.fillStyle = s.blue
           ? `rgba(77,166,255,${alpha})`
           : `rgba(200,220,255,${alpha})`;
@@ -64,7 +64,7 @@ const SpaceBackground = () => {
   }, [isLight, initStars]);
 
   return (
-    <div className="fixed inset-0 -z-20 overflow-hidden pointer-events-none">
+    <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
       {/* Base background */}
       {isLight ? (
         <div className="absolute inset-0" style={{
@@ -110,21 +110,21 @@ const SpaceBackground = () => {
       )}
 
       {/* === PLANETS === */}
-      {/* Earth - left side */}
+      {/* Earth - left */}
       <div className="absolute animate-planet-float-1" style={{
-        top: "55%",
+        top: "22%",
         left: "5%",
-        width: "clamp(100px, 14vw, 180px)",
-        height: "clamp(100px, 14vw, 180px)",
-        zIndex: 1,
+        width: "clamp(120px, 14vw, 190px)",
+        height: "clamp(120px, 14vw, 190px)",
+        zIndex: 2,
       }}>
         <img
           src={planetEarth}
           alt=""
           className="w-full h-full object-contain"
           style={{
-            opacity: isLight ? 0.5 : 0.85,
-            filter: `drop-shadow(0 0 30px rgba(59,142,248,${isLight ? 0.2 : 0.5}))`,
+            opacity: isLight ? 0.75 : 0.92,
+            filter: `drop-shadow(0 0 30px rgba(59,142,248,${isLight ? 0.22 : 0.5}))`,
           }}
         />
         {!isLight && (
@@ -136,19 +136,19 @@ const SpaceBackground = () => {
 
       {/* Mars - center */}
       <div className="absolute animate-planet-float-2" style={{
-        top: "60%",
-        left: "45%",
-        width: "clamp(80px, 11vw, 150px)",
-        height: "clamp(80px, 11vw, 150px)",
-        zIndex: 1,
+        top: "36%",
+        left: "44%",
+        width: "clamp(90px, 10vw, 145px)",
+        height: "clamp(90px, 10vw, 145px)",
+        zIndex: 2,
       }}>
         <img
           src={planetMars}
           alt=""
           className="w-full h-full object-contain"
           style={{
-            opacity: isLight ? 0.45 : 0.8,
-            filter: `drop-shadow(0 0 25px rgba(220,100,50,${isLight ? 0.15 : 0.4}))`,
+            opacity: isLight ? 0.68 : 0.88,
+            filter: `drop-shadow(0 0 24px rgba(220,100,50,${isLight ? 0.18 : 0.45}))`,
           }}
         />
         {!isLight && (
@@ -158,21 +158,21 @@ const SpaceBackground = () => {
         )}
       </div>
 
-      {/* Saturn - right side */}
+      {/* Saturn - right */}
       <div className="absolute animate-planet-float-3" style={{
-        top: "50%",
+        top: "20%",
         right: "3%",
-        width: "clamp(140px, 17vw, 240px)",
-        height: "clamp(110px, 13vw, 180px)",
-        zIndex: 1,
+        width: "clamp(160px, 18vw, 250px)",
+        height: "clamp(120px, 14vw, 190px)",
+        zIndex: 2,
       }}>
         <img
           src={planetSaturn}
           alt=""
           className="w-full h-full object-contain"
           style={{
-            opacity: isLight ? 0.4 : 0.8,
-            filter: `drop-shadow(0 0 40px rgba(200,170,100,${isLight ? 0.15 : 0.35}))`,
+            opacity: isLight ? 0.62 : 0.9,
+            filter: `drop-shadow(0 0 40px rgba(200,170,100,${isLight ? 0.16 : 0.35}))`,
           }}
         />
         {!isLight && (
