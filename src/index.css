@@ -204,6 +204,42 @@
     --shadow-glow: 0 0 20px hsl(190 95% 50% / 0.25);
     --shadow-glow-strong: 0 0 30px hsl(190 95% 50% / 0.35);
 
+    /* Space background + planet system */
+    --space-bg-start: 222 41% 8%;
+    --space-bg-mid: 225 54% 9%;
+    --space-bg-end: 230 58% 7%;
+    --space-vignette: 222 44% 4%;
+    --space-star-primary: 210 34% 82%;
+    --space-star-blue: 202 56% 74%;
+    --space-nebula-cool: 224 78% 55%;
+    --space-nebula-warm: 34 65% 56%;
+    --space-wash-cool: 220 56% 60%;
+    --space-wash-soft: 198 44% 58%;
+
+    --planet-shadow: 222 42% 6%;
+    --planet-highlight: 210 100% 96%;
+    --planet-glow: 206 60% 62%;
+
+    --planet-earth-light: 206 66% 66%;
+    --planet-earth-mid: 208 58% 46%;
+    --planet-earth-dark: 213 57% 30%;
+    --planet-earth-land: 153 32% 46%;
+    --planet-earth-cloud: 0 0% 96%;
+
+    --planet-mars-light: 18 65% 60%;
+    --planet-mars-mid: 15 58% 46%;
+    --planet-mars-dark: 12 52% 29%;
+    --planet-mars-detail: 12 42% 24%;
+    --planet-mars-speckle: 18 35% 44%;
+
+    --planet-saturn-light: 42 58% 68%;
+    --planet-saturn-mid: 38 52% 54%;
+    --planet-saturn-dark: 32 40% 34%;
+    --planet-saturn-band: 36 34% 44%;
+    --planet-saturn-ring-core: 42 48% 66%;
+    --planet-saturn-ring-edge: 44 35% 76%;
+    --planet-saturn-ring-line: 40 33% 52%;
+
     /* Glass tokens - dark */
     --glass-bg: 222 35% 9% / 0.6;
     --glass-border: 190 95% 50% / 0.12;
