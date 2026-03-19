@@ -361,6 +361,245 @@
   .btn-shimmer:hover::after {
     transform: translateX(100%);
   }
+
+  .space-bg-base {
+    background: linear-gradient(180deg, hsl(var(--space-bg-start)) 0%, hsl(var(--space-bg-mid)) 42%, hsl(var(--space-bg-end)) 100%);
+  }
+
+  .space-star-canvas {
+    opacity: 0.92;
+  }
+
+  .space-nebula,
+  .space-wash {
+    position: absolute;
+    border-radius: 9999px;
+    pointer-events: none;
+  }
+
+  .space-nebula {
+    filter: blur(96px);
+  }
+
+  .space-nebula-cool {
+    top: -14%;
+    right: -8%;
+    width: min(66vw, 980px);
+    height: min(48vw, 700px);
+    background: radial-gradient(ellipse at 60% 42%, hsl(var(--space-nebula-cool) / 0.23) 0%, transparent 68%);
+  }
+
+  .space-nebula-warm {
+    top: 28%;
+    left: -12%;
+    width: min(52vw, 760px);
+    height: min(40vw, 580px);
+    background: radial-gradient(ellipse at 48% 50%, hsl(var(--space-nebula-warm) / 0.16) 0%, transparent 70%);
+  }
+
+  .space-wash {
+    filter: blur(82px);
+  }
+
+  .space-wash-cool {
+    top: 14%;
+    right: 10%;
+    width: min(48vw, 720px);
+    height: min(38vw, 520px);
+    background: radial-gradient(ellipse, hsl(var(--space-wash-cool) / 0.15) 0%, transparent 72%);
+  }
+
+  .space-wash-soft {
+    top: 50%;
+    left: 2%;
+    width: min(42vw, 620px);
+    height: min(32vw, 460px);
+    background: radial-gradient(ellipse, hsl(var(--space-wash-soft) / 0.13) 0%, transparent 70%);
+  }
+
+  .space-vignette {
+    background: radial-gradient(ellipse at center, transparent 52%, hsl(var(--space-vignette) / 0.55) 100%);
+  }
+
+  .space-scanlines {
+    opacity: 0.025;
+    background: repeating-linear-gradient(
+      180deg,
+      transparent 0,
+      transparent 9px,
+      hsl(var(--primary) / 0.25) 10px,
+      transparent 11px
+    );
+  }
+
+  .planet-shell {
+    position: absolute;
+    z-index: 2;
+    will-change: transform;
+  }
+
+  .planet-layer {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+  }
+
+  .planet-earth-body {
+    background: radial-gradient(circle at 30% 26%, hsl(var(--planet-earth-light)) 0%, hsl(var(--planet-earth-mid)) 48%, hsl(var(--planet-earth-dark)) 100%);
+    box-shadow:
+      inset -10px -12px 18px hsl(var(--planet-shadow) / 0.2),
+      inset 8px 8px 16px hsl(var(--planet-highlight) / 0.22);
+  }
+
+  .planet-earth-continents {
+    background:
+      radial-gradient(35% 30% at 38% 42%, hsl(var(--planet-earth-land) / 0.42) 0%, transparent 70%),
+      radial-gradient(28% 22% at 62% 60%, hsl(var(--planet-earth-land) / 0.34) 0%, transparent 72%),
+      radial-gradient(26% 24% at 44% 72%, hsl(var(--planet-earth-land) / 0.3) 0%, transparent 72%);
+    mix-blend-mode: multiply;
+    opacity: 0.88;
+  }
+
+  .planet-earth-clouds {
+    background:
+      radial-gradient(40% 24% at 35% 30%, hsl(var(--planet-earth-cloud) / 0.34) 0%, transparent 70%),
+      radial-gradient(34% 20% at 68% 44%, hsl(var(--planet-earth-cloud) / 0.24) 0%, transparent 72%),
+      radial-gradient(30% 20% at 52% 70%, hsl(var(--planet-earth-cloud) / 0.22) 0%, transparent 72%);
+    mix-blend-mode: screen;
+    filter: blur(0.5px);
+    opacity: 0.72;
+  }
+
+  .planet-earth-atmosphere {
+    inset: -10%;
+    background: radial-gradient(circle, hsl(var(--planet-glow) / 0.18) 0%, transparent 68%);
+    filter: blur(9px);
+    opacity: 0.72;
+  }
+
+  .planet-mars-body {
+    background: radial-gradient(circle at 30% 24%, hsl(var(--planet-mars-light)) 0%, hsl(var(--planet-mars-mid)) 46%, hsl(var(--planet-mars-dark)) 100%);
+    box-shadow:
+      inset -8px -10px 16px hsl(var(--planet-shadow) / 0.22),
+      inset 7px 7px 13px hsl(var(--planet-highlight) / 0.1);
+  }
+
+  .planet-mars-texture {
+    background:
+      radial-gradient(42% 30% at 38% 34%, hsl(var(--planet-mars-detail) / 0.38) 0%, transparent 62%),
+      radial-gradient(34% 26% at 58% 60%, hsl(var(--planet-mars-detail) / 0.34) 0%, transparent 68%),
+      repeating-radial-gradient(circle at 40% 50%, hsl(var(--planet-mars-speckle) / 0.18) 0 2px, transparent 2px 6px);
+    mix-blend-mode: multiply;
+    opacity: 0.8;
+  }
+
+  .planet-mars-haze {
+    inset: -8%;
+    background: radial-gradient(circle, hsl(var(--planet-mars-light) / 0.12) 0%, transparent 70%);
+    filter: blur(7px);
+    opacity: 0.6;
+  }
+
+  .planet-saturn-glow {
+    position: absolute;
+    inset: -14%;
+    border-radius: 9999px;
+    background: radial-gradient(circle, hsl(var(--planet-saturn-ring-core) / 0.16) 0%, transparent 72%);
+    filter: blur(13px);
+    opacity: 0.68;
+  }
+
+  .planet-saturn-system {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-24deg);
+  }
+
+  .planet-saturn-ring {
+    position: absolute;
+    left: 4%;
+    right: 4%;
+    top: 37%;
+    height: 25%;
+    border-radius: 9999px;
+    border: 1px solid hsl(var(--planet-saturn-ring-line) / 0.32);
+    background: linear-gradient(
+      90deg,
+      hsl(var(--planet-saturn-ring-edge) / 0) 0%,
+      hsl(var(--planet-saturn-ring-core) / 0.24) 18%,
+      hsl(var(--planet-saturn-ring-core) / 0.52) 50%,
+      hsl(var(--planet-saturn-ring-core) / 0.24) 82%,
+      hsl(var(--planet-saturn-ring-edge) / 0) 100%
+    );
+  }
+
+  .planet-saturn-ring-back {
+    z-index: 1;
+    opacity: 0.85;
+  }
+
+  .planet-saturn-ring-front {
+    z-index: 5;
+    clip-path: inset(50% 0 0 0);
+    opacity: 0.95;
+  }
+
+  .planet-saturn-body-wrap {
+    position: absolute;
+    inset: 19% 23%;
+    border-radius: 9999px;
+    z-index: 3;
+    overflow: hidden;
+  }
+
+  .planet-saturn-body {
+    background: radial-gradient(circle at 31% 24%, hsl(var(--planet-saturn-light)) 0%, hsl(var(--planet-saturn-mid)) 48%, hsl(var(--planet-saturn-dark)) 100%);
+    box-shadow:
+      inset -10px -10px 16px hsl(var(--planet-shadow) / 0.24),
+      inset 8px 7px 12px hsl(var(--planet-highlight) / 0.16);
+  }
+
+  .planet-saturn-bands {
+    background:
+      repeating-linear-gradient(
+        172deg,
+        transparent 0,
+        transparent 7px,
+        hsl(var(--planet-saturn-band) / 0.28) 7px,
+        hsl(var(--planet-saturn-band) / 0.28) 12px,
+        transparent 12px,
+        transparent 18px
+      );
+    mix-blend-mode: soft-light;
+    opacity: 0.8;
+  }
+
+  .planet-saturn-highlight {
+    background: radial-gradient(48% 36% at 34% 22%, hsl(var(--planet-highlight) / 0.24) 0%, transparent 70%);
+    opacity: 0.7;
+  }
+
+  .planet-saturn-ring-shadow {
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    top: 43%;
+    height: 14%;
+    z-index: 4;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, hsl(var(--planet-shadow) / 0) 0%, hsl(var(--planet-shadow) / 0.3) 50%, hsl(var(--planet-shadow) / 0) 100%);
+    filter: blur(1.2px);
+    transform: rotate(2deg);
+  }
+
+  .dark .planet-earth-atmosphere {
+    opacity: 0.94;
+  }
+
+  .dark .planet-saturn-glow {
+    opacity: 0.94;
+  }
 }
 
 @layer utilities {
