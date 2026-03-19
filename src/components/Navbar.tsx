@@ -46,14 +46,14 @@ const Navbar = () => {
             <a href="/#how-it-works" className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-200">
               How it Works
             </a>
-            <a href="/#integrations" className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-200">
-              Integrations
-            </a>
             <Link to="/pricing" className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-200">
               Pricing
             </Link>
-            <Link to="/data-agent" className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-200">
-              Data Agent
+            <Link to="/docs" className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-200">
+              Docs
+            </Link>
+            <Link to="/data-agent" className="text-sm font-semibold text-primary hover:text-primary/80 transition-colors duration-200">
+              Analyze Data
             </Link>
           </div>
 

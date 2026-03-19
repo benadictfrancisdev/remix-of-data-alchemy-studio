@@ -1,10 +1,7 @@
 import { useEffect, useRef, useCallback } from "react";
 import { useTheme } from "@/hooks/useTheme";
-import planetEarth from "@/assets/planet-earth.png";
-import planetMars from "@/assets/planet-mars.png";
-import planetSaturn from "@/assets/planet-saturn.png";
 
-const STAR_COUNT = 300;
+const STAR_COUNT = 200;
 
 const SpaceBackground = () => {
   const { theme } = useTheme();
@@ -18,10 +15,10 @@ const SpaceBackground = () => {
     starsRef.current = Array.from({ length: STAR_COUNT }, () => ({
       x: Math.random() * w,
       y: Math.random() * h,
-      size: Math.random() * 1.6 + 0.2,
-      base: Math.random() * 0.5 + 0.25,
+      size: Math.random() * 1.4 + 0.2,
+      base: Math.random() * 0.4 + 0.2,
       speed: Math.random() * 0.003 + 0.001,
-      blue: Math.random() < 0.25,
+      blue: Math.random() < 0.3,
     }));
   }, []);
 
@@ -45,10 +42,10 @@ const SpaceBackground = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       for (const s of starsRef.current) {
         const twinkle = Math.sin(t * s.speed * Math.PI * 2) * 0.35 + 0.65;
-        const alpha = s.base * twinkle * (isLight ? 0.4 : 1);
+        const alpha = s.base * twinkle * (isLight ? 0.25 : 1);
         ctx.fillStyle = s.blue
-          ? `rgba(77,166,255,${alpha})`
-          : `rgba(200,220,255,${alpha})`;
+          ? `rgba(100,160,220,${alpha})`
+          : `rgba(180,200,230,${alpha})`;
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
         ctx.fill();
@@ -65,10 +62,10 @@ const SpaceBackground = () => {
 
   return (
     <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
-      {/* Base background */}
+      {/* Base gradient background */}
       {isLight ? (
         <div className="absolute inset-0" style={{
-          background: "linear-gradient(180deg, hsl(220 30% 97%) 0%, hsl(215 25% 94%) 30%, hsl(220 20% 92%) 60%, hsl(225 28% 95%) 100%)",
+          background: "linear-gradient(180deg, #F8FAFC 0%, #EEF2FF 40%, #E8EEFF 70%, #F0F4FF 100%)",
         }} />
       ) : (
         <div className="absolute inset-0" style={{ background: "#0a0e1a" }} />
@@ -81,151 +78,184 @@ const SpaceBackground = () => {
       {!isLight && (
         <>
           <div className="absolute -top-20 right-[-5%] w-[900px] h-[600px] animate-nebula-drift" style={{
-            background: "radial-gradient(ellipse at 65% 35%, rgba(108,61,232,0.12) 0%, rgba(108,61,232,0.04) 40%, transparent 65%)",
+            background: "radial-gradient(ellipse at 65% 35%, rgba(108,61,232,0.1) 0%, transparent 65%)",
             filter: "blur(90px)",
           }} />
           <div className="absolute top-[25%] left-[-10%] w-[700px] h-[500px]" style={{
-            background: "radial-gradient(ellipse at 50% 50%, rgba(26,111,244,0.15) 0%, rgba(26,111,244,0.05) 40%, transparent 65%)",
+            background: "radial-gradient(ellipse at 50% 50%, rgba(26,111,244,0.12) 0%, transparent 65%)",
             filter: "blur(100px)",
-          }} />
-          <div className="absolute bottom-[20%] right-[10%] w-[600px] h-[400px]" style={{
-            background: "radial-gradient(ellipse at 50% 50%, rgba(6,214,247,0.08) 0%, transparent 60%)",
-            filter: "blur(80px)",
           }} />
         </>
       )}
 
-      {/* Light mode subtle glows */}
+      {/* Light mode subtle color washes */}
       {isLight && (
         <>
-          <div className="absolute top-[25%] left-1/2 -translate-x-1/2 w-[900px] h-[600px]" style={{
-            background: "radial-gradient(ellipse, hsl(210 60% 88% / 0.4) 0%, transparent 65%)",
-            filter: "blur(60px)",
+          <div className="absolute top-[20%] right-[10%] w-[600px] h-[400px]" style={{
+            background: "radial-gradient(ellipse, rgba(99,102,241,0.06) 0%, transparent 70%)",
+            filter: "blur(80px)",
           }} />
-          <div className="absolute top-[60%] left-[20%] w-[500px] h-[400px]" style={{
-            background: "radial-gradient(circle, hsl(190 70% 85% / 0.25) 0%, transparent 60%)",
+          <div className="absolute top-[50%] left-[5%] w-[500px] h-[400px]" style={{
+            background: "radial-gradient(ellipse, rgba(59,130,246,0.05) 0%, transparent 65%)",
             filter: "blur(70px)",
           }} />
         </>
       )}
 
-      {/* === PLANETS === */}
-      {/* Earth - left */}
+      {/* === CSS PLANETS === */}
+
+      {/* Earth - top left, small */}
       <div className="absolute animate-planet-float-1" style={{
-        top: "22%",
-        left: "5%",
-        width: "clamp(120px, 14vw, 190px)",
-        height: "clamp(120px, 14vw, 190px)",
+        top: "18%",
+        left: "8%",
+        width: "clamp(50px, 6vw, 80px)",
+        height: "clamp(50px, 6vw, 80px)",
         zIndex: 2,
       }}>
-        <img
-          src={planetEarth}
-          alt=""
-          className="w-full h-full object-contain"
-          style={{
-            opacity: isLight ? 0.75 : 0.92,
-            filter: `drop-shadow(0 0 30px rgba(59,142,248,${isLight ? 0.22 : 0.5}))`,
-          }}
-        />
-        {!isLight && (
-          <div className="absolute inset-[-20%] rounded-full" style={{
-            background: "radial-gradient(circle, rgba(59,142,248,0.12) 30%, transparent 70%)",
-          }} />
-        )}
+        <div className="w-full h-full rounded-full relative" style={{
+          background: isLight
+            ? "radial-gradient(circle at 35% 30%, #a8c8e8 0%, #7ba7cc 40%, #5a8ab5 70%, #4a7aa5 100%)"
+            : "radial-gradient(circle at 35% 30%, #6db3f8 0%, #3a7bd5 40%, #1e5aad 70%, #0d3b7a 100%)",
+          boxShadow: isLight
+            ? "inset -8px -6px 12px rgba(0,0,0,0.08), 0 0 30px rgba(59,130,246,0.08)"
+            : "inset -8px -6px 12px rgba(0,0,0,0.3), 0 0 40px rgba(59,130,246,0.2)",
+          opacity: isLight ? 0.5 : 0.75,
+        }} />
       </div>
 
-      {/* Mars - center */}
+      {/* Mars - bottom right, tiny */}
       <div className="absolute animate-planet-float-2" style={{
-        top: "36%",
-        left: "44%",
-        width: "clamp(90px, 10vw, 145px)",
-        height: "clamp(90px, 10vw, 145px)",
+        top: "62%",
+        right: "12%",
+        width: "clamp(30px, 3.5vw, 50px)",
+        height: "clamp(30px, 3.5vw, 50px)",
         zIndex: 2,
       }}>
-        <img
-          src={planetMars}
-          alt=""
-          className="w-full h-full object-contain"
-          style={{
-            opacity: isLight ? 0.68 : 0.88,
-            filter: `drop-shadow(0 0 24px rgba(220,100,50,${isLight ? 0.18 : 0.45}))`,
-          }}
-        />
-        {!isLight && (
-          <div className="absolute inset-[-15%] rounded-full" style={{
-            background: "radial-gradient(circle, rgba(220,100,50,0.08) 30%, transparent 70%)",
-          }} />
-        )}
+        <div className="w-full h-full rounded-full" style={{
+          background: isLight
+            ? "radial-gradient(circle at 35% 30%, #e8c4a8 0%, #cc9a7b 50%, #b5846a 100%)"
+            : "radial-gradient(circle at 35% 30%, #e8845a 0%, #c0603a 50%, #8a3a20 100%)",
+          boxShadow: isLight
+            ? "inset -5px -4px 8px rgba(0,0,0,0.06), 0 0 20px rgba(200,120,60,0.06)"
+            : "inset -5px -4px 8px rgba(0,0,0,0.3), 0 0 30px rgba(220,100,50,0.15)",
+          opacity: isLight ? 0.45 : 0.7,
+        }} />
       </div>
 
-      {/* Saturn - right */}
+      {/* Saturn - hero planet, right side */}
       <div className="absolute animate-planet-float-3" style={{
-        top: "20%",
-        right: "3%",
-        width: "clamp(160px, 18vw, 250px)",
-        height: "clamp(120px, 14vw, 190px)",
+        top: "25%",
+        right: "5%",
+        width: "clamp(120px, 15vw, 200px)",
+        height: "clamp(100px, 12vw, 160px)",
         zIndex: 2,
       }}>
-        <img
-          src={planetSaturn}
-          alt=""
-          className="w-full h-full object-contain"
-          style={{
-            opacity: isLight ? 0.62 : 0.9,
-            filter: `drop-shadow(0 0 40px rgba(200,170,100,${isLight ? 0.16 : 0.35}))`,
-          }}
-        />
-        {!isLight && (
-          <div className="absolute inset-[-25%] rounded-full" style={{
-            background: "radial-gradient(circle, rgba(200,170,100,0.06) 30%, transparent 70%)",
+        {/* Saturn container with tilt */}
+        <div className="relative w-full h-full flex items-center justify-center" style={{
+          transform: "rotate(-15deg)",
+        }}>
+          {/* Ring back layer */}
+          <div className="absolute" style={{
+            width: "100%",
+            height: "35%",
+            top: "32%",
+            borderRadius: "50%",
+            border: isLight
+              ? "2px solid rgba(180,160,120,0.2)"
+              : "2px solid rgba(220,190,130,0.25)",
+            background: "transparent",
+            zIndex: 1,
           }} />
-        )}
+
+          {/* Planet body */}
+          <div className="relative" style={{
+            width: "50%",
+            height: "70%",
+            borderRadius: "50%",
+            background: isLight
+              ? "radial-gradient(circle at 35% 30%, #e8dcc4 0%, #d4c4a0 35%, #c0a878 65%, #b09868 100%)"
+              : "radial-gradient(circle at 35% 30%, #f0d090 0%, #d4a850 35%, #b08030 65%, #8a6020 100%)",
+            boxShadow: isLight
+              ? "inset -10px -8px 16px rgba(0,0,0,0.06), 0 0 40px rgba(200,170,100,0.08)"
+              : "inset -10px -8px 16px rgba(0,0,0,0.3), 0 0 50px rgba(200,170,100,0.12)",
+            zIndex: 3,
+            opacity: isLight ? 0.55 : 0.8,
+          }} />
+
+          {/* Ring front layer */}
+          <div className="absolute" style={{
+            width: "100%",
+            height: "35%",
+            top: "32%",
+            borderRadius: "50%",
+            zIndex: 5,
+            background: "transparent",
+            borderTop: "none",
+            borderLeft: "none",
+            borderRight: isLight
+              ? "1.5px solid rgba(180,160,120,0.15)"
+              : "1.5px solid rgba(220,190,130,0.2)",
+            borderBottom: isLight
+              ? "3px solid rgba(180,160,120,0.25)"
+              : "3px solid rgba(220,190,130,0.35)",
+            clipPath: "inset(50% 0 0 0)",
+          }} />
+
+          {/* Ring gradient overlay - front */}
+          <div className="absolute" style={{
+            width: "100%",
+            height: "35%",
+            top: "32%",
+            borderRadius: "50%",
+            zIndex: 4,
+            background: isLight
+              ? "linear-gradient(90deg, transparent 15%, rgba(200,180,130,0.08) 30%, rgba(200,180,130,0.12) 50%, rgba(200,180,130,0.08) 70%, transparent 85%)"
+              : "linear-gradient(90deg, transparent 15%, rgba(220,190,130,0.1) 30%, rgba(220,190,130,0.15) 50%, rgba(220,190,130,0.1) 70%, transparent 85%)",
+            clipPath: "inset(50% 0 0 0)",
+          }} />
+        </div>
       </div>
 
-      {/* Animated scan lines - dark only */}
+      {/* Scan lines - dark only */}
       {!isLight && (
         <div className="absolute inset-0 overflow-hidden opacity-[0.03]">
           <div className="absolute w-full h-[1px] bg-primary animate-scan-line-1" />
-          <div className="absolute w-full h-[1px] bg-primary animate-scan-line-2" />
         </div>
       )}
 
-      {/* Vignette */}
+      {/* Soft vignette */}
       <div className="absolute inset-0" style={{
         background: isLight
-          ? "radial-gradient(ellipse at center, transparent 0%, transparent 60%, hsl(220 30% 97% / 0.6) 100%)"
+          ? "radial-gradient(ellipse at center, transparent 0%, transparent 65%, rgba(248,250,252,0.5) 100%)"
           : "radial-gradient(ellipse at center, transparent 0%, transparent 45%, rgba(2,4,8,0.5) 100%)",
       }} />
 
-      {/* Bottom gradient fade */}
-      <div className="absolute bottom-0 inset-x-0 h-48 bg-gradient-to-t from-background via-background/60 to-transparent" />
+      {/* Bottom fade */}
+      <div className="absolute bottom-0 inset-x-0 h-40 bg-gradient-to-t from-background via-background/50 to-transparent" />
 
       <style>{`
-        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
         @keyframes scan-line-1 { 0% { top: -1px; } 100% { top: 100%; } }
-        @keyframes scan-line-2 { 0% { top: -1px; } 100% { top: 100%; } }
         .animate-scan-line-1 { animation: scan-line-1 8s linear infinite; }
-        .animate-scan-line-2 { animation: scan-line-2 8s linear infinite 4s; }
         @keyframes nebula-drift {
           0%, 100% { transform: translate(0, 0); }
-          50% { transform: translate(20px, -10px); }
+          50% { transform: translate(15px, -8px); }
         }
-        .animate-nebula-drift { animation: nebula-drift 20s ease-in-out infinite; }
+        .animate-nebula-drift { animation: nebula-drift 25s ease-in-out infinite; }
         @keyframes planet-float-1 {
           0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-18px); }
+          50% { transform: translateY(-10px); }
         }
         @keyframes planet-float-2 {
-          0%, 100% { transform: translateX(-50%) translateY(0px); }
-          50% { transform: translateX(-50%) translateY(-12px); }
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-6px); }
         }
         @keyframes planet-float-3 {
           0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-15px); }
+          50% { transform: translateY(-8px); }
         }
-        .animate-planet-float-1 { animation: planet-float-1 8s ease-in-out infinite; }
-        .animate-planet-float-2 { animation: planet-float-2 10s ease-in-out infinite 1s; }
-        .animate-planet-float-3 { animation: planet-float-3 12s ease-in-out infinite 2s; }
+        .animate-planet-float-1 { animation: planet-float-1 10s ease-in-out infinite; }
+        .animate-planet-float-2 { animation: planet-float-2 12s ease-in-out infinite 2s; }
+        .animate-planet-float-3 { animation: planet-float-3 14s ease-in-out infinite 1s; }
       `}</style>
     </div>
   );

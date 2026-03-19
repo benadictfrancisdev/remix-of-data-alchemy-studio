@@ -14,12 +14,12 @@ const CTASection = () => {
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent bg-accent/10 px-3 py-1 rounded-full mb-3">
                 ⭐ ENTERPRISE
               </div>
-              <h3 className="text-xl font-bold text-foreground mb-2">Built for scale — custom everything.</h3>
+              <h3 className="text-xl font-bold text-foreground mb-2">Your AI Business Brain — built for scale.</h3>
               <p className="text-sm text-muted-foreground mb-4 max-w-xl">
-                For large organizations that need dedicated infrastructure, custom AI models, SLAs, and white-glove onboarding.
+                For organizations that need dedicated AI infrastructure, custom insights, SLAs, and white-glove onboarding.
               </p>
               <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-foreground">
-                {["Unlimited Datasets", "Unlimited Rows", "Unlimited Users", "Dedicated AI Cluster", "Custom SLA", "SSO / SAML", "On-premise Option", "Priority Support 24/7"].map((f) => (
+                {["Unlimited Datasets", "Unlimited Rows", "Unlimited Users", "Dedicated AI Cluster", "Custom SLA", "SSO / SAML", "Priority Support 24/7"].map((f) => (
                   <span key={f} className="flex items-center gap-1">
                     <span className="text-primary">✓</span> {f}
                   </span>
@@ -76,18 +76,18 @@ const CTASection = () => {
         >
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-8">
             <div>
-              <p className="text-xs font-semibold tracking-widest uppercase text-primary mb-3">Try It Now</p>
+              <p className="text-xs font-semibold tracking-widest uppercase text-primary mb-3">Your Data. Finally Talking Back.</p>
               <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-3">
-                Ready to transform<br />your data process?
+                Ready to understand<br />your business?
               </h2>
               <p className="text-sm text-muted-foreground max-w-md">
-                Supports teams of all sizes with simple data ingestion, powerful AI agents, and insight management tools.
+                Upload your data and get instant insights — what's working, what's broken, and what to do next.
               </p>
             </div>
             <div className="flex flex-col sm:flex-row gap-3">
-              <Link to="/pricing">
+              <Link to="/data-agent">
                 <Button className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90 px-6 gap-1">
-                  <Zap className="w-4 h-4" /> View Pricing
+                  <Zap className="w-4 h-4" /> Analyze My Data
                 </Button>
               </Link>
               <Link to="/auth">

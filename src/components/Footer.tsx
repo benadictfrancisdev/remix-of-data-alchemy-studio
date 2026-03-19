@@ -8,10 +8,10 @@ const Footer = () => {
   const [donateOpen, setDonateOpen] = useState(false);
 
   const solutions = [
-    { label: "Small Business", href: "/auth", desc: "Start analyzing data with our free tier" },
-    { label: "Enterprises", href: "/pricing", desc: "Custom pricing for large organizations" },
-    { label: "Data Teams", href: "/data-agent", desc: "Collaborative data workflows" },
-    { label: "Analysts", href: "/data-agent", desc: "AI-powered analysis tools" },
+    { label: "Small Business", href: "/auth" },
+    { label: "Enterprises", href: "/pricing" },
+    { label: "Data Teams", href: "/data-agent" },
+    { label: "Analysts", href: "/data-agent" },
   ];
 
   const resources = [
@@ -35,9 +35,8 @@ const Footer = () => {
           <div className="md:col-span-1">
             <Logo size="md" className="mb-4" />
             <p className="text-sm text-muted-foreground leading-relaxed mb-4">
-              AI-powered data analytics platform. Transform raw data into actionable insights, instantly.
+              AI Business Brain. SpaceForge understands your business, not just your data.
             </p>
-            {/* Social links */}
             <div className="flex items-center gap-2">
               <a href="https://www.linkedin.com/in/benadict-francis-david-5959a7313" target="_blank" rel="noopener noreferrer"
                 className="w-9 h-9 rounded-lg bg-secondary flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors">
@@ -59,9 +58,7 @@ const Footer = () => {
             <ul className="space-y-3">
               {solutions.map((s) => (
                 <li key={s.label}>
-                  <Link to={s.href} className="text-sm text-muted-foreground hover:text-primary transition-colors">
-                    {s.label}
-                  </Link>
+                  <Link to={s.href} className="text-sm text-muted-foreground hover:text-primary transition-colors">{s.label}</Link>
                 </li>
               ))}
             </ul>
@@ -72,18 +69,16 @@ const Footer = () => {
             <ul className="space-y-3">
               {resources.map((r) => (
                 <li key={r.label}>
-                  <Link to={r.href} className="text-sm text-muted-foreground hover:text-primary transition-colors">
-                    {r.label}
-                  </Link>
+                  <Link to={r.href} className="text-sm text-muted-foreground hover:text-primary transition-colors">{r.label}</Link>
                 </li>
               ))}
             </ul>
           </div>
 
           <div>
-            <h4 className="text-xs font-bold tracking-widest uppercase text-foreground mb-4">Workflow</h4>
+            <h4 className="text-xs font-bold tracking-widest uppercase text-foreground mb-4">How It Works</h4>
             <ul className="space-y-3">
-              {["🎯 Define Problem", "🗂️ Collect Data", "🧹 Clean Data", "🔍 Explore (EDA)", "📐 Analyze", "🤖 Model", "📊 Visualize", "📝 Report", "🔁 Monitor"].map((step) => (
+              {["Upload Data", "Get Insights", "Understand Why", "Take Action", "Generate Reports"].map((step) => (
                 <li key={step}><span className="text-sm text-muted-foreground">{step}</span></li>
               ))}
             </ul>
@@ -94,9 +89,7 @@ const Footer = () => {
             <ul className="space-y-3">
               {company.map((c) => (
                 <li key={c.label}>
-                  <Link to={c.href} className="text-sm text-muted-foreground hover:text-primary transition-colors">
-                    {c.label}
-                  </Link>
+                  <Link to={c.href} className="text-sm text-muted-foreground hover:text-primary transition-colors">{c.label}</Link>
                 </li>
               ))}
             </ul>
