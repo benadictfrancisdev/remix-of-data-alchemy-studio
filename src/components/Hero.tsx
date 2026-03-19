@@ -1,129 +1,105 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Play, ShieldCheck } from "lucide-react";
+import { ArrowRight, Play, TrendingDown, Users, Package, TrendingUp } from "lucide-react";
 import { Link } from "react-router-dom";
 import DemoModal from "./DemoModal";
 
-const stats = [
-  { value: "2.4B+", label: "EVENTS/SEC PROCESSED" },
-  { value: "0.3ms", label: "AVERAGE LATENCY" },
-  { value: "99.99%", label: "UPTIME SLA" },
-  { value: "850+", label: "ENTERPRISE CLIENTS" },
+const insightPreviews = [
+  { icon: TrendingDown, text: "Revenue dropped 14% last month", color: "text-destructive", bg: "bg-destructive/10" },
+  { icon: Users, text: "Customer churn increased in new users", color: "text-amber-500", bg: "bg-amber-500/10" },
+  { icon: Package, text: "Product A drives 60% of growth", color: "text-primary", bg: "bg-primary/10" },
+  { icon: TrendingUp, text: "Predicted decline next month", color: "text-destructive", bg: "bg-destructive/10" },
 ];
-
-const AnimatedCounter = ({ target, suffix = "" }: { target: string; suffix?: string }) => {
-  const [display, setDisplay] = useState(target);
-
-  useEffect(() => {
-    // Simple number flicker animation
-    const numMatch = target.match(/([\d.]+)/);
-    if (!numMatch) return;
-    const finalNum = parseFloat(numMatch[1]);
-    const prefix = target.slice(0, target.indexOf(numMatch[1]));
-    const postfix = target.slice(target.indexOf(numMatch[1]) + numMatch[1].length);
-    let frame = 0;
-    const totalFrames = 30;
-    const interval = setInterval(() => {
-      frame++;
-      if (frame >= totalFrames) {
-        setDisplay(target);
-        clearInterval(interval);
-        return;
-      }
-      const progress = frame / totalFrames;
-      const current = (finalNum * progress).toFixed(numMatch[1].includes(".") ? 1 : 0);
-      setDisplay(`${prefix}${current}${postfix}`);
-    }, 40);
-    return () => clearInterval(interval);
-  }, [target]);
-
-  return <span>{display}{suffix}</span>;
-};
 
 const Hero = () => {
   const [demoOpen, setDemoOpen] = useState(false);
 
   return (
-    <section className="relative min-h-screen flex flex-col items-center justify-center pt-20 pb-10 overflow-hidden">
-      <div className="container mx-auto px-6 relative z-10 text-center">
-        {/* Headline */}
-        <h1 className="text-5xl md:text-6xl lg:text-[5.5rem] font-extrabold text-foreground mb-8 animate-slide-up leading-[1.05] tracking-tight">
-          Data that moves{" "}
-          <br className="hidden md:block" />
-          <span className="gradient-text">
-            at the speed of light
-          </span>
-        </h1>
+    <section className="relative min-h-screen flex items-center justify-center pt-20 pb-10 overflow-hidden">
+      <div className="container mx-auto px-6 relative z-10">
+        <div className="grid lg:grid-cols-2 gap-12 items-center max-w-6xl mx-auto">
 
-        {/* Sub */}
-        <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto mb-10 animate-slide-up leading-relaxed" style={{ animationDelay: "0.1s" }}>
-          SpaceForge transforms raw data into orbital-grade intelligence. Real-time streams, predictive AI, and zero-latency dashboards — built for teams that refuse to wait.
-        </p>
+          {/* Left — Copy */}
+          <div className="text-left">
+            {/* Brand tagline */}
+            <p className="text-xs font-semibold tracking-[0.25em] uppercase text-primary mb-5 animate-fade-in">
+              Your data. Finally talking back.
+            </p>
 
-        {/* CTA Buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-16 animate-slide-up" style={{ animationDelay: "0.2s" }}>
-          <Link to="/auth">
-            <Button className="rounded-full px-8 py-3.5 gap-2 bg-primary text-primary-foreground hover:bg-primary/90 whitespace-nowrap text-sm font-bold tracking-wider uppercase btn-shimmer">
-              Launch Platform <ArrowRight className="w-4 h-4" />
-            </Button>
-          </Link>
-          <Button
-            variant="outline"
-            className="rounded-full px-8 py-3.5 gap-2 border-border text-foreground hover:bg-secondary whitespace-nowrap text-sm font-bold tracking-wider uppercase"
-            onClick={() => setDemoOpen(true)}
-          >
-            <Play className="w-4 h-4" /> Watch Demo
-          </Button>
-          <Link to="/docs">
-            <Button variant="outline" className="rounded-full px-8 py-3.5 gap-2 border-primary/30 text-primary hover:bg-primary/10 whitespace-nowrap text-sm font-bold tracking-wider uppercase">
-              View Docs
-            </Button>
-          </Link>
-        </div>
+            <h1 className="text-4xl md:text-5xl lg:text-[3.4rem] font-extrabold text-foreground mb-6 animate-slide-up leading-[1.1] tracking-tight">
+              Upload your data.{" "}
+              <span className="text-primary">
+                Get your biggest business problems in 10 seconds.
+              </span>
+            </h1>
 
-        {/* Planet / globe visual */}
-        <div className="relative w-full max-w-3xl mx-auto mb-10 animate-slide-up" style={{ animationDelay: "0.3s" }}>
-          <div className="w-full h-[200px] rounded-t-full" style={{
-            background: "radial-gradient(ellipse at 50% 100%, hsl(210 80% 30% / 0.3) 0%, hsl(220 70% 20% / 0.1) 50%, transparent 70%)",
-          }} />
-          {/* Animated glow line */}
-          <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[80%] h-[2px]" style={{
-            background: "linear-gradient(90deg, transparent, hsl(var(--primary) / 0.6), hsl(var(--primary)), hsl(var(--primary) / 0.6), transparent)",
-            boxShadow: "0 0 20px hsl(var(--primary) / 0.4), 0 0 60px hsl(var(--primary) / 0.2)",
-            animation: "glow-pulse 2s ease-in-out infinite",
-          }} />
-        </div>
+            <p className="text-base md:text-lg text-muted-foreground mb-8 animate-slide-up leading-relaxed max-w-lg" style={{ animationDelay: "0.1s" }}>
+              SpaceForge analyzes your data and tells you what's working, what's broken, and what to do next.
+            </p>
 
-        {/* Stats Bar with animated counters */}
-        <div className="max-w-4xl mx-auto rounded-2xl border border-border bg-card/80 backdrop-blur-sm p-6 animate-slide-up" style={{ animationDelay: "0.35s" }}>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            {stats.map((stat) => (
-              <div key={stat.label} className="text-center">
-                <p className="text-2xl md:text-3xl font-bold text-primary mb-1">
-                  <AnimatedCounter target={stat.value} />
-                </p>
-                <p className="text-[10px] font-semibold tracking-[0.15em] uppercase text-muted-foreground">{stat.label}</p>
-              </div>
-            ))}
+            {/* CTA Buttons */}
+            <div className="flex flex-col sm:flex-row items-start gap-3 mb-6 animate-slide-up" style={{ animationDelay: "0.2s" }}>
+              <Link to="/data-agent">
+                <Button className="rounded-full px-8 py-3.5 gap-2 bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-bold tracking-wider uppercase btn-shimmer">
+                  Analyze My Data <ArrowRight className="w-4 h-4" />
+                </Button>
+              </Link>
+              <Button
+                variant="outline"
+                className="rounded-full px-8 py-3.5 gap-2 border-border text-foreground hover:bg-secondary text-sm font-bold tracking-wider uppercase"
+                onClick={() => setDemoOpen(true)}
+              >
+                <Play className="w-4 h-4" /> Try Demo Dataset
+              </Button>
+            </div>
+
+            {/* Trust line */}
+            <p className="text-xs text-muted-foreground animate-slide-up" style={{ animationDelay: "0.25s" }}>
+              <span className="text-primary font-semibold">SOC2 & GDPR compliant</span> · Enterprise-grade security · 99.9% uptime
+            </p>
           </div>
-        </div>
 
-        {/* Trust Badge */}
-        <div className="flex items-center justify-center gap-2.5 mt-8 animate-slide-up" style={{ animationDelay: "0.4s" }}>
-          <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
-          <p className="text-xs text-muted-foreground">
-            <span className="font-semibold text-primary">SOC2 & GDPR compliant.</span>{" "}
-            End-to-end encryption on every byte.
-          </p>
+          {/* Right — Insight Preview Card */}
+          <div className="animate-slide-up" style={{ animationDelay: "0.3s" }}>
+            <div className="rounded-2xl border border-border bg-card/90 backdrop-blur-sm p-6 shadow-card">
+              {/* Card header */}
+              <div className="flex items-center gap-2 mb-5">
+                <div className="w-2.5 h-2.5 rounded-full bg-primary animate-pulse" />
+                <span className="text-xs font-semibold tracking-[0.15em] uppercase text-muted-foreground">
+                  AI Business Brain — Live Insights
+                </span>
+              </div>
+
+              {/* Insight rows */}
+              <div className="space-y-3">
+                {insightPreviews.map((insight, i) => (
+                  <div
+                    key={i}
+                    className="flex items-center gap-3 p-3 rounded-xl border border-border bg-secondary/40 transition-all hover:bg-secondary/60"
+                    style={{ animationDelay: `${0.35 + i * 0.08}s` }}
+                  >
+                    <div className={`w-8 h-8 rounded-lg ${insight.bg} flex items-center justify-center shrink-0`}>
+                      <insight.icon className={`w-4 h-4 ${insight.color}`} />
+                    </div>
+                    <p className="text-sm font-medium text-foreground">{insight.text}</p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Card footer */}
+              <div className="mt-4 pt-4 border-t border-border flex items-center justify-between">
+                <span className="text-[10px] font-semibold tracking-widest uppercase text-muted-foreground">
+                  4 insights · 10s analysis
+                </span>
+                <Link to="/data-agent" className="text-xs font-bold text-primary hover:underline">
+                  View Full Report →
+                </Link>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      <style>{`
-        @keyframes glow-pulse {
-          0%, 100% { opacity: 0.7; }
-          50% { opacity: 1; }
-        }
-      `}</style>
       <DemoModal open={demoOpen} onOpenChange={setDemoOpen} />
     </section>
   );
