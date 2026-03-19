@@ -90,6 +90,42 @@
     --shadow-glow: 0 0 20px hsl(216 90% 53% / 0.15), 0 0 40px hsl(258 78% 57% / 0.08);
     --shadow-glow-strong: 0 0 30px hsl(216 90% 53% / 0.3), 0 0 60px hsl(258 78% 57% / 0.15);
 
+    /* Space background + planet system */
+    --space-bg-start: 210 40% 98%;
+    --space-bg-mid: 222 68% 95%;
+    --space-bg-end: 224 52% 95%;
+    --space-vignette: 218 35% 90%;
+    --space-star-primary: 214 26% 72%;
+    --space-star-blue: 205 35% 68%;
+    --space-nebula-cool: 214 55% 58%;
+    --space-nebula-warm: 35 28% 58%;
+    --space-wash-cool: 220 55% 68%;
+    --space-wash-soft: 198 40% 70%;
+
+    --planet-shadow: 222 24% 18%;
+    --planet-highlight: 0 0% 100%;
+    --planet-glow: 206 56% 68%;
+
+    --planet-earth-light: 205 42% 66%;
+    --planet-earth-mid: 200 36% 52%;
+    --planet-earth-dark: 206 32% 35%;
+    --planet-earth-land: 160 24% 44%;
+    --planet-earth-cloud: 0 0% 98%;
+
+    --planet-mars-light: 20 36% 56%;
+    --planet-mars-mid: 18 38% 45%;
+    --planet-mars-dark: 14 35% 31%;
+    --planet-mars-detail: 18 32% 27%;
+    --planet-mars-speckle: 24 26% 48%;
+
+    --planet-saturn-light: 40 36% 70%;
+    --planet-saturn-mid: 38 30% 58%;
+    --planet-saturn-dark: 34 26% 43%;
+    --planet-saturn-band: 36 22% 48%;
+    --planet-saturn-ring-core: 40 34% 66%;
+    --planet-saturn-ring-edge: 44 20% 78%;
+    --planet-saturn-ring-line: 38 24% 52%;
+
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 220 33% 12%;
     --sidebar-primary: 216 90% 53%;
