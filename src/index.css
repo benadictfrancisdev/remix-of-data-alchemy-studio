@@ -628,6 +628,47 @@
   to { opacity: 1; transform: translateX(0); }
 }
 
+@keyframes planet-float-earth {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes planet-float-mars {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes planet-float-saturn {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -7px, 0); }
+}
+
+@keyframes planet-slow-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes planet-slow-rotate-reverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+.animate-planet-float-earth { animation: planet-float-earth 14s ease-in-out infinite; }
+.animate-planet-float-mars { animation: planet-float-mars 17s ease-in-out infinite 1.5s; }
+.animate-planet-float-saturn { animation: planet-float-saturn 18s ease-in-out infinite 1s; }
+.animate-planet-slow-rotate { animation: planet-slow-rotate 140s linear infinite; }
+.animate-planet-slow-rotate-reverse { animation: planet-slow-rotate-reverse 180s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-planet-float-earth,
+  .animate-planet-float-mars,
+  .animate-planet-float-saturn,
+  .animate-planet-slow-rotate,
+  .animate-planet-slow-rotate-reverse {
+    animation: none !important;
+  }
+}
+
 /* Hide scrollbar but keep functionality */
 .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
 .scrollbar-hide::-webkit-scrollbar { display: none; }
