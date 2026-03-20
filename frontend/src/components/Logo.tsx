@@ -9,7 +9,7 @@ interface LogoProps {
 const Logo = ({ className, size = "md", showText = true }: LogoProps) => {
   const sizeClasses = {
     sm: "w-8 h-8",
-    md: "w-10 h-10",
+    md: "w-9 h-9",
     lg: "w-12 h-12",
     xl: "w-16 h-16"
   };
@@ -22,79 +22,46 @@ const Logo = ({ className, size = "md", showText = true }: LogoProps) => {
   };
 
   return (
-    <div className={cn("flex items-center gap-3", className)}>
-      {/* ChatGPT-style hexagonal logo with trust colors */}
+    <div className={cn("flex items-center gap-2.5", className)}>
       <div className={cn(
-        "relative flex items-center justify-center rounded-xl",
-        "bg-gradient-to-br from-blue-500 via-indigo-500 to-cyan-500",
-        "shadow-lg shadow-blue-500/25",
+        "relative flex items-center justify-center",
         sizeClasses[size]
       )}>
-        {/* Inner hexagon pattern */}
-        <svg 
-          viewBox="0 0 40 40" 
-          className="w-full h-full p-1.5"
-          fill="none"
-        >
-          {/* Outer ring */}
-          <circle 
-            cx="20" 
-            cy="20" 
-            r="16" 
-            stroke="white" 
-            strokeWidth="2" 
-            strokeOpacity="0.3"
+        <svg viewBox="0 0 48 48" className="w-full h-full" fill="none">
+          <defs>
+            <linearGradient id="logoHexGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="hsl(14, 85%, 52%)" />
+              <stop offset="100%" stopColor="hsl(4, 78%, 42%)" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M24 2L44 14V34L24 46L4 34V14L24 2Z"
+            fill="url(#logoHexGrad)"
+          />
+          <path
+            d="M16 16H26C28.2 16 30 17.8 30 20V20C30 22.2 28.2 24 26 24H20C17.8 24 16 25.8 16 28V28C16 30.2 17.8 32 20 32H32"
+            stroke="white"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
             fill="none"
           />
-          
-          {/* ChatGPT-style interconnected nodes */}
           <path
-            d="M20 6 L20 14 M20 26 L20 34 M6 20 L14 20 M26 20 L34 20"
+            d="M32 16V20M16 28V32"
             stroke="white"
-            strokeWidth="2.5"
+            strokeWidth="3.5"
             strokeLinecap="round"
-            strokeOpacity="0.9"
+            fill="none"
           />
-          
-          {/* Diagonal connections */}
-          <path
-            d="M10 10 L16 16 M24 24 L30 30 M30 10 L24 16 M16 24 L10 30"
-            stroke="white"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeOpacity="0.7"
-          />
-          
-          {/* Central brain/AI node */}
-          <circle 
-            cx="20" 
-            cy="20" 
-            r="5" 
-            fill="white"
-            fillOpacity="0.95"
-          />
-          
-          {/* Outer nodes */}
-          <circle cx="20" cy="8" r="2.5" fill="white" fillOpacity="0.85" />
-          <circle cx="20" cy="32" r="2.5" fill="white" fillOpacity="0.85" />
-          <circle cx="8" cy="20" r="2.5" fill="white" fillOpacity="0.85" />
-          <circle cx="32" cy="20" r="2.5" fill="white" fillOpacity="0.85" />
-          
-          {/* Corner nodes */}
-          <circle cx="11" cy="11" r="2" fill="white" fillOpacity="0.6" />
-          <circle cx="29" cy="11" r="2" fill="white" fillOpacity="0.6" />
-          <circle cx="11" cy="29" r="2" fill="white" fillOpacity="0.6" />
-          <circle cx="29" cy="29" r="2" fill="white" fillOpacity="0.6" />
         </svg>
-        
-        {/* Glow effect */}
-        <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-white/20 to-transparent" />
       </div>
 
       {showText && (
         <span className={cn("font-bold text-foreground tracking-tight", textSizeClasses[size])}>
-          Space<span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-indigo-500">Forge</span>
-          <span className="text-xs ml-1 px-1.5 py-0.5 rounded bg-gradient-to-r from-blue-500/10 to-indigo-500/10 text-blue-600 dark:text-blue-400 font-medium align-super">AI</span>
+          Spaceforge
+          <span className="text-[10px] ml-1.5 px-1.5 py-0.5 rounded border border-primary/20 bg-primary/5 text-primary font-semibold align-super">
+            AI
+          </span>
         </span>
       )}
     </div>

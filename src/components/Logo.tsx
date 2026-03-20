@@ -23,24 +23,48 @@ const Logo = ({ className, size = "md", showText = true }: LogoProps) => {
 
   return (
     <div className={cn("flex items-center gap-2.5", className)}>
-      {/* Teal rounded-xl icon with sparkle */}
+      {/* Hexagonal Databricks-style logo — red/orange gradient */}
       <div className={cn(
-        "relative flex items-center justify-center rounded-xl bg-primary",
+        "relative flex items-center justify-center",
         sizeClasses[size]
       )}>
-        <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none">
+        <svg viewBox="0 0 48 48" className="w-full h-full" fill="none">
+          {/* Hexagon background */}
+          <defs>
+            <linearGradient id="logoHexGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="hsl(14, 85%, 52%)" />
+              <stop offset="100%" stopColor="hsl(4, 78%, 42%)" />
+            </linearGradient>
+          </defs>
           <path
-            d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"
-            fill="white"
-            strokeWidth="0"
+            d="M24 2L44 14V34L24 46L4 34V14L24 2Z"
+            fill="url(#logoHexGrad)"
+          />
+          {/* Inner S/F interlock mark */}
+          <path
+            d="M16 16H26C28.2 16 30 17.8 30 20V20C30 22.2 28.2 24 26 24H20C17.8 24 16 25.8 16 28V28C16 30.2 17.8 32 20 32H32"
+            stroke="white"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            fill="none"
+          />
+          <path
+            d="M32 16V20M16 28V32"
+            stroke="white"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            fill="none"
           />
         </svg>
       </div>
 
       {showText && (
         <span className={cn("font-bold text-foreground tracking-tight", textSizeClasses[size])}>
-          Space <span className="font-bold">Forge</span>
-          <span className="text-[10px] ml-1.5 px-1.5 py-0.5 rounded bg-primary/10 text-primary font-semibold align-super">AI</span>
+          Spaceforge
+          <span className="text-[10px] ml-1.5 px-1.5 py-0.5 rounded border border-primary/20 bg-primary/5 text-primary font-semibold align-super">
+            AI
+          </span>
         </span>
       )}
     </div>
