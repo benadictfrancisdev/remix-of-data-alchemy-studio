@@ -6,21 +6,36 @@ const SpaceBackground = () => {
 
   return (
     <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none" aria-hidden="true">
-      <div
-        className="absolute inset-0"
-        style={{
-          backgroundImage: "url('/images/space-bg.png')",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          backgroundRepeat: "no-repeat",
-          opacity: isLight ? 0.12 : 0.7,
-        }}
-      />
+      {!isLight && (
+        <div
+          className="absolute inset-0 transition-opacity duration-700"
+          style={{
+            backgroundImage: "url('/images/space-bg.png')",
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            backgroundRepeat: "no-repeat",
+            opacity: 0.7,
+          }}
+        />
+      )}
+      {isLight && (
+        <div
+          className="absolute inset-0 transition-opacity duration-700"
+          style={{
+            backgroundImage: "url('/images/light-bg.webp')",
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            backgroundRepeat: "no-repeat",
+            opacity: 0.35,
+          }}
+        />
+      )}
       {isLight && (
         <div
           className="absolute inset-0"
           style={{
-            background: "linear-gradient(180deg, hsl(220 25% 97% / 0.88) 0%, hsl(230 40% 96% / 0.82) 40%, hsl(220 25% 97% / 0.9) 100%)",
+            background:
+              "linear-gradient(180deg, hsl(220 25% 97% / 0.7) 0%, hsl(210 40% 96% / 0.5) 40%, hsl(220 25% 97% / 0.75) 100%)",
           }}
         />
       )}
@@ -28,7 +43,8 @@ const SpaceBackground = () => {
         <div
           className="absolute inset-0"
           style={{
-            background: "linear-gradient(180deg, hsl(222 38% 7% / 0.4) 0%, hsl(222 38% 7% / 0.25) 50%, hsl(222 38% 7% / 0.5) 100%)",
+            background:
+              "linear-gradient(180deg, hsl(222 38% 7% / 0.4) 0%, hsl(222 38% 7% / 0.25) 50%, hsl(222 38% 7% / 0.5) 100%)",
           }}
         />
       )}
