@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Play, TrendingDown, Users, Package, TrendingUp } from "lucide-react";
+import { ArrowRight, Play, TrendingDown, Users, Package, TrendingUp, Brain } from "lucide-react";
 import { Link } from "react-router-dom";
 import DemoModal from "./DemoModal";
 
 const insightPreviews = [
-  { icon: TrendingDown, text: "Revenue dropped 14% last month", color: "text-destructive", bg: "bg-destructive/10" },
-  { icon: Users, text: "Customer churn increased in new users", color: "text-amber-500", bg: "bg-amber-500/10" },
-  { icon: Package, text: "Product A drives 60% of growth", color: "text-primary", bg: "bg-primary/10" },
-  { icon: TrendingUp, text: "Predicted decline next month", color: "text-destructive", bg: "bg-destructive/10" },
+  { icon: TrendingDown, text: "Revenue dropped 14% — Region South is the root cause", color: "text-destructive", bg: "bg-destructive/10" },
+  { icon: Users, text: "New customers aren't returning after first purchase", color: "text-amber-500", bg: "bg-amber-500/10" },
+  { icon: Package, text: "Product A drives 60% of total growth", color: "text-primary", bg: "bg-primary/10" },
+  { icon: TrendingUp, text: "Sales predicted to decline 8% next month", color: "text-destructive", bg: "bg-destructive/10" },
 ];
 
 const Hero = () => {
@@ -21,20 +21,20 @@ const Hero = () => {
 
           {/* Left — Copy */}
           <div className="text-left">
-            {/* Brand tagline */}
-            <p className="text-xs font-semibold tracking-[0.25em] uppercase text-primary mb-5 animate-fade-in">
-              Your data. Finally talking back.
-            </p>
+            <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.2em] uppercase text-primary mb-5 animate-fade-in bg-primary/5 border border-primary/20 rounded-full px-4 py-1.5">
+              <Brain className="w-3.5 h-3.5" />
+              AI Decision Intelligence Engine
+            </div>
 
             <h1 className="text-4xl md:text-5xl lg:text-[3.4rem] font-extrabold text-foreground mb-6 animate-slide-up leading-[1.1] tracking-tight">
               Upload your data.{" "}
-              <span className="text-primary">
-                Get your biggest business problems in 10 seconds.
+              <span className="gradient-text">
+                Get decisions, not dashboards.
               </span>
             </h1>
 
             <p className="text-base md:text-lg text-muted-foreground mb-8 animate-slide-up leading-relaxed max-w-lg" style={{ animationDelay: "0.1s" }}>
-              SpaceForge analyzes your data and tells you what's working, what's broken, and what to do next.
+              SpaceForge turns raw data into instant insights, predictions, and recommendations. No analyst required.
             </p>
 
             {/* CTA Buttons */}
@@ -53,24 +53,27 @@ const Hero = () => {
               </Button>
             </div>
 
-            {/* Trust line */}
-            <p className="text-xs text-muted-foreground animate-slide-up" style={{ animationDelay: "0.25s" }}>
-              <span className="text-primary font-semibold">SOC2 & GDPR compliant</span> · Enterprise-grade security · 99.9% uptime
-            </p>
+            {/* 3-step flow */}
+            <div className="flex items-center gap-2 text-xs text-muted-foreground animate-slide-up" style={{ animationDelay: "0.25s" }}>
+              <span className="font-semibold text-foreground">Upload</span>
+              <span>→</span>
+              <span className="font-semibold text-foreground">AI Analysis</span>
+              <span>→</span>
+              <span className="font-semibold text-primary">Instant Decisions</span>
+              <span className="ml-2 text-muted-foreground">· 10 seconds</span>
+            </div>
           </div>
 
           {/* Right — Insight Preview Card */}
           <div className="animate-slide-up" style={{ animationDelay: "0.3s" }}>
             <div className="rounded-2xl border border-border bg-card/90 backdrop-blur-sm p-6 shadow-card">
-              {/* Card header */}
               <div className="flex items-center gap-2 mb-5">
                 <div className="w-2.5 h-2.5 rounded-full bg-primary animate-pulse" />
                 <span className="text-xs font-semibold tracking-[0.15em] uppercase text-muted-foreground">
-                  AI Business Brain — Live Insights
+                  Decision Intelligence — Live
                 </span>
               </div>
 
-              {/* Insight rows */}
               <div className="space-y-3">
                 {insightPreviews.map((insight, i) => (
                   <div
@@ -86,10 +89,9 @@ const Hero = () => {
                 ))}
               </div>
 
-              {/* Card footer */}
               <div className="mt-4 pt-4 border-t border-border flex items-center justify-between">
                 <span className="text-[10px] font-semibold tracking-widest uppercase text-muted-foreground">
-                  4 insights · 10s analysis
+                  4 decisions · 10s analysis
                 </span>
                 <Link to="/data-agent" className="text-xs font-bold text-primary hover:underline">
                   View Full Report →

@@ -14,9 +14,9 @@ const CTASection = () => {
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent bg-accent/10 px-3 py-1 rounded-full mb-3">
                 ⭐ ENTERPRISE
               </div>
-              <h3 className="text-xl font-bold text-foreground mb-2">Your AI Business Brain — built for scale.</h3>
+              <h3 className="text-xl font-bold text-foreground mb-2">AI Decision Intelligence — built for scale.</h3>
               <p className="text-sm text-muted-foreground mb-4 max-w-xl">
-                For organizations that need dedicated AI infrastructure, custom insights, SLAs, and white-glove onboarding.
+                For organizations that need dedicated AI infrastructure, custom decision models, SLAs, and white-glove onboarding.
               </p>
               <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-foreground">
                 {["Unlimited Datasets", "Unlimited Rows", "Unlimited Users", "Dedicated AI Cluster", "Custom SLA", "SSO / SAML", "Priority Support 24/7"].map((f) => (
@@ -76,12 +76,12 @@ const CTASection = () => {
         >
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-8">
             <div>
-              <p className="text-xs font-semibold tracking-widest uppercase text-primary mb-3">Your Data. Finally Talking Back.</p>
+              <p className="text-xs font-semibold tracking-widest uppercase text-primary mb-3">Turns Data Into Decisions Instantly</p>
               <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-3">
-                Ready to understand<br />your business?
+                Stop analyzing.<br />Start deciding.
               </h2>
               <p className="text-sm text-muted-foreground max-w-md">
-                Upload your data and get instant insights — what's working, what's broken, and what to do next.
+                Upload your data and get instant decisions — what's working, what's broken, and exactly what to do next.
               </p>
             </div>
             <div className="flex flex-col sm:flex-row gap-3">

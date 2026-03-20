@@ -6,7 +6,7 @@ const DemoSection = () => {
     <section className="py-16 relative">
       <div className="container mx-auto px-6">
         <p className="text-center text-base text-muted-foreground mb-10 max-w-2xl mx-auto">
-          See how teams upload messy spreadsheets and walk away with actionable business insights in under 10 seconds.
+          See how teams upload messy spreadsheets and walk away with actionable decisions in under 10 seconds.
         </p>
 
         <div className="max-w-4xl mx-auto rounded-3xl overflow-hidden border border-border shadow-lg">
@@ -26,8 +26,8 @@ const DemoSection = () => {
             >
               <Play className="w-8 h-8 text-primary-foreground ml-1" />
             </div>
-            <p className="relative z-10 text-foreground font-semibold text-lg">SpaceForge AI — Business Brain Demo</p>
-            <p className="relative z-10 text-muted-foreground text-sm mt-1">2 min · Upload data → Get insights instantly</p>
+            <p className="relative z-10 text-foreground font-semibold text-lg">SpaceForge — Decision Intelligence Demo</p>
+            <p className="relative z-10 text-muted-foreground text-sm mt-1">2 min · Upload data → Get decisions instantly</p>
           </div>
         </div>
       </div>

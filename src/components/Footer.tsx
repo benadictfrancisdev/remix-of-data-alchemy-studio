@@ -8,10 +8,10 @@ const Footer = () => {
   const [donateOpen, setDonateOpen] = useState(false);
 
   const solutions = [
-    { label: "Small Business", href: "/auth" },
+    { label: "Founders & CEOs", href: "/auth" },
     { label: "Enterprises", href: "/pricing" },
     { label: "Data Teams", href: "/data-agent" },
-    { label: "Analysts", href: "/data-agent" },
+    { label: "Business Analysts", href: "/data-agent" },
   ];
 
   const resources = [
@@ -35,7 +35,7 @@ const Footer = () => {
           <div className="md:col-span-1">
             <Logo size="md" className="mb-4" />
             <p className="text-sm text-muted-foreground leading-relaxed mb-4">
-              AI Business Brain. SpaceForge understands your business, not just your data.
+              AI Decision Intelligence Engine. SpaceForge turns data into decisions instantly.
             </p>
             <div className="flex items-center gap-2">
               <a href="https://www.linkedin.com/in/benadict-francis-david-5959a7313" target="_blank" rel="noopener noreferrer"
@@ -78,7 +78,7 @@ const Footer = () => {
           <div>
             <h4 className="text-xs font-bold tracking-widest uppercase text-foreground mb-4">How It Works</h4>
             <ul className="space-y-3">
-              {["Upload Data", "Get Insights", "Understand Why", "Take Action", "Generate Reports"].map((step) => (
+              {["Upload Data", "AI Analysis", "Get Decisions", "Take Action", "Generate Reports"].map((step) => (
                 <li key={step}><span className="text-sm text-muted-foreground">{step}</span></li>
               ))}
             </ul>

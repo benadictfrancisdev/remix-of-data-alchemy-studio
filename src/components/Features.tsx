@@ -4,40 +4,40 @@ import { Link } from "react-router-dom";
 
 const features = [
   {
-    label: "INSTANT INSIGHTS",
+    label: "INSTANT DECISIONS",
     dotColor: "bg-primary",
     title: "Upload data,",
-    highlight: "get answers",
+    highlight: "get decisions",
     highlightClass: "text-primary",
-    description: "Your AI Business Brain identifies problems, opportunities, and predictions the moment you upload — no setup required.",
+    description: "SpaceForge identifies problems, opportunities, and predictions the moment you upload — no dashboards, no setup.",
     cta: { text: "Try It Now", href: "/data-agent" },
     visual: "chart",
   },
   {
-    label: "PREDICTIVE AI",
+    label: "PREDICTIVE INTELLIGENCE",
     dotColor: "bg-accent",
     title: "Know what's next",
     highlight: "before it happens",
     highlightClass: "text-accent",
-    description: "Built-in forecasting tells you what's coming — revenue shifts, churn risks, growth opportunities.",
+    description: "Built-in forecasting predicts revenue shifts, churn risks, and growth opportunities before they happen.",
     visual: "wave",
   },
   {
-    label: "ASK YOUR DATA",
+    label: "ASK YOUR BUSINESS",
     dotColor: "bg-purple-500",
     title: "Ask anything",
     highlight: "in plain English",
     highlightClass: "text-purple-400",
-    description: "\"Why did revenue drop?\" — get an answer, a chart, and an explanation. No SQL needed.",
+    description: "\"Why did revenue drop?\" — get an answer, a chart, and an actionable recommendation. No SQL needed.",
     visual: "code",
   },
   {
     label: "AUTO REPORTS",
     dotColor: "bg-primary",
-    title: "Business reports",
+    title: "Decision reports",
     highlight: "in one click",
     highlightClass: "text-primary",
-    description: "Generate PDF reports with summaries, problems, opportunities, and recommendations — ready for your team.",
+    description: "Generate PDF reports with decisions, risks, opportunities, and recommendations — ready for your team.",
     visual: "bars",
   },
   {
@@ -51,7 +51,7 @@ const features = [
     extraTag: "+296 more",
   },
   {
-    label: "SECURITY",
+    label: "ENTERPRISE",
     dotColor: "bg-primary",
     title: "Enterprise",
     highlight: "grade security",
@@ -151,10 +151,9 @@ const AnimatedCode = () => {
 
   return (
     <div className="mt-6 rounded-xl bg-secondary/50 border border-border p-4 font-mono text-xs text-muted-foreground">
-      <p><span className="text-primary">→</span> SELECT event, count(*)</p>
-      <p className="pl-4">FROM stream</p>
-      <p className="pl-4">GROUP BY event;</p>
-      <p className="mt-2 text-primary">✓ {rows} rows in 0.2ms</p>
+      <p><span className="text-primary">→</span> "Why did revenue drop last quarter?"</p>
+      <p className="mt-1 text-foreground">Region South declined 22% due to seasonal churn.</p>
+      <p className="mt-2 text-primary">✓ {rows} rows analyzed in 0.2s</p>
     </div>
   );
 };
@@ -172,7 +171,6 @@ const Features = () => {
       <div className="container mx-auto px-6 relative z-10">
         {/* Top row */}
         <div className="grid lg:grid-cols-5 gap-6 max-w-6xl mx-auto mb-6">
-          {/* Card 1 — Real-time Engine */}
           <div className="lg:col-span-3 rounded-2xl bg-card border border-border p-8 hover:border-primary/30 transition-all group">
             <div className="flex items-center gap-2 mb-4">
               <div className={`w-2 h-2 rounded-full ${features[0].dotColor} animate-pulse`} />
@@ -189,7 +187,6 @@ const Features = () => {
             )}
           </div>
 
-          {/* Card 2 — AI Engine */}
           <div className="lg:col-span-2 rounded-2xl bg-card border border-border p-8 hover:border-accent/30 transition-all">
             <div className="flex items-center gap-2 mb-4">
               <div className={`w-2 h-2 rounded-full ${features[1].dotColor} animate-pulse`} />
