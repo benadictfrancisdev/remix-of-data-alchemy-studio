@@ -29,7 +29,7 @@ const Footer = () => {
   ];
 
   return (
-    <footer className="py-16 border-t border-border bg-background">
+    <footer className="relative z-10 py-16 border-t border-border bg-card/95 backdrop-blur-xl">
       <div className="container mx-auto px-6">
         <div className="grid md:grid-cols-5 gap-12 mb-12">
           <div className="md:col-span-1">
@@ -42,7 +42,7 @@ const Footer = () => {
                 className="w-9 h-9 rounded-lg bg-secondary flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors">
                 <Linkedin className="w-4 h-4" />
               </a>
-              <a href="https://www.instagram.com/space_forge.in" target="_blank" rel="noopener noreferrer"
+              <a href="https://www.instagram.com/space_forge.in?igsh=MTY2aHNkamdmZXRmbg==" target="_blank" rel="noopener noreferrer"
                 className="w-9 h-9 rounded-lg bg-secondary flex items-center justify-center text-muted-foreground hover:text-pink-500 hover:bg-pink-500/10 transition-colors">
                 <Instagram className="w-4 h-4" />
               </a>
