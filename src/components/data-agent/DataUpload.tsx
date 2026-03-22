@@ -19,26 +19,53 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
   const [loadingSample, setLoadingSample] = useState<string | null>(null);
   const { user } = useAuth();
 
+  // Robust RFC-4180 CSV parser — handles quoted commas, embedded newlines, CRLF
   const parseCSV = (text: string): Record<string, unknown>[] => {
-    const lines = text.trim().split("\n");
-    if (lines.length < 2) return [];
-    
-    const headers = lines[0].split(",").map(h => h.trim().replace(/^"|"$/g, ''));
-    const data: Record<string, unknown>[] = [];
-    
-    for (let i = 1; i < lines.length; i++) {
-      const values = lines[i].split(",").map(v => v.trim().replace(/^"|"$/g, ''));
-      const row: Record<string, unknown> = {};
-      headers.forEach((header, index) => {
-        const value = values[index] || '';
-        // Try to parse numbers
-        const num = parseFloat(value);
-        row[header] = !isNaN(num) && value !== '' ? num : value;
-      });
-      data.push(row);
+    const parseFields = (line: string): string[] => {
+      const fields: string[] = [];
+      let cur = '';
+      let inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const c = line[i];
+        if (c === '"') {
+          if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+          else inQ = !inQ;
+        } else if (c === ',' && !inQ) {
+          fields.push(cur.trim()); cur = '';
+        } else {
+          cur += c;
+        }
+      }
+      fields.push(cur.trim());
+      return fields;
+    };
+
+    // Split lines respecting quoted newlines
+    const rows: string[] = [];
+    let cur = ''; let inQ = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (c === '"') { inQ = !inQ; cur += c; }
+      else if ((c === '\n' || c === '\r') && !inQ) {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        if (cur.trim()) rows.push(cur);
+        cur = '';
+      } else { cur += c; }
     }
-    
-    return data;
+    if (cur.trim()) rows.push(cur);
+
+    if (rows.length < 2) return [];
+    const headers = parseFields(rows[0]);
+    return rows.slice(1).map(row => {
+      const vals = parseFields(row);
+      const obj: Record<string, unknown> = {};
+      headers.forEach((h, i) => {
+        const v = vals[i] ?? '';
+        const n = Number(v);
+        obj[h] = v !== '' && !isNaN(n) ? n : v;
+      });
+      return obj;
+    }).filter(r => Object.values(r).some(v => v !== ''));
   };
 
   const parseJSON = (text: string): Record<string, unknown>[] => {
@@ -55,9 +82,15 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
     return jsonData as Record<string, unknown>[];
   };
 
+  const MAX_FILE_SIZE_MB = 150;
+
   const processFile = async (file: File) => {
     if (!user) {
       toast.error("Please sign in to upload data");
+      return;
+    }
+    if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
+      toast.error(\`File too large (\${(file.size / 1024 / 1024).toFixed(1)} MB). Maximum is \${MAX_FILE_SIZE_MB} MB.\`);
       return;
     }
 
@@ -308,7 +341,7 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
               <li>• Ensure your CSV has headers in the first row</li>
               <li>• Excel files: First sheet will be imported</li>
               <li>• JSON should be an array of objects with consistent keys</li>
-              <li>• Virtual scrolling enabled for datasets with 100K+ rows</li>
+              <li>• Max file size: 150 MB (CSV/JSON/Excel). Up to 500K rows supported</li>
               <li>• Your data is saved securely and linked to your account</li>
             </ul>
           </div>

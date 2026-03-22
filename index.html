@@ -1,6 +1,18 @@
 <!doctype html>
 <html lang="en">
 <head>
+<!-- Anti-FOUC: apply theme before any rendering -->
+<script>
+  (function(){
+    try {
+      var t = localStorage.getItem('theme');
+      if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.classList.add(t);
+    } catch(e) {
+      document.documentElement.classList.add('dark');
+    }
+  })();
+</script>
 <!-- Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

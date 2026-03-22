@@ -1,40 +1,64 @@
 import { useTheme } from "@/hooks/useTheme";
+import { useState } from "react";
 
 const SpaceBackground = () => {
   const { theme } = useTheme();
   const isLight = theme === "light";
+  const [darkImgError, setDarkImgError] = useState(false);
+  const [lightImgError, setLightImgError] = useState(false);
 
   return (
-    <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none" aria-hidden="true">
-      {/* Dark mode: deep space image */}
-      {!isLight && (
+    <div
+      className="fixed inset-0 z-0 overflow-hidden pointer-events-none"
+      aria-hidden="true"
+      style={{ contain: "strict" }}
+    >
+      {/* Dark mode background */}
+      {!isLight && !darkImgError && (
         <div
           className="absolute inset-0 transition-opacity duration-700"
+          style={{ opacity: 0.7 }}
+        >
+          <img
+            src="/images/space-bg.png"
+            alt=""
+            className="w-full h-full object-cover"
+            onError={() => setDarkImgError(true)}
+            loading="eager"
+            decoding="async"
+          />
+        </div>
+      )}
+
+      {/* Light mode background */}
+      {isLight && !lightImgError && (
+        <div
+          className="absolute inset-0 transition-opacity duration-700"
+          style={{ opacity: 0.35 }}
+        >
+          <img
+            src="/images/light-bg.webp"
+            alt=""
+            className="w-full h-full object-cover"
+            onError={() => setLightImgError(true)}
+            loading="eager"
+            decoding="async"
+          />
+        </div>
+      )}
+
+      {/* Fallback gradient for dark mode (shown if image missing) */}
+      {!isLight && darkImgError && (
+        <div
+          className="absolute inset-0"
           style={{
-            backgroundImage: "url('/images/space-bg.png')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
-            opacity: 0.7,
+            background:
+              "radial-gradient(ellipse at 20% 50%, hsl(222 80% 12% / 0.8) 0%, hsl(222 38% 5%) 100%)",
           }}
         />
       )}
 
-      {/* Light mode: bright starry/sunny cosmic image */}
-      {isLight && (
-        <div
-          className="absolute inset-0 transition-opacity duration-700"
-          style={{
-            backgroundImage: "url('/images/light-bg.webp')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
-            opacity: 0.35,
-          }}
-        />
-      )}
-
-      {/* Light mode: warm sunny gradient overlay */}
+      {/* Light mode overlay */}
       {isLight && (
         <div
           className="absolute inset-0"
@@ -45,7 +69,7 @@ const SpaceBackground = () => {
         />
       )}
 
-      {/* Dark mode: depth overlay */}
+      {/* Dark mode depth overlay */}
       {!isLight && (
         <div
           className="absolute inset-0"
@@ -58,9 +82,6 @@ const SpaceBackground = () => {
 
       {/* Vignette */}
       <div className="absolute inset-0 space-vignette" />
-
-      {/* Bottom fade into content */}
-      <div className="absolute bottom-0 inset-x-0 h-40 bg-gradient-to-t from-background via-background/40 to-transparent" />
     </div>
   );
 };

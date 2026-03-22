@@ -13,6 +13,7 @@ import { CollaborationProvider, JoinCollaborationDialog } from "@/components/dat
 import { DashboardSkeleton } from "@/components/data-agent/skeletons";
 import { cn } from "@/lib/utils";
 import { useRollback } from "@/hooks/useRollback";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import {
   Upload, 
   Table, 
@@ -654,11 +655,11 @@ const DataAgent = () => {
                   </p>
                 </div>
 
-                <div className="animate-fade-in">
+                <div key={activeTab} className="animate-fade-in tab-content-enter">
                   {/* ─── Autonomous Pipeline ─── */}
-                  <div className={activeTab === "autonomous_run" ? "block" : "hidden"}>
+                  {activeTab === "autonomous_run" && (
                     {dataset && (
-                      <Suspense fallback={<DashboardSkeleton />}>
+                      <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
                         <div className="space-y-4">
                           <AutonomousPipeline
                             {...dataProps}
@@ -674,15 +675,15 @@ const DataAgent = () => {
                   </div>
 
                   {/* ─── Free tier tabs ─── */}
-                  <div className={activeTab === "upload" ? "block" : "hidden"}>
+                  {activeTab === "upload" && (
                     <DataUpload onDataLoaded={handleDataLoaded} />
                   </div>
-                  <div className={activeTab === "connect" ? "block" : "hidden"}>
-                    <Suspense fallback={<DashboardSkeleton />}>
+                  {activeTab === "connect" && (
+                    <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
                       <WorkflowBuilder onDataLoaded={handleDataLoaded} />
                     </Suspense>
                   </div>
-                  <div className={activeTab === "preview" ? "block" : "hidden"}>
+                  {activeTab === "preview" && (
                     {dataset && (
                       <>
                         <AutoInsightGenerator dataset={dataset} onNavigateToAnalyze={() => setActiveTab("analyze")} />
@@ -690,269 +691,269 @@ const DataAgent = () => {
                       </>
                     )}
                   </div>
-                  <div className={activeTab === "visualize" ? "block" : "hidden"}>
+                  {activeTab === "visualize" && (
                     <FeatureGate feature="Visualization Dashboard" creditCost={1} requiredPlan="free">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><VisualizationDashboard dataset={dataset} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><VisualizationDashboard dataset={dataset} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "kpi_cards" ? "block" : "hidden"}>
+                  {activeTab === "kpi_cards" && (
                     <FeatureGate feature="KPI Comparison Cards" creditCost={1} requiredPlan="free">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><KPIComparisonCards {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><KPIComparisonCards {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "chat" ? "block" : "hidden"}>
+                  {activeTab === "chat" && (
                     <FeatureGate feature="Data Chat" creditCost={1} requiredPlan="free">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><DataChat dataset={dataset} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><DataChat dataset={dataset} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "analyze" ? "block" : "hidden"}>
+                  {activeTab === "analyze" && (
                     <FeatureGate feature="Analysis Panel" creditCost={2} requiredPlan="free">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><AnalysisPanel dataset={dataset} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><AnalysisPanel dataset={dataset} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
 
                   {/* ─── Standard tier tabs ─── */}
-                  <div className={activeTab === "nlp" ? "block" : "hidden"}>
+                  {activeTab === "nlp" && (
                     <FeatureGate feature="NLP Engine" creditCost={2} requiredPlan="standard">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><NaturalLanguageEngine {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><NaturalLanguageEngine {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "powerbi" ? "block" : "hidden"}>
+                  {activeTab === "powerbi" && (
                     <FeatureGate feature="Power BI Dashboard" creditCost={3} requiredPlan="standard">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><PowerBIDashboard {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><PowerBIDashboard {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "dashboard" ? "block" : "hidden"}>
+                  {activeTab === "dashboard" && (
                     <FeatureGate feature="Auto Dashboard" creditCost={2} requiredPlan="standard">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><AutoDashboard {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><AutoDashboard {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "report" ? "block" : "hidden"}>
+                  {activeTab === "report" && (
                     <FeatureGate feature="Report Generator" creditCost={3} requiredPlan="standard">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><ReportGenerator dataset={dataset} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><ReportGenerator dataset={dataset} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "hypothesis" ? "block" : "hidden"}>
+                  {activeTab === "hypothesis" && (
                     <FeatureGate feature="Hypothesis Testing" creditCost={3} requiredPlan="standard">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><HypothesisTestingPanel {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><HypothesisTestingPanel {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "stream" ? "block" : "hidden"}>
+                  {activeTab === "stream" && (
                     <FeatureGate feature="Real-Time Stream" creditCost={2} requiredPlan="standard">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><RealTimeStream {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><RealTimeStream {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "calendar_table" ? "block" : "hidden"}>
+                  {activeTab === "calendar_table" && (
                     <FeatureGate feature="Calendar Table Generator" creditCost={1} requiredPlan="standard">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><CalendarTableGenerator {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><CalendarTableGenerator {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "time_intel" ? "block" : "hidden"}>
+                  {activeTab === "time_intel" && (
                     <FeatureGate feature="Time Intelligence Engine" creditCost={2} requiredPlan="standard">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><TimeIntelligenceEngine {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><TimeIntelligenceEngine {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "imputation" ? "block" : "hidden"}>
+                  {activeTab === "imputation" && (
                     <FeatureGate feature="Smart Contextual Imputation" creditCost={2} requiredPlan="standard">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><SmartImputation {...dataProps} onDataCleaned={handleDataCleaned} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><SmartImputation {...dataProps} onDataCleaned={handleDataCleaned} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "stakeholder" ? "block" : "hidden"}>
+                  {activeTab === "stakeholder" && (
                     <FeatureGate feature="Stakeholder Report" creditCost={3} requiredPlan="standard">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><StakeholderReport data={dataProps.data} columns={dataProps.columns} datasetName={dataProps.datasetName} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><StakeholderReport data={dataProps.data} columns={dataProps.columns} datasetName={dataProps.datasetName} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
 
                   {/* ─── Pro tier tabs ─── */}
-                  <div className={activeTab === "predict" ? "block" : "hidden"}>
+                  {activeTab === "predict" && (
                     <FeatureGate feature="Predictive Analytics" creditCost={5} requiredPlan="pro">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><PredictiveAnalytics {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><PredictiveAnalytics {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "ml" ? "block" : "hidden"}>
+                  {activeTab === "ml" && (
                     <FeatureGate feature="ML Workbench" creditCost={5} requiredPlan="pro">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><MLWorkbench {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><MLWorkbench {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "segmentation" ? "block" : "hidden"}>
+                  {activeTab === "segmentation" && (
                     <FeatureGate feature="Behavioral Segmentation" creditCost={3} requiredPlan="pro">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><BehavioralSegmentation {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><BehavioralSegmentation {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "causal" ? "block" : "hidden"}>
+                  {activeTab === "causal" && (
                     <FeatureGate feature="Predictive Causal Modeling" creditCost={5} requiredPlan="pro">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><PredictiveCausalModeling {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><PredictiveCausalModeling {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "autonomous" ? "block" : "hidden"}>
+                  {activeTab === "autonomous" && (
                     <FeatureGate feature="Autonomous Insight Engine" creditCost={5} requiredPlan="pro">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><AutonomousInsightEngine {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><AutonomousInsightEngine {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "narrative" ? "block" : "hidden"}>
+                  {activeTab === "narrative" && (
                     <FeatureGate feature="Executive Narrative Generator" creditCost={4} requiredPlan="pro">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><ExecutiveNarrativeGenerator data={dataProps.data} columns={dataProps.columns} datasetName={dataProps.datasetName} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><ExecutiveNarrativeGenerator data={dataProps.data} columns={dataProps.columns} datasetName={dataProps.datasetName} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "explainability" ? "block" : "hidden"}>
+                  {activeTab === "explainability" && (
                     <FeatureGate feature="Explainability Trust Layer" creditCost={4} requiredPlan="pro">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><ExplainabilityTrustLayer data={dataProps.data} columns={dataProps.columns} datasetName={dataProps.datasetName} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><ExplainabilityTrustLayer data={dataProps.data} columns={dataProps.columns} datasetName={dataProps.datasetName} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "sql_forge" || activeTab === "sql_query" ? "block" : "hidden"}>
+                  {(activeTab === "sql_forge" || activeTab === "sql_query") && (
                     <FeatureGate feature="SQL Forge" creditCost={2} requiredPlan="standard">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><SQLForge {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><SQLForge {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
 
                   {/* ─── Team tier tabs (Founder mode) ─── */}
-                  <div className={activeTab === "biz_health" ? "block" : "hidden"}>
+                  {activeTab === "biz_health" && (
                     <FeatureGate feature="Business Health Dashboard" creditCost={5} requiredPlan="team">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><BusinessHealthDashboard {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><BusinessHealthDashboard {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "risk" ? "block" : "hidden"}>
+                  {activeTab === "risk" && (
                     <FeatureGate feature="Risk Engine" creditCost={5} requiredPlan="team">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><RiskEngine {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><RiskEngine {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "actions" ? "block" : "hidden"}>
+                  {activeTab === "actions" && (
                     <FeatureGate feature="Action Recommendation Engine" creditCost={5} requiredPlan="team">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><ActionRecommendationEngine {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><ActionRecommendationEngine {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "simulate" ? "block" : "hidden"}>
+                  {activeTab === "simulate" && (
                     <FeatureGate feature="Scenario Simulation" creditCost={5} requiredPlan="team">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><ScenarioSimulation {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><ScenarioSimulation {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "investor" ? "block" : "hidden"}>
+                  {activeTab === "investor" && (
                     <FeatureGate feature="Investor Report" creditCost={5} requiredPlan="team">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><InvestorReport {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><InvestorReport {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
 
                   {/* ─── Team tier tabs (Scientist mode) ─── */}
-                  <div className={activeTab === "sci_hypothesis" ? "block" : "hidden"}>
+                  {activeTab === "sci_hypothesis" && (
                     <FeatureGate feature="Hypothesis Builder" creditCost={4} requiredPlan="team">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><HypothesisBuilder {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><HypothesisBuilder {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "experiment" ? "block" : "hidden"}>
+                  {activeTab === "experiment" && (
                     <FeatureGate feature="Experiment Design" creditCost={4} requiredPlan="team">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><ExperimentDesign {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><ExperimentDesign {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "features" ? "block" : "hidden"}>
+                  {activeTab === "features" && (
                     <FeatureGate feature="Feature Engineering" creditCost={4} requiredPlan="team">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><FeatureEngineering {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><FeatureEngineering {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "arena" ? "block" : "hidden"}>
+                  {activeTab === "arena" && (
                     <FeatureGate feature="Model Arena" creditCost={5} requiredPlan="team">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><ModelArena {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><ModelArena {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "paper" ? "block" : "hidden"}>
+                  {activeTab === "paper" && (
                     <FeatureGate feature="Research Paper Generator" creditCost={5} requiredPlan="team">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><ResearchPaperGenerator {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><ResearchPaperGenerator {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
 
                   {/* ─── Agent & Intelligence tabs ─── */}
-                  <div className={activeTab === "orchestrator" ? "block" : "hidden"}>
+                  {activeTab === "orchestrator" && (
                     <FeatureGate feature="Workflow Orchestrator" creditCost={5} requiredPlan="standard">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><WorkflowOrchestrator {...dataProps} onNavigate={setActiveTab} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><WorkflowOrchestrator {...dataProps} onNavigate={setActiveTab} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "decision_intel" ? "block" : "hidden"}>
+                  {activeTab === "decision_intel" && (
                     <FeatureGate feature="Decision Intelligence" creditCost={5} requiredPlan="pro">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><DecisionIntelligence {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><DecisionIntelligence {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "automl_forecast" ? "block" : "hidden"}>
+                  {activeTab === "automl_forecast" && (
                     <FeatureGate feature="AutoML Forecasting" creditCost={5} requiredPlan="pro">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><AutoMLForecasting {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><AutoMLForecasting {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "memory" ? "block" : "hidden"}>
-                    <Suspense fallback={<DashboardSkeleton />}><MemoryContextPanel datasetName={dataProps.datasetName} /></Suspense>
+                  {activeTab === "memory" && (
+                    <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><MemoryContextPanel datasetName={dataProps.datasetName} /></Suspense>
                   </div>
 
                   {/* ─── Intelligence tabs ─── */}
-                  <div className={activeTab === "auto_ingest" ? "block" : "hidden"}>
-                    {dataset && <Suspense fallback={<DashboardSkeleton />}><AutoIngestPanel {...dataProps} /></Suspense>}
+                  {activeTab === "auto_ingest" && (
+                    {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><AutoIngestPanel {...dataProps} /></Suspense></ErrorBoundary>}
                   </div>
-                  <div className={activeTab === "auto_narrative" ? "block" : "hidden"}>
+                  {activeTab === "auto_narrative" && (
                     <FeatureGate feature="AutoNarrative Engine" creditCost={5} requiredPlan="pro">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><AutoNarrativeEngine {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><AutoNarrativeEngine {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "segment_discovery" ? "block" : "hidden"}>
+                  {activeTab === "segment_discovery" && (
                     <FeatureGate feature="Segment Discovery Agent" creditCost={3} requiredPlan="standard">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><SegmentDiscoveryAgent {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><SegmentDiscoveryAgent {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "root_cause" ? "block" : "hidden"}>
+                  {activeTab === "root_cause" && (
                     <FeatureGate feature="Root Cause Agent" creditCost={3} requiredPlan="standard">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><RootCauseAgent {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><RootCauseAgent {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "kpi_intel" ? "block" : "hidden"}>
+                  {activeTab === "kpi_intel" && (
                     <FeatureGate feature="KPI Intelligence Layer" creditCost={3} requiredPlan="standard">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><KPIIntelligenceLayer {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><KPIIntelligenceLayer {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "auto_experiment" ? "block" : "hidden"}>
+                  {activeTab === "auto_experiment" && (
                     <FeatureGate feature="AutoExperiment Engine" creditCost={3} requiredPlan="standard">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><AutoExperimentEngine {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><AutoExperimentEngine {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "causal_discovery" ? "block" : "hidden"}>
+                  {activeTab === "causal_discovery" && (
                     <FeatureGate feature="Causal Discovery Agent" creditCost={5} requiredPlan="pro">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><CausalDiscoveryAgent {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><CausalDiscoveryAgent {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "anomaly_watch" ? "block" : "hidden"}>
+                  {activeTab === "anomaly_watch" && (
                     <FeatureGate feature="Proactive Anomaly Watch" creditCost={3} requiredPlan="standard">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><ProactiveAnomalyWatch {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><ProactiveAnomalyWatch {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "data_monitor" ? "block" : "hidden"}>
+                  {activeTab === "data_monitor" && (
                     <FeatureGate feature="Data Layer Monitor" creditCost={1} requiredPlan="free">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><DataLayerMonitor {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><DataLayerMonitor {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "ada_agent" ? "block" : "hidden"}>
+                  {activeTab === "ada_agent" && (
                     <FeatureGate feature="ADA Agent" creditCost={3} requiredPlan="standard">
-                      <Suspense fallback={<DashboardSkeleton />}><ADAAgentManager /></Suspense>
+                      <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><ADAAgentManager /></Suspense>
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "insight_inbox" ? "block" : "hidden"}>
-                    <Suspense fallback={<DashboardSkeleton />}>
+                  {activeTab === "insight_inbox" && (
+                    <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
                       <InsightInbox datasetName={dataset?.name} />
                     </Suspense>
                   </div>
-                  <div className={activeTab === "forge_autopilot" ? "block" : "hidden"}>
+                  {activeTab === "forge_autopilot" && (
                     <FeatureGate feature="Forge Autopilot" creditCost={5} requiredPlan="pro">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><ForgeAutopilot {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><ForgeAutopilot {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "ceo_mode" ? "block" : "hidden"}>
+                  {activeTab === "ceo_mode" && (
                     <FeatureGate feature="CEO Mode" creditCost={8} requiredPlan="pro">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><CEOMode {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><CEOMode {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "ai_scientist" ? "block" : "hidden"}>
+                  {activeTab === "ai_scientist" && (
                     <FeatureGate feature="AI Data Scientist" creditCost={5} requiredPlan="free">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><AIDataScientist {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><AIDataScientist {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "payments" ? "block" : "hidden"}>
-                    <Suspense fallback={<DashboardSkeleton />}><PaymentHistory /></Suspense>
+                  {activeTab === "payments" && (
+                    <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><PaymentHistory /></Suspense>
                   </div>
-                  <div className={activeTab === "rollback" ? "block" : "hidden"}>
-                    <Suspense fallback={<DashboardSkeleton />}>
+                  {activeTab === "rollback" && (
+                    <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
                       <RollbackPanel
                         history={rollback.history}
                         redoStack={rollback.redoStack}
@@ -982,10 +983,10 @@ const DataAgent = () => {
                   </div>
 
                   {/* ─── New Roadmap Features ─── */}
-                  <div className={activeTab === "multi_join" ? "block" : "hidden"}>
+                  {activeTab === "multi_join" && (
                     <FeatureGate feature="Multi-Source Data Joins" creditCost={2} requiredPlan="standard">
                       {dataset && (
-                        <Suspense fallback={<DashboardSkeleton />}>
+                        <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
                           <MultiSourceJoiner 
                             primaryDataset={dataset} 
                             onJoinComplete={(joinedData, columns) => {
@@ -1005,10 +1006,10 @@ const DataAgent = () => {
                       )}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "pii_scanner" ? "block" : "hidden"}>
+                  {activeTab === "pii_scanner" && (
                     <FeatureGate feature="PII Governance Scanner" creditCost={3} requiredPlan="pro">
                       {dataset && (
-                        <Suspense fallback={<DashboardSkeleton />}>
+                        <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
                           <PIIGovernanceScanner 
                             dataset={dataset} 
                             onDataMasked={handleDataCleaned}
@@ -1017,19 +1018,19 @@ const DataAgent = () => {
                       )}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "collab" ? "block" : "hidden"}>
+                  {activeTab === "collab" && (
                     <FeatureGate feature="Team Collaboration Hub" creditCost={1} requiredPlan="team">
                       {dataset && (
-                        <Suspense fallback={<DashboardSkeleton />}>
+                        <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
                           <TeamCollaborationHub dataset={dataset} sessionId={roomFromUrl || undefined} />
                         </Suspense>
                       )}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "scheduled" ? "block" : "hidden"}>
+                  {activeTab === "scheduled" && (
                     <FeatureGate feature="Scheduled Reports" creditCost={2} requiredPlan="pro">
                       {dataset && (
-                        <Suspense fallback={<DashboardSkeleton />}>
+                        <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
                           <ScheduledReportsPanel dataset={dataset} />
                         </Suspense>
                       )}
@@ -1037,33 +1038,33 @@ const DataAgent = () => {
                   </div>
 
                   {/* ─── Master Dashboard & Auto Report ─── */}
-                  <div className={activeTab === "master_dashboard" ? "block" : "hidden"}>
+                  {activeTab === "master_dashboard" && (
                     <FeatureGate feature="Master Dashboard" creditCost={0} requiredPlan="free">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><MasterDashboard {...dataProps} pipelineResults={pipelineResults} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><MasterDashboard {...dataProps} pipelineResults={pipelineResults} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "auto_report" ? "block" : "hidden"}>
+                  {activeTab === "auto_report" && (
                     <FeatureGate feature="Auto Report Engine" creditCost={5} requiredPlan="pro">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><AutoReportEngine {...dataProps} pipelineResults={pipelineResults} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><AutoReportEngine {...dataProps} pipelineResults={pipelineResults} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
 
                   {/* ─── Testing Suite ─── */}
-                  <div className={activeTab === "ab_testing" ? "block" : "hidden"}>
+                  {activeTab === "ab_testing" && (
                     <FeatureGate feature="A/B Testing" creditCost={3} requiredPlan="standard">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><ABTestingPanel {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><ABTestingPanel {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "cohort_analysis" ? "block" : "hidden"}>
+                  {activeTab === "cohort_analysis" && (
                     <FeatureGate feature="Cohort Analysis" creditCost={3} requiredPlan="standard">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><CohortAnalysisPanel {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><CohortAnalysisPanel {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   </div>
-                  <div className={activeTab === "data_testing" ? "block" : "hidden"}>
+                  {activeTab === "data_testing" && (
                     <FeatureGate feature="Data Analytics Testing" creditCost={2} requiredPlan="standard">
-                      {dataset && <Suspense fallback={<DashboardSkeleton />}><DataAnalyticsTestingPanel {...dataProps} /></Suspense>}
+                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><DataAnalyticsTestingPanel {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                 </div>
               </ResponsiveContainer>
             )}
