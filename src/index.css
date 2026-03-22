@@ -705,3 +705,66 @@
 @media (max-width: 767px) {
   .btn-touch { min-height: 44px; min-width: 44px; }
 }
+
+/* ── Space background & animated elements ────────────────── */
+.space-vignette {
+  background: radial-gradient(ellipse at center, transparent 50%, hsl(var(--background) / 0.35) 100%);
+  pointer-events: none;
+}
+
+/* Smooth tab content transitions */
+.tab-content-enter {
+  animation: tab-enter 0.2s ease-out forwards;
+  contain: layout style;
+}
+@keyframes tab-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Star pulse animation for hero badges */
+@keyframes star-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 hsl(var(--primary) / 0.4); }
+  50%       { box-shadow: 0 0 0 8px hsl(var(--primary) / 0); }
+}
+.star-pulse { animation: star-pulse 2.5s ease-in-out infinite; }
+
+/* Shimmer on CTA buttons */
+@keyframes btn-shimmer-move {
+  from { background-position: -200% center; }
+  to   { background-position: 200% center; }
+}
+.btn-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    hsl(var(--primary)) 0%,
+    hsl(var(--primary) / 0.7) 40%,
+    hsl(var(--primary)) 60%,
+    hsl(var(--primary)) 100%
+  );
+  background-size: 200% auto;
+  animation: btn-shimmer-move 3s linear infinite;
+}
+
+/* Gradient text */
+.gradient-text {
+  background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--cyan-acc, 190 90% 45%)));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Glass card style */
+.glass-card {
+  background: hsl(var(--card) / 0.7);
+  backdrop-filter: blur(12px) saturate(1.2);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  border: 1px solid hsl(var(--border) / 0.6);
+}
+
+/* Live pulse indicator */
+@keyframes live-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.5; transform: scale(0.85); }
+}
+.live-pulse { animation: live-pulse 1.4s ease-in-out infinite; }

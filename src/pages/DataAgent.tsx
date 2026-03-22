@@ -525,6 +525,16 @@ const DataAgent = () => {
     }
     setDataset(data);
     setActiveTab("autonomous_run");
+    // Sync context to SpaceBot so it knows about the loaded dataset
+    try {
+      sessionStorage.setItem("spacebot-data-context", JSON.stringify({
+        datasetName: data.name,
+        rowCount: data.rawData.length,
+        columnCount: data.columns.length,
+        columns: data.columns.slice(0, 20),
+        sampleRow: data.rawData[0] ?? {},
+      }));
+    } catch { /* ignore */ }
   };
 
   const handlePipelineComplete = useCallback((results: any) => {

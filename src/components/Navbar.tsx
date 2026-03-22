@@ -5,6 +5,9 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import Logo from "@/components/Logo";
 import ThemeToggle from "@/components/ThemeToggle";
+import { ConnectorHealthCheck } from "@/components/data-agent/ConnectorHealthCheck";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Activity } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -62,6 +65,16 @@ const Navbar = () => {
           </div>
 
           <div className="hidden md:flex items-center gap-3">
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="ghost" size="icon" className="rounded-full hover:bg-primary/10" aria-label="System Health">
+                  <Activity className="w-4 h-4" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent side="bottom" align="end" className="p-0 w-auto border-border/60">
+                <ConnectorHealthCheck />
+              </PopoverContent>
+            </Popover>
             <ThemeToggle />
             {user ? (
               <DropdownMenu>
