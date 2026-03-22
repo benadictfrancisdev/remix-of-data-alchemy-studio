@@ -160,12 +160,42 @@ const WorkflowBuilder = ({ onDataLoaded }: WorkflowBuilderProps) => {
 
   const handleAddConnector = async () => {
     if (!selectedConnector) return;
-    
-    setIsConnecting(true);
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    
     const template = CONNECTOR_TEMPLATES.find(t => t.type === selectedConnector);
     if (!template) return;
+
+    setIsConnecting(true);
+
+    // Real connection test — call edge function for supported types
+    const testableTypes = ['google_sheets','csv_url','json_api','airtable','notion','webhook','zoho_books','busy','vyapar'];
+    let testPassed = false;
+    let testError = '';
+
+    if (testableTypes.includes(selectedConnector)) {
+      try {
+        const config = buildConnectorConfig(selectedConnector, formConfig);
+        const { data: response, error } = await supabase.functions.invoke('fetch-connector-data', {
+          body: { type: selectedConnector, config, testOnly: true }
+        });
+        if (error) throw new Error(error.message);
+        if (!response?.success && response?.error) throw new Error(response.error);
+        testPassed = true;
+      } catch (e) {
+        testError = e instanceof Error ? e.message : 'Connection test failed';
+      }
+    } else {
+      // For Database (handled by db-connect) and S3 (public URL based), skip edge test
+      testPassed = true;
+    }
+
+    if (!testPassed) {
+      setIsConnecting(false);
+      toast({
+        title: '❌ Connection Failed',
+        description: testError,
+        variant: 'destructive',
+      });
+      return;
+    }
 
     const newConnector: DataConnector = {
       id: `connector_${Date.now()}`,
@@ -173,9 +203,9 @@ const WorkflowBuilder = ({ onDataLoaded }: WorkflowBuilderProps) => {
       type: selectedConnector,
       icon: template.icon,
       description: template.description,
-      status: "connected",
+      status: 'connected',
       config: { ...formConfig },
-      lastSync: new Date().toISOString()
+      lastSync: new Date().toISOString(),
     };
 
     setConnectors(prev => [...prev, newConnector]);
@@ -183,93 +213,74 @@ const WorkflowBuilder = ({ onDataLoaded }: WorkflowBuilderProps) => {
     setSelectedConnector(null);
     setIsConnecting(false);
 
-    toast({
-      title: "Connector Added",
-      description: `${newConnector.name} has been connected successfully.`
-    });
+    toast({ title: '✅ Connected', description: `${newConnector.name} connected and verified.` });
+  };
+
+  /** Map form fields to the shape the edge function expects */
+  const buildConnectorConfig = (type: ConnectorType, cfg: Record<string, string>): Record<string, string> => {
+    switch (type) {
+      case 'google_sheets': return { url: cfg.url, sheet: cfg.sheet };
+      case 'csv_url':       return { url: cfg.url, hasHeaders: cfg.hasHeaders };
+      case 'json_api':      return { url: cfg.url, method: cfg.method, apiKey: cfg.apiKey, jsonPath: cfg.jsonPath };
+      case 'airtable':      return { baseId: cfg.baseId, tableId: cfg.tableName, apiKey: cfg.apiKey };
+      case 'notion':        return { databaseId: cfg.databaseId, apiKey: cfg.token };
+      case 'webhook':       return { webhookId: cfg.webhookId, limit: '100' };
+      case 'zoho_books':    return { orgId: cfg.zohoOrgId, token: cfg.zohoToken, module: cfg.zohoModule || 'invoices' };
+      case 'busy':          return { url: cfg.busyUrl, module: cfg.busyModule || 'sales' };
+      case 'vyapar':        return { url: cfg.vyaparUrl, module: cfg.vyaparModule || 'invoices' };
+      case 's3':            return { bucket: cfg.bucket, region: cfg.region, accessKey: cfg.accessKey, secretKey: cfg.secretKey, prefix: cfg.prefix };
+      default:              return cfg;
+    }
   };
 
   const handleSyncConnector = async (connectorId: string) => {
     setIsSyncing(connectorId);
     const connector = connectors.find(c => c.id === connectorId);
-    
-    if (!connector) return;
+    if (!connector) { setIsSyncing(null); return; }
 
     try {
-      const supportedTypes = ['google_sheets', 'csv_url', 'json_api', 'airtable', 'notion', 'webhook', 's3'];
-      
-      if (supportedTypes.includes(connector.type)) {
+      const edgeTypes: ConnectorType[] = ['google_sheets','csv_url','json_api','airtable','notion','webhook','zoho_books','busy','vyapar','s3'];
+
+      if (edgeTypes.includes(connector.type)) {
+        const config = buildConnectorConfig(connector.type, connector.config);
         const { data: response, error } = await supabase.functions.invoke('fetch-connector-data', {
-          body: {
-            type: connector.type,
-            config: {
-              ...connector.config,
-              tableId: connector.config.tableName,
-              apiKey: connector.config.apiKey || connector.config.token,
-            }
-          }
+          body: { type: connector.type, config }
         });
 
-        if (error) throw new Error(error.message || 'Failed to fetch data');
-        if (!response.success) throw new Error(response.error || 'Failed to fetch data from connector');
+        if (error) throw new Error(error.message || 'Edge function error');
+        if (!response?.success) throw new Error(response?.error || 'Fetch failed');
 
         const fetchedData = response.data as Record<string, unknown>[];
-        
-        setConnectors(prev => prev.map(c => 
-          c.id === connectorId 
-            ? { ...c, lastSync: new Date().toISOString(), status: "connected" }
-            : c
+        if (!fetchedData?.length) throw new Error('No data returned from connector');
+
+        setConnectors(prev => prev.map(c =>
+          c.id === connectorId ? { ...c, lastSync: new Date().toISOString(), status: 'connected' } : c
         ));
 
-        setIsSyncing(null);
-
         onDataLoaded({
-          name: `${connector.name} Import`,
+          name: `${connector.name} — ${new Date().toLocaleDateString()}`,
           rawData: fetchedData,
-          columns: response.columns || Object.keys(fetchedData[0] || {}),
-          status: "imported"
+          columns: response.columns || Object.keys(fetchedData[0]),
+          status: 'imported',
         });
 
-        toast({
-          title: "Data Synced Successfully",
-          description: `${fetchedData.length} records imported from ${connector.name}.`
-        });
+        toast({ title: '✅ Sync Complete', description: `${fetchedData.length.toLocaleString()} records imported from ${connector.name}.` });
+
+      } else if (connector.type === 'database') {
+        // Database handled by db-connect edge function via DatabaseConnector component
+        toast({ title: 'Use Database tab', description: 'Run queries from the Database tab to import data.' });
       } else {
-        await new Promise(resolve => setTimeout(resolve, 1500));
-        const sampleData = generateSampleData(connector.type);
-        
-        setConnectors(prev => prev.map(c => 
-          c.id === connectorId ? { ...c, lastSync: new Date().toISOString() } : c
-        ));
-
-        setIsSyncing(null);
-
-        onDataLoaded({
-          name: `${connector.name} Import`,
-          rawData: sampleData,
-          columns: Object.keys(sampleData[0] || {}),
-          status: "imported"
-        });
-
-        toast({
-          title: "Data Synced (Demo)",
-          description: `${sampleData.length} sample records loaded.`
-        });
+        throw new Error(`Sync not yet supported for ${connector.type}`);
       }
     } catch (error) {
-      console.error('Sync error:', error);
-      
-      setConnectors(prev => prev.map(c => 
-        c.id === connectorId ? { ...c, status: "error" } : c
-      ));
-
-      setIsSyncing(null);
-
+      setConnectors(prev => prev.map(c => c.id === connectorId ? { ...c, status: 'error' } : c));
       toast({
-        title: "Sync Failed",
-        description: error instanceof Error ? error.message : 'Failed to sync data',
-        variant: "destructive"
+        title: 'Sync Failed',
+        description: error instanceof Error ? error.message : 'Unexpected error',
+        variant: 'destructive',
       });
+    } finally {
+      setIsSyncing(null);
     }
   };
 
@@ -905,16 +916,17 @@ const WorkflowBuilder = ({ onDataLoaded }: WorkflowBuilderProps) => {
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                           {CONNECTOR_TEMPLATES.filter(t => !["tally", "zoho_books", "busy", "vyapar"].includes(t.type)).map((template) => {
                             const Icon = template.icon;
+                            const isSelected = selectedConnector === template.type;
                             return (
                               <button
                                 key={template.type}
                                 onClick={() => setSelectedConnector(template.type)}
-                                className="flex flex-col items-center gap-2 p-4 rounded-xl border border-border bg-card hover:bg-accent/50 hover:border-primary/50 transition-all group"
+                                className={`flex flex-col items-center gap-2 p-4 rounded-xl border transition-all group ${isSelected ? "border-primary bg-primary/15 ring-1 ring-primary" : "border-border bg-card hover:bg-accent/50 hover:border-primary/50"}`}
                               >
-                                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                                <div className={`w-10 h-10 rounded-lg flex items-center justify-center transition-colors ${isSelected ? "bg-primary/30" : "bg-primary/10 group-hover:bg-primary/20"}`}>
                                   <Icon className="w-5 h-5 text-primary" />
                                 </div>
-                                <span className="text-sm font-medium text-center">{template.name}</span>
+                                <span className="text-xs font-semibold text-center leading-tight">{template.name}</span>
                               </button>
                             );
                           })}
@@ -934,16 +946,17 @@ const WorkflowBuilder = ({ onDataLoaded }: WorkflowBuilderProps) => {
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                           {CONNECTOR_TEMPLATES.filter(t => ["tally", "zoho_books", "busy", "vyapar"].includes(t.type)).map((template) => {
                             const Icon = template.icon;
+                            const isSelected = selectedConnector === template.type;
                             return (
                               <button
                                 key={template.type}
                                 onClick={() => setSelectedConnector(template.type)}
-                                className="flex flex-col items-center gap-2 p-4 rounded-xl border border-primary/20 bg-card hover:bg-primary/10 hover:border-primary/50 transition-all group"
+                                className={`flex flex-col items-center gap-2 p-4 rounded-xl border transition-all group ${isSelected ? "border-primary bg-primary/20 ring-1 ring-primary" : "border-primary/20 bg-card hover:bg-primary/10 hover:border-primary/50"}`}
                               >
-                                <div className="w-10 h-10 rounded-lg bg-primary/15 flex items-center justify-center group-hover:bg-primary/25 transition-colors">
+                                <div className={`w-10 h-10 rounded-lg flex items-center justify-center transition-colors ${isSelected ? "bg-primary/30" : "bg-primary/15 group-hover:bg-primary/25"}`}>
                                   <Icon className="w-5 h-5 text-primary" />
                                 </div>
-                                <span className="text-sm font-medium text-center">{template.name}</span>
+                                <span className="text-xs font-semibold text-center leading-tight">{template.name}</span>
                               </button>
                             );
                           })}
@@ -975,7 +988,7 @@ const WorkflowBuilder = ({ onDataLoaded }: WorkflowBuilderProps) => {
                           Cancel
                         </Button>
                         <Button onClick={handleAddConnector} disabled={isConnecting} className="gap-2">
-                          {isConnecting ? <><Loader2 className="w-4 h-4 animate-spin" />Connecting...</> : <><Plus className="w-4 h-4" />Connect</>}
+                          {isConnecting ? <><Loader2 className="w-4 h-4 animate-spin" />Testing connection…</> : <><CheckCircle2 className="w-4 h-4" />Test & Connect</>}
                         </Button>
                       </div>
                     </div>
