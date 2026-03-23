@@ -116,7 +116,7 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
       }
 
       const columns = Object.keys(data[0]);
-      const datasetName = file.name.replace(/\.(csv|json)$/i, '');
+      const datasetName = file.name.replace(/\.(csv|json|xlsx|xls)$/i, '');
 
       // Save to database with Base64 encoding for security
       const encodedRawData = encodeDataset(data);
