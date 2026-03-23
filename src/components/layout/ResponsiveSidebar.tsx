@@ -1,12 +1,12 @@
 import { cn } from "@/lib/utils";
 import { 
-  Database,
   ChevronRight
 } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import ThemeToggle from "@/components/ThemeToggle";
 import CreditMeter from "@/components/data-agent/CreditMeter";
 import PrivacyShield from "@/components/data-agent/PrivacyShield";
+import Logo from "@/components/Logo";
 
 interface NavGroup {
   label: string;
@@ -62,7 +62,7 @@ const ResponsiveSidebar = ({
             collapsed ? "justify-center p-2" : "px-2 py-2"
           )}
         >
-          <Database className="w-4 h-4 text-primary shrink-0" />
+          <Logo size="sm" showText={false} iconOnly />
           {!collapsed && (
             <>
               <span className="text-sm font-semibold text-foreground flex-1 text-left">Data Agent</span>

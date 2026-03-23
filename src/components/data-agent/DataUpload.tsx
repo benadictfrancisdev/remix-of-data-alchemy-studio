@@ -90,7 +90,7 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
       return;
     }
     if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
-      toast.error(\`File too large (\${(file.size / 1024 / 1024).toFixed(1)} MB). Maximum is \${MAX_FILE_SIZE_MB} MB.\`);
+      toast.error(`File too large (${(file.size / 1024 / 1024).toFixed(1)} MB). Maximum is ${MAX_FILE_SIZE_MB} MB.`);
       return;
     }
 
@@ -116,7 +116,7 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
       }
 
       const columns = Object.keys(data[0]);
-      const datasetName = file.name.replace(/\.(csv|json)$/i, '');
+      const datasetName = file.name.replace(/\.(csv|json|xlsx|xls)$/i, '');
 
       // Save to database with Base64 encoding for security
       const encodedRawData = encodeDataset(data);
