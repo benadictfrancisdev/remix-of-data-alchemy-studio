@@ -61,7 +61,7 @@ export default function Hero() {
             </div>
 
             {/* Headline */}
-            <h1 className="text-4xl md:text-5xl lg:text-[3.5rem] font-black text-white mb-6 animate-slide-up leading-[1.05] tracking-tight">
+            <h1 className="text-4xl md:text-5xl lg:text-[3.5rem] font-black text-foreground mb-6 animate-slide-up leading-[1.05] tracking-tight">
               Upload your data.{" "}
               <span
                 style={{
@@ -76,9 +76,9 @@ export default function Hero() {
             </h1>
 
             {/* Sub */}
-            <p className="text-base md:text-lg text-slate-300 mb-8 animate-slide-up leading-relaxed max-w-lg" style={{ animationDelay: "0.1s" }}>
+            <p className="text-base md:text-lg text-muted-foreground mb-8 animate-slide-up leading-relaxed max-w-lg" style={{ animationDelay: "0.1s" }}>
               SpaceForge turns raw data into instant insights, predictions, and recommendations.{" "}
-              <span className="text-white font-semibold">No analyst required.</span>
+              <span className="text-foreground font-semibold">No analyst required.</span>
             </p>
 
             {/* CTA Buttons */}
@@ -97,7 +97,7 @@ export default function Hero() {
               </Link>
               <Button
                 variant="outline"
-                className="rounded-full px-8 py-3.5 gap-2 border-slate-600 text-slate-200 hover:bg-slate-800 hover:border-slate-400 text-sm font-bold tracking-widest uppercase transition-all duration-300"
+                className="rounded-full px-8 py-3.5 gap-2 border-border text-muted-foreground hover:bg-muted hover:border-primary/40 text-sm font-bold tracking-widest uppercase transition-all duration-300"
                 onClick={() => setDemoOpen(true)}
               >
                 <Play className="w-4 h-4" /> Try Demo Dataset
@@ -105,24 +105,24 @@ export default function Hero() {
             </div>
 
             {/* 3-step flow */}
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400 animate-slide-up mb-10" style={{ animationDelay: "0.25s" }}>
-              <span className="font-bold text-slate-200">Upload</span>
-              <span className="text-slate-500">→</span>
-              <span className="font-bold text-slate-200">AI Analysis</span>
-              <span className="text-slate-500">→</span>
-              <span className="font-bold text-cyan-400">Instant Decisions</span>
-              <span className="ml-2 text-slate-500 flex items-center gap-1">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground animate-slide-up mb-10" style={{ animationDelay: "0.25s" }}>
+              <span className="font-bold text-foreground">Upload</span>
+              <span className="text-muted-foreground/50">→</span>
+              <span className="font-bold text-foreground">AI Analysis</span>
+              <span className="text-muted-foreground/50">→</span>
+              <span className="font-bold text-primary">Instant Decisions</span>
+              <span className="ml-2 text-muted-foreground/50 flex items-center gap-1">
                 · 10 seconds
-                <span className={`inline-block w-1.5 h-3.5 bg-cyan-400 rounded-sm ml-1 transition-opacity ${typing ? "opacity-100" : "opacity-0"}`} />
+                <span className={`inline-block w-1.5 h-3.5 bg-primary rounded-sm ml-1 transition-opacity ${typing ? "opacity-100" : "opacity-0"}`} />
               </span>
             </div>
 
             {/* Stats row */}
             <div className="grid grid-cols-4 gap-3 animate-fade-in" style={{ animationDelay: "0.5s" }}>
               {stats.map(s => (
-                <div key={s.label} className="text-center px-2 py-2.5 rounded-xl border border-slate-700/50 bg-slate-900/40 backdrop-blur-sm">
-                  <div className="text-lg font-black text-cyan-400">{s.value}</div>
-                  <div className="text-[10px] text-slate-400 font-medium leading-tight mt-0.5">{s.label}</div>
+                <div key={s.label} className="text-center px-2 py-2.5 rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm">
+                  <div className="text-lg font-black text-primary">{s.value}</div>
+                  <div className="text-[10px] text-muted-foreground font-medium leading-tight mt-0.5">{s.label}</div>
                 </div>
               ))}
             </div>
@@ -138,19 +138,13 @@ export default function Hero() {
               />
 
               <div
-                className="relative rounded-2xl p-6 border"
-                style={{
-                  background: "rgba(10,15,35,0.85)",
-                  backdropFilter: "blur(24px)",
-                  borderColor: "rgba(99,102,241,0.3)",
-                  boxShadow: "0 0 0 1px rgba(56,189,248,0.1), 0 24px 64px rgba(0,0,0,0.5)",
-                }}
+                className="relative rounded-2xl p-6 border bg-card/90 dark:bg-[rgba(10,15,35,0.85)] border-border/30 dark:border-[rgba(99,102,241,0.3)] backdrop-blur-xl shadow-lg dark:shadow-[0_0_0_1px_rgba(56,189,248,0.1),0_24px_64px_rgba(0,0,0,0.5)]"
               >
                 {/* Header */}
                 <div className="flex items-center justify-between mb-5">
                   <div className="flex items-center gap-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 live-pulse" />
-                    <span className="text-[11px] font-bold tracking-[0.18em] uppercase text-slate-400">
+                    <span className="text-[11px] font-bold tracking-[0.18em] uppercase text-muted-foreground">
                       Decision Intelligence — Live
                     </span>
                   </div>
@@ -174,20 +168,20 @@ export default function Hero() {
                       <div className={`w-8 h-8 rounded-lg ${insight.bg} border ${insight.border} flex items-center justify-center shrink-0`}>
                         <insight.icon className={`w-4 h-4 ${insight.color}`} />
                       </div>
-                      <p className="text-sm font-medium text-slate-100">{insight.text}</p>
+                      <p className="text-sm font-medium text-foreground">{insight.text}</p>
                     </div>
                   ))}
                 </div>
 
                 {/* Footer */}
-                <div className="mt-5 pt-4 border-t border-slate-700/50 flex items-center justify-between">
-                  <span className="text-[10px] font-bold tracking-widest uppercase text-slate-500 flex items-center gap-1.5">
+                <div className="mt-5 pt-4 border-t border-border/50 flex items-center justify-between">
+                  <span className="text-[10px] font-bold tracking-widest uppercase text-muted-foreground flex items-center gap-1.5">
                     <Sparkles className="w-3 h-3 text-cyan-500/60" />
                     4 decisions · 10s analysis
                   </span>
                   <Link
                     to="/data-agent"
-                    className="text-xs font-bold text-cyan-400 hover:text-cyan-300 transition-colors flex items-center gap-1"
+                    className="text-xs font-bold text-primary hover:text-primary/80 transition-colors flex items-center gap-1"
                   >
                     View Full Report <ArrowRight className="w-3 h-3" />
                   </Link>
@@ -196,9 +190,9 @@ export default function Hero() {
             </div>
 
             {/* Trust badges below card */}
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-3 text-[11px] text-slate-500 font-medium">
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-3 text-[11px] text-muted-foreground font-medium">
               {["🔒 Privacy-first AI","⚡ No code required","🌏 Global + India SMB","🆓 Free to start"].map(b => (
-                <span key={b} className="px-3 py-1.5 rounded-full bg-slate-800/60 border border-slate-700/40">{b}</span>
+                <span key={b} className="px-3 py-1.5 rounded-full bg-muted/60 border border-border/40">{b}</span>
               ))}
             </div>
           </div>

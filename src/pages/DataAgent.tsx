@@ -667,149 +667,145 @@ const DataAgent = () => {
 
                 <div key={activeTab} className="animate-fade-in tab-content-enter">
                   {/* ─── Autonomous Pipeline ─── */}
-                  {activeTab === "autonomous_run" && (
-                    {dataset && (
-                      <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
-                        <div className="space-y-4">
-                          <AutonomousPipeline
-                            {...dataProps}
-                            onComplete={handlePipelineComplete}
-                            autoStart={true}
-                          />
-                          {pipelineResults && (
-                            <UnifiedResultsView results={pipelineResults} onNavigate={setActiveTab} />
-                          )}
-                        </div>
-                      </Suspense>
-                    )}
-                  </div>
+                  {activeTab === "autonomous_run" && dataset && (
+                    <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
+                      <div className="space-y-4">
+                        <AutonomousPipeline
+                          {...dataProps}
+                          onComplete={handlePipelineComplete}
+                          autoStart={true}
+                        />
+                        {pipelineResults && (
+                          <UnifiedResultsView results={pipelineResults} onNavigate={setActiveTab} />
+                        )}
+                      </div>
+                    </Suspense></ErrorBoundary>
+                  )}
 
                   {/* ─── Free tier tabs ─── */}
                   {activeTab === "upload" && (
                     <DataUpload onDataLoaded={handleDataLoaded} />
-                  </div>
+                  )}
                   {activeTab === "connect" && (
                     <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
                       <WorkflowBuilder onDataLoaded={handleDataLoaded} />
-                    </Suspense>
-                  </div>
-                  {activeTab === "preview" && (
-                    {dataset && (
-                      <>
-                        <AutoInsightGenerator dataset={dataset} onNavigateToAnalyze={() => setActiveTab("analyze")} />
-                        <DataPreview dataset={dataset} onDataCleaned={handleDataCleaned} />
-                      </>
-                    )}
-                  </div>
+                    </Suspense></ErrorBoundary>
+                  )}
+                  {activeTab === "preview" && dataset && (
+                    <>
+                      <AutoInsightGenerator dataset={dataset} onNavigateToAnalyze={() => setActiveTab("analyze")} />
+                      <DataPreview dataset={dataset} onDataCleaned={handleDataCleaned} />
+                    </>
+                  )}
                   {activeTab === "visualize" && (
                     <FeatureGate feature="Visualization Dashboard" creditCost={1} requiredPlan="free">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><VisualizationDashboard dataset={dataset} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "kpi_cards" && (
                     <FeatureGate feature="KPI Comparison Cards" creditCost={1} requiredPlan="free">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><KPIComparisonCards {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "chat" && (
                     <FeatureGate feature="Data Chat" creditCost={1} requiredPlan="free">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><DataChat dataset={dataset} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "analyze" && (
                     <FeatureGate feature="Analysis Panel" creditCost={2} requiredPlan="free">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><AnalysisPanel dataset={dataset} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
 
                   {/* ─── Standard tier tabs ─── */}
                   {activeTab === "nlp" && (
                     <FeatureGate feature="NLP Engine" creditCost={2} requiredPlan="standard">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><NaturalLanguageEngine {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "powerbi" && (
                     <FeatureGate feature="Power BI Dashboard" creditCost={3} requiredPlan="standard">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><PowerBIDashboard {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "dashboard" && (
                     <FeatureGate feature="Auto Dashboard" creditCost={2} requiredPlan="standard">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><AutoDashboard {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "report" && (
                     <FeatureGate feature="Report Generator" creditCost={3} requiredPlan="standard">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><ReportGenerator dataset={dataset} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "hypothesis" && (
                     <FeatureGate feature="Hypothesis Testing" creditCost={3} requiredPlan="standard">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><HypothesisTestingPanel {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "stream" && (
                     <FeatureGate feature="Real-Time Stream" creditCost={2} requiredPlan="standard">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><RealTimeStream {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "calendar_table" && (
                     <FeatureGate feature="Calendar Table Generator" creditCost={1} requiredPlan="standard">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><CalendarTableGenerator {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "time_intel" && (
                     <FeatureGate feature="Time Intelligence Engine" creditCost={2} requiredPlan="standard">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><TimeIntelligenceEngine {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "imputation" && (
                     <FeatureGate feature="Smart Contextual Imputation" creditCost={2} requiredPlan="standard">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><SmartImputation {...dataProps} onDataCleaned={handleDataCleaned} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "stakeholder" && (
                     <FeatureGate feature="Stakeholder Report" creditCost={3} requiredPlan="standard">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><StakeholderReport data={dataProps.data} columns={dataProps.columns} datasetName={dataProps.datasetName} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
 
                   {/* ─── Pro tier tabs ─── */}
                   {activeTab === "predict" && (
                     <FeatureGate feature="Predictive Analytics" creditCost={5} requiredPlan="pro">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><PredictiveAnalytics {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "ml" && (
                     <FeatureGate feature="ML Workbench" creditCost={5} requiredPlan="pro">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><MLWorkbench {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "segmentation" && (
                     <FeatureGate feature="Behavioral Segmentation" creditCost={3} requiredPlan="pro">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><BehavioralSegmentation {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "causal" && (
                     <FeatureGate feature="Predictive Causal Modeling" creditCost={5} requiredPlan="pro">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><PredictiveCausalModeling {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "autonomous" && (
                     <FeatureGate feature="Autonomous Insight Engine" creditCost={5} requiredPlan="pro">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><AutonomousInsightEngine {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "narrative" && (
                     <FeatureGate feature="Executive Narrative Generator" creditCost={4} requiredPlan="pro">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><ExecutiveNarrativeGenerator data={dataProps.data} columns={dataProps.columns} datasetName={dataProps.datasetName} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "explainability" && (
                     <FeatureGate feature="Explainability Trust Layer" creditCost={4} requiredPlan="pro">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><ExplainabilityTrustLayer data={dataProps.data} columns={dataProps.columns} datasetName={dataProps.datasetName} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {(activeTab === "sql_forge" || activeTab === "sql_query") && (
                     <FeatureGate feature="SQL Forge" creditCost={2} requiredPlan="standard">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><SQLForge {...dataProps} /></Suspense></ErrorBoundary>}
@@ -821,147 +817,147 @@ const DataAgent = () => {
                     <FeatureGate feature="Business Health Dashboard" creditCost={5} requiredPlan="team">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><BusinessHealthDashboard {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "risk" && (
                     <FeatureGate feature="Risk Engine" creditCost={5} requiredPlan="team">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><RiskEngine {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "actions" && (
                     <FeatureGate feature="Action Recommendation Engine" creditCost={5} requiredPlan="team">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><ActionRecommendationEngine {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "simulate" && (
                     <FeatureGate feature="Scenario Simulation" creditCost={5} requiredPlan="team">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><ScenarioSimulation {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "investor" && (
                     <FeatureGate feature="Investor Report" creditCost={5} requiredPlan="team">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><InvestorReport {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
 
                   {/* ─── Team tier tabs (Scientist mode) ─── */}
                   {activeTab === "sci_hypothesis" && (
                     <FeatureGate feature="Hypothesis Builder" creditCost={4} requiredPlan="team">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><HypothesisBuilder {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "experiment" && (
                     <FeatureGate feature="Experiment Design" creditCost={4} requiredPlan="team">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><ExperimentDesign {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "features" && (
                     <FeatureGate feature="Feature Engineering" creditCost={4} requiredPlan="team">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><FeatureEngineering {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "arena" && (
                     <FeatureGate feature="Model Arena" creditCost={5} requiredPlan="team">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><ModelArena {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "paper" && (
                     <FeatureGate feature="Research Paper Generator" creditCost={5} requiredPlan="team">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><ResearchPaperGenerator {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
 
                   {/* ─── Agent & Intelligence tabs ─── */}
                   {activeTab === "orchestrator" && (
                     <FeatureGate feature="Workflow Orchestrator" creditCost={5} requiredPlan="standard">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><WorkflowOrchestrator {...dataProps} onNavigate={setActiveTab} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "decision_intel" && (
                     <FeatureGate feature="Decision Intelligence" creditCost={5} requiredPlan="pro">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><DecisionIntelligence {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "automl_forecast" && (
                     <FeatureGate feature="AutoML Forecasting" creditCost={5} requiredPlan="pro">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><AutoMLForecasting {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "memory" && (
-                    <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><MemoryContextPanel datasetName={dataProps.datasetName} /></Suspense>
-                  </div>
+                    <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><MemoryContextPanel datasetName={dataProps.datasetName} /></Suspense></ErrorBoundary>
+                  )}
 
                   {/* ─── Intelligence tabs ─── */}
-                  {activeTab === "auto_ingest" && (
-                    {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><AutoIngestPanel {...dataProps} /></Suspense></ErrorBoundary>}
-                  </div>
+                  {activeTab === "auto_ingest" && dataset && (
+                    <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><AutoIngestPanel {...dataProps} /></Suspense></ErrorBoundary>
+                  )}
                   {activeTab === "auto_narrative" && (
                     <FeatureGate feature="AutoNarrative Engine" creditCost={5} requiredPlan="pro">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><AutoNarrativeEngine {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "segment_discovery" && (
                     <FeatureGate feature="Segment Discovery Agent" creditCost={3} requiredPlan="standard">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><SegmentDiscoveryAgent {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "root_cause" && (
                     <FeatureGate feature="Root Cause Agent" creditCost={3} requiredPlan="standard">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><RootCauseAgent {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "kpi_intel" && (
                     <FeatureGate feature="KPI Intelligence Layer" creditCost={3} requiredPlan="standard">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><KPIIntelligenceLayer {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "auto_experiment" && (
                     <FeatureGate feature="AutoExperiment Engine" creditCost={3} requiredPlan="standard">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><AutoExperimentEngine {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "causal_discovery" && (
                     <FeatureGate feature="Causal Discovery Agent" creditCost={5} requiredPlan="pro">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><CausalDiscoveryAgent {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "anomaly_watch" && (
                     <FeatureGate feature="Proactive Anomaly Watch" creditCost={3} requiredPlan="standard">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><ProactiveAnomalyWatch {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "data_monitor" && (
                     <FeatureGate feature="Data Layer Monitor" creditCost={1} requiredPlan="free">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><DataLayerMonitor {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "ada_agent" && (
                     <FeatureGate feature="ADA Agent" creditCost={3} requiredPlan="standard">
-                      <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><ADAAgentManager /></Suspense>
+                      <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><ADAAgentManager /></Suspense></ErrorBoundary>
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "insight_inbox" && (
                     <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
                       <InsightInbox datasetName={dataset?.name} />
-                    </Suspense>
-                  </div>
+                    </Suspense></ErrorBoundary>
+                  )}
                   {activeTab === "forge_autopilot" && (
                     <FeatureGate feature="Forge Autopilot" creditCost={5} requiredPlan="pro">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><ForgeAutopilot {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "ceo_mode" && (
                     <FeatureGate feature="CEO Mode" creditCost={8} requiredPlan="pro">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><CEOMode {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "ai_scientist" && (
                     <FeatureGate feature="AI Data Scientist" creditCost={5} requiredPlan="free">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><AIDataScientist {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "payments" && (
-                    <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><PaymentHistory /></Suspense>
-                  </div>
+                    <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><PaymentHistory /></Suspense></ErrorBoundary>
+                  )}
                   {activeTab === "rollback" && (
                     <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
                       <RollbackPanel
@@ -989,8 +985,8 @@ const DataAgent = () => {
                         onDeleteSnapshot={rollback.deleteSnapshot}
                         onClearHistory={rollback.clearHistory}
                       />
-                    </Suspense>
-                  </div>
+                    </Suspense></ErrorBoundary>
+                  )}
 
                   {/* ─── New Roadmap Features ─── */}
                   {activeTab === "multi_join" && (
@@ -1012,10 +1008,10 @@ const DataAgent = () => {
                               setActiveTab("preview");
                             }}
                           />
-                        </Suspense>
+                        </Suspense></ErrorBoundary>
                       )}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "pii_scanner" && (
                     <FeatureGate feature="PII Governance Scanner" creditCost={3} requiredPlan="pro">
                       {dataset && (
@@ -1024,52 +1020,52 @@ const DataAgent = () => {
                             dataset={dataset} 
                             onDataMasked={handleDataCleaned}
                           />
-                        </Suspense>
+                        </Suspense></ErrorBoundary>
                       )}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "collab" && (
                     <FeatureGate feature="Team Collaboration Hub" creditCost={1} requiredPlan="team">
                       {dataset && (
                         <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
                           <TeamCollaborationHub dataset={dataset} sessionId={roomFromUrl || undefined} />
-                        </Suspense>
+                        </Suspense></ErrorBoundary>
                       )}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "scheduled" && (
                     <FeatureGate feature="Scheduled Reports" creditCost={2} requiredPlan="pro">
                       {dataset && (
                         <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
                           <ScheduledReportsPanel dataset={dataset} />
-                        </Suspense>
+                        </Suspense></ErrorBoundary>
                       )}
                     </FeatureGate>
-                  </div>
+                  )}
 
                   {/* ─── Master Dashboard & Auto Report ─── */}
                   {activeTab === "master_dashboard" && (
                     <FeatureGate feature="Master Dashboard" creditCost={0} requiredPlan="free">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><MasterDashboard {...dataProps} pipelineResults={pipelineResults} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "auto_report" && (
                     <FeatureGate feature="Auto Report Engine" creditCost={5} requiredPlan="pro">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><AutoReportEngine {...dataProps} pipelineResults={pipelineResults} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
 
                   {/* ─── Testing Suite ─── */}
                   {activeTab === "ab_testing" && (
                     <FeatureGate feature="A/B Testing" creditCost={3} requiredPlan="standard">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><ABTestingPanel {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "cohort_analysis" && (
                     <FeatureGate feature="Cohort Analysis" creditCost={3} requiredPlan="standard">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><CohortAnalysisPanel {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
-                  </div>
+                  )}
                   {activeTab === "data_testing" && (
                     <FeatureGate feature="Data Analytics Testing" creditCost={2} requiredPlan="standard">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><DataAnalyticsTestingPanel {...dataProps} /></Suspense></ErrorBoundary>}

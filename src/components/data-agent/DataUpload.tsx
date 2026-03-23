@@ -90,7 +90,7 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
       return;
     }
     if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
-      toast.error(\`File too large (\${(file.size / 1024 / 1024).toFixed(1)} MB). Maximum is \${MAX_FILE_SIZE_MB} MB.\`);
+      toast.error(`File too large (${(file.size / 1024 / 1024).toFixed(1)} MB). Maximum is ${MAX_FILE_SIZE_MB} MB.`);
       return;
     }
 
