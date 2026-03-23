@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { Client as PostgresClient } from "https://deno.land/x/postgres@v0.17.0/mod.ts";
+import { Client as MySQLClient } from "https://deno.land/x/mysql@v2.12.1/mod.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -60,7 +61,8 @@ function decryptPassword(encrypted: string, key: string): string {
 
 function validateSqlQuery(sql: string): { valid: boolean; reason?: string } {
   const normalizedSql = sql.trim().toUpperCase();
-  if (!normalizedSql.startsWith('SELECT')) {
+  if (!normalizedSql.startsWith('SELECT') && !normalizedSql.startsWith('SHOW') &&
+      !normalizedSql.startsWith('DESCRIBE') && !normalizedSql.startsWith('PRAGMA')) {
     return { valid: false, reason: 'Only SELECT queries are allowed for security reasons' };
   }
   const dangerousKeywords = [
@@ -72,7 +74,7 @@ function validateSqlQuery(sql: string): { valid: boolean; reason?: string } {
       return { valid: false, reason: `Dangerous keyword detected: ${keyword}` };
     }
   }
-  if (!normalizedSql.includes('LIMIT')) {
+  if (!normalizedSql.includes('LIMIT') && normalizedSql.startsWith('SELECT')) {
     return { valid: true, reason: 'Query will be limited to 1000 rows' };
   }
   return { valid: true };
@@ -102,6 +104,176 @@ async function executePostgresQuery(
   }
 }
 
+async function executeMySQLQuery(
+  connection: DatabaseConnection,
+  sql: string,
+  encryptionKey: string
+): Promise<{ results: Record<string, unknown>[]; rowCount: number }> {
+  const password = decryptPassword(connection.encrypted_password, encryptionKey);
+  const client = await new MySQLClient().connect({
+    hostname: connection.host,
+    port: connection.port,
+    db: connection.database_name,
+    username: connection.username,
+    password: password,
+  });
+  try {
+    console.log('[DB-Connect] MySQL connected successfully');
+    const rows = await client.query(sql);
+    const results = Array.isArray(rows) ? rows as Record<string, unknown>[] : [];
+    return { results, rowCount: results.length };
+  } finally {
+    await client.close();
+  }
+}
+
+async function executeSQLiteQuery(
+  connection: DatabaseConnection,
+  sql: string,
+  encryptionKey: string
+): Promise<{ results: Record<string, unknown>[]; rowCount: number }> {
+  // SQLite via Turso/LibSQL HTTP API
+  // host should be the Turso database URL (e.g., https://mydb-myorg.turso.io)
+  // password is the auth token
+  const authToken = decryptPassword(connection.encrypted_password, encryptionKey);
+  let baseUrl = connection.host;
+  if (!baseUrl.startsWith('http')) {
+    baseUrl = `https://${baseUrl}`;
+  }
+
+  console.log('[DB-Connect] SQLite/Turso executing query via HTTP API');
+  const response = await fetch(`${baseUrl}/v2/pipeline`, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      requests: [
+        { type: 'execute', stmt: { sql } },
+        { type: 'close' }
+      ],
+    }),
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`SQLite/Turso query failed: ${response.status} - ${errText}`);
+  }
+
+  const data = await response.json();
+  const executeResult = data.results?.[0];
+  if (executeResult?.type === 'error') {
+    throw new Error(`SQLite query error: ${executeResult.error?.message || 'Unknown error'}`);
+  }
+
+  const resultResponse = executeResult?.response?.result;
+  if (!resultResponse) {
+    return { results: [], rowCount: 0 };
+  }
+
+  const cols = resultResponse.cols?.map((c: { name: string }) => c.name) || [];
+  const rows = resultResponse.rows || [];
+  const results: Record<string, unknown>[] = rows.map((row: { type: string; value: unknown }[]) => {
+    const obj: Record<string, unknown> = {};
+    row.forEach((cell: { type: string; value: unknown }, idx: number) => {
+      obj[cols[idx]] = cell.value;
+    });
+    return obj;
+  });
+
+  return { results, rowCount: results.length };
+}
+
+async function executeMongoDBQuery(
+  connection: DatabaseConnection,
+  queryStr: string,
+  encryptionKey: string
+): Promise<{ results: Record<string, unknown>[]; rowCount: number }> {
+  // MongoDB via Atlas Data API
+  // host = Atlas Data API endpoint or cluster URL
+  // password = API key or connection string password
+  const apiKey = decryptPassword(connection.encrypted_password, encryptionKey);
+
+  // Parse the query string - expect JSON format like:
+  // {"collection": "users", "filter": {"age": {"$gt": 25}}, "limit": 100}
+  let parsedQuery: { collection: string; filter?: Record<string, unknown>; limit?: number; projection?: Record<string, unknown>; sort?: Record<string, unknown> };
+  try {
+    parsedQuery = JSON.parse(queryStr);
+  } catch {
+    // Try to extract collection name from SQL-like syntax
+    const match = queryStr.match(/(?:FROM|from)\s+(\w+)/);
+    if (match) {
+      parsedQuery = { collection: match[1], filter: {}, limit: 100 };
+    } else {
+      throw new Error('MongoDB queries should be JSON format: {"collection": "name", "filter": {}, "limit": 100}');
+    }
+  }
+
+  if (!parsedQuery.collection) {
+    throw new Error('MongoDB query must specify a collection name');
+  }
+
+  let baseUrl = connection.host;
+  if (!baseUrl.startsWith('http')) {
+    baseUrl = `https://${baseUrl}`;
+  }
+
+  // Use MongoDB Atlas Data API
+  const dataApiUrl = baseUrl.includes('data.mongodb-api.com')
+    ? baseUrl
+    : `https://data.mongodb-api.com/app/data-${connection.database_name}/endpoint/data/v1`;
+
+  console.log('[DB-Connect] MongoDB executing query via Data API');
+  const response = await fetch(`${dataApiUrl}/action/find`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'api-key': apiKey,
+    },
+    body: JSON.stringify({
+      dataSource: connection.database_name,
+      database: connection.database_name,
+      collection: parsedQuery.collection,
+      filter: parsedQuery.filter || {},
+      projection: parsedQuery.projection || {},
+      sort: parsedQuery.sort || {},
+      limit: Math.min(parsedQuery.limit || 100, 1000),
+    }),
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`MongoDB query failed: ${response.status} - ${errText}`);
+  }
+
+  const data = await response.json();
+  const documents = data.documents || [];
+  return { results: documents, rowCount: documents.length };
+}
+
+function validateMongoQuery(queryStr: string): { valid: boolean; reason?: string } {
+  try {
+    const parsed = JSON.parse(queryStr);
+    if (!parsed.collection) {
+      return { valid: false, reason: 'MongoDB query must include a "collection" field' };
+    }
+    // Check for dangerous operations
+    const strQuery = JSON.stringify(parsed);
+    if (strQuery.includes('$where') || strQuery.includes('$function')) {
+      return { valid: false, reason: 'Dangerous MongoDB operator detected' };
+    }
+    return { valid: true };
+  } catch {
+    // Allow SQL-like queries that will be converted
+    const normalized = queryStr.trim().toUpperCase();
+    if (normalized.startsWith('SELECT') || normalized.startsWith('SHOW') || normalized.startsWith('DESCRIBE')) {
+      return { valid: true, reason: 'SQL-style query will be converted to MongoDB format' };
+    }
+    return { valid: false, reason: 'MongoDB query must be valid JSON: {"collection": "name", "filter": {}}' };
+  }
+}
+
 async function executeQuery(
   connection: DatabaseConnection,
   sql: string,
@@ -111,15 +283,13 @@ async function executeQuery(
     case 'postgresql':
       return await executePostgresQuery(connection, sql, encryptionKey);
     case 'mysql':
-      return {
-        results: [
-          { info: 'MySQL real query execution requires additional driver setup' },
-          { suggestion: 'Use PostgreSQL for full query support' }
-        ],
-        rowCount: 2
-      };
+      return await executeMySQLQuery(connection, sql, encryptionKey);
+    case 'sqlite':
+      return await executeSQLiteQuery(connection, sql, encryptionKey);
+    case 'mongodb':
+      return await executeMongoDBQuery(connection, sql, encryptionKey);
     default:
-      throw new Error(`Query execution not supported for ${connection.db_type}`);
+      throw new Error(`Unsupported database type: ${connection.db_type}`);
   }
 }
 
@@ -131,7 +301,17 @@ async function naturalLanguageToSQL(
   const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
   if (!LOVABLE_API_KEY) throw new Error('AI service not configured');
 
-  const systemPrompt = `You are a SQL expert. Convert natural language queries to safe, read-only SQL.
+  const isMongoDb = dbType === 'mongodb';
+  const systemPrompt = isMongoDb
+    ? `You are a MongoDB expert. Convert natural language queries to MongoDB Data API JSON format.
+RULES:
+1. ONLY generate read queries (find operations)
+2. Never use delete, update, insert, or any modifying operations
+3. Always include a limit (max 1000)
+Available collections: ${tableContext.join(', ')}
+Respond ONLY with valid JSON:
+{"sql": "{\"collection\": \"collectionName\", \"filter\": {}, \"limit\": 100}", "explanation": "Brief explanation"}`
+    : `You are a SQL expert. Convert natural language queries to safe, read-only SQL.
 RULES:
 1. ONLY generate SELECT statements
 2. Never use DELETE, UPDATE, INSERT, DROP, or any modifying statements
@@ -190,6 +370,86 @@ async function testConnection(connection: ConnectionRequest['connection']): Prom
     } catch (error) {
       console.error('[DB-Connect] PostgreSQL connection error:', error);
       return { success: false, message: `Connection failed: ${error instanceof Error ? error.message : 'Unknown error'}` };
+    }
+  }
+
+  if (db_type === 'mysql') {
+    try {
+      const client = await new MySQLClient().connect({
+        hostname: host, port, db: database_name, username, password,
+      });
+      const rows = await client.query(`SHOW TABLES`);
+      await client.close();
+      const tables = Array.isArray(rows)
+        ? rows.map((r: Record<string, unknown>) => Object.values(r)[0] as string)
+        : [];
+      return { success: true, message: `Connected to MySQL. Found ${tables.length} tables.`, tables };
+    } catch (error) {
+      console.error('[DB-Connect] MySQL connection error:', error);
+      return { success: false, message: `MySQL connection failed: ${error instanceof Error ? error.message : 'Unknown error'}` };
+    }
+  }
+
+  if (db_type === 'sqlite') {
+    try {
+      let baseUrl = host;
+      if (!baseUrl.startsWith('http')) baseUrl = `https://${baseUrl}`;
+      const response = await fetch(`${baseUrl}/v2/pipeline`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${password}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          requests: [
+            { type: 'execute', stmt: { sql: "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name" } },
+            { type: 'close' }
+          ],
+        }),
+      });
+      if (!response.ok) {
+        const errText = await response.text();
+        throw new Error(`HTTP ${response.status}: ${errText}`);
+      }
+      const data = await response.json();
+      const result = data.results?.[0]?.response?.result;
+      const tables = result?.rows?.map((row: { type: string; value: unknown }[]) => row[0]?.value as string) || [];
+      return { success: true, message: `Connected to SQLite/Turso. Found ${tables.length} tables.`, tables };
+    } catch (error) {
+      console.error('[DB-Connect] SQLite/Turso connection error:', error);
+      return { success: false, message: `SQLite/Turso connection failed: ${error instanceof Error ? error.message : 'Unknown error'}. Use your Turso database URL as host and auth token as password.` };
+    }
+  }
+
+  if (db_type === 'mongodb') {
+    try {
+      let baseUrl = host;
+      if (!baseUrl.startsWith('http')) baseUrl = `https://${baseUrl}`;
+      const dataApiUrl = baseUrl.includes('data.mongodb-api.com')
+        ? baseUrl
+        : `https://data.mongodb-api.com/app/data-${database_name}/endpoint/data/v1`;
+      const response = await fetch(`${dataApiUrl}/action/find`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'api-key': password,
+        },
+        body: JSON.stringify({
+          dataSource: database_name,
+          database: database_name,
+          collection: '_test_connection',
+          filter: {},
+          limit: 1,
+        }),
+      });
+      if (response.ok || response.status === 400) {
+        return { success: true, message: `Connected to MongoDB Atlas. Use JSON queries: {"collection": "name", "filter": {}}`, tables: [] };
+      }
+      const errText = await response.text();
+      throw new Error(`HTTP ${response.status}: ${errText}`);
+    } catch (error) {
+      console.error('[DB-Connect] MongoDB connection error:', error);
+      return { success: false, message: `MongoDB connection failed: ${error instanceof Error ? error.message : 'Unknown error'}. Use Atlas Data API endpoint as host and API key as password.` };
     }
   }
 
@@ -261,17 +521,25 @@ serve(async (req) => {
         const { data: connection, error: connError } = await supabase.from('database_connections').select('*').eq('id', body.connectionId).eq('user_id', userId).single();
         if (connError || !connection) return new Response(JSON.stringify({ error: 'Connection not found' }), { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 
-        if (connection.db_type === 'postgresql') {
-          try {
+        try {
+          let tables: string[] = [];
+          if (connection.db_type === 'postgresql') {
             const sql = `SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY table_name`;
             const result = await executePostgresQuery(connection as DatabaseConnection, sql, encryptionKey);
-            const tables = result.results.map(row => row.table_name as string);
-            return new Response(JSON.stringify({ success: true, tables }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
-          } catch (error) {
-            return new Response(JSON.stringify({ error: error instanceof Error ? error.message : 'Failed to list tables' }), { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+            tables = result.results.map(row => row.table_name as string);
+          } else if (connection.db_type === 'mysql') {
+            const result = await executeMySQLQuery(connection as DatabaseConnection, 'SHOW TABLES', encryptionKey);
+            tables = result.results.map((r: Record<string, unknown>) => Object.values(r)[0] as string);
+          } else if (connection.db_type === 'sqlite') {
+            const result = await executeSQLiteQuery(connection as DatabaseConnection, "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name", encryptionKey);
+            tables = result.results.map(r => r.name as string);
+          } else if (connection.db_type === 'mongodb') {
+            return new Response(JSON.stringify({ success: true, tables: [], message: 'MongoDB uses collections. Query with: {"collection": "name", "filter": {}}' }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
           }
+          return new Response(JSON.stringify({ success: true, tables }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+        } catch (error) {
+          return new Response(JSON.stringify({ error: error instanceof Error ? error.message : 'Failed to list tables' }), { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
         }
-        return new Response(JSON.stringify({ success: true, tables: [], message: 'Table listing requires PostgreSQL' }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
       }
 
       case 'get-schema': {
@@ -281,20 +549,34 @@ serve(async (req) => {
         const { data: connection, error: connError } = await supabase.from('database_connections').select('*').eq('id', body.connectionId).eq('user_id', userId).single();
         if (connError || !connection) return new Response(JSON.stringify({ error: 'Connection not found' }), { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 
-        if (connection.db_type === 'postgresql') {
-          try {
-            const safeTableName = body.tableName.replace(/[^a-zA-Z0-9_]/g, '');
+        try {
+          const safeTableName = body.tableName.replace(/[^a-zA-Z0-9_]/g, '');
+          let columns: { name: unknown; type: unknown; nullable?: boolean; default?: unknown }[] = [];
+
+          if (connection.db_type === 'postgresql') {
             const sql = `SELECT column_name, data_type, is_nullable, column_default FROM information_schema.columns WHERE table_name = '${safeTableName}' AND table_schema = 'public' ORDER BY ordinal_position`;
             const result = await executePostgresQuery(connection as DatabaseConnection, sql, encryptionKey);
+            columns = result.results.map(col => ({ name: col.column_name, type: col.data_type, nullable: col.is_nullable === 'YES', default: col.column_default }));
+          } else if (connection.db_type === 'mysql') {
+            const result = await executeMySQLQuery(connection as DatabaseConnection, `DESCRIBE \`${safeTableName}\``, encryptionKey);
+            columns = result.results.map(col => ({ name: col.Field, type: col.Type, nullable: col.Null === 'YES', default: col.Default }));
+          } else if (connection.db_type === 'sqlite') {
+            const result = await executeSQLiteQuery(connection as DatabaseConnection, `PRAGMA table_info(${safeTableName})`, encryptionKey);
+            columns = result.results.map(col => ({ name: col.name, type: col.type, nullable: col.notnull === 0, default: col.dflt_value }));
+          } else if (connection.db_type === 'mongodb') {
             return new Response(JSON.stringify({
               success: true,
-              schema: { tableName: body.tableName, columns: result.results.map(col => ({ name: col.column_name, type: col.data_type, nullable: col.is_nullable === 'YES', default: col.column_default })) }
+              schema: { tableName: body.tableName, columns: [], message: 'MongoDB collections have dynamic schemas. Run a query to discover fields.' }
             }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
-          } catch (error) {
-            return new Response(JSON.stringify({ error: error instanceof Error ? error.message : 'Failed to get schema' }), { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
           }
+
+          return new Response(JSON.stringify({
+            success: true,
+            schema: { tableName: body.tableName, columns }
+          }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+        } catch (error) {
+          return new Response(JSON.stringify({ error: error instanceof Error ? error.message : 'Failed to get schema' }), { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
         }
-        return new Response(JSON.stringify({ success: true, schema: { tableName: body.tableName, columns: [{ name: 'id', type: 'integer' }, { name: 'name', type: 'varchar' }] } }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
       }
 
       case 'nl-query': {
@@ -304,7 +586,14 @@ serve(async (req) => {
 
         const tableContext = body.tableContext || [];
         const { sql, explanation } = await naturalLanguageToSQL(body.naturalLanguageQuery, tableContext, connection.db_type);
-        if (!sql) return new Response(JSON.stringify({ error: 'Failed to generate SQL' }), { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+        if (!sql) return new Response(JSON.stringify({ error: 'Failed to generate query' }), { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+
+        if (connection.db_type === 'mongodb') {
+          const mongoValidation = validateMongoQuery(sql);
+          if (!mongoValidation.valid) return new Response(JSON.stringify({ error: mongoValidation.reason }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+          return new Response(JSON.stringify({ success: true, sql, explanation, warning: mongoValidation.reason }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+        }
+
         const validation = validateSqlQuery(sql);
         if (!validation.valid) return new Response(JSON.stringify({ error: validation.reason }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
         return new Response(JSON.stringify({ success: true, sql, explanation, warning: validation.reason }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
@@ -312,15 +601,26 @@ serve(async (req) => {
 
       case 'query': {
         if (!body.sql || !body.connectionId) return new Response(JSON.stringify({ error: 'SQL query and connection ID required' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
-        const validation = validateSqlQuery(body.sql);
-        if (!validation.valid) return new Response(JSON.stringify({ error: validation.reason }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
         const { data: connection, error: connError } = await supabase.from('database_connections').select('*').eq('id', body.connectionId).eq('user_id', userId).single();
         if (connError || !connection) return new Response(JSON.stringify({ error: 'Connection not found' }), { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 
-        let sql = body.sql;
-        if (!sql.toUpperCase().includes('LIMIT')) sql = sql.replace(/;?\s*$/, ' LIMIT 1000;');
+        let queryStr = body.sql;
+
+        // Use appropriate validation based on db type
+        if (connection.db_type === 'mongodb') {
+          const mongoValidation = validateMongoQuery(queryStr);
+          if (!mongoValidation.valid) return new Response(JSON.stringify({ error: mongoValidation.reason }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+        } else {
+          const validation = validateSqlQuery(queryStr);
+          if (!validation.valid) return new Response(JSON.stringify({ error: validation.reason }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+          // Auto-add LIMIT for SQL queries
+          if (!queryStr.toUpperCase().includes('LIMIT') && queryStr.trim().toUpperCase().startsWith('SELECT')) {
+            queryStr = queryStr.replace(/;?\s*$/, ' LIMIT 1000;');
+          }
+        }
+
         try {
-          const result = await executeQuery(connection as DatabaseConnection, sql, encryptionKey);
+          const result = await executeQuery(connection as DatabaseConnection, queryStr, encryptionKey);
           await supabase.from('database_connections').update({ last_connected_at: new Date().toISOString() }).eq('id', body.connectionId);
           return new Response(JSON.stringify({ success: true, sql: body.sql, results: result.results, rowCount: result.rowCount, columns: result.results.length > 0 ? Object.keys(result.results[0]) : [] }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
         } catch (error) {

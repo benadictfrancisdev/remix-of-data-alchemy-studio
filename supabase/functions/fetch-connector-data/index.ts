@@ -156,24 +156,84 @@ async function fetchWebhook(cfg: Record<string, string>) {
 }
 
 async function fetchS3(cfg: Record<string, string>) {
-  // Support public S3 object URLs (no auth) — for private buckets, users should generate a pre-signed URL
-  const { bucket, region, prefix } = cfg;
-  if (!bucket) throw new Error("S3 bucket name is required");
-  // Try public URL pattern
-  const baseUrl = `https://${bucket}.s3.${region||"us-east-1"}.amazonaws.com`;
-  const fileKey = prefix?.replace(/\/$/, "") || "";
-  if (fileKey.endsWith(".csv")) {
-    const res = await fetch(`${baseUrl}/${fileKey}`);
-    if (!res.ok) throw new Error(`S3 access failed: ${res.status} — for private buckets, generate a pre-signed URL and use the CSV URL connector instead`);
+  const { bucket, region, prefix, accessKeyId, secretAccessKey, presignedUrl } = cfg;
+
+  // Option 1: Pre-signed URL (works for private buckets without credentials)
+  if (presignedUrl) {
+    const res = await fetch(presignedUrl);
+    if (!res.ok) throw new Error(`S3 pre-signed URL fetch failed: ${res.status} — the URL may have expired`);
+    const ct = res.headers.get("content-type") || presignedUrl;
+    if (ct.includes("json") || presignedUrl.split("?")[0].endsWith(".json")) {
+      const data = await res.json();
+      return Array.isArray(data) ? data : [data];
+    }
     return parseCSVRobust(await res.text(), true);
   }
+
+  if (!bucket) throw new Error("S3 bucket name is required. You can also paste a pre-signed URL directly.");
+  const fileKey = prefix?.replace(/\/$/, "") || "";
+  if (!fileKey.endsWith(".csv") && !fileKey.endsWith(".json")) {
+    throw new Error("S3: Specify a .csv or .json file path. For private buckets, you can: 1) Provide AWS credentials (Access Key ID & Secret), 2) Paste a pre-signed URL, or 3) Use public bucket access.");
+  }
+
+  // Option 2: Authenticated access with AWS credentials (SigV4)
+  if (accessKeyId && secretAccessKey) {
+    const s3Region = region || "us-east-1";
+    const host = `${bucket}.s3.${s3Region}.amazonaws.com`;
+    const now = new Date();
+    const dateStamp = now.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+    const shortDate = dateStamp.substring(0, 8);
+
+    // Create AWS Signature V4
+    const encoder = new TextEncoder();
+    async function hmacSha256(key: ArrayBuffer | Uint8Array, data: string): Promise<ArrayBuffer> {
+      const cryptoKey = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+      return crypto.subtle.sign("HMAC", cryptoKey, encoder.encode(data));
+    }
+    async function sha256Hex(data: string): Promise<string> {
+      const hash = await crypto.subtle.digest("SHA-256", encoder.encode(data));
+      return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    const payloadHash = await sha256Hex("");
+    const canonicalHeaders = `host:${host}\nx-amz-content-sha256:${payloadHash}\nx-amz-date:${dateStamp}\n`;
+    const signedHeaders = "host;x-amz-content-sha256;x-amz-date";
+    const canonicalRequest = `GET\n/${fileKey}\n\n${canonicalHeaders}\n${signedHeaders}\n${payloadHash}`;
+    const credentialScope = `${shortDate}/${s3Region}/s3/aws4_request`;
+    const stringToSign = `AWS4-HMAC-SHA256\n${dateStamp}\n${credentialScope}\n${await sha256Hex(canonicalRequest)}`;
+
+    let signingKey = await hmacSha256(encoder.encode(`AWS4${secretAccessKey}`), shortDate);
+    signingKey = await hmacSha256(signingKey, s3Region);
+    signingKey = await hmacSha256(signingKey, "s3");
+    signingKey = await hmacSha256(signingKey, "aws4_request");
+    const signature = Array.from(new Uint8Array(await hmacSha256(signingKey, stringToSign))).map(b => b.toString(16).padStart(2, "0")).join("");
+
+    const authHeader = `AWS4-HMAC-SHA256 Credential=${accessKeyId}/${credentialScope}, SignedHeaders=${signedHeaders}, Signature=${signature}`;
+    const res = await fetch(`https://${host}/${fileKey}`, {
+      headers: {
+        "Host": host,
+        "x-amz-date": dateStamp,
+        "x-amz-content-sha256": payloadHash,
+        "Authorization": authHeader,
+      },
+    });
+    if (!res.ok) throw new Error(`S3 authenticated access failed: ${res.status} — check your credentials and bucket/key path`);
+    if (fileKey.endsWith(".json")) {
+      const data = await res.json();
+      return Array.isArray(data) ? data : [data];
+    }
+    return parseCSVRobust(await res.text(), true);
+  }
+
+  // Option 3: Public bucket access (no auth)
+  const baseUrl = `https://${bucket}.s3.${region||"us-east-1"}.amazonaws.com`;
+  const res = await fetch(`${baseUrl}/${fileKey}`);
+  if (!res.ok) throw new Error(`S3 access failed: ${res.status} — bucket may be private. Provide AWS credentials or a pre-signed URL.`);
   if (fileKey.endsWith(".json")) {
-    const res = await fetch(`${baseUrl}/${fileKey}`);
-    if (!res.ok) throw new Error(`S3 access failed: ${res.status}`);
     const data = await res.json();
     return Array.isArray(data) ? data : [data];
   }
-  throw new Error("S3: Specify a .csv or .json file path in the File Path field. For private buckets, use the CSV URL connector with a pre-signed S3 URL.");
+  return parseCSVRobust(await res.text(), true);
 }
 
 async function fetchZohoBooks(cfg: Record<string, string>) {
@@ -196,9 +256,66 @@ async function fetchZohoBooks(cfg: Record<string, string>) {
   return list as Record<string,unknown>[];
 }
 
+async function fetchTallyPrime(cfg: Record<string, string>) {
+  // Tally Prime: supports both local Tally API and exported file URLs
+  const { url, companyName, reportType } = cfg;
+  if (!url) throw new Error(
+    "Tally Prime data URL is required.\n\n" +
+    "How to connect:\n" +
+    "1. Local Tally API: If Tally is running locally, use http://localhost:9000 as the URL\n" +
+    "2. Export URL: Export a report from Tally (File > Export > CSV/XML), upload it, and paste the URL here\n" +
+    "3. Tally Cloud: Use your Tally cloud export URL"
+  );
+
+  // If URL points to local Tally API server
+  if (url.includes("localhost") || url.includes("127.0.0.1")) {
+    const xmlRequest = `<ENVELOPE><HEADER><TALLYREQUEST>Export Data</TALLYREQUEST></HEADER><BODY><EXPORTDATA><REQUESTDESC><REPORTNAME>${reportType || "List of Ledgers"}</REPORTNAME>${companyName ? `<STATICVARIABLES><SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY></STATICVARIABLES>` : ""}</REQUESTDESC></EXPORTDATA></BODY></ENVELOPE>`;
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/xml" },
+        body: xmlRequest,
+      });
+      if (!res.ok) throw new Error(`Tally API error: ${res.status}`);
+      const text = await res.text();
+      // Try to parse XML response into records
+      const rows: Record<string, unknown>[] = [];
+      const matches = text.matchAll(/<LEDGER[^>]*NAME="([^"]+)"[^>]*>([\s\S]*?)<\/LEDGER>/gi);
+      for (const m of matches) {
+        const row: Record<string, unknown> = { name: m[1] };
+        const fields = m[2].matchAll(/<([A-Z_]+)>([^<]*)<\/\1>/gi);
+        for (const f of fields) row[f[1].toLowerCase()] = f[2];
+        rows.push(row);
+      }
+      if (rows.length > 0) return rows;
+      // Fallback: return raw text as single record
+      return [{ raw_response: text, source: "tally_prime" }];
+    } catch (error) {
+      throw new Error(`Tally Prime connection failed: ${error instanceof Error ? error.message : "Unknown error"}. Make sure Tally is running with API enabled (port 9000).`);
+    }
+  }
+
+  // Otherwise treat as exported file URL
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Tally export fetch failed: ${res.status}`);
+  const ct = res.headers.get("content-type") || "";
+  if (ct.includes("json")) {
+    const d = await res.json(); return Array.isArray(d) ? d : [d];
+  }
+  return parseCSVRobust(await res.text(), true);
+}
+
 async function fetchBusy(cfg: Record<string, string>) {
-  // Busy exports via CSV URL
-  if (!cfg.url) throw new Error("Busy export URL is required — export a report from Busy and paste the URL here");
+  if (!cfg.url) throw new Error(
+    "Busy Accounting data URL is required.\n\n" +
+    "How to connect:\n" +
+    "1. Open Busy Accounting software\n" +
+    "2. Go to Administration > Export Data\n" +
+    "3. Choose your report (e.g., Ledger, Trial Balance, P&L)\n" +
+    "4. Export as CSV or Excel\n" +
+    "5. Upload the exported file to a cloud storage and paste the URL here\n" +
+    "\nAlternatively, use Busy's HTTP API if enabled (consult Busy documentation)"
+  );
   const res = await fetch(cfg.url);
   if (!res.ok) throw new Error(`Busy export fetch failed: ${res.status}`);
   const ct = res.headers.get("content-type") || "";
@@ -209,7 +326,16 @@ async function fetchBusy(cfg: Record<string, string>) {
 }
 
 async function fetchVyapar(cfg: Record<string, string>) {
-  if (!cfg.url) throw new Error("Vyapar export URL is required — export data from Vyapar and paste the URL here");
+  if (!cfg.url) throw new Error(
+    "Vyapar data URL is required.\n\n" +
+    "How to connect:\n" +
+    "1. Open Vyapar app\n" +
+    "2. Go to Reports or the section you want to export\n" +
+    "3. Tap Share/Export > Export as Excel/CSV\n" +
+    "4. Upload the exported file to Google Drive, Dropbox, or any cloud storage\n" +
+    "5. Get the shareable link and paste it here\n" +
+    "\nSupported formats: CSV, Excel, JSON"
+  );
   const res = await fetch(cfg.url);
   if (!res.ok) throw new Error(`Vyapar fetch failed: ${res.status}`);
   const ct = res.headers.get("content-type") || "";
@@ -237,6 +363,8 @@ serve(async (req) => {
       case "webhook":       data = await fetchWebhook(config); break;
       case "s3":            data = await fetchS3(config); break;
       case "zoho_books":    data = await fetchZohoBooks(config); break;
+      case "tally":         data = await fetchTallyPrime(config); break;
+      case "tally_prime":   data = await fetchTallyPrime(config); break;
       case "busy":          data = await fetchBusy(config); break;
       case "vyapar":        data = await fetchVyapar(config); break;
       default: throw new Error(`Unsupported connector type: ${type}`);
