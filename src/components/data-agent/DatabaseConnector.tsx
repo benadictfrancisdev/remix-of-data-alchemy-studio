@@ -162,8 +162,12 @@ const DatabaseConnector = ({ onDataLoaded }: DatabaseConnectorProps) => {
   };
 
   const handleSaveConnection = async () => {
-    if (!form.name || !form.host || !form.database_name || !form.username || !form.password) {
+    if (!form.name || !form.host || !form.database_name || !form.password) {
       toast.error('Please fill in all required fields');
+      return;
+    }
+    if (form.db_type !== 'sqlite' && form.db_type !== 'mongodb' && !form.username) {
+      toast.error('Username is required for this database type');
       return;
     }
 
@@ -444,44 +448,57 @@ const DatabaseConnector = ({ onDataLoaded }: DatabaseConnectorProps) => {
                   </Select>
                 </div>
 
+                {form.db_type === 'sqlite' && (
+                  <div className="md:col-span-2 p-3 bg-blue-50 dark:bg-blue-950/30 rounded-lg text-sm text-blue-700 dark:text-blue-300">
+                    SQLite connections use Turso/LibSQL. Enter your Turso database URL as Host and auth token as Password.
+                  </div>
+                )}
+                {form.db_type === 'mongodb' && (
+                  <div className="md:col-span-2 p-3 bg-green-50 dark:bg-green-950/30 rounded-lg text-sm text-green-700 dark:text-green-300">
+                    MongoDB connects via Atlas Data API. Enter your Data API endpoint as Host and API key as Password.
+                  </div>
+                )}
+
                 <div className="space-y-2">
-                  <Label>Host *</Label>
+                  <Label>{form.db_type === 'sqlite' ? 'Turso Database URL *' : form.db_type === 'mongodb' ? 'Atlas Data API Endpoint *' : 'Host *'}</Label>
                   <Input
-                    placeholder="localhost or db.example.com"
+                    placeholder={form.db_type === 'sqlite' ? 'mydb-myorg.turso.io' : form.db_type === 'mongodb' ? 'data.mongodb-api.com' : 'localhost or db.example.com'}
                     value={form.host}
                     onChange={(e) => setForm(prev => ({ ...prev, host: e.target.value }))}
                   />
                 </div>
 
+                {form.db_type !== 'sqlite' && (
                 <div className="space-y-2">
-                  <Label>Port *</Label>
+                  <Label>Port {form.db_type === 'mongodb' ? '' : '*'}</Label>
                   <Input
                     type="number"
                     value={form.port}
                     onChange={(e) => setForm(prev => ({ ...prev, port: parseInt(e.target.value) || 0 }))}
                   />
                 </div>
+                )}
 
                 <div className="space-y-2">
-                  <Label>Database Name *</Label>
+                  <Label>{form.db_type === 'mongodb' ? 'Database / Data Source *' : 'Database Name *'}</Label>
                   <Input
-                    placeholder="mydb"
+                    placeholder={form.db_type === 'mongodb' ? 'Cluster0' : 'mydb'}
                     value={form.database_name}
                     onChange={(e) => setForm(prev => ({ ...prev, database_name: e.target.value }))}
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Username *</Label>
+                  <Label>{form.db_type === 'sqlite' ? 'Username (optional)' : 'Username *'}</Label>
                   <Input
-                    placeholder="postgres"
+                    placeholder={form.db_type === 'postgresql' ? 'postgres' : form.db_type === 'mysql' ? 'root' : form.db_type === 'sqlite' ? 'optional' : 'api-user'}
                     value={form.username}
                     onChange={(e) => setForm(prev => ({ ...prev, username: e.target.value }))}
                   />
                 </div>
 
                 <div className="space-y-2 md:col-span-2">
-                  <Label>Password *</Label>
+                  <Label>{form.db_type === 'sqlite' ? 'Auth Token *' : form.db_type === 'mongodb' ? 'API Key *' : 'Password *'}</Label>
                   <div className="relative">
                     <Input
                       type={showPassword ? 'text' : 'password'}
@@ -600,7 +617,7 @@ const DatabaseConnector = ({ onDataLoaded }: DatabaseConnectorProps) => {
                       ) : (
                         <Sparkles className="h-4 w-4 mr-2" />
                       )}
-                      Generate SQL
+                      {selectedConnection?.db_type === 'mongodb' ? 'Generate Query' : 'Generate SQL'}
                     </Button>
                   </div>
 
@@ -608,7 +625,7 @@ const DatabaseConnector = ({ onDataLoaded }: DatabaseConnectorProps) => {
                   {generatedSQL && (
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <Label>Generated SQL</Label>
+                        <Label>{selectedConnection?.db_type === 'mongodb' ? 'Generated Query' : 'Generated SQL'}</Label>
                         <Button
                           variant="ghost"
                           size="sm"
