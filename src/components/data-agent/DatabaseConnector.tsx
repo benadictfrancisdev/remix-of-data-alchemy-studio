@@ -162,8 +162,12 @@ const DatabaseConnector = ({ onDataLoaded }: DatabaseConnectorProps) => {
   };
 
   const handleSaveConnection = async () => {
-    if (!form.name || !form.host || !form.database_name || !form.username || !form.password) {
+    if (!form.name || !form.host || !form.database_name || !form.password) {
       toast.error('Please fill in all required fields');
+      return;
+    }
+    if (form.db_type !== 'sqlite' && form.db_type !== 'mongodb' && !form.username) {
+      toast.error('Username is required for this database type');
       return;
     }
 
