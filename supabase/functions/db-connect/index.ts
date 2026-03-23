@@ -351,8 +351,9 @@ Respond ONLY with valid JSON:
 async function testConnection(connection: ConnectionRequest['connection']): Promise<{ success: boolean; message: string; tables?: string[] }> {
   if (!connection) return { success: false, message: 'Connection details required' };
   const { host, port, database_name, username, password, db_type, ssl_enabled } = connection;
-  if (!host || !port || !database_name || !username) return { success: false, message: 'Missing required connection parameters' };
-  if (port < 1 || port > 65535) return { success: false, message: 'Invalid port number' };
+  if (!host || !database_name) return { success: false, message: 'Missing required connection parameters (host and database name)' };
+  if (db_type !== 'sqlite' && db_type !== 'mongodb' && !username) return { success: false, message: 'Username is required' };
+  if (db_type !== 'sqlite' && (port < 1 || port > 65535)) return { success: false, message: 'Invalid port number' };
 
   if (db_type === 'postgresql') {
     const client = new PostgresClient({
