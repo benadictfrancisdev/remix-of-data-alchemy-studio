@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { cn } from "@/lib/utils";
 
 interface LogoProps {
@@ -30,6 +31,9 @@ const Logo = ({ className, size = "md", showText = true, iconOnly = false }: Log
   };
 
   const s = iconSizes[size];
+  const uid = useId();
+  const bgId = `sf-bg-${uid}`;
+  const innerId = `sf-inner-${uid}`;
 
   return (
     <div className={cn("flex items-center gap-2", className)}>
@@ -45,24 +49,24 @@ const Logo = ({ className, size = "md", showText = true, iconOnly = false }: Log
         aria-label="SpaceForge AI"
       >
         <defs>
-          <linearGradient id="sf-bg" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+          <linearGradient id={bgId} x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#3b82f6" />
             <stop offset="50%" stopColor="#6366f1" />
             <stop offset="100%" stopColor="#06b6d4" />
           </linearGradient>
-          <linearGradient id="sf-inner" x1="12" y1="12" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+          <linearGradient id={innerId} x1="12" y1="12" x2="36" y2="36" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="white" stopOpacity="0.95" />
             <stop offset="100%" stopColor="white" stopOpacity="0.8" />
           </linearGradient>
         </defs>
         {/* Rounded square background */}
-        <rect x="2" y="2" width="44" height="44" rx="12" fill="url(#sf-bg)" />
+        <rect x="2" y="2" width="44" height="44" rx="12" fill={`url(#${bgId})`} />
         {/* Subtle inner glow */}
         <rect x="2" y="2" width="44" height="44" rx="12" fill="white" opacity="0.08" />
         {/* Central diamond / data node */}
         <path
           d="M24 10 L34 20 L24 30 L14 20 Z"
-          fill="url(#sf-inner)"
+          fill={`url(#${innerId})`}
           opacity="0.9"
         />
         {/* Orbit ring */}
