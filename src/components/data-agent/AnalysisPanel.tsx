@@ -136,10 +136,11 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
     const columnInfo = summary.columns.map((col) => {
       const missingCount = col.missing;
       const missingPct = dataToAnalyze.length > 0 ? (missingCount / dataToAnalyze.length) * 100 : 0;
+      // Compute actual distinct value count from raw data for all column types
+      const rawVals = dataToAnalyze.map((r) => r[col.column]).filter((v) => v !== null && v !== undefined && v !== "");
       let uniqueCount = 0;
-      if (col.type === "numeric") uniqueCount = (col as NumericSummary).count;
-      else if (col.type === "categorical") uniqueCount = (col as CategoricalSummary).uniqueCount;
-      else uniqueCount = col.count;
+      if (col.type === "categorical") uniqueCount = (col as CategoricalSummary).uniqueCount;
+      else uniqueCount = new Set(rawVals.map(String)).size;
       return {
         name: col.column,
         type: col.type,
