@@ -7,6 +7,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Lightbulb, TrendingUp, Target, RefreshCw, ChevronDown, ChevronUp, Sparkles, BarChart3 } from "lucide-react";
 import { toast } from "sonner";
 import type { DatasetState } from "@/pages/DataAgent";
+import { summarizeDataset } from "@/lib/statisticalSummarizer";
+import type { NumericSummary, CategoricalSummary } from "@/lib/statisticalSummarizer";
 
 interface AutoInsightGeneratorProps {
   dataset: DatasetState;
@@ -27,6 +29,77 @@ const AutoInsightGenerator = ({ dataset, onNavigateToAnalyze }: AutoInsightGener
   const [error, setError] = useState<string | null>(null);
   const triggeredRef = useRef<string | null>(null);
 
+  const buildLocalInsights = (): InsightResult => {
+    const dataToAnalyze = dataset.cleanedData || dataset.rawData;
+    const summary = summarizeDataset(dataToAnalyze, dataset.columns);
+    const insights: InsightResult["insights"] = [];
+    const patterns: InsightResult["patterns"] = [];
+    const recommendations: InsightResult["recommendations"] = [];
+
+    // Data size insight
+    insights.push({
+      title: "Dataset Overview",
+      description: `${summary.rowCount.toLocaleString()} rows across ${summary.columnCount} columns.`,
+      importance: "medium",
+    });
+
+    // Missing data insight
+    const colsWithMissing = summary.columns.filter((c) => c.missing > 0);
+    if (colsWithMissing.length > 0) {
+      const worstCol = colsWithMissing.sort((a, b) => b.missing - a.missing)[0];
+      const pct = Math.round((worstCol.missing / summary.rowCount) * 100);
+      insights.push({
+        title: "Missing Data Detected",
+        description: `${colsWithMissing.length} column(s) have missing values. "${worstCol.column}" has the most at ${pct}%.`,
+        importance: pct > 20 ? "high" : "medium",
+      });
+      recommendations.push({
+        action: "Handle missing values",
+        reason: `Column "${worstCol.column}" has ${pct}% missing data which could bias analysis results.`,
+      });
+    }
+
+    // Numeric spread insights
+    const numericCols = summary.columns.filter((c) => c.type === "numeric") as NumericSummary[];
+    for (const nc of numericCols.slice(0, 3)) {
+      const range = nc.max - nc.min;
+      if (nc.stdDev > 0 && range > 0) {
+        const cv = nc.stdDev / Math.abs(nc.mean || 1);
+        if (cv > 1) {
+          patterns.push({
+            name: `High variance in "${nc.column}"`,
+            description: `Coefficient of variation is ${(cv * 100).toFixed(0)}% — values are widely spread (range: ${nc.min}–${nc.max}).`,
+          });
+        }
+      }
+    }
+
+    // Categorical dominance insights
+    const catCols = summary.columns.filter((c) => c.type === "categorical") as CategoricalSummary[];
+    for (const cc of catCols.slice(0, 3)) {
+      if (cc.topValues.length > 0 && cc.topValues[0].pct > 50) {
+        patterns.push({
+          name: `Dominant value in "${cc.column}"`,
+          description: `"${cc.topValues[0].value}" accounts for ${cc.topValues[0].pct}% of values.`,
+        });
+      }
+    }
+
+    if (numericCols.length >= 2) {
+      recommendations.push({
+        action: "Run correlation analysis",
+        reason: `${numericCols.length} numeric columns detected — correlations may reveal relationships.`,
+      });
+    }
+
+    return {
+      summary: `Local analysis of "${dataset.name}": ${summary.rowCount} rows, ${summary.columnCount} columns (${numericCols.length} numeric, ${catCols.length} categorical). AI-powered insights unavailable.`,
+      insights,
+      patterns,
+      recommendations,
+    };
+  };
+
   const fetchInsights = async () => {
     setIsLoading(true);
     setError(null);
@@ -40,10 +113,11 @@ const AutoInsightGenerator = ({ dataset, onNavigateToAnalyze }: AutoInsightGener
       if (fnError) throw new Error(fnError);
       if (data?.error) throw new Error(data.error);
       setResult(data);
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : "Failed to generate insights";
-      setError(msg);
-      toast.error(msg);
+    } catch {
+      // AI unavailable — fall back to local statistical insights
+      const localResult = buildLocalInsights();
+      setResult(localResult);
+      toast.info("AI unavailable — showing local statistical insights");
     } finally {
       setIsLoading(false);
     }

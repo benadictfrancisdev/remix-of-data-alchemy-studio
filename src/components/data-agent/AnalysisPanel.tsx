@@ -26,6 +26,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import type { DatasetState } from "@/pages/DataAgent";
+import { summarizeDataset } from "@/lib/statisticalSummarizer";
+import type { NumericSummary, CategoricalSummary } from "@/lib/statisticalSummarizer";
 
 interface AnalysisPanelProps {
   dataset: DatasetState;
@@ -128,54 +130,130 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
     return data;
   };
 
+  const buildLocalEda = (): EdaResult => {
+    const dataToAnalyze = dataset.cleanedData || dataset.rawData;
+    const summary = summarizeDataset(dataToAnalyze, dataset.columns);
+    const columnInfo = summary.columns.map((col) => {
+      const missingCount = col.missing;
+      const missingPct = dataToAnalyze.length > 0 ? (missingCount / dataToAnalyze.length) * 100 : 0;
+      let uniqueCount = 0;
+      if (col.type === "numeric") uniqueCount = (col as NumericSummary).count;
+      else if (col.type === "categorical") uniqueCount = (col as CategoricalSummary).uniqueCount;
+      else uniqueCount = col.count;
+      return {
+        name: col.column,
+        type: col.type,
+        missing_count: missingCount,
+        missing_pct: Math.round(missingPct * 10) / 10,
+        unique_count: uniqueCount,
+      };
+    });
+    const numericStats = summary.columns
+      .filter((c) => c.type === "numeric")
+      .map((c) => {
+        const ns = c as NumericSummary;
+        return {
+          column: ns.column,
+          mean: ns.mean,
+          median: ns.median,
+          std: ns.stdDev,
+          min: ns.min,
+          max: ns.max,
+          q1: ns.p25,
+          q3: ns.p75,
+          skewness: 0,
+        };
+      });
+    const categoricalStats = summary.columns
+      .filter((c) => c.type === "categorical")
+      .map((c) => {
+        const cs = c as CategoricalSummary;
+        return { column: cs.column, top_values: cs.topValues };
+      });
+    const nonMissing = columnInfo.filter((c) => c.missing_count === 0).length;
+    const qualityScore = Math.round((nonMissing / Math.max(columnInfo.length, 1)) * 100);
+    return {
+      basic_info: {
+        total_rows: dataToAnalyze.length,
+        total_columns: dataset.columns.length,
+        columns: dataset.columns,
+        duplicate_rows: 0,
+      },
+      column_info: columnInfo,
+      numeric_stats: numericStats,
+      categorical_stats: categoricalStats,
+      numeric_columns: numericStats.map((s) => s.column),
+      categorical_columns: categoricalStats.map((s) => s.column),
+      data_quality_score: qualityScore,
+    };
+  };
+
   const handleAnalyze = async () => {
     setIsAnalyzing(true);
     setProgress(0);
     setProgressLabel("Starting comprehensive analysis...");
 
     const result: FullAnalysis = { insights: null, eda: null, correlations: null, anomalies: null };
+    let aiAvailable = true;
 
     try {
       // Step 1: EDA
-      setProgressLabel("📊 Running Exploratory Data Analysis...");
+      setProgressLabel("Running Exploratory Data Analysis...");
       setProgress(10);
       try {
         const edaData = await callAgent("eda");
         result.eda = edaData;
-      } catch { result.eda = null; }
+      } catch {
+        // AI EDA failed — use local computation
+        result.eda = buildLocalEda();
+        aiAvailable = false;
+      }
       setProgress(30);
 
-      // Step 2: AI Insights
-      setProgressLabel("🧠 Generating AI Insights...");
-      try {
-        const insightsData = await callAgent("insights", {
-          focusAreas: ["patterns", "outliers", "business value", "data quality"],
-        });
-        result.insights = insightsData?.insights || insightsData;
-      } catch { result.insights = null; }
+      // Step 2: AI Insights (skip if AI is unavailable)
+      if (aiAvailable) {
+        setProgressLabel("Generating AI Insights...");
+        try {
+          const insightsData = await callAgent("insights", {
+            focusAreas: ["patterns", "outliers", "business value", "data quality"],
+          });
+          result.insights = insightsData?.insights || insightsData;
+        } catch { result.insights = null; }
+      }
       setProgress(55);
 
       // Step 3: Correlations
-      setProgressLabel("🔗 Analyzing Correlations...");
-      try {
-        const corrData = await callAgent("correlations");
-        result.correlations = corrData;
-      } catch { result.correlations = null; }
+      if (aiAvailable) {
+        setProgressLabel("Analyzing Correlations...");
+        try {
+          const corrData = await callAgent("correlations");
+          result.correlations = corrData;
+        } catch { result.correlations = null; }
+      }
       setProgress(75);
 
       // Step 4: Anomaly Detection
-      setProgressLabel("🔍 Detecting Anomalies...");
-      try {
-        const anomalyData = await callAgent("anomaly");
-        result.anomalies = anomalyData;
-      } catch { result.anomalies = null; }
+      if (aiAvailable) {
+        setProgressLabel("Detecting Anomalies...");
+        try {
+          const anomalyData = await callAgent("anomaly");
+          result.anomalies = anomalyData;
+        } catch { result.anomalies = null; }
+      }
       setProgress(100);
-      setProgressLabel("✅ Analysis complete!");
+      setProgressLabel(aiAvailable ? "Analysis complete!" : "Local analysis complete (AI unavailable)");
 
       setAnalysis(result);
-      toast.success("Comprehensive analysis complete!");
+      if (aiAvailable) {
+        toast.success("Comprehensive analysis complete!");
+      } else {
+        toast.info("AI service unavailable — showing local statistical analysis");
+      }
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Analysis failed");
+      // Even if everything fails, try local EDA
+      result.eda = buildLocalEda();
+      setAnalysis(result);
+      toast.info("AI service unavailable — showing local statistical analysis");
     } finally {
       setTimeout(() => setIsAnalyzing(false), 500);
     }

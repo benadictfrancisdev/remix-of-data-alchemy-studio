@@ -3,10 +3,12 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { Loader2, Zap, CheckCircle2, AlertTriangle, Brain, BarChart3, TrendingUp, Target, Eye, BookOpen, Activity } from "lucide-react";
+import { Loader2, Zap, CheckCircle2, AlertTriangle, Brain, BarChart3, TrendingUp, Target, Eye, BookOpen, Activity, Info } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useDataMemory } from "@/hooks/useDataMemory";
+import { summarizeDataset } from "@/lib/statisticalSummarizer";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface Props {
   data: Record<string, unknown>[];
@@ -93,7 +95,14 @@ const AutonomousPipeline = ({ data, columns, columnTypes, datasetName, onComplet
         setSteps((prev) => prev.map((s) => s.id === step.id ? { ...s, status: "done", result: res } : s));
         return { id: step.id, result: res };
       } catch (err: any) {
-        setSteps((prev) => prev.map((s) => s.id === step.id ? { ...s, status: "error", error: err.message } : s));
+        const errMsg = err?.message || err?.context?.body?.error || "AI service unavailable";
+        // For autoProfile, fall back to local computation
+        if (step.id === "autoProfile") {
+          const localProfile = runLocalProfile();
+          setSteps((prev) => prev.map((s) => s.id === step.id ? { ...s, status: "done", result: localProfile, error: "Used local fallback" } : s));
+          return { id: step.id, result: localProfile };
+        }
+        setSteps((prev) => prev.map((s) => s.id === step.id ? { ...s, status: "error", error: errMsg } : s));
         return { id: step.id, result: null };
       }
     });
@@ -162,6 +171,39 @@ const AutonomousPipeline = ({ data, columns, columnTypes, datasetName, onComplet
     });
   }, [running, hasRun, data, columns, columnTypes, datasetName, user?.id, buildSteps, onComplete, saveMemory]);
 
+  const runLocalProfile = (): Record<string, unknown> => {
+    const summary = summarizeDataset(data, columns);
+    const numericStats = summary.columns
+      .filter((c) => c.type === "numeric")
+      .map((c) => {
+        const ns = c as { column: string; mean: number; median: number; stdDev: number; min: number; max: number; p25: number; p75: number; count: number; missing: number };
+        return {
+          column: ns.column,
+          mean: ns.mean,
+          median: ns.median,
+          std: ns.stdDev,
+          min: ns.min,
+          max: ns.max,
+          q1: ns.p25,
+          q3: ns.p75,
+        };
+      });
+    const categoricalStats = summary.columns
+      .filter((c) => c.type === "categorical")
+      .map((c) => {
+        const cs = c as { column: string; uniqueCount: number; topValues: { value: string; count: number; pct: number }[] };
+        return { column: cs.column, unique_count: cs.uniqueCount, top_values: cs.topValues };
+      });
+    return {
+      _local: true,
+      row_count: summary.rowCount,
+      column_count: summary.columnCount,
+      numeric_stats: numericStats,
+      categorical_stats: categoricalStats,
+      column_types: summary.columns.map((c) => ({ name: c.column, type: c.type, missing: c.missing })),
+    };
+  };
+
   const runSchemaIntel = (): Record<string, unknown> => {
     const colMeta = columns.map((col) => {
       const vals = data.slice(0, 50).map((r) => r[col]);
@@ -223,6 +265,18 @@ const AutonomousPipeline = ({ data, columns, columnTypes, datasetName, onComplet
                    step.icon}
                 </div>
                 <span className="truncate flex-1 font-medium">{step.label}</span>
+                {step.error && step.status === "error" && (
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Info className="w-3.5 h-3.5 text-destructive/70 shrink-0 cursor-help" />
+                      </TooltipTrigger>
+                      <TooltipContent side="top" className="max-w-xs text-xs">
+                        {step.error}
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                )}
                 <Badge variant={step.status === "done" ? "default" : step.status === "error" ? "destructive" : "secondary"} className="text-[10px] shrink-0">
                   {step.status}
                 </Badge>
