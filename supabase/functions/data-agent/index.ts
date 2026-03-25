@@ -9,6 +9,13 @@ const corsHeaders = {
 
 const AI_GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 
+// ─── Admin Emails — bypass all credit checks ───
+const ADMIN_EMAILS = ["benadictfrancis.dev@gmail.com"];
+function isAdmin(email?: string | null): boolean {
+  if (!email) return false;
+  return ADMIN_EMAILS.includes(email.toLowerCase());
+}
+
 // ─── 3-Tier Model Selection: Pro → Flash → Flash-Lite ───
 // OPTIMIZED: Moved many actions down a tier to reduce cost 60-90%
 // Pro  = only the most complex multi-step reasoning (kept minimal)
@@ -1960,11 +1967,24 @@ serve(async (req) => {
     const body = await req.json();
     const { action, userId } = body;
 
-    // ─── Credit pre-check ───
+    // ─── Admin detection: check email from body or look up from profiles ───
+    let userEmail: string | undefined = body.userEmail;
+    if (!userEmail && userId) {
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("email")
+        .eq("id", userId)
+        .maybeSingle();
+      userEmail = profile?.email ?? undefined;
+    }
+    const adminBypass = isAdmin(userEmail);
+    if (adminBypass) console.log(`[ADMIN] Bypassing credit checks for ${userEmail}`);
+
+    // ─── Credit pre-check (skipped for admins) ───
     const model = getModel(action);
     const creditCost = model.includes("pro") ? 2 : 1;
 
-    if (userId) {
+    if (userId && !adminBypass) {
       const { data: credits } = await supabase
         .from("user_credits")
         .select("balance")
@@ -2142,9 +2162,9 @@ serve(async (req) => {
       parsed = { raw_response: content };
     }
 
-    // ─── Deduct credits after successful AI call ───
+    // ─── Deduct credits after successful AI call (skipped for admins) ───
     const actualCreditCost = usedModel.includes("pro") ? 2 : 1;
-    if (body.userId) {
+    if (body.userId && !adminBypass) {
       const { data: currentCredits } = await supabase
         .from("user_credits")
         .select("balance")

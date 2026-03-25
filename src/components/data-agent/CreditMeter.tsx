@@ -1,4 +1,4 @@
-import { Zap, AlertTriangle } from "lucide-react";
+import { Zap, AlertTriangle, ShieldCheck } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { useCredits } from "@/hooks/useCredits";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,21 @@ import { useNavigate } from "react-router-dom";
 const CreditMeter = () => {
   const { credits } = useCredits();
   const navigate = useNavigate();
+
+  const isAdmin = credits.planSlug === "admin";
+
+  // Admin users see a simplified badge
+  if (isAdmin) {
+    return (
+      <div className="p-3 rounded-lg border border-primary/30 bg-primary/5 space-y-1">
+        <div className="flex items-center gap-1.5">
+          <ShieldCheck className="w-4 h-4 text-primary" />
+          <span className="text-xs font-semibold text-primary">Admin Access</span>
+        </div>
+        <p className="text-[10px] text-muted-foreground">Unlimited AI credits &bull; All features unlocked</p>
+      </div>
+    );
+  }
 
   const used = credits.monthlyCredits - credits.balance;
   const pct = credits.monthlyCredits > 0 ? Math.round((credits.balance / credits.monthlyCredits) * 100) : 0;

@@ -3,8 +3,7 @@ import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { useCredits } from "@/hooks/useCredits";
 import { useAuth } from "@/hooks/useAuth";
-
-const ADMIN_EMAILS = ["benadictfrancis.dev@gmail.com"];
+import { isAdminEmail } from "@/utils/adminConfig";
 
 interface FeatureGateProps {
   feature: string;
@@ -21,7 +20,7 @@ const FeatureGate = ({ feature, creditCost = 1, requiredPlan = "free", children 
   const navigate = useNavigate();
 
   // Admin bypass — full access for admin emails
-  const isAdmin = user?.email && ADMIN_EMAILS.includes(user.email.toLowerCase());
+  const isAdmin = isAdminEmail(user?.email);
   if (isAdmin) {
     return <>{children}</>;
   }
