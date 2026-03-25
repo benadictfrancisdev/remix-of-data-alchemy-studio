@@ -48,6 +48,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       const mapped = mapFirebaseUser(fbUser);
       setUser(mapped);
       setLoading(false);
+
+      // Sync email to profiles on every auth state change (ensures admin lookup works)
+      if (fbUser?.uid && fbUser.email) {
+        supabase.from("profiles").upsert({
+          id: fbUser.uid,
+          display_name: fbUser.displayName || null,
+          email: fbUser.email.toLowerCase(),
+        }).then(() => {}, () => {}); // fire-and-forget
+      }
     });
     return () => unsubscribe();
   }, []);
@@ -58,11 +67,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       if (displayName) {
         await updateProfile(credential.user, { displayName });
       }
-      // Sync to profiles table
+      // Sync to profiles table (include email for admin identification)
       try {
         await supabase.from("profiles").upsert({
           id: credential.user.uid,
           display_name: displayName || null,
+          email: email.toLowerCase(),
         });
       } catch {
         // Non-critical — don't block signup
@@ -90,6 +100,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         await supabase.from("profiles").upsert({
           id: credential.user.uid,
           display_name: credential.user.displayName || null,
+          email: credential.user.email?.toLowerCase() || null,
         });
       } catch {
         // Non-critical

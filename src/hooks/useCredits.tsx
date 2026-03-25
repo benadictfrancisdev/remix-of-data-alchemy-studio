@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { isAdminEmail } from "@/utils/adminConfig";
 
 interface CreditState {
   balance: number;
@@ -10,11 +11,21 @@ interface CreditState {
 
 export const useCredits = () => {
   const { user } = useAuth();
-  const [credits, setCredits] = useState<CreditState>({ balance: 50, planSlug: "free", monthlyCredits: 50 });
+  const isAdmin = isAdminEmail(user?.email);
+  const [credits, setCredits] = useState<CreditState>(
+    isAdmin
+      ? { balance: 999999, planSlug: "admin", monthlyCredits: 999999 }
+      : { balance: 50, planSlug: "free", monthlyCredits: 50 }
+  );
   const [loading, setLoading] = useState(false);
 
   const fetchCredits = useCallback(async () => {
     if (!user) return;
+    // Admin users get unlimited credits — skip server fetch
+    if (isAdminEmail(user.email)) {
+      setCredits({ balance: 999999, planSlug: "admin", monthlyCredits: 999999 });
+      return;
+    }
     setLoading(true);
     try {
       // Use edge function to fetch credits (bypasses RLS issues with Firebase auth)
@@ -48,6 +59,8 @@ export const useCredits = () => {
 
   const deductCredits = useCallback(async (amount: number, feature: string) => {
     if (!user) return false;
+    // Admin users never lose credits
+    if (isAdminEmail(user.email)) return true;
     if (credits.balance < amount) return false;
 
     try {
