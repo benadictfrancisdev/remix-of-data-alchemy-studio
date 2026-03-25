@@ -159,6 +159,39 @@ export type Database = {
           },
         ]
       }
+      ai_response_cache: {
+        Row: {
+          action: string
+          cache_key: string
+          created_at: string
+          expires_at: string
+          hit_count: number
+          id: string
+          model_used: string | null
+          response: Json
+        }
+        Insert: {
+          action: string
+          cache_key: string
+          created_at?: string
+          expires_at?: string
+          hit_count?: number
+          id?: string
+          model_used?: string | null
+          response: Json
+        }
+        Update: {
+          action?: string
+          cache_key?: string
+          created_at?: string
+          expires_at?: string
+          hit_count?: number
+          id?: string
+          model_used?: string | null
+          response?: Json
+        }
+        Relationships: []
+      }
       analyses: {
         Row: {
           analysis_type: string
