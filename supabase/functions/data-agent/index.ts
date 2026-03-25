@@ -101,8 +101,16 @@ function getCacheTTL(action: string): number {
   return 12; // default
 }
 
+// ─── Max output tokens per tier (cap wasted output) ───
+function getMaxTokens(action: string): number {
+  const model = getModel(action);
+  if (model === "google/gemini-2.5-flash-lite") return 1024;
+  if (model === "google/gemini-2.5-flash") return 2048;
+  return 4096; // Pro
+}
+
 function buildPrompt(action: string, params: Record<string, unknown>): { system: string; user: string } | null {
-  const { data, columns, query, datasetName, focusAreas, analysisType, analysisResults, dataContext, businessContext, conversationHistory, targetColumn, featureColumns, algorithm, method, privacyPayload } = params;
+  const { data, columns, query, datasetName, focusAreas, analysisType, analysisResults, dataContext, businessContext, conversationHistory, targetColumn, featureColumns, algorithm, method, privacyPayload, preComputedStats } = params;
 
   const privacyProcessed = !!privacyPayload;
   const privacyNote = privacyProcessed
@@ -131,7 +139,17 @@ function buildPrompt(action: string, params: Record<string, unknown>): { system:
     ? `Dataset "${datasetName || "Dataset"}" with ${totalRows} rows and ${allColumns.length} columns${colNote}: ${truncatedCols.join(", ")}.\n\nSample data (first ${sampleData.length} rows):\n${JSON.stringify(sampleData, null, 2)}${privacyNote}`
     : "No data provided." + privacyNote;
 
-  const chainOfThought = `Think step-by-step before answering:
+  // ─── Use pre-computed stats when available to reduce tokens ───
+  const hasPreComputed = preComputedStats && typeof preComputedStats === "object";
+  const preComputedSummary = hasPreComputed
+    ? `\n\nPre-computed local statistics (use these instead of recalculating):\n${JSON.stringify(preComputedStats, null, 1)}`
+    : "";
+
+  // ─── Compressed chain-of-thought for Lite tier ───
+  const model = getModel(action);
+  const chainOfThought = model.includes("flash-lite")
+    ? `Be concise. Reference column names and values. Respond with valid JSON only.`
+    : `Think step-by-step before answering:
 1. First, identify the domain of this data (financial, healthcare, sales, HR, IoT, etc.)
 2. Consider statistical significance and sample size limitations
 3. Reference specific column names, exact values, and row counts
@@ -143,7 +161,7 @@ function buildPrompt(action: string, params: Record<string, unknown>): { system:
       return {
         system: `You are an expert data scientist. ${chainOfThought}
 
-Analyze the provided dataset and return actionable insights. Do NOT use any markdown formatting in text fields — no asterisks, no hashtags, no backticks, no LaTeX. Use plain text only. You MUST respond with a JSON object using this exact structure:
+Analyze the provided dataset and return actionable insights. No markdown. Plain text only. Respond with JSON:
 {
   "key_findings": ["finding1", "finding2", ...],
   "trends": ["trend1", "trend2", ...],
@@ -152,8 +170,8 @@ Analyze the provided dataset and return actionable insights. Do NOT use any mark
   "data_quality_issues": ["issue1", "issue2", ...],
   "next_steps": ["step1", "step2", ...]
 }
-Focus on: ${(focusAreas as string[])?.join(", ") || "general analysis"}. Be specific with numbers and column references. Include statistical measures (mean, median, std dev) where relevant.`,
-        user: dataSummary
+Focus on: ${(focusAreas as string[])?.join(", ") || "general analysis"}. Be specific with numbers and column references.`,
+        user: hasPreComputed ? `Dataset "${datasetName || "Dataset"}" with ${totalRows} rows.${preComputedSummary}` : dataSummary
       };
 
     case "query":
@@ -196,20 +214,12 @@ Based on the data and analysis results, provide actionable recommendations backe
 
     case "eda":
       return {
-        system: `You are a statistical data analyst performing rigorous exploratory data analysis. ${chainOfThought}
+        system: `You are a statistical data analyst. ${chainOfThought}
 
 Respond with JSON:
-{
-  "basic_info": {"total_rows": number, "total_columns": number, "columns": ["col1", ...], "duplicate_rows": number},
-  "column_info": [{"name": "col", "type": "numeric|categorical|date|text", "missing_count": 0, "missing_pct": 0, "unique_count": 0}],
-  "numeric_stats": [{"column": "col", "mean": 0, "median": 0, "std": 0, "min": 0, "max": 0, "q1": 0, "q3": 0, "skewness": 0}],
-  "categorical_stats": [{"column": "col", "top_values": [{"value": "x", "count": 0, "pct": 0}]}],
-  "numeric_columns": ["col1"],
-  "categorical_columns": ["col2"],
-  "data_quality_score": 0-100
-}
-Compute real statistics from the data provided. Flag any distributions that are highly skewed or have significant outliers.`,
-        user: dataSummary
+{"basic_info":{"total_rows":number,"total_columns":number,"columns":["col1"],"duplicate_rows":number},"column_info":[{"name":"col","type":"numeric|categorical|date|text","missing_count":0,"missing_pct":0,"unique_count":0}],"numeric_stats":[{"column":"col","mean":0,"median":0,"std":0,"min":0,"max":0,"q1":0,"q3":0,"skewness":0}],"categorical_stats":[{"column":"col","top_values":[{"value":"x","count":0,"pct":0}]}],"numeric_columns":["col1"],"categorical_columns":["col2"],"data_quality_score":0}
+Compute real statistics. Flag skewed distributions and outliers.`,
+        user: hasPreComputed ? `Dataset "${datasetName || "Dataset"}" with ${totalRows} rows, ${allColumns.length} columns: ${truncatedCols.join(", ")}.${preComputedSummary}` : dataSummary
       };
 
     case "correlations":
@@ -1981,8 +1991,8 @@ serve(async (req) => {
     if (adminBypass) console.log(`[ADMIN] Bypassing credit checks for ${userEmail}`);
 
     // ─── Credit pre-check (skipped for admins) ───
-    const model = getModel(action);
-    const creditCost = model.includes("pro") ? 2 : 1;
+    const selectedModel = getModel(action);
+    const creditCost = selectedModel.includes("pro") ? 2 : 1;
 
     if (userId && !adminBypass) {
       const { data: credits } = await supabase
@@ -2046,7 +2056,7 @@ serve(async (req) => {
       );
     }
 
-    const model = getModel(action);
+    const model = selectedModel;
     const tier = model.includes("pro") ? "PRO" : model.includes("flash-lite") ? "LITE" : "FLASH";
 
     // Estimate token usage for logging
@@ -2061,6 +2071,8 @@ serve(async (req) => {
       });
     }
 
+    const maxTokens = getMaxTokens(action);
+
     const callAI = async (selectedModel: string) => {
       return await fetch(AI_GATEWAY, {
         method: "POST",
@@ -2070,6 +2082,7 @@ serve(async (req) => {
         },
         body: JSON.stringify({
           model: selectedModel,
+          max_tokens: maxTokens,
           messages: [
             { role: "system", content: prompt.system },
             { role: "user", content: prompt.user },
@@ -2211,6 +2224,25 @@ serve(async (req) => {
       }, { onConflict: "cache_key" }).then(() => {
         console.log(`[CACHE STORE] action=${action} key=${cacheKey!.slice(0, 12)}... ttl=${ttlHours}h`);
       });
+    }
+
+    // ─── Log cost to ai_cost_log table ───
+    try {
+      await supabase.from("ai_cost_log").insert({
+        user_id: body.userId || null,
+        action,
+        model_used: usedModel,
+        tier,
+        prompt_tokens: usage.prompt_tokens || null,
+        completion_tokens: usage.completion_tokens || null,
+        max_tokens_set: maxTokens,
+        latency_ms: totalMs,
+        credit_cost: actualCreditCost,
+        cached: false,
+        dataset_name: body.datasetName || null,
+      });
+    } catch (logErr) {
+      console.error("[COST LOG] Failed to log cost:", logErr);
     }
 
     return new Response(JSON.stringify(result), {

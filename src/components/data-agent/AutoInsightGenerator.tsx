@@ -106,8 +106,8 @@ const AutoInsightGenerator = ({ dataset, onNavigateToAnalyze }: AutoInsightGener
     try {
       const dataToAnalyze = dataset.cleanedData || dataset.rawData;
       const { data, error: fnError } = await safeInvoke("analyze", {
-        data: dataToAnalyze.slice(0, 500),
-        columns: dataset.columns,
+        data: dataToAnalyze.slice(0, 50),
+        columns: dataset.columns.slice(0, 30),
         datasetName: dataset.name,
       });
       if (fnError) throw new Error(fnError);
@@ -123,12 +123,14 @@ const AutoInsightGenerator = ({ dataset, onNavigateToAnalyze }: AutoInsightGener
     }
   };
 
-  // Auto-trigger on dataset change
+  // Auto-trigger on dataset change — LOCAL ONLY (no AI call)
+  // AI insights are only fetched on explicit refresh click to save credits
   useEffect(() => {
     const key = `${dataset.name}-${dataset.rawData.length}`;
     if (triggeredRef.current !== key) {
       triggeredRef.current = key;
-      fetchInsights();
+      const localResult = buildLocalInsights();
+      setResult(localResult);
     }
   }, [dataset.name, dataset.rawData.length]);
 
@@ -185,8 +187,9 @@ const AutoInsightGenerator = ({ dataset, onNavigateToAnalyze }: AutoInsightGener
             Auto Insights
           </CardTitle>
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" onClick={fetchInsights} disabled={isLoading}>
+            <Button variant="ghost" size="sm" onClick={fetchInsights} disabled={isLoading} title="Fetch AI-powered insights (uses credits)">
               <RefreshCw className="w-4 h-4" />
+              <span className="ml-1 text-xs">AI</span>
             </Button>
             <Button variant="ghost" size="sm" onClick={() => setIsCollapsed(!isCollapsed)}>
               {isCollapsed ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
