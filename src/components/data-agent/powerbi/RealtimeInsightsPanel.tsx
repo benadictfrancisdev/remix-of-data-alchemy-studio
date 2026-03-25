@@ -77,6 +77,7 @@ const RealtimeInsightsPanel = ({ tiles, data, columns, datasetName }: RealtimeIn
       });
 
       if (error) throw error;
+      if (result?.error) throw new Error(typeof result.error === "string" ? result.error : "AI service error");
 
       if (result?.insights && Array.isArray(result.insights)) {
         setInsights(result.insights);

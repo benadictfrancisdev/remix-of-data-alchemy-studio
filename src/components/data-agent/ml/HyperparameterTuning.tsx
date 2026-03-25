@@ -168,6 +168,7 @@ const HyperparameterTuning = ({
       });
 
       if (error) throw error;
+      if (response?.error) throw new Error(typeof response.error === "string" ? response.error : "AI service error");
       if (response?.error) throw new Error(response.error);
 
       setResult(response as TuningResult);

@@ -58,6 +58,7 @@ const SegmentDiscoveryAgent = ({ data, columns, columnTypes, datasetName }: Prop
         },
       });
       if (error) throw error;
+      if (res?.error) throw new Error(typeof res.error === "string" ? res.error : "AI service error");
       if (res?.error) throw new Error(res.error);
       setResult(res);
       toast.success("Segment discovery complete");

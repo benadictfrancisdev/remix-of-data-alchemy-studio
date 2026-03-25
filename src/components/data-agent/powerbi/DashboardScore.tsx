@@ -43,6 +43,7 @@ const DashboardScore = ({ tiles, data, columns, datasetName }: DashboardScorePro
       });
 
       if (error) throw error;
+      if (result?.error) throw new Error(typeof result.error === "string" ? result.error : "AI service error");
       if (result?.overall !== undefined) {
         setScore(result as ScoreResult);
       }

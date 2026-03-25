@@ -43,6 +43,7 @@ const AICostMonitor = () => {
         .limit(200);
 
       if (error) throw error;
+      if (data?.error) throw new Error(typeof data.error === "string" ? data.error : "AI service error");
       const logs = (data || []) as CostEntry[];
       setRecentLogs(logs.slice(0, 10));
 

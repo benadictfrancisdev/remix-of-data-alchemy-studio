@@ -273,6 +273,7 @@ export const useCollaboration = ({ roomId, datasetName }: UseCollaborationOption
       });
 
       if (error) throw error;
+      if (response?.error) throw new Error(typeof response.error === "string" ? response.error : "AI service error");
 
       const aiMessage: ChatMessage = {
         id: `ai_${Date.now()}`,

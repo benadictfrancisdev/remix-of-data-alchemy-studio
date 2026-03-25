@@ -103,6 +103,7 @@ const CEOMode = ({ data, columns, columnTypes, datasetName }: Props) => {
         },
       });
       if (error) throw error;
+      if (res?.error) throw new Error(typeof res.error === "string" ? res.error : "AI service error");
       setBriefing(res as CEOBriefing);
 
       await saveMemory({

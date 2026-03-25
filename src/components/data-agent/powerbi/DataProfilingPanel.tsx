@@ -365,6 +365,7 @@ export const DataProfilingPanel = ({
       });
 
       if (error) throw error;
+      if (response?.error) throw new Error(typeof response.error === "string" ? response.error : "AI service error");
 
       // Parse LLM response into structured insights
       const insightText = response.response || response.answer || "";

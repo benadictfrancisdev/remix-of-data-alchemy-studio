@@ -77,6 +77,7 @@ const ProactiveAnomalyWatch = ({ data, columns, datasetName, columnTypes }: Proa
         },
       });
       if (error) throw error;
+      if (res?.error) throw new Error(typeof res.error === "string" ? res.error : "AI service error");
       if (res?.error) throw new Error(res.error);
       setResult(res.result);
       toast.success(`Scan complete: ${res.result?.total_anomalies || 0} anomalies detected`);

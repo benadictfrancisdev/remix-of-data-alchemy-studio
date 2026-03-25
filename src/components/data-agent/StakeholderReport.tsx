@@ -100,6 +100,7 @@ const StakeholderReport = ({ data, columns, datasetName }: StakeholderReportProp
         },
       });
       if (error) throw error;
+      if (result?.error) throw new Error(typeof result.error === "string" ? result.error : "AI service error");
       setReport(result);
       toast.success("Stakeholder report generated!");
     } catch (err) {

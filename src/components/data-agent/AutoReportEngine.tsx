@@ -60,6 +60,7 @@ const AutoReportEngine = ({ data, columns, datasetName, pipelineResults }: AutoR
       });
 
       if (error) throw error;
+      if (result?.error) throw new Error(typeof result.error === "string" ? result.error : "AI service error");
 
       const reportData = result || {};
       const generated: ReportSection[] = [

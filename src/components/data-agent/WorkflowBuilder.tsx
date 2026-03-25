@@ -326,6 +326,7 @@ const WorkflowBuilder = ({ onDataLoaded }: WorkflowBuilderProps) => {
         .single();
 
       if (error) throw error;
+      if (data?.error) throw new Error(typeof data.error === "string" ? data.error : "AI service error");
 
       setScheduledJobs(prev => [{
         ...data,

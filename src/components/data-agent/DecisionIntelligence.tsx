@@ -80,6 +80,7 @@ const DecisionIntelligence = ({ data, columns, columnTypes, datasetName, autoRun
         },
       });
       if (error) throw error;
+      if (res?.error) throw new Error(typeof res.error === "string" ? res.error : "AI service error");
       if (res?.error) throw new Error(res.error);
       setResult(res);
       if (res?.decisions) {

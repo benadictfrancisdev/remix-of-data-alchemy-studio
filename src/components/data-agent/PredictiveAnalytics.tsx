@@ -157,6 +157,7 @@ const PredictiveAnalytics = ({ data, columns, columnTypes, datasetName }: Predic
       });
 
       if (error) throw error;
+      if (res?.error) throw new Error(typeof res.error === "string" ? res.error : "AI service error");
 
       if (res?.error) {
         toast.error(res.error);

@@ -26,6 +26,7 @@ const ActionRecommendationEngine = ({ data, columns, columnTypes, datasetName }:
         body: { action: "founder_actions", data: data.slice(0, 200), columns, datasetName },
       });
       if (error) throw error;
+      if (result?.error) throw new Error(typeof result.error === "string" ? result.error : "AI service error");
       setActions(result);
     } catch (e: any) {
       toast.error(e.message || "Analysis failed");

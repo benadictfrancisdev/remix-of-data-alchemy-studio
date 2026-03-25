@@ -135,6 +135,7 @@ const SQLQueryBuilder = ({ data, columns, columnTypes, datasetName }: SQLQueryBu
         });
 
         if (error) throw error;
+        if (res?.error) throw new Error(typeof res.error === "string" ? res.error : "AI service error");
 
         const simulated = simulateQuery(data, q, columns, columnTypes);
 

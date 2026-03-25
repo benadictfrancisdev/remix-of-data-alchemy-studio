@@ -66,6 +66,7 @@ const ExecutiveNarrativeGenerator = ({ data, columns, datasetName }: ExecutiveNa
       });
 
       if (error) throw error;
+      if (result?.error) throw new Error(typeof result.error === "string" ? result.error : "AI service error");
 
       const n: Narrative = {
         title: result?.title || `${datasetName} - Executive Brief`,

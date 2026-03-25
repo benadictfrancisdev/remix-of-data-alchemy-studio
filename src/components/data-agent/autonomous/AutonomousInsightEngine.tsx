@@ -90,6 +90,7 @@ const AutonomousInsightEngine = ({ data, columns, columnTypes, datasetName, onIn
       });
 
       if (error) throw error;
+      if (result?.error) throw new Error(typeof result.error === "string" ? result.error : "AI service error");
 
       const newInsights: Insight[] = (result?.insights || []).map((i: any, idx: number) => ({
         id: `insight-${Date.now()}-${idx}`,

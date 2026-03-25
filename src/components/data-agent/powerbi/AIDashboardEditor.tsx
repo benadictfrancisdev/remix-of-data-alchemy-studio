@@ -60,6 +60,7 @@ const AIDashboardEditor = ({ tiles, onTilesUpdate, data, columns, datasetName }:
       });
 
       if (error) throw error;
+      if (result?.error) throw new Error(typeof result.error === "string" ? result.error : "AI service error");
 
       if (result?.tiles && Array.isArray(result.tiles)) {
         const updatedTiles: DashboardTile[] = result.tiles.map((aiTile: any) => {

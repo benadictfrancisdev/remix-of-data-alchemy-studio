@@ -144,6 +144,7 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
       },
     });
     if (error) throw error;
+    if (data?.error) throw new Error(typeof data.error === "string" ? data.error : "AI service error");
     return data;
   };
 

@@ -48,6 +48,7 @@ const DecisionLog = ({ datasetName, tileId, tileTitle }: DecisionLogProps) => {
         .limit(20);
 
       if (error) throw error;
+      if (data?.error) throw new Error(typeof data.error === "string" ? data.error : "AI service error");
       setDecisions((data || []) as Decision[]);
     } catch {
       // Silently fail

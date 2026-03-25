@@ -55,6 +55,7 @@ const AutoNarrativeEngine = ({ data, columns, datasetName, columnTypes }: AutoNa
         },
       });
       if (error) throw error;
+      if (res?.error) throw new Error(typeof res.error === "string" ? res.error : "AI service error");
       if (res?.error) throw new Error(res.error);
       setResult(res);
       toast.success("Executive briefing generated");
