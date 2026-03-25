@@ -2143,7 +2143,7 @@ serve(async (req) => {
     }
 
     // ─── Deduct credits after successful AI call ───
-    const creditCost = usedModel.includes("pro") ? 2 : 1;
+    const actualCreditCost = usedModel.includes("pro") ? 2 : 1;
     if (body.userId) {
       const { data: currentCredits } = await supabase
         .from("user_credits")
@@ -2152,15 +2152,15 @@ serve(async (req) => {
         .maybeSingle();
 
       if (currentCredits) {
-        const newBalance = Math.max(0, currentCredits.balance - creditCost);
+        const newBalance = Math.max(0, currentCredits.balance - actualCreditCost);
         await supabase.from("user_credits").update({ balance: newBalance }).eq("user_id", body.userId);
         await supabase.from("credit_transactions").insert({
           user_id: body.userId,
-          amount: -creditCost,
+          amount: -actualCreditCost,
           action: "deduct",
           feature: action,
         });
-        console.log(`[Credits] Deducted ${creditCost} from user ${body.userId}, new balance: ${newBalance}`);
+        console.log(`[Credits] Deducted ${actualCreditCost} from user ${body.userId}, new balance: ${newBalance}`);
       }
     }
 
@@ -2176,6 +2176,22 @@ serve(async (req) => {
       },
       ...parsed,
     };
+
+    // ─── Store in cache for cacheable actions ───
+    if (cacheKey && CACHEABLE_ACTIONS.has(action)) {
+      const ttlHours = getCacheTTL(action);
+      const expiresAt = new Date(Date.now() + ttlHours * 60 * 60 * 1000).toISOString();
+      await supabase.from("ai_response_cache").upsert({
+        cache_key: cacheKey,
+        action,
+        response: result,
+        model_used: usedModel,
+        expires_at: expiresAt,
+        hit_count: 0,
+      }, { onConflict: "cache_key" }).then(() => {
+        console.log(`[CACHE STORE] action=${action} key=${cacheKey!.slice(0, 12)}... ttl=${ttlHours}h`);
+      });
+    }
 
     return new Response(JSON.stringify(result), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
