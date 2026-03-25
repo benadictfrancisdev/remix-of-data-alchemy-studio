@@ -117,12 +117,29 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
 
   const callAgent = async (action: string, extra: Record<string, unknown> = {}) => {
     const dataToAnalyze = dataset.cleanedData || dataset.rawData;
+    // Pre-compute local stats to send alongside reduced data — AI skips recalculating
+    const localSummary = summarizeDataset(dataToAnalyze, dataset.columns);
+    const preComputedStats = {
+      totalRows: dataToAnalyze.length,
+      totalColumns: dataset.columns.length,
+      numericColumns: localSummary.columns.filter(c => c.type === "numeric").map(c => c.column),
+      categoricalColumns: localSummary.columns.filter(c => c.type === "categorical").map(c => c.column),
+      columnSummaries: localSummary.columns.slice(0, 30).map(c => {
+        if (c.type === "numeric") {
+          const ns = c as NumericSummary;
+          return { name: ns.column, type: "numeric", mean: ns.mean, median: ns.median, std: ns.stdDev, min: ns.min, max: ns.max, missing: ns.missing };
+        }
+        const cs = c as CategoricalSummary;
+        return { name: cs.column, type: "categorical", uniqueCount: cs.uniqueCount, topValues: cs.topValues.slice(0, 3), missing: cs.missing };
+      }),
+    };
     const { data, error } = await supabase.functions.invoke("data-agent", {
       body: {
         action,
-        data: dataToAnalyze.slice(0, 500),
-        columns: dataset.columns,
+        data: dataToAnalyze.slice(0, 50),
+        columns: dataset.columns.slice(0, 30),
         datasetName: dataset.name,
+        preComputedStats,
         ...extra,
       },
     });
