@@ -116,7 +116,8 @@ const WorkflowOrchestrator = ({ data, columns, columnTypes, datasetName, onNavig
         };
 
         const { data: res, error } = await supabase.functions.invoke("data-agent", { body });
-        if (error) throw error;
+        if (error) throw new Error(error.message || "AI service unavailable");
+        if (res?.error) throw new Error(res.error);
         return { stepId: step.id, result: res };
       })
     );
@@ -160,7 +161,8 @@ const WorkflowOrchestrator = ({ data, columns, columnTypes, datasetName, onNavig
         }
 
         const { data: res, error } = await supabase.functions.invoke("data-agent", { body });
-        if (error) throw error;
+        if (error) throw new Error(error.message || "AI service unavailable");
+        if (res?.error) throw new Error(res.error);
 
         results[step.id] = res;
         setSteps((prev) => prev.map((s) => s.id === step.id ? { ...s, status: "done", result: res } : s));
