@@ -1946,7 +1946,7 @@ serve(async (req) => {
         .maybeSingle();
 
       const model = getModel(action);
-      const creditCost = model.includes("pro") ? 5 : model.includes("flash-lite") ? 1 : 2;
+      const creditCost = model.includes("pro") ? 2 : 1;
       const balance = credits?.balance ?? 0;
 
       if (balance < creditCost) {
@@ -2086,7 +2086,7 @@ serve(async (req) => {
     }
 
     // ─── Deduct credits after successful AI call ───
-    const creditCost = usedModel.includes("pro") ? 5 : usedModel.includes("flash-lite") ? 1 : 2;
+    const creditCost = usedModel.includes("pro") ? 2 : 1;
     if (body.userId) {
       const { data: currentCredits } = await supabase
         .from("user_credits")
