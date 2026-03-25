@@ -7,6 +7,10 @@ const corsHeaders = {
 };
 
 const AI_GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
+const MODELS = ["google/gemini-2.5-flash", "google/gemini-2.5-flash-8b"];
+
+const ok  = (body: unknown) => new Response(JSON.stringify(body), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+const err = (msg: string, status = 200) => new Response(JSON.stringify({ error: msg }), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
 const SYSTEM_PROMPT = `You are SpaceBot, the AI assistant for SpaceForge — an autonomous data analytics platform.
 
@@ -33,65 +37,73 @@ Behavior rules:
 You have personality: helpful, sharp, slightly enthusiastic about data. You're like a senior data analyst who loves their job.`;
 
 serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
-  }
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const { messages, dataContext } = await req.json();
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
+    const body = await req.json();
 
-    // Build system message with optional data context
+    // Health check
+    if (body.message === "__health__") return ok({ status: "ok" });
+
+    const { messages, dataContext } = body;
+    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+    if (!LOVABLE_API_KEY) return err("AI service not configured", 200);
+
     let systemContent = SYSTEM_PROMPT;
     if (dataContext) {
-      systemContent += `\n\nCurrent Data Context:\n- Dataset: ${dataContext.datasetName || "Unknown"}\n- Columns: ${(dataContext.columns || []).join(", ")}\n- Row count: ${dataContext.rowCount || "Unknown"}\n- Sample data: ${JSON.stringify((dataContext.sampleData || []).slice(0, 10))}\n\nUse this context to give specific, data-driven answers.`;
+      systemContent += `\n\nCurrent Dataset:\n- Name: ${dataContext.datasetName ?? "Unknown"}\n- Columns: ${(dataContext.columns ?? []).slice(0, 30).join(", ")}\n- Rows: ${dataContext.rowCount ?? "?"}\n- Sample: ${JSON.stringify(dataContext.sampleRow ?? {})}`;
     }
 
     const allMessages = [
       { role: "system", content: systemContent },
-      ...(messages || []).slice(-20), // keep last 20 messages for context window
+      ...(messages ?? []).slice(-20),
     ];
 
-    const response = await fetch(AI_GATEWAY, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
-        messages: allMessages,
-        stream: true,
-      }),
-    });
+    // Try each model with retry on 429
+    for (const model of MODELS) {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 50000);
 
-    if (!response.ok) {
-      if (response.status === 429) {
-        return new Response(JSON.stringify({ error: "Rate limit exceeded. Please wait a moment and try again." }), {
-          status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
+        let response: Response;
+        try {
+          response = await fetch(AI_GATEWAY, {
+            method: "POST",
+            headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
+            body: JSON.stringify({ model, max_tokens: 1024, messages: allMessages, stream: true }),
+            signal: controller.signal,
+          });
+        } catch (_e) {
+          clearTimeout(timeout);
+          console.error(`SpaceBot timeout/abort on ${model} attempt ${attempt}`);
+          break; // try next model
+        }
+        clearTimeout(timeout);
+
+        if (response.ok) {
+          console.log(`SpaceBot: ok with ${model}`);
+          return new Response(response.body, {
+            headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
+          });
+        }
+
+        const status = response.status;
+        const body2 = await response.text().catch(() => "");
+        console.error(`SpaceBot: ${model} attempt ${attempt} → ${status}`, body2.slice(0, 200));
+
+        if (status === 402) return err("AI credits exhausted. Please top up in Settings.");
+        if (status === 401) return err("AI gateway authentication error. Please contact support.");
+        if (status === 429) {
+          await new Promise(r => setTimeout(r, (attempt + 1) * 2000));
+          continue;
+        }
+        break; // non-retryable, try next model
       }
-      if (response.status === 402) {
-        return new Response(JSON.stringify({ error: "AI credits exhausted. Please add credits to continue." }), {
-          status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      const errText = await response.text();
-      console.error("SpaceBot AI error:", response.status, errText);
-      return new Response(JSON.stringify({ error: "SpaceBot is temporarily unavailable. Please try again." }), {
-        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
     }
 
-    return new Response(response.body, {
-      headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
-    });
+    return err("SpaceBot is temporarily unavailable. Please try again in a moment.");
   } catch (e) {
     console.error("spacebot error:", e);
-    return new Response(
-      JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
+    return err(e instanceof Error ? e.message : "Unexpected error");
   }
 });
