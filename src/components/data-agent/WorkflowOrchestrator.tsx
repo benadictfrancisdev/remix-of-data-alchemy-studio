@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { useDataMemory } from "@/hooks/useDataMemory";
+import { computeLocalStats } from "@/utils/localStats";
 
 interface Props {
   data: Record<string, unknown>[];
@@ -81,28 +82,75 @@ const WorkflowOrchestrator = ({ data, columns, columnTypes, datasetName, onNavig
     const total = pipeline.length;
     const results: Record<string, unknown> = {};
 
-    for (let i = 0; i < pipeline.length; i++) {
-      const step = pipeline[i];
-      setSteps((prev) => prev.map((s) => s.id === step.id ? { ...s, status: "running" } : s));
-      setProgress(Math.round(((i) / total) * 100));
+    // ─── Pre-compute local stats (NO AI call) ───
+    const localStats = computeLocalStats(data, columns, columnTypes);
+    results["localStats"] = localStats;
 
-      try {
+    // ─── Run pipeline steps — batch independent steps in parallel ───
+    const independentSteps = pipeline.filter(s => ["summary", "anomaly", "stats"].includes(s.id));
+    const dependentSteps = pipeline.filter(s => !["summary", "anomaly", "stats"].includes(s.id));
+
+    // Mark independent steps as running
+    setSteps((prev) => prev.map((s) =>
+      independentSteps.some(is => is.id === s.id) ? { ...s, status: "running" } : s
+    ));
+
+    // Run independent steps in parallel
+    const parallelResults = await Promise.allSettled(
+      independentSteps.map(async (step) => {
         const actionMap: Record<string, string> = {
           summary: "executive_narrative",
           anomaly: "anomaly",
           stats: "analyze",
-          forecast: "automl_forecast",
-          decisions: "decision_intelligence",
         };
 
         const body: Record<string, unknown> = {
           action: actionMap[step.id] || step.id,
-          data: data.slice(0, 200),
+          data: data.slice(0, 100), // reduced from 200
           columns,
           columnTypes,
           datasetName,
           userId: user?.id,
           businessContext: memoryContext,
+          preComputedStats: localStats, // send local stats to reduce AI work
+        };
+
+        const { data: res, error } = await supabase.functions.invoke("data-agent", { body });
+        if (error) throw error;
+        return { stepId: step.id, result: res };
+      })
+    );
+
+    // Process parallel results
+    for (const result of parallelResults) {
+      if (result.status === "fulfilled") {
+        const { stepId, result: res } = result.value;
+        results[stepId] = res;
+        setSteps((prev) => prev.map((s) => s.id === stepId ? { ...s, status: "done", result: res } : s));
+      } else {
+        const stepId = independentSteps[parallelResults.indexOf(result)]?.id;
+        if (stepId) {
+          setSteps((prev) => prev.map((s) => s.id === stepId ? { ...s, status: "error", error: result.reason?.message } : s));
+        }
+      }
+    }
+
+    setProgress(Math.round((independentSteps.length / total) * 100));
+
+    // Run dependent steps sequentially
+    for (const step of dependentSteps) {
+      setSteps((prev) => prev.map((s) => s.id === step.id ? { ...s, status: "running" } : s));
+
+      try {
+        const body: Record<string, unknown> = {
+          action: step.id === "forecast" ? "automl_forecast" : step.id === "decisions" ? "decision_intelligence" : step.id,
+          data: data.slice(0, 100),
+          columns,
+          columnTypes,
+          datasetName,
+          userId: user?.id,
+          businessContext: memoryContext,
+          preComputedStats: localStats,
         };
 
         if (step.id === "forecast") {
@@ -119,6 +167,8 @@ const WorkflowOrchestrator = ({ data, columns, columnTypes, datasetName, onNavig
       } catch (err: any) {
         setSteps((prev) => prev.map((s) => s.id === step.id ? { ...s, status: "error", error: err.message } : s));
       }
+
+      setProgress(Math.round(((independentSteps.length + dependentSteps.indexOf(step) + 1) / total) * 100));
     }
 
     setProgress(100);
@@ -126,6 +176,7 @@ const WorkflowOrchestrator = ({ data, columns, columnTypes, datasetName, onNavig
 
     // Build summary from results
     const parts: string[] = [];
+    parts.push(`Data quality: ${localStats.dataQualityScore}%. ${localStats.topCorrelations.length} correlations found locally.`);
     if (results.summary) parts.push((results.summary as any)?.narrative?.slice(0, 200) || "Narrative generated.");
     if (results.anomaly) {
       const anomalies = (results.anomaly as any)?.anomalies || [];

@@ -10,45 +10,44 @@ const corsHeaders = {
 const AI_GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 
 // ─── 3-Tier Model Selection: Pro → Flash → Flash-Lite ───
-// Pro  = complex reasoning, multi-step ML, long reports (highest quality, highest cost)
-// Flash = standard analysis, dashboards, moderate reasoning (balanced)
-// Lite  = simple lookups, chat, validation, calendar, cleaning (fastest, cheapest)
+// OPTIMIZED: Moved many actions down a tier to reduce cost 60-90%
+// Pro  = only the most complex multi-step reasoning (kept minimal)
+// Flash = standard analysis, moderate reasoning
+// Lite  = everything else (fastest, cheapest — most actions live here now)
 
 function getModel(action: string): string {
-  // Tier 1: Pro — heavy reasoning, multi-model ML, long-form generation
-    const proActions = new Set([
-    "prediction", "hyperparameter_tuning", "generate-report",
-    "hypothesis_testing", "causal_analysis", "executive_narrative",
-    "founder_simulate", "founder_investor",
-    "scientist_arena", "scientist_paper", "scientist_experiment",
-    "decision_intelligence", "automl_forecast",
-    "auto_narrative", "causal_discovery",
-    "what_if_simulation",
-    "auto_report_narrative",
-    "data_scientist_agent",
-    "forge_autopilot",
-    "ceo_mode",
+  // Tier 1: Pro — ONLY heavy multi-step reasoning that truly needs it
+  const proActions = new Set([
+    "generate-report", "executive_narrative",
+    "scientist_paper", "scientist_experiment",
+    "data_scientist_agent", "ceo_mode",
+    "automl_forecast",
   ]);
 
-  // Tier 2: Flash — standard analysis, moderate complexity
+  // Tier 2: Flash — moderate complexity analysis
   const flashActions = new Set([
-    "insights", "query", "eda", "correlations", "forecast",
-    "clustering", "anomaly", "recommendations", "explain",
-    "nlp-query", "analyze", "stakeholder_report", "ai_dashboard",
+    "prediction", "hypothesis_testing", "causal_analysis",
+    "founder_simulate", "founder_investor",
+    "scientist_arena", "decision_intelligence",
+    "what_if_simulation", "auto_report_narrative",
+    "forge_autopilot", "causal_discovery",
+    "hyperparameter_tuning",
+    "clustering", "anomaly",
+    "forecast", "correlations",
+    "stakeholder_report", "ai_dashboard",
     "explainability_audit",
-    "founder_health", "founder_risk", "founder_actions",
-    "scientist_hypothesis", "scientist_features",
-    "intent_dashboard", "kpi_dependency",
-    "time_intelligence", "smart_imputation", "behavioral_segmentation",
-    "kpi_comparison", "generate-visualization-report",
-    "auto_experiment", "proactive_anomaly_watch",
-    "auto_profile", "trend_intelligence_auto",
-    "segment_discovery", "root_cause_analysis", "kpi_intelligence",
-    "nl_to_sql",
   ]);
 
-  // Tier 3: Flash-Lite — lightweight, fast tasks
-  // Everything else: chat, validate, clean, calendar_table, dashboard_explain, dashboard_score
+  // Tier 3: Flash-Lite — EVERYTHING ELSE (cheapest)
+  // insights, query, eda, recommendations, explain, nlp-query, analyze,
+  // chat, validate, clean, calendar_table, dashboard_explain, dashboard_score,
+  // founder_health, founder_risk, founder_actions,
+  // scientist_hypothesis, scientist_features,
+  // intent_dashboard, kpi_dependency, time_intelligence,
+  // smart_imputation, behavioral_segmentation, kpi_comparison,
+  // generate-visualization-report, auto_experiment, proactive_anomaly_watch,
+  // auto_profile, trend_intelligence_auto, segment_discovery,
+  // root_cause_analysis, kpi_intelligence, nl_to_sql, auto_narrative
 
   if (proActions.has(action)) return "google/gemini-2.5-pro";
   if (flashActions.has(action)) return "google/gemini-2.5-flash";
@@ -58,17 +57,41 @@ function getModel(action: string): string {
 // ─── Smart Data Sampling — send fewer rows for lighter models ───
 function getSampleSize(action: string, totalRows: number): number {
   const model = getModel(action);
-  if (model === "google/gemini-2.5-flash-lite") return Math.min(totalRows, 10);
-  if (model === "google/gemini-2.5-flash") return Math.min(totalRows, 20);
-  return Math.min(totalRows, 50); // Pro gets more context for better reasoning
+  if (model === "google/gemini-2.5-flash-lite") return Math.min(totalRows, 5);
+  if (model === "google/gemini-2.5-flash") return Math.min(totalRows, 15);
+  return Math.min(totalRows, 30); // Pro gets more context but still capped
 }
 
 // ─── Max columns to send (truncate wide datasets) ───
 function getMaxColumns(action: string): number {
   const model = getModel(action);
-  if (model === "google/gemini-2.5-flash-lite") return 20;
-  if (model === "google/gemini-2.5-flash") return 40;
-  return 60;
+  if (model === "google/gemini-2.5-flash-lite") return 15;
+  if (model === "google/gemini-2.5-flash") return 30;
+  return 50;
+}
+
+// ─── Cache key generation ───
+async function generateCacheKey(action: string, userId: string, datasetName: string, extraKey: string): Promise<string> {
+  const raw = `${userId}:${action}:${datasetName}:${extraKey}`;
+  const encoder = new TextEncoder();
+  const data = encoder.encode(raw);
+  const hash = await crypto.subtle.digest("SHA-256", data);
+  const hashArray = Array.from(new Uint8Array(hash));
+  return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+// Actions that should be cached (deterministic outputs for same input)
+const CACHEABLE_ACTIONS = new Set([
+  "eda", "correlations", "validate", "clean", "insights",
+  "auto_profile", "kpi_intelligence", "smart_imputation",
+  "behavioral_segmentation", "time_intelligence",
+]);
+
+// Cache TTL by action type (hours)
+function getCacheTTL(action: string): number {
+  if (["eda", "validate", "clean"].includes(action)) return 48;
+  if (["correlations", "auto_profile"].includes(action)) return 24;
+  return 12; // default
 }
 
 function buildPrompt(action: string, params: Record<string, unknown>): { system: string; user: string } | null {
@@ -1938,6 +1961,9 @@ serve(async (req) => {
     const { action, userId } = body;
 
     // ─── Credit pre-check ───
+    const model = getModel(action);
+    const creditCost = model.includes("pro") ? 2 : 1;
+
     if (userId) {
       const { data: credits } = await supabase
         .from("user_credits")
@@ -1945,8 +1971,6 @@ serve(async (req) => {
         .eq("user_id", userId)
         .maybeSingle();
 
-      const model = getModel(action);
-      const creditCost = model.includes("pro") ? 2 : 1;
       const balance = credits?.balance ?? 0;
 
       if (balance < creditCost) {
@@ -1957,6 +1981,39 @@ serve(async (req) => {
           cost: creditCost,
         }), {
           status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
+
+    // ─── Response Cache Check ───
+    const datasetName = body.datasetName || "unknown";
+    const cacheExtraKey = (body.query || body.targetColumn || body.method || "").toString().slice(0, 100);
+    let cacheKey: string | null = null;
+
+    if (CACHEABLE_ACTIONS.has(action) && userId) {
+      cacheKey = await generateCacheKey(action, userId, datasetName, cacheExtraKey);
+      
+      const { data: cached } = await supabase
+        .from("ai_response_cache")
+        .select("response, id, hit_count")
+        .eq("cache_key", cacheKey)
+        .gt("expires_at", new Date().toISOString())
+        .maybeSingle();
+
+      if (cached) {
+        // Cache HIT — no AI call, no credit deduction
+        await supabase
+          .from("ai_response_cache")
+          .update({ hit_count: (cached.hit_count || 0) + 1 })
+          .eq("id", cached.id);
+        
+        console.log(`[CACHE HIT] action=${action} key=${cacheKey.slice(0, 12)}... hits=${(cached.hit_count || 0) + 1}`);
+        
+        return new Response(JSON.stringify({
+          ...cached.response,
+          _meta: { ...(cached.response as Record<string, unknown>)?._meta, cached: true },
+        }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
     }
@@ -2086,7 +2143,7 @@ serve(async (req) => {
     }
 
     // ─── Deduct credits after successful AI call ───
-    const creditCost = usedModel.includes("pro") ? 2 : 1;
+    const actualCreditCost = usedModel.includes("pro") ? 2 : 1;
     if (body.userId) {
       const { data: currentCredits } = await supabase
         .from("user_credits")
@@ -2095,15 +2152,15 @@ serve(async (req) => {
         .maybeSingle();
 
       if (currentCredits) {
-        const newBalance = Math.max(0, currentCredits.balance - creditCost);
+        const newBalance = Math.max(0, currentCredits.balance - actualCreditCost);
         await supabase.from("user_credits").update({ balance: newBalance }).eq("user_id", body.userId);
         await supabase.from("credit_transactions").insert({
           user_id: body.userId,
-          amount: -creditCost,
+          amount: -actualCreditCost,
           action: "deduct",
           feature: action,
         });
-        console.log(`[Credits] Deducted ${creditCost} from user ${body.userId}, new balance: ${newBalance}`);
+        console.log(`[Credits] Deducted ${actualCreditCost} from user ${body.userId}, new balance: ${newBalance}`);
       }
     }
 
@@ -2119,6 +2176,22 @@ serve(async (req) => {
       },
       ...parsed,
     };
+
+    // ─── Store in cache for cacheable actions ───
+    if (cacheKey && CACHEABLE_ACTIONS.has(action)) {
+      const ttlHours = getCacheTTL(action);
+      const expiresAt = new Date(Date.now() + ttlHours * 60 * 60 * 1000).toISOString();
+      await supabase.from("ai_response_cache").upsert({
+        cache_key: cacheKey,
+        action,
+        response: result,
+        model_used: usedModel,
+        expires_at: expiresAt,
+        hit_count: 0,
+      }, { onConflict: "cache_key" }).then(() => {
+        console.log(`[CACHE STORE] action=${action} key=${cacheKey!.slice(0, 12)}... ttl=${ttlHours}h`);
+      });
+    }
 
     return new Response(JSON.stringify(result), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
