@@ -1961,6 +1961,9 @@ serve(async (req) => {
     const { action, userId } = body;
 
     // ─── Credit pre-check ───
+    const model = getModel(action);
+    const creditCost = model.includes("pro") ? 2 : 1;
+
     if (userId) {
       const { data: credits } = await supabase
         .from("user_credits")
@@ -1968,8 +1971,6 @@ serve(async (req) => {
         .eq("user_id", userId)
         .maybeSingle();
 
-      const model = getModel(action);
-      const creditCost = model.includes("pro") ? 2 : 1;
       const balance = credits?.balance ?? 0;
 
       if (balance < creditCost) {
@@ -1980,6 +1981,39 @@ serve(async (req) => {
           cost: creditCost,
         }), {
           status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
+
+    // ─── Response Cache Check ───
+    const datasetName = body.datasetName || "unknown";
+    const cacheExtraKey = (body.query || body.targetColumn || body.method || "").toString().slice(0, 100);
+    let cacheKey: string | null = null;
+
+    if (CACHEABLE_ACTIONS.has(action) && userId) {
+      cacheKey = await generateCacheKey(action, userId, datasetName, cacheExtraKey);
+      
+      const { data: cached } = await supabase
+        .from("ai_response_cache")
+        .select("response, id, hit_count")
+        .eq("cache_key", cacheKey)
+        .gt("expires_at", new Date().toISOString())
+        .maybeSingle();
+
+      if (cached) {
+        // Cache HIT — no AI call, no credit deduction
+        await supabase
+          .from("ai_response_cache")
+          .update({ hit_count: (cached.hit_count || 0) + 1 })
+          .eq("id", cached.id);
+        
+        console.log(`[CACHE HIT] action=${action} key=${cacheKey.slice(0, 12)}... hits=${(cached.hit_count || 0) + 1}`);
+        
+        return new Response(JSON.stringify({
+          ...cached.response,
+          _meta: { ...(cached.response as Record<string, unknown>)?._meta, cached: true },
+        }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
     }
