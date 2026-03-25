@@ -156,6 +156,7 @@ const VisualizationReportGenerator = ({ data, columns, columnTypes, datasetName 
       });
 
       if (error) throw error;
+      if (response?.error) throw new Error(typeof response.error === "string" ? response.error : "AI service error");
 
       setReportData({
         summary: response?.summary || `Analysis of ${datasetName} dataset with ${data.length} records and ${columns.length} fields.`,

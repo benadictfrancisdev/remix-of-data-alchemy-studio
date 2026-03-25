@@ -101,6 +101,7 @@ const DataPreview = ({ dataset, onDataCleaned }: DataPreviewProps) => {
       });
 
       if (error) throw error;
+      if (data?.error) throw new Error(typeof data.error === "string" ? data.error : "AI service error");
       
       // Normalize the validation report data
       const normalizedReport: ValidationReport = {
@@ -135,6 +136,7 @@ const DataPreview = ({ dataset, onDataCleaned }: DataPreviewProps) => {
       });
 
       if (error) throw error;
+      if (data?.error) throw new Error(typeof data.error === "string" ? data.error : "AI service error");
       
       if (data.cleanedData) {
         onDataCleaned(data.cleanedData);

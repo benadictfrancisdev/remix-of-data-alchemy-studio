@@ -53,6 +53,7 @@ const ScenarioSimulation = ({ data, columns, columnTypes, datasetName }: Props) 
         },
       });
       if (error) throw error;
+      if (result?.error) throw new Error(typeof result.error === "string" ? result.error : "AI service error");
       setNlResult(result);
     } catch (e: any) {
       toast.error(e.message || "Simulation failed");
@@ -76,6 +77,7 @@ const ScenarioSimulation = ({ data, columns, columnTypes, datasetName }: Props) 
         },
       });
       if (error) throw error;
+      if (result?.error) throw new Error(typeof result.error === "string" ? result.error : "AI service error");
       setSliderResults(result);
     } catch (e: any) {
       toast.error(e.message || "Simulation failed");

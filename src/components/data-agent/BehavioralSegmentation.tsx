@@ -58,6 +58,7 @@ const BehavioralSegmentation = ({ data, columns, columnTypes, datasetName }: Pro
         },
       });
       if (error) throw error;
+      if (res?.error) throw new Error(typeof res.error === "string" ? res.error : "AI service error");
       const parsed = typeof res?.result === "string" ? JSON.parse(res.result) : res?.result;
       if (parsed?.segments) {
         setResult(parsed);

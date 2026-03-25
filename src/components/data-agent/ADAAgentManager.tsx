@@ -189,6 +189,7 @@ const ADAAgentManager = () => {
         body: { action: "run_single", jobId },
       });
       if (error) throw error;
+      if (data?.error) throw new Error(typeof data.error === "string" ? data.error : "AI service error");
       toast.success("Agent run completed!", { description: `Processed ${data?.processed || 0} job(s)` });
       fetchJobs();
       fetchReports();

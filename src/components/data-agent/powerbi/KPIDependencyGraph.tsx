@@ -86,6 +86,7 @@ const KPIDependencyGraph = ({ data, columns, datasetName }: KPIDependencyGraphPr
       });
 
       if (error) throw error;
+      if (result?.error) throw new Error(typeof result.error === "string" ? result.error : "AI service error");
 
       if (result?.graph) {
         setGraph(result.graph);

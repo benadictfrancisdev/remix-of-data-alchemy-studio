@@ -91,7 +91,8 @@ const AutonomousPipeline = ({ data, columns, columnTypes, datasetName, onComplet
           userId: user?.id,
         };
         const { data: res, error } = await supabase.functions.invoke("data-agent", { body });
-        if (error) throw error;
+        if (error) throw new Error(error.message || "AI service unavailable");
+        if (res?.error) throw new Error(res.error);
         setSteps((prev) => prev.map((s) => s.id === step.id ? { ...s, status: "done", result: res } : s));
         return { id: step.id, result: res };
       } catch (err: any) {

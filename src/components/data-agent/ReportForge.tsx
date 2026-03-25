@@ -159,6 +159,7 @@ Write 3-5 paragraphs of professional analysis. Use specific numbers from the dat
       });
 
       if (error) throw error;
+      if (result?.error) throw new Error(typeof result.error === "string" ? result.error : "AI service error");
 
       const content = result?.choices?.[0]?.message?.content || result?.message || `Analysis for ${section.title} based on ${datasetName} dataset with ${data.length} records across ${columns.length} variables.`;
 

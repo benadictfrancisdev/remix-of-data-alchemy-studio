@@ -135,6 +135,7 @@ const AIDataScientist = ({ data, columns, columnTypes, datasetName }: Props) => 
       });
 
       if (error) throw error;
+      if (res?.error) throw new Error(typeof res.error === "string" ? res.error : "AI service error");
 
       const agentResult = res as AgentResult;
       const assistantMsg: Message = {

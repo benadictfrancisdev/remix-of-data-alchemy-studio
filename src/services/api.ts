@@ -117,7 +117,12 @@ async function edgeFunctionRequest<T>(
 
     if (error) {
       console.error("Edge function error:", error);
-      return { success: false, error: error.message || "Backend function error" };
+      // Extract meaningful message from SDK error
+      const msg = error.message || "";
+      if (msg.includes("non-2xx") || msg.includes("Failed to send")) {
+        return { success: false, error: "AI service is temporarily unavailable. Please try again in a moment." };
+      }
+      return { success: false, error: msg || "Backend function error" };
     }
 
     if (data?.error) {
@@ -643,7 +648,11 @@ export async function safeInvoke<T = any>(
     });
 
     if (error) {
-      return { data: null, error: error.message || "Edge function error" };
+      const msg = error.message || "";
+      if (msg.includes("non-2xx") || msg.includes("Failed to send")) {
+        return { data: null, error: "AI service is temporarily unavailable. Please try again in a moment." };
+      }
+      return { data: null, error: msg || "Edge function error" };
     }
     if (data?.error) {
       return { data: null, error: data.error };

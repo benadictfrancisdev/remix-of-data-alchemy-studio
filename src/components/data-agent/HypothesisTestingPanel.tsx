@@ -74,6 +74,7 @@ const HypothesisTestingPanel = ({ data, columns, columnTypes, datasetName }: Hyp
         },
       });
       if (error) throw error;
+      if (result?.error) throw new Error(typeof result.error === "string" ? result.error : "AI service error");
       setResults(result);
       toast.success("Hypothesis test complete!");
     } catch (err) {

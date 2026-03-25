@@ -145,6 +145,7 @@ const DatabaseConnector = ({ onDataLoaded }: DatabaseConnectorProps) => {
       });
 
       if (error) throw error;
+      if (data?.error) throw new Error(typeof data.error === "string" ? data.error : "AI service error");
 
       if (data.success) {
         toast.success(data.message);
@@ -178,6 +179,7 @@ const DatabaseConnector = ({ onDataLoaded }: DatabaseConnectorProps) => {
       });
 
       if (error) throw error;
+      if (data?.error) throw new Error(typeof data.error === "string" ? data.error : "AI service error");
 
       if (data.success) {
         toast.success('Connection saved successfully');
@@ -296,6 +298,7 @@ const DatabaseConnector = ({ onDataLoaded }: DatabaseConnectorProps) => {
       });
 
       if (error) throw error;
+      if (data?.error) throw new Error(typeof data.error === "string" ? data.error : "AI service error");
 
       if (data.success) {
         setQueryResults(data.results || []);

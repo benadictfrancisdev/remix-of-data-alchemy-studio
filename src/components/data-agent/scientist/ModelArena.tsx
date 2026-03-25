@@ -29,6 +29,7 @@ const ModelArena = ({ data, columns, columnTypes, datasetName }: Props) => {
         body: { action: "scientist_arena", data: data.slice(0, 200), columns, datasetName, targetColumn },
       });
       if (error) throw error;
+      if (result?.error) throw new Error(typeof result.error === "string" ? result.error : "AI service error");
       setResults(result);
     } catch (e: any) {
       toast.error(e.message || "Training failed");

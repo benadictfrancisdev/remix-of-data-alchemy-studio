@@ -139,6 +139,7 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
         .single();
 
       if (error) throw error;
+      if (savedDataset?.error) throw new Error(typeof savedDataset.error === "string" ? savedDataset.error : "AI service error");
 
       onDataLoaded({
         id: savedDataset.id,
@@ -223,6 +224,7 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
         .single();
 
       if (error) throw error;
+      if (savedDataset?.error) throw new Error(typeof savedDataset.error === "string" ? savedDataset.error : "AI service error");
 
       onDataLoaded({
         id: savedDataset.id,

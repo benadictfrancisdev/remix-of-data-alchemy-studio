@@ -59,6 +59,7 @@ const RootCauseAgent = ({ data, columns, columnTypes, datasetName }: Props) => {
         },
       });
       if (error) throw error;
+      if (res?.error) throw new Error(typeof res.error === "string" ? res.error : "AI service error");
       if (res?.error) throw new Error(res.error);
       setResult(res);
       toast.success("Root cause analysis complete");

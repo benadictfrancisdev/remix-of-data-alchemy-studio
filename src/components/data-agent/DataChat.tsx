@@ -315,6 +315,7 @@ const DataChat = ({ dataset }: DataChatProps) => {
       });
 
       if (error) throw error;
+      if (data?.error) throw new Error(typeof data.error === "string" ? data.error : "AI service error");
       return data;
     } catch (error) {
       console.error('Sentiment analysis failed:', error);
@@ -339,6 +340,7 @@ const DataChat = ({ dataset }: DataChatProps) => {
       });
 
       if (error) throw error;
+      if (data?.error) throw new Error(typeof data.error === "string" ? data.error : "AI service error");
       return data.adaptedResponse || originalResponse;
     } catch (error) {
       console.error('Response adaptation failed:', error);

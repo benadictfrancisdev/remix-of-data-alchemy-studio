@@ -62,6 +62,7 @@ const AutoExperimentEngine = ({ data, columns, datasetName, columnTypes }: AutoE
         },
       });
       if (error) throw error;
+      if (res?.error) throw new Error(typeof res.error === "string" ? res.error : "AI service error");
       if (res?.error) throw new Error(res.error);
       setResult(res.result);
       toast.success("AutoExperiment complete");

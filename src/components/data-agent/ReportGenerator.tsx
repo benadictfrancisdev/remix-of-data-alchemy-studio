@@ -269,6 +269,7 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
       setProgressLabel("Formatting report...");
 
       if (error) throw error;
+      if (data?.error) throw new Error(typeof data.error === "string" ? data.error : "AI service error");
 
       const extractFindingText = (f: unknown): string => {
         if (typeof f === 'string') return f;

@@ -64,6 +64,7 @@ const PredictiveCausalModeling = ({ data, columns, columnTypes, datasetName }: P
         },
       });
       if (error) throw error;
+      if (res?.error) throw new Error(typeof res.error === "string" ? res.error : "AI service error");
       setResult(res as CausalResult);
       toast.success("Causal analysis complete");
     } catch (err) {

@@ -71,6 +71,7 @@ const TimeIntelligenceEngine = ({ data, columns, columnTypes, datasetName }: Pro
       });
 
       if (error) throw error;
+      if (result?.error) throw new Error(typeof result.error === "string" ? result.error : "AI service error");
 
       const parsed = typeof result?.result === "string" ? JSON.parse(result.result) : result?.result;
       if (parsed?.kpis) {
