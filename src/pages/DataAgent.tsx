@@ -93,11 +93,7 @@ const PIIGovernanceScanner = lazy(() => import("@/components/data-agent/PIIGover
 const ScheduledReportsPanel = lazy(() => import("@/components/data-agent/ScheduledReportsPanel"));
 const TeamCollaborationHub = lazy(() => import("@/components/data-agent/TeamCollaborationHub"));
 
-// Autonomous AI features
-const AutonomousInsightEngine = lazy(() => import("@/components/data-agent/autonomous/AutonomousInsightEngine"));
-const PredictiveCausalModeling = lazy(() => import("@/components/data-agent/autonomous/PredictiveCausalModeling"));
-const ExecutiveNarrativeGenerator = lazy(() => import("@/components/data-agent/autonomous/ExecutiveNarrativeGenerator"));
-const ExplainabilityTrustLayer = lazy(() => import("@/components/data-agent/autonomous/ExplainabilityTrustLayer"));
+// Removed autonomous AI features (AutonomousInsightEngine, PredictiveCausalModeling, ExecutiveNarrativeGenerator, ExplainabilityTrustLayer)
 
 // Founder mode
 const BusinessHealthDashboard = lazy(() => import("@/components/data-agent/founder/BusinessHealthDashboard"));
@@ -276,9 +272,7 @@ const getNavGroups = (mode: CognitiveMode) => {
       {
         label: "AI ENGINE",
         items: [
-          { value: "autonomous", label: "Insight Engine", icon: Sparkles, requiresData: true },
           { value: "narrative", label: "Narratives", icon: FileText, requiresData: true },
-          { value: "explainability", label: "Trust Layer", icon: Shield, requiresData: true },
         ]
       },
       sharedTools,
