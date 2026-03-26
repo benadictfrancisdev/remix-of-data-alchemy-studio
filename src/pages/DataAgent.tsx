@@ -789,11 +789,6 @@ const DataAgent = () => {
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><ExecutiveNarrativeGenerator data={dataProps.data} columns={dataProps.columns} datasetName={dataProps.datasetName} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   )}
-                  {activeTab === "explainability" && (
-                    <FeatureGate feature="Explainability Trust Layer" creditCost={1} requiredPlan="pro">
-                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><ExplainabilityTrustLayer data={dataProps.data} columns={dataProps.columns} datasetName={dataProps.datasetName} /></Suspense></ErrorBoundary>}
-                    </FeatureGate>
-                  )}
                   {(activeTab === "sql_forge" || activeTab === "sql_query") && (
                     <FeatureGate feature="SQL Forge" creditCost={1} requiredPlan="standard">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><SQLForge {...dataProps} /></Suspense></ErrorBoundary>}
