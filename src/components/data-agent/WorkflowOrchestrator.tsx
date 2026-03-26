@@ -255,7 +255,7 @@ const WorkflowOrchestrator = ({ data, columns, columnTypes, datasetName, onNavig
                     {step.status === "done" && onNavigate && (
                       <Button variant="ghost" size="sm" className="text-xs" onClick={() => {
                         const navMap: Record<string, string> = {
-                          summary: "narrative", anomaly: "autonomous", stats: "analyze",
+                          summary: "narrative", anomaly: "anomaly_watch", stats: "analyze",
                           forecast: "automl_forecast", decisions: "decision_intel",
                         };
                         onNavigate(navMap[step.id] || step.id);

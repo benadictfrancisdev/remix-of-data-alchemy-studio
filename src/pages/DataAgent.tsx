@@ -93,11 +93,9 @@ const PIIGovernanceScanner = lazy(() => import("@/components/data-agent/PIIGover
 const ScheduledReportsPanel = lazy(() => import("@/components/data-agent/ScheduledReportsPanel"));
 const TeamCollaborationHub = lazy(() => import("@/components/data-agent/TeamCollaborationHub"));
 
-// Autonomous AI features
-const AutonomousInsightEngine = lazy(() => import("@/components/data-agent/autonomous/AutonomousInsightEngine"));
+// Causal & Narrative (kept from autonomous folder)
 const PredictiveCausalModeling = lazy(() => import("@/components/data-agent/autonomous/PredictiveCausalModeling"));
 const ExecutiveNarrativeGenerator = lazy(() => import("@/components/data-agent/autonomous/ExecutiveNarrativeGenerator"));
-const ExplainabilityTrustLayer = lazy(() => import("@/components/data-agent/autonomous/ExplainabilityTrustLayer"));
 
 // Founder mode
 const BusinessHealthDashboard = lazy(() => import("@/components/data-agent/founder/BusinessHealthDashboard"));
@@ -276,9 +274,7 @@ const getNavGroups = (mode: CognitiveMode) => {
       {
         label: "AI ENGINE",
         items: [
-          { value: "autonomous", label: "Insight Engine", icon: Sparkles, requiresData: true },
           { value: "narrative", label: "Narratives", icon: FileText, requiresData: true },
-          { value: "explainability", label: "Trust Layer", icon: Shield, requiresData: true },
         ]
       },
       sharedTools,
@@ -317,7 +313,6 @@ const getNavGroups = (mode: CognitiveMode) => {
         label: "AI ENGINE",
         items: [
           { value: "narrative", label: "Narratives", icon: FileText, requiresData: true },
-          { value: "explainability", label: "Trust Layer", icon: Shield, requiresData: true },
         ]
       },
       sharedTools,
@@ -402,9 +397,7 @@ const getNavGroups = (mode: CognitiveMode) => {
     {
       label: "AI ENGINE",
       items: [
-        { value: "autonomous", label: "Insight Engine", icon: Sparkles, requiresData: true },
         { value: "narrative", label: "Narratives", icon: FileText, requiresData: true },
-        { value: "explainability", label: "Trust Layer", icon: Shield, requiresData: true },
       ]
     },
     sharedTools,
@@ -434,9 +427,7 @@ const getPageDescription = (tab: string) => {
     analyze: "Deep dive into your data",
     hypothesis: "Validate assumptions with statistical tests",
     causal: "Discover causal relationships and what-if scenarios",
-    autonomous: "AI continuously monitors and generates insights",
     narrative: "Generate boardroom-ready executive narratives",
-    explainability: "Audit AI reasoning, bias, and trustworthiness",
     stakeholder: "Executive summaries for stakeholders",
     report: "Generate and export reports",
     chat: "Chat with your data",
@@ -791,19 +782,9 @@ const DataAgent = () => {
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><PredictiveCausalModeling {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   )}
-                  {activeTab === "autonomous" && (
-                    <FeatureGate feature="Autonomous Insight Engine" creditCost={1} requiredPlan="pro">
-                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><AutonomousInsightEngine {...dataProps} /></Suspense></ErrorBoundary>}
-                    </FeatureGate>
-                  )}
                   {activeTab === "narrative" && (
                     <FeatureGate feature="Executive Narrative Generator" creditCost={1} requiredPlan="pro">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><ExecutiveNarrativeGenerator data={dataProps.data} columns={dataProps.columns} datasetName={dataProps.datasetName} /></Suspense></ErrorBoundary>}
-                    </FeatureGate>
-                  )}
-                  {activeTab === "explainability" && (
-                    <FeatureGate feature="Explainability Trust Layer" creditCost={1} requiredPlan="pro">
-                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><ExplainabilityTrustLayer data={dataProps.data} columns={dataProps.columns} datasetName={dataProps.datasetName} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   )}
                   {(activeTab === "sql_forge" || activeTab === "sql_query") && (
