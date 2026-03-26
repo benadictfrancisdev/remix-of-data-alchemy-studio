@@ -2104,10 +2104,10 @@ serve(async (req) => {
 
     // ─── Tiered fallback: Pro → Flash → Lite ───
     const modelsToTry = activeModel === "google/gemini-2.5-pro"
-      ? ["google/gemini-2.5-pro", "google/gemini-2.5-flash", "google/gemini-2.5-flash-8b"]
+      ? ["google/gemini-2.5-pro", "google/gemini-2.5-flash", "google/gemini-2.5-flash-lite"]
       : activeModel === "google/gemini-2.5-flash"
-        ? ["google/gemini-2.5-flash", "google/gemini-2.5-flash-8b"]
-        : ["google/gemini-2.5-flash-8b", "google/gemini-2.5-flash"]; // Lite fallback → Flash
+        ? ["google/gemini-2.5-flash", "google/gemini-2.5-flash-lite"]
+        : ["google/gemini-2.5-flash-lite", "google/gemini-2.5-flash"]; // Lite fallback → Flash
 
     let aiResponse: Response | null = null;
     let lastStatus = 0;
