@@ -146,8 +146,8 @@ function buildPrompt(action: string, params: Record<string, unknown>): { system:
     : "";
 
   // ─── Compressed chain-of-thought for Lite tier ───
-  const model = getModel(action);
-  const chainOfThought = model.includes("flash-lite")
+  const promptModel = getModel(action);
+  const chainOfThought = promptModel.includes("flash-lite")
     ? `Be concise. Reference column names and values. Respond with valid JSON only.`
     : `Think step-by-step before answering:
 1. First, identify the domain of this data (financial, healthcare, sales, HR, IoT, etc.)
