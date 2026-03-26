@@ -93,7 +93,9 @@ const PIIGovernanceScanner = lazy(() => import("@/components/data-agent/PIIGover
 const ScheduledReportsPanel = lazy(() => import("@/components/data-agent/ScheduledReportsPanel"));
 const TeamCollaborationHub = lazy(() => import("@/components/data-agent/TeamCollaborationHub"));
 
-// Removed autonomous AI features (AutonomousInsightEngine, PredictiveCausalModeling, ExecutiveNarrativeGenerator, ExplainabilityTrustLayer)
+// Causal & Narrative (kept from autonomous folder)
+const PredictiveCausalModeling = lazy(() => import("@/components/data-agent/autonomous/PredictiveCausalModeling"));
+const ExecutiveNarrativeGenerator = lazy(() => import("@/components/data-agent/autonomous/ExecutiveNarrativeGenerator"));
 
 // Founder mode
 const BusinessHealthDashboard = lazy(() => import("@/components/data-agent/founder/BusinessHealthDashboard"));
