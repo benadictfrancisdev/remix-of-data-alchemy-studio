@@ -311,7 +311,6 @@ const getNavGroups = (mode: CognitiveMode) => {
         label: "AI ENGINE",
         items: [
           { value: "narrative", label: "Narratives", icon: FileText, requiresData: true },
-          { value: "explainability", label: "Trust Layer", icon: Shield, requiresData: true },
         ]
       },
       sharedTools,
@@ -396,9 +395,7 @@ const getNavGroups = (mode: CognitiveMode) => {
     {
       label: "AI ENGINE",
       items: [
-        { value: "autonomous", label: "Insight Engine", icon: Sparkles, requiresData: true },
         { value: "narrative", label: "Narratives", icon: FileText, requiresData: true },
-        { value: "explainability", label: "Trust Layer", icon: Shield, requiresData: true },
       ]
     },
     sharedTools,
