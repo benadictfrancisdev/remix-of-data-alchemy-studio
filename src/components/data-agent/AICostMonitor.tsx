@@ -37,14 +37,23 @@ const AICostMonitor = () => {
     setIsLoading(true);
     try {
       const { data, error } = await supabase
-        .from("ai_cost_log")
-        .select("action, model_used, tier, prompt_tokens, completion_tokens, credit_cost, cached, latency_ms, created_at")
+        .from("credit_transactions")
+        .select("action, amount, feature, created_at")
         .order("created_at", { ascending: false })
         .limit(200);
 
       if (error) throw error;
-      if (data?.error) throw new Error(typeof data.error === "string" ? data.error : "AI service error");
-      const logs = (data || []) as CostEntry[];
+      const logs: CostEntry[] = ((data || []) as unknown as Array<Record<string, unknown>>).map(d => ({
+        action: String(d.action ?? ""),
+        model_used: "",
+        tier: "FLASH",
+        prompt_tokens: 0,
+        completion_tokens: 0,
+        credit_cost: Number(d.amount ?? 0),
+        cached: false,
+        latency_ms: 0,
+        created_at: String(d.created_at ?? ""),
+      }));
       setRecentLogs(logs.slice(0, 10));
 
       const totalRequests = logs.length;

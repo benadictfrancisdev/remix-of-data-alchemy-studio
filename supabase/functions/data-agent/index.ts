@@ -2039,9 +2039,11 @@ serve(async (req) => {
         
         console.log(`[CACHE HIT] action=${action} key=${cacheKey.slice(0, 12)}... hits=${(cached.hit_count || 0) + 1}`);
         
+        const cachedResp = cached.response as Record<string, unknown> ?? {};
+        const cachedMeta = (cachedResp._meta as Record<string, unknown>) ?? {};
         return new Response(JSON.stringify({
-          ...cached.response,
-          _meta: { ...(cached.response as Record<string, unknown>)?._meta, cached: true },
+          ...cachedResp,
+          _meta: { ...cachedMeta, cached: true },
         }), {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
