@@ -784,11 +784,6 @@ const DataAgent = () => {
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><PredictiveCausalModeling {...dataProps} /></Suspense></ErrorBoundary>}
                     </FeatureGate>
                   )}
-                  {activeTab === "autonomous" && (
-                    <FeatureGate feature="Autonomous Insight Engine" creditCost={1} requiredPlan="pro">
-                      {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><AutonomousInsightEngine {...dataProps} /></Suspense></ErrorBoundary>}
-                    </FeatureGate>
-                  )}
                   {activeTab === "narrative" && (
                     <FeatureGate feature="Executive Narrative Generator" creditCost={1} requiredPlan="pro">
                       {dataset && <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}><ExecutiveNarrativeGenerator data={dataProps.data} columns={dataProps.columns} datasetName={dataProps.datasetName} /></Suspense></ErrorBoundary>}
