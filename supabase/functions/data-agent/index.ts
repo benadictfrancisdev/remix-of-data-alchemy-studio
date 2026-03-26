@@ -2058,13 +2058,13 @@ serve(async (req) => {
       );
     }
 
-    const model = selectedModel;
-    const tier = model.includes("pro") ? "PRO" : model.includes("flash-lite") ? "LITE" : "FLASH";
+    const activeModel = selectedModel;
+    const tier = activeModel.includes("pro") ? "PRO" : activeModel.includes("flash-lite") ? "LITE" : "FLASH";
 
     // Estimate token usage for logging
     const inputChars = prompt.system.length + prompt.user.length;
     const estInputTokens = Math.round(inputChars / 4);
-    console.log(`[AI] action=${action} tier=${tier} model=${model} est_input_tokens=~${estInputTokens}`);
+    console.log(`[AI] action=${action} tier=${tier} model=${activeModel} est_input_tokens=~${estInputTokens}`);
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {
@@ -2103,15 +2103,15 @@ serve(async (req) => {
     const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 
     // ─── Tiered fallback: Pro → Flash → Lite ───
-    const modelsToTry = model === "google/gemini-2.5-pro"
+    const modelsToTry = activeModel === "google/gemini-2.5-pro"
       ? ["google/gemini-2.5-pro", "google/gemini-2.5-flash", "google/gemini-2.5-flash-8b"]
-      : model === "google/gemini-2.5-flash"
+      : activeModel === "google/gemini-2.5-flash"
         ? ["google/gemini-2.5-flash", "google/gemini-2.5-flash-8b"]
         : ["google/gemini-2.5-flash-8b", "google/gemini-2.5-flash"]; // Lite fallback → Flash
 
     let aiResponse: Response | null = null;
     let lastStatus = 0;
-    let usedModel = model;
+    let usedModel = activeModel;
 
     for (const tryModel of modelsToTry) {
       for (let attempt = 0; attempt < 2; attempt++) { // 2 retries per model (not 3 — saves time)
@@ -2235,24 +2235,8 @@ serve(async (req) => {
       });
     }
 
-    // ─── Log cost to ai_cost_log table ───
-    try {
-      await supabase.from("ai_cost_log").insert({
-        user_id: body.userId || null,
-        action,
-        model_used: usedModel,
-        tier,
-        prompt_tokens: usage.prompt_tokens || null,
-        completion_tokens: usage.completion_tokens || null,
-        max_tokens_set: maxTokens,
-        latency_ms: totalMs,
-        credit_cost: actualCreditCost,
-        cached: false,
-        dataset_name: body.datasetName || null,
-      });
-    } catch (logErr) {
-      console.error("[COST LOG] Failed to log cost:", logErr);
-    }
+    // ─── Log cost via credit_transactions (already logged above) ───
+    console.log(`[COST] action=${action} model=${usedModel} tier=${tier} credits=${actualCreditCost} latency=${totalMs}ms`);
 
     return new Response(JSON.stringify(result), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
