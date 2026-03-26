@@ -35,7 +35,6 @@ export const useDataMemory = (datasetName?: string) => {
 
       const { data, error } = await query;
       if (error) throw error;
-      if (data?.error) throw new Error(typeof data.error === "string" ? data.error : "AI service error");
 
       setMemories(
         (data || []).map((m) => ({

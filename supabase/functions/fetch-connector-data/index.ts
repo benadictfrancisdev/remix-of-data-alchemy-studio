@@ -187,7 +187,8 @@ async function fetchS3(cfg: Record<string, string>) {
     // Create AWS Signature V4
     const encoder = new TextEncoder();
     async function hmacSha256(key: ArrayBuffer | Uint8Array, data: string): Promise<ArrayBuffer> {
-      const cryptoKey = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+      const keyBuf = key instanceof Uint8Array ? key.buffer.slice(key.byteOffset, key.byteOffset + key.byteLength) : key;
+      const cryptoKey = await crypto.subtle.importKey("raw", keyBuf as ArrayBuffer, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
       return crypto.subtle.sign("HMAC", cryptoKey, encoder.encode(data));
     }
     async function sha256Hex(data: string): Promise<string> {
