@@ -58,13 +58,13 @@ function getModel(action: string): string {
 
   if (proActions.has(action)) return "google/gemini-2.5-pro";
   if (flashActions.has(action)) return "google/gemini-2.5-flash";
-  return "google/gemini-2.5-flash-8b";
+  return "google/gemini-2.5-flash-lite";
 }
 
 // ─── Smart Data Sampling — send fewer rows for lighter models ───
 function getSampleSize(action: string, totalRows: number): number {
   const model = getModel(action);
-  if (model === "google/gemini-2.5-flash-8b") return Math.min(totalRows, 5);
+  if (model === "google/gemini-2.5-flash-lite") return Math.min(totalRows, 5);
   if (model === "google/gemini-2.5-flash") return Math.min(totalRows, 15);
   return Math.min(totalRows, 30); // Pro gets more context but still capped
 }
@@ -72,7 +72,7 @@ function getSampleSize(action: string, totalRows: number): number {
 // ─── Max columns to send (truncate wide datasets) ───
 function getMaxColumns(action: string): number {
   const model = getModel(action);
-  if (model === "google/gemini-2.5-flash-8b") return 15;
+  if (model === "google/gemini-2.5-flash-lite") return 15;
   if (model === "google/gemini-2.5-flash") return 30;
   return 50;
 }
@@ -104,7 +104,7 @@ function getCacheTTL(action: string): number {
 // ─── Max output tokens per tier (cap wasted output) ───
 function getMaxTokens(action: string): number {
   const model = getModel(action);
-  if (model === "google/gemini-2.5-flash-8b") return 1024;
+  if (model === "google/gemini-2.5-flash-lite") return 1024;
   if (model === "google/gemini-2.5-flash") return 2048;
   return 4096; // Pro
 }
