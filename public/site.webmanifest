@@ -1,6 +1,9 @@
 {
-  "name": "SpaceForge AI",
+  "name": "SpaceForge AI \u2014 AI-Powered Data Analytics Platform",
   "short_name": "SpaceForge",
+  "description": "Turn raw data into business decisions in seconds. Upload CSV, Excel or connect databases for instant AI-powered insights, forecasts and reports.",
+  "start_url": "/",
+  "scope": "/",
   "icons": [
     {
       "src": "/android-chrome-192x192.png",
@@ -15,5 +18,6 @@
   ],
   "theme_color": "#0a0a1a",
   "background_color": "#0a0a1a",
-  "display": "standalone"
+  "display": "standalone",
+  "categories": ["business", "productivity", "utilities"]
 }
