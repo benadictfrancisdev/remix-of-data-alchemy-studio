@@ -4,9 +4,11 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
 import { SAMPLE_DATASETS, getSampleDataset } from "@/data/sampleDatasets";
 import type { DatasetState } from "@/pages/DataAgent";
 import { encodeDataset, encodeColumns } from "@/lib/dataEncoding";
+import { parseCSVStreaming, type ParseProgress } from "@/lib/streamingParser";
 import * as XLSX from "xlsx";
 
 interface DataUploadProps {
@@ -17,56 +19,8 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
   const [isDragging, setIsDragging] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [loadingSample, setLoadingSample] = useState<string | null>(null);
+  const [progress, setProgress] = useState<ParseProgress | null>(null);
   const { user } = useAuth();
-
-  // Robust RFC-4180 CSV parser — handles quoted commas, embedded newlines, CRLF
-  const parseCSV = (text: string): Record<string, unknown>[] => {
-    const parseFields = (line: string): string[] => {
-      const fields: string[] = [];
-      let cur = '';
-      let inQ = false;
-      for (let i = 0; i < line.length; i++) {
-        const c = line[i];
-        if (c === '"') {
-          if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
-          else inQ = !inQ;
-        } else if (c === ',' && !inQ) {
-          fields.push(cur.trim()); cur = '';
-        } else {
-          cur += c;
-        }
-      }
-      fields.push(cur.trim());
-      return fields;
-    };
-
-    // Split lines respecting quoted newlines
-    const rows: string[] = [];
-    let cur = ''; let inQ = false;
-    for (let i = 0; i < text.length; i++) {
-      const c = text[i];
-      if (c === '"') { inQ = !inQ; cur += c; }
-      else if ((c === '\n' || c === '\r') && !inQ) {
-        if (c === '\r' && text[i + 1] === '\n') i++;
-        if (cur.trim()) rows.push(cur);
-        cur = '';
-      } else { cur += c; }
-    }
-    if (cur.trim()) rows.push(cur);
-
-    if (rows.length < 2) return [];
-    const headers = parseFields(rows[0]);
-    return rows.slice(1).map(row => {
-      const vals = parseFields(row);
-      const obj: Record<string, unknown> = {};
-      headers.forEach((h, i) => {
-        const v = vals[i] ?? '';
-        const n = Number(v);
-        obj[h] = v !== '' && !isNaN(n) ? n : v;
-      });
-      return obj;
-    }).filter(r => Object.values(r).some(v => v !== ''));
-  };
 
   const parseJSON = (text: string): Record<string, unknown>[] => {
     const parsed = JSON.parse(text);
@@ -78,11 +32,10 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
     const workbook = XLSX.read(buffer, { type: 'array' });
     const firstSheetName = workbook.SheetNames[0];
     const worksheet = workbook.Sheets[firstSheetName];
-    const jsonData = XLSX.utils.sheet_to_json(worksheet);
-    return jsonData as Record<string, unknown>[];
+    return XLSX.utils.sheet_to_json(worksheet) as Record<string, unknown>[];
   };
 
-  const MAX_FILE_SIZE_MB = 150;
+  const MAX_FILE_SIZE_MB = 500;
 
   const processFile = async (file: File) => {
     if (!user) {
@@ -95,30 +48,59 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
     }
 
     setIsLoading(true);
+    setProgress({ rowsParsed: 0, phase: "parsing", percent: 0 });
+
     try {
-      const text = await file.text();
-      let data: Record<string, unknown>[];
-      
       const fileName = file.name.toLowerCase();
-      
+      let data: Record<string, unknown>[];
+      let columns: string[];
+      let totalRows: number;
+
       if (fileName.endsWith('.csv')) {
-        data = parseCSV(text);
+        // ── Streaming parser for CSV (handles 300k+ rows) ──
+        const result = await parseCSVStreaming(file, (p) => setProgress(p));
+        data = result.sampledData; // Only sampled rows kept in memory
+        columns = result.columns;
+        totalRows = result.totalRows;
       } else if (fileName.endsWith('.json')) {
+        setProgress({ rowsParsed: 0, phase: "parsing", percent: 50 });
+        const text = await file.text();
         data = parseJSON(text);
+        columns = data.length > 0 ? Object.keys(data[0]) : [];
+        totalRows = data.length;
+        // For large JSON, sample down
+        if (data.length > 2000) {
+          const sampled: Record<string, unknown>[] = [];
+          const step = Math.floor(data.length / 2000);
+          for (let i = 0; i < data.length; i += step) sampled.push(data[i]);
+          data = sampled.slice(0, 2000);
+        }
       } else if (fileName.endsWith('.xlsx') || fileName.endsWith('.xls')) {
-        data = await parseExcel(file);
+        setProgress({ rowsParsed: 0, phase: "parsing", percent: 30 });
+        const fullData = await parseExcel(file);
+        columns = fullData.length > 0 ? Object.keys(fullData[0]) : [];
+        totalRows = fullData.length;
+        // Sample for large Excel files
+        if (fullData.length > 2000) {
+          const sampled: Record<string, unknown>[] = [];
+          const step = Math.floor(fullData.length / 2000);
+          for (let i = 0; i < fullData.length; i += step) sampled.push(fullData[i]);
+          data = sampled.slice(0, 2000);
+        } else {
+          data = fullData;
+        }
       } else {
         throw new Error("Unsupported file format. Please upload CSV, Excel, or JSON files.");
       }
 
-      if (data.length === 0) {
+      if (totalRows === 0) {
         throw new Error("No data found in file");
       }
 
-      const columns = Object.keys(data[0]);
       const datasetName = file.name.replace(/\.(csv|json|xlsx|xls)$/i, '');
 
-      // Save to database with Base64 encoding for security
+      // ── Save to database (sampled data only for large files) ──
+      setProgress({ rowsParsed: totalRows, phase: "saving", percent: 90 });
       const encodedRawData = encodeDataset(data);
       const encodedColumns = encodeColumns(columns);
 
@@ -129,7 +111,7 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
           original_filename: file.name,
           raw_data: encodedRawData,
           columns: encodedColumns,
-          row_count: data.length,
+          row_count: totalRows,
           column_count: columns.length,
           file_size: file.size,
           status: 'uploaded',
@@ -140,6 +122,8 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
 
       if (error) throw error;
 
+      setProgress({ rowsParsed: totalRows, phase: "done", percent: 100 });
+
       onDataLoaded({
         id: savedDataset.id,
         name: datasetName,
@@ -148,35 +132,29 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
         status: "uploaded"
       });
 
-      toast.success(`Loaded ${data.length} rows from ${file.name}`);
+      toast.success(`Loaded ${totalRows.toLocaleString()} rows from ${file.name}${totalRows > 2000 ? ' (sampled for display)' : ''}`);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Failed to parse file");
     } finally {
       setIsLoading(false);
+      setTimeout(() => setProgress(null), 2000);
     }
   };
 
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     setIsDragging(false);
-    
     const file = e.dataTransfer.files[0];
-    if (file) {
-      processFile(file);
-    }
+    if (file) processFile(file);
   }, [user]);
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      processFile(file);
-    }
+    if (file) processFile(file);
   };
 
   const handleLoadSampleData = async (sampleId: string) => {
-    // Check if we're in demo mode
     const isDemoMode = new URLSearchParams(window.location.search).get("demo") === "true";
-    
     if (!user && !isDemoMode) {
       toast.error("Please sign in to load sample data");
       return;
@@ -185,11 +163,8 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
     setLoadingSample(sampleId);
     try {
       const sample = getSampleDataset(sampleId);
-      if (!sample) {
-        throw new Error("Sample dataset not found");
-      }
+      if (!sample) throw new Error("Sample dataset not found");
 
-      // In demo mode, skip database save and load directly
       if (isDemoMode) {
         onDataLoaded({
           id: `demo-${sampleId}`,
@@ -202,7 +177,6 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
         return;
       }
 
-      // Save to database (authenticated mode) with Base64 encoding
       const encodedSampleData = encodeDataset(sample.data);
       const encodedSampleColumns = encodeColumns(sample.columns);
 
@@ -217,7 +191,7 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
           column_count: sample.columns.length,
           file_size: JSON.stringify(sample.data).length,
           status: 'uploaded',
-          user_id: user.id
+          user_id: user!.id
         }])
         .select()
         .single();
@@ -251,8 +225,8 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
         className={`
           relative border-2 border-dashed rounded-xl p-6 sm:p-12
           transition-all duration-300 cursor-pointer
-          ${isDragging 
-            ? 'border-primary bg-primary/10 scale-[1.02]' 
+          ${isDragging
+            ? 'border-primary bg-primary/10 scale-[1.02]'
             : 'border-border/50 bg-card/30 hover:border-primary/50 hover:bg-card/50'
           }
         `}
@@ -264,7 +238,7 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
           className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
           disabled={isLoading}
         />
-        
+
         <div className="flex flex-col items-center text-center space-y-3 sm:space-y-4">
           <div className={`
             w-12 h-12 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl flex items-center justify-center
@@ -277,7 +251,7 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
               <Upload className="w-6 h-6 sm:w-8 sm:h-8" />
             )}
           </div>
-          
+
           <div>
             <h3 className="text-lg sm:text-xl font-semibold mb-1 sm:mb-2">
               {isDragging ? "Drop your file here" : "Upload your data"}
@@ -287,9 +261,22 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
             </p>
           </div>
 
+          {/* Progress indicator for large files */}
+          {progress && isLoading && (
+            <div className="w-full max-w-xs space-y-2">
+              <Progress value={progress.percent} className="h-2" />
+              <p className="text-xs text-muted-foreground text-center">
+                {progress.phase === "parsing" && `Parsing... ${progress.rowsParsed.toLocaleString()} rows`}
+                {progress.phase === "computing" && "Computing statistics..."}
+                {progress.phase === "saving" && "Saving to database..."}
+                {progress.phase === "done" && `Done — ${progress.rowsParsed.toLocaleString()} rows`}
+              </p>
+            </div>
+          )}
+
           <div className="flex items-center gap-2 text-xs sm:text-sm text-muted-foreground">
             <FileSpreadsheet className="w-4 h-4" />
-            <span>Supports CSV, Excel, and JSON</span>
+            <span>Supports CSV, Excel, and JSON — up to 500 MB / 500K+ rows</span>
           </div>
         </div>
       </div>
@@ -305,7 +292,7 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
             </p>
           </div>
         </div>
-        
+
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
           {SAMPLE_DATASETS.map((sample) => (
             <Button
@@ -341,7 +328,7 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
               <li>• Ensure your CSV has headers in the first row</li>
               <li>• Excel files: First sheet will be imported</li>
               <li>• JSON should be an array of objects with consistent keys</li>
-              <li>• Max file size: 150 MB (CSV/JSON/Excel). Up to 500K rows supported</li>
+              <li>• Large files (300K+ rows) are streamed &amp; sampled automatically</li>
               <li>• Your data is saved securely and linked to your account</li>
             </ul>
           </div>
