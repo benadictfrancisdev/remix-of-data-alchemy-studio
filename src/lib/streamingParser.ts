@@ -3,7 +3,7 @@
  * Uses PapaParse streaming to avoid loading entire file into memory.
  * Computes running statistics incrementally during parsing.
  */
-import Papa from "papaparse";
+import * as Papa from "papaparse";
 
 // ─── Types ──────────────────────────────────────────────────────
 
