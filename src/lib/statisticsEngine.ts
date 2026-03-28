@@ -459,8 +459,17 @@ export function computeDatasetProfile(
   const numCols = numericCols.slice(0, 20);
   for (let i = 0; i < numCols.length; i++) {
     for (let j = i + 1; j < numCols.length; j++) {
-      const x = sampleData.map(row => Number(row[numCols[i]])).filter(v => !isNaN(v));
-      const y = sampleData.map(row => Number(row[numCols[j]])).filter(v => !isNaN(v));
+      const paired: Array<[number, number]> = [];
+      for (const row of sampleData) {
+        const xVal = Number(row[numCols[i]]);
+        const yVal = Number(row[numCols[j]]);
+        if (!isNaN(xVal) && !isNaN(yVal)) paired.push([xVal, yVal]);
+      }
+
+      if (paired.length < 3) continue;
+
+      const x = paired.map(([xVal]) => xVal);
+      const y = paired.map(([, yVal]) => yVal);
       const rVal = pearsonR(x, y);
       const absR = Math.abs(rVal);
       if (absR > 0.2) {

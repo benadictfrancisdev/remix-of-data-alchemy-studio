@@ -26,8 +26,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import type { DatasetState } from "@/pages/DataAgent";
-import { summarizeDataset } from "@/lib/statisticalSummarizer";
-import type { NumericSummary, CategoricalSummary } from "@/lib/statisticalSummarizer";
+import { computeDatasetProfile, type DatasetProfile } from "@/lib/statisticsEngine";
 
 interface AnalysisPanelProps {
   dataset: DatasetState;
@@ -115,23 +114,39 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
   const [progressLabel, setProgressLabel] = useState("");
   const [analysis, setAnalysis] = useState<FullAnalysis | null>(null);
 
+  const normalizePct = (value?: number) => {
+    if (value == null || Number.isNaN(value)) return 0;
+    return value <= 1 ? value * 100 : value;
+  };
+
   const callAgent = async (action: string, extra: Record<string, unknown> = {}) => {
     const dataToAnalyze = dataset.cleanedData || dataset.rawData;
     // Pre-compute local stats to send alongside reduced data — AI skips recalculating
-    const localSummary = summarizeDataset(dataToAnalyze, dataset.columns);
+    const profile = computeDatasetProfile(dataToAnalyze, dataset.columns);
     const preComputedStats = {
-      totalRows: dataToAnalyze.length,
-      totalColumns: dataset.columns.length,
-      numericColumns: localSummary.columns.filter(c => c.type === "numeric").map(c => c.column),
-      categoricalColumns: localSummary.columns.filter(c => c.type === "categorical").map(c => c.column),
-      columnSummaries: localSummary.columns.slice(0, 30).map(c => {
-        if (c.type === "numeric") {
-          const ns = c as NumericSummary;
-          return { name: ns.column, type: "numeric", mean: ns.mean, median: ns.median, std: ns.stdDev, min: ns.min, max: ns.max, missing: ns.missing };
-        }
-        const cs = c as CategoricalSummary;
-        return { name: cs.column, type: "categorical", uniqueCount: cs.uniqueCount, topValues: cs.topValues.slice(0, 3), missing: cs.missing };
-      }),
+      totalRows: profile.rowCount,
+      totalColumns: profile.columnCount,
+      numericColumns: profile.numericStats.map(c => c.column),
+      categoricalColumns: profile.categoricalStats.map(c => c.column),
+      columnSummaries: [
+        ...profile.numericStats.map(ns => ({
+          name: ns.column,
+          type: "numeric",
+          mean: ns.mean,
+          median: ns.median,
+          std: ns.stdDev,
+          min: ns.min,
+          max: ns.max,
+          missing: ns.missing,
+        })),
+        ...profile.categoricalStats.map(cs => ({
+          name: cs.column,
+          type: "categorical",
+          uniqueCount: cs.unique,
+          topValues: cs.topValues.slice(0, 3),
+          missing: cs.missing,
+        })),
+      ].slice(0, 30),
     };
     const { data, error } = await supabase.functions.invoke("data-agent", {
       body: {
@@ -148,54 +163,66 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
     return data;
   };
 
-  const buildLocalEda = (): EdaResult => {
-    const dataToAnalyze = dataset.cleanedData || dataset.rawData;
-    const summary = summarizeDataset(dataToAnalyze, dataset.columns);
-    const columnInfo = summary.columns.map((col) => {
-      const missingCount = col.missing;
-      const missingPct = dataToAnalyze.length > 0 ? (missingCount / dataToAnalyze.length) * 100 : 0;
-      // Compute actual distinct value count from raw data for all column types
-      const rawVals = dataToAnalyze.map((r) => r[col.column]).filter((v) => v !== null && v !== undefined && v !== "");
-      let uniqueCount = 0;
-      if (col.type === "categorical") uniqueCount = (col as CategoricalSummary).uniqueCount;
-      else uniqueCount = new Set(rawVals.map(String)).size;
-      return {
-        name: col.column,
-        type: col.type,
-        missing_count: missingCount,
-        missing_pct: Math.round(missingPct * 10) / 10,
-        unique_count: uniqueCount,
-      };
+  const buildLocalEda = (profile: DatasetProfile): EdaResult => {
+    const orderedColumns = dataset.columns;
+    const columnInfoMap = new Map<string, { name: string; type: string; missing_count: number; missing_pct: number; unique_count: number }>();
+
+    profile.numericStats.forEach((c) => {
+      columnInfoMap.set(c.column, {
+        name: c.column,
+        type: "numeric",
+        missing_count: c.missing,
+        missing_pct: c.missingPct,
+        unique_count: c.unique,
+      });
     });
-    const numericStats = summary.columns
-      .filter((c) => c.type === "numeric")
-      .map((c) => {
-        const ns = c as NumericSummary;
-        return {
-          column: ns.column,
-          mean: ns.mean,
-          median: ns.median,
-          std: ns.stdDev,
-          min: ns.min,
-          max: ns.max,
-          q1: ns.p25,
-          q3: ns.p75,
-          skewness: 0,
-        };
+
+    profile.categoricalStats.forEach((c) => {
+      columnInfoMap.set(c.column, {
+        name: c.column,
+        type: "categorical",
+        missing_count: c.missing,
+        missing_pct: c.missingPct,
+        unique_count: c.unique,
       });
-    const categoricalStats = summary.columns
-      .filter((c) => c.type === "categorical")
-      .map((c) => {
-        const cs = c as CategoricalSummary;
-        return { column: cs.column, top_values: cs.topValues };
+    });
+
+    profile.dateStats.forEach((c) => {
+      columnInfoMap.set(c.column, {
+        name: c.column,
+        type: "date",
+        missing_count: c.missing,
+        missing_pct: c.missingPct,
+        unique_count: c.count,
       });
-    const nonMissing = columnInfo.filter((c) => c.missing_count === 0).length;
-    const qualityScore = Math.round((nonMissing / Math.max(columnInfo.length, 1)) * 100);
+    });
+
+    const columnInfo = orderedColumns
+      .map((col) => columnInfoMap.get(col))
+      .filter((c): c is { name: string; type: string; missing_count: number; missing_pct: number; unique_count: number } => !!c);
+
+    const numericStats = profile.numericStats.map((ns) => ({
+      column: ns.column,
+      mean: ns.mean,
+      median: ns.median,
+      std: ns.stdDev,
+      min: ns.min,
+      max: ns.max,
+      q1: ns.p25,
+      q3: ns.p75,
+      skewness: ns.skewness,
+    }));
+
+    const categoricalStats = profile.categoricalStats.map((cs) => ({
+      column: cs.column,
+      top_values: cs.topValues,
+    }));
+
     return {
       basic_info: {
-        total_rows: dataToAnalyze.length,
-        total_columns: dataset.columns.length,
-        columns: dataset.columns,
+        total_rows: profile.rowCount,
+        total_columns: profile.columnCount,
+        columns: orderedColumns,
         duplicate_rows: 0,
       },
       column_info: columnInfo,
@@ -203,7 +230,56 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
       categorical_stats: categoricalStats,
       numeric_columns: numericStats.map((s) => s.column),
       categorical_columns: categoricalStats.map((s) => s.column),
-      data_quality_score: qualityScore,
+      data_quality_score: profile.dataQualityScore,
+    };
+  };
+
+  const buildLocalCorrelations = (profile: DatasetProfile): CorrelationsResult => {
+    const top = profile.correlations.slice(0, 10).map((c) => ({
+      column1: c.col1,
+      column2: c.col2,
+      correlation: c.pearson,
+      strength: c.strength,
+      direction: c.direction,
+    }));
+
+    const summary = top.length
+      ? `Top local correlation: ${top[0].column1} ↔ ${top[0].column2} (r=${top[0].correlation.toFixed(3)}).`
+      : "No statistically meaningful correlations detected from local computation.";
+
+    return {
+      columns: dataset.columns,
+      top_correlations: top,
+      summary,
+    };
+  };
+
+  const buildLocalAnomalies = (profile: DatasetProfile): AnomalyResult => {
+    const anomalies: NonNullable<AnomalyResult["anomalies"]> = [];
+    const severitySummary = { critical: 0, high: 0, medium: 0, low: 0 };
+
+    profile.numericStats.forEach((stat) => {
+      if (stat.outliers.count <= 0) return;
+      const pct = stat.outliers.pct;
+      const severity: "critical" | "high" | "medium" | "low" =
+        pct >= 10 ? "critical" : pct >= 5 ? "high" : pct >= 2 ? "medium" : "low";
+      severitySummary[severity] += 1;
+      anomalies.push({
+        description: `${stat.column} has ${stat.outliers.count} outliers (${pct}%) outside ${stat.outliers.lowerBound} to ${stat.outliers.upperBound}.`,
+        severity,
+        affected_columns: [stat.column],
+        recommendation: `Review extreme values in ${stat.column} and validate source quality before modeling.`,
+      });
+    });
+
+    return {
+      anomaly_count: profile.anomalySummary.totalOutliers,
+      anomaly_rate: profile.anomalySummary.outlierRate,
+      severity_summary: severitySummary,
+      anomalies,
+      summary: anomalies.length
+        ? `Detected ${profile.anomalySummary.totalOutliers} local outliers across ${profile.anomalySummary.affectedColumns.length} columns.`
+        : "No significant local anomalies detected.",
     };
   };
 
@@ -214,20 +290,16 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
 
     const result: FullAnalysis = { insights: null, eda: null, correlations: null, anomalies: null };
     let aiAvailable = true;
+    const profile = computeDatasetProfile(dataset.cleanedData || dataset.rawData, dataset.columns);
 
     try {
-      // Step 1: EDA
-      setProgressLabel("Running Exploratory Data Analysis...");
-      setProgress(10);
-      try {
-        const edaData = await callAgent("eda");
-        result.eda = edaData;
-      } catch {
-        // AI EDA failed — use local computation
-        result.eda = buildLocalEda();
-        aiAvailable = false;
-      }
-      setProgress(30);
+      // Step 1: Deterministic local statistics (always available)
+      setProgressLabel("Computing local statistics...");
+      setProgress(20);
+      result.eda = buildLocalEda(profile);
+      result.correlations = buildLocalCorrelations(profile);
+      result.anomalies = buildLocalAnomalies(profile);
+      setProgress(40);
 
       // Step 2: AI Insights (skip if AI is unavailable)
       if (aiAvailable) {
@@ -237,27 +309,34 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
             focusAreas: ["patterns", "outliers", "business value", "data quality"],
           });
           result.insights = insightsData?.insights || insightsData;
-        } catch { result.insights = null; }
+        } catch {
+          result.insights = null;
+          aiAvailable = false;
+        }
       }
-      setProgress(55);
+      setProgress(65);
 
       // Step 3: Correlations
       if (aiAvailable) {
         setProgressLabel("Analyzing Correlations...");
         try {
           const corrData = await callAgent("correlations");
-          result.correlations = corrData;
-        } catch { result.correlations = null; }
+          if (corrData?.top_correlations?.length) result.correlations = corrData;
+        } catch {
+          // Keep local correlation output
+        }
       }
-      setProgress(75);
+      setProgress(82);
 
       // Step 4: Anomaly Detection
       if (aiAvailable) {
         setProgressLabel("Detecting Anomalies...");
         try {
           const anomalyData = await callAgent("anomaly");
-          result.anomalies = anomalyData;
-        } catch { result.anomalies = null; }
+          if (anomalyData?.anomalies?.length || anomalyData?.anomaly_count != null) result.anomalies = anomalyData;
+        } catch {
+          // Keep local anomaly output
+        }
       }
       setProgress(100);
       setProgressLabel(aiAvailable ? "Analysis complete!" : "Local analysis complete (AI unavailable)");
@@ -270,7 +349,9 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
       }
     } catch (error) {
       // Even if everything fails, try local EDA
-      result.eda = buildLocalEda();
+      result.eda = buildLocalEda(profile);
+      result.correlations = buildLocalCorrelations(profile);
+      result.anomalies = buildLocalAnomalies(profile);
       setAnalysis(result);
       toast.info("AI service unavailable — showing local statistical analysis");
     } finally {
@@ -511,7 +592,7 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
                           </td>
                           <td className="py-2 pr-4 text-right">
                             <span className={col.missing_count > 0 ? "text-orange-400" : "text-green-400"}>
-                              {col.missing_count} ({col.missing_pct?.toFixed(1)}%)
+                              {col.missing_count} ({normalizePct(col.missing_pct).toFixed(1)}%)
                             </span>
                           </td>
                           <td className="py-2 text-right text-muted-foreground">{col.unique_count}</td>
@@ -578,7 +659,7 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
                     <div className="flex flex-wrap gap-2">
                       {cat.top_values?.map((tv, j) => (
                         <Badge key={j} variant="secondary" className="text-xs">
-                          {tv.value}: {tv.count} ({tv.pct?.toFixed(1)}%)
+                          {tv.value}: {tv.count} ({normalizePct(tv.pct).toFixed(1)}%)
                         </Badge>
                       ))}
                     </div>
