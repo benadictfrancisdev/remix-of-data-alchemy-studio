@@ -12,6 +12,7 @@ import { MobileBottomNav, ResponsiveSidebar, ResponsiveContainer } from "@/compo
 import { CollaborationProvider, JoinCollaborationDialog } from "@/components/data-agent/collaboration";
 import { DashboardSkeleton } from "@/components/data-agent/skeletons";
 import { cn } from "@/lib/utils";
+import { detectColumnTypes } from "@/lib/statisticsEngine";
 import { useRollback } from "@/hooks/useRollback";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import {
@@ -548,12 +549,7 @@ const DataAgent = () => {
 
   const getColumnTypes = () => {
     if (!dataset) return {};
-    return dataset.columns.reduce((acc, col) => {
-      const sampleValues = (dataset.cleanedData || dataset.rawData).slice(0, 10).map(row => row[col]);
-      const numericCount = sampleValues.filter(v => !isNaN(Number(v))).length;
-      acc[col] = numericCount > 7 ? "numeric" : "categorical";
-      return acc;
-    }, {} as Record<string, "numeric" | "categorical" | "date">);
+    return detectColumnTypes(dataset.cleanedData || dataset.rawData, dataset.columns) as Record<string, "numeric" | "categorical" | "date">;
   };
 
   if (loading) {
