@@ -3,11 +3,7 @@
  * Kept for backward compatibility with existing imports.
  */
 
-export { computeDatasetProfile as computeLocalStats } from "@/lib/statisticsEngine";
-export type { DatasetProfile as DatasetSummary } from "@/lib/statisticsEngine";
-
-// Re-export the old function signature for compatibility
-import { computeDatasetProfile, type DatasetProfile } from "@/lib/statisticsEngine";
+import { computeDatasetProfile } from "@/lib/statisticsEngine";
 
 export type ColumnStats = {
   name: string;
