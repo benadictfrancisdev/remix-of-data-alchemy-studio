@@ -1,11 +1,9 @@
 import { useState, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Loader2, ArrowUpRight, ArrowDownRight, Sparkles } from "lucide-react";
-import { safeInvoke } from "@/services/api";
-import { toast } from "sonner";
+import { ArrowUpRight, ArrowDownRight, Sparkles } from "lucide-react";
 import FeatureGate from "./FeatureGate";
+import { computeDatasetProfile } from "@/lib/statisticsEngine";
 
 interface Props {
   data: Record<string, unknown>[];
@@ -14,55 +12,22 @@ interface Props {
   datasetName: string;
 }
 
-interface KPIComparison {
-  metric: string;
-  current_val: number;
-  prev_val: number;
-  delta_pct: number;
-  direction: "up" | "down" | "flat";
-  business_context: string;
-}
-
 const KPIComparisonCards = ({ data, columns, columnTypes, datasetName }: Props) => {
-  const [loading, setLoading] = useState(false);
-  const [cards, setCards] = useState<KPIComparison[]>([]);
+  const profile = useMemo(() => computeDatasetProfile(data, columns, columnTypes), [data, columns, columnTypes]);
 
-  const numericColumns = useMemo(() =>
-    columns.filter(c => columnTypes[c] === "numeric"), [columns, columnTypes]);
-
-  const generate = async () => {
-    setLoading(true);
-    try {
-      const kpiData = numericColumns.slice(0, 10).map(col => {
-        const vals = data.map(r => Number(r[col])).filter(v => !isNaN(v));
-        const half = Math.floor(vals.length / 2);
-        const firstHalf = vals.slice(0, half);
-        const secondHalf = vals.slice(half);
-        const avg1 = firstHalf.reduce((a, b) => a + b, 0) / (firstHalf.length || 1);
-        const avg2 = secondHalf.reduce((a, b) => a + b, 0) / (secondHalf.length || 1);
-        return { column: col, prev_avg: avg1, current_avg: avg2 };
-      });
-
-      const { data: result, error } = await safeInvoke("kpi_comparison", {
-        data: kpiData,
-        columns: numericColumns,
-        datasetName,
-      });
-      if (error) throw new Error(error);
-      const parsed = typeof result?.result === "string" ? JSON.parse(result.result) : result?.result;
-      if (parsed?.cards) {
-        setCards(parsed.cards);
-        toast.success(`Generated ${parsed.cards.length} KPI comparison cards`);
-      }
-    } catch (e: any) {
-      toast.error(e.message || "Failed to generate KPI cards");
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Build comparison cards from local stats — no AI needed
+  const cards = useMemo(() => {
+    return profile.kpis.map(kpi => ({
+      metric: kpi.name,
+      current_val: kpi.value,
+      delta_pct: kpi.changePct,
+      direction: kpi.trend,
+      business_context: kpi.insight,
+    }));
+  }, [profile.kpis]);
 
   return (
-    <FeatureGate feature="KPI Comparison Cards" creditCost={1} requiredPlan="free">
+    <FeatureGate feature="KPI Comparison Cards" creditCost={0} requiredPlan="free">
       <div className="space-y-4">
         <Card className="linear-card">
           <CardHeader className="pb-3">
@@ -73,11 +38,8 @@ const KPIComparisonCards = ({ data, columns, columnTypes, datasetName }: Props) 
           </CardHeader>
           <CardContent>
             <p className="text-xs text-muted-foreground mb-3">
-              Generate contextual delta cards with business context narratives for all numeric metrics.
+              Auto-detected {cards.length} KPIs from your dataset — computed locally, no AI credits used.
             </p>
-            <Button size="sm" onClick={generate} disabled={loading} className="w-full">
-              {loading ? <><Loader2 className="w-3 h-3 mr-2 animate-spin" /> Generating...</> : "Generate KPI Cards"}
-            </Button>
           </CardContent>
         </Card>
 
