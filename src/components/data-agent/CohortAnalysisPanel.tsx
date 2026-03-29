@@ -158,19 +158,20 @@ const CohortAnalysisPanel = ({ data, columns, columnTypes, datasetName }: Props)
           period1Retention: r.periods[1]?.retention?.toFixed(1) || "N/A",
           period3Retention: r.periods[3]?.retention?.toFixed(1) || "N/A",
         }));
-        const { data: aiData } = await supabase.functions.invoke("ai-analysis", {
+        const { data: aiData } = await supabase.functions.invoke("data-agent", {
           body: {
+            action: "explain",
             analysisType: "cohort_insights",
             datasetName,
-            prompt: `Analyze this cohort retention data and provide 4 bullet-point insights:\n${JSON.stringify(retentionSummary)}${kpiComparisons.length ? `\nKPI by cohort: ${JSON.stringify(kpiComparisons.slice(0, 5))}` : ""}`,
-            data: retentionSummary
+            analysisResults: retentionSummary,
+            dataContext: `Analyze this cohort retention data and provide 4 bullet-point insights:\n${JSON.stringify(retentionSummary)}${kpiComparisons.length ? `\nKPI by cohort: ${JSON.stringify(kpiComparisons.slice(0, 5))}` : ""}`,
           }
         });
-        const rawInsights = aiData?.analysis?.insights;
-        if (Array.isArray(rawInsights)) {
+        const rawInsights = aiData?.explanation;
+        if (typeof rawInsights === "string") {
+          insights = rawInsights.split("\n").filter(Boolean);
+        } else if (Array.isArray(rawInsights)) {
           insights = rawInsights as string[];
-        } else if (typeof rawInsights === "string") {
-          insights = (rawInsights as string).split("\n").filter(Boolean);
         }
       } catch { insights = ["Cohort analysis complete. Review retention trends above."]; }
 

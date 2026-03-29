@@ -99,19 +99,21 @@ const ABTestingPanel = ({ data, columns, columnTypes, datasetName }: Props) => {
       const recommendedN = effectSize > 0 ? Math.ceil((2 * (zAlpha + normalInv(0.8)) ** 2) / (effectSize ** 2)) : 1000;
 
       // AI interpretation
-      const { data: aiData } = await supabase.functions.invoke("ai-analysis", {
+      const { data: aiData } = await supabase.functions.invoke("data-agent", {
         body: {
+          action: "explain",
           analysisType: "ab_test_interpretation",
           datasetName,
-          prompt: `Interpret this A/B test: Control (${controlValue}): mean=${cMean.toFixed(2)}, n=${cN}. Treatment (${treatmentValue}): mean=${tMean.toFixed(2)}, n=${tN}. Metric: ${metricColumn}. Lift: ${lift.toFixed(2)}%. p-value: ${pValue.toFixed(4)}. Significant: ${significant}. Power: ${(achievedPower * 100).toFixed(0)}%. Give a 2-sentence interpretation and 1-sentence recommendation.`,
-          data: { controlMean: cMean, treatmentMean: tMean, lift, pValue, significant }
+          analysisResults: { controlMean: cMean, treatmentMean: tMean, lift, pValue, significant },
+          dataContext: `Interpret this A/B test: Control (${controlValue}): mean=${cMean.toFixed(2)}, n=${cN}. Treatment (${treatmentValue}): mean=${tMean.toFixed(2)}, n=${tN}. Metric: ${metricColumn}. Lift: ${lift.toFixed(2)}%. p-value: ${pValue.toFixed(4)}. Significant: ${significant}. Power: ${(achievedPower * 100).toFixed(0)}%. Give a 2-sentence interpretation and 1-sentence recommendation.`,
         }
       });
 
-      const interpretation = aiData?.analysis?.interpretation || (significant
+      const explanation = aiData?.explanation || "";
+      const interpretation = explanation || (significant
         ? `The treatment group (${treatmentValue}) shows a statistically significant ${lift > 0 ? "increase" : "decrease"} of ${Math.abs(lift).toFixed(1)}% in ${metricColumn} compared to control.`
         : `No statistically significant difference found between groups at ${confidenceLevel[0]}% confidence.`);
-      const recommendation = aiData?.analysis?.recommendation || (significant
+      const recommendation = (significant
         ? lift > 0 ? "Consider rolling out the treatment to all users." : "Revert to the control variant."
         : "Increase sample size or test duration for conclusive results.");
 
