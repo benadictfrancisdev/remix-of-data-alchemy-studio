@@ -1,8 +1,6 @@
+import { useRef, useCallback, memo } from "react";
 import { cn } from "@/lib/utils";
-import { 
-  Database,
-  ChevronRight
-} from "lucide-react";
+import { Database, ChevronRight } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import ThemeToggle from "@/components/ThemeToggle";
 
@@ -32,7 +30,7 @@ interface ResponsiveSidebarProps {
   modeSelector?: React.ReactNode;
 }
 
-const ResponsiveSidebar = ({
+const ResponsiveSidebar = memo(({
   navGroups,
   activeTab,
   onTabChange,
@@ -44,15 +42,26 @@ const ResponsiveSidebar = ({
   modeSelector
 }: ResponsiveSidebarProps) => {
   const isMobile = useIsMobile();
+  const navRef = useRef<HTMLElement>(null);
 
-  const handleItemClick = (value: string, isDisabled: boolean) => {
+  const handleItemClick = useCallback((value: string, isDisabled: boolean) => {
     if (!isDisabled) {
       onTabChange(value);
     }
-  };
+  }, [onTabChange]);
 
-  const SidebarContent = () => (
-    <>
+  if (isMobile) return null;
+
+  return (
+    <aside
+      data-onboarding="sidebar"
+      className={cn(
+        "fixed left-0 top-16 h-[calc(100vh-4rem)] bg-card/80 backdrop-blur-xl border-r border-border/30 z-40",
+        "transition-all duration-200 flex flex-col",
+        "hidden md:flex",
+        collapsed ? "w-14" : "w-56"
+      )}
+    >
       {/* Sidebar Header */}
       <div className="p-3 border-b border-border/50">
         <button
@@ -100,8 +109,8 @@ const ResponsiveSidebar = ({
         </div>
       )}
 
-      {/* Navigation Groups */}
-      <nav className="flex-1 overflow-y-auto scrollbar-thin py-2">
+      {/* Navigation Groups — scroll preserved via ref */}
+      <nav ref={navRef} className="flex-1 overflow-y-auto scrollbar-thin py-2">
         {navGroups.map((group) => (
           <div key={group.label} className="mb-1">
             {!collapsed && (
@@ -115,19 +124,19 @@ const ResponsiveSidebar = ({
               const Icon = item.icon;
               const isActive = activeTab === item.value;
               const isDisabled = item.requiresData && !hasData;
-              
+
               return (
                 <button
                   key={item.value}
-                  onClick={() => handleItemClick(item.value, isDisabled)}
-                  disabled={isDisabled}
+                  onClick={() => handleItemClick(item.value, !!isDisabled)}
+                  disabled={!!isDisabled}
                   className={cn(
                     "w-full flex items-center text-sm transition-all duration-200 relative",
-                    collapsed 
-                      ? "justify-center py-3 px-0" 
+                    collapsed
+                      ? "justify-center py-3 px-0"
                       : "gap-3 px-4 py-2.5",
-                    isActive 
-                      ? "text-primary" 
+                    isActive
+                      ? "text-primary"
                       : "text-muted-foreground hover:text-foreground hover:bg-secondary/50",
                     isDisabled && "opacity-40 cursor-not-allowed"
                   )}
@@ -136,7 +145,6 @@ const ResponsiveSidebar = ({
                     background: "linear-gradient(90deg, hsl(215 90% 55% / 0.1) 0%, transparent 100%)",
                   } : undefined}
                 >
-                  {/* Active indicator */}
                   {isActive && (
                     <div
                       className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-6 rounded-r-full"
@@ -177,24 +185,10 @@ const ResponsiveSidebar = ({
         {!collapsed && <span className="text-xs text-muted-foreground">Theme</span>}
         <ThemeToggle />
       </div>
-    </>
-  );
-
-  if (isMobile) return null;
-
-  return (
-    <aside 
-      data-onboarding="sidebar"
-      className={cn(
-        "fixed left-0 top-16 h-[calc(100vh-4rem)] bg-card/80 backdrop-blur-xl border-r border-border/30 z-40",
-        "transition-all duration-200 flex flex-col",
-        "hidden md:flex",
-        collapsed ? "w-14" : "w-56"
-      )}
-    >
-      <SidebarContent />
     </aside>
   );
-};
+});
+
+ResponsiveSidebar.displayName = "ResponsiveSidebar";
 
 export default ResponsiveSidebar;
