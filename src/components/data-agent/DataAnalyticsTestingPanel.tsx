@@ -154,15 +154,17 @@ const DataAnalyticsTestingPanel = ({ data, columns, columnTypes, datasetName }: 
       // Get AI summary
       try {
         const summary = allResults.slice(0, 15).map(r => `${r.column}/${r.testName}: ${r.passed ? "PASS" : "FAIL"} (p=${r.pValue.toFixed(3)})`);
-        const { data: aiData } = await supabase.functions.invoke("ai-analysis", {
+        const { data: aiData } = await supabase.functions.invoke("data-agent", {
           body: {
+            action: "explain",
             analysisType: "data_quality_summary",
             datasetName,
-            prompt: `Summarize these data quality test results in 2 sentences:\n${summary.join("\n")}`,
-            data: summary
+            analysisResults: summary,
+            dataContext: `Summarize these data quality test results in 2 sentences:\n${summary.join("\n")}`,
           }
         });
-        if (aiData?.analysis?.summary) {
+        const aiSummary = aiData?.explanation || aiData?.raw_response || null;
+        if (aiSummary) {
           allResults.unshift({
             testName: "AI Summary",
             category: "Summary",
@@ -170,7 +172,7 @@ const DataAnalyticsTestingPanel = ({ data, columns, columnTypes, datasetName }: 
             statistic: 0,
             pValue: 0,
             passed: true,
-            interpretation: aiData.analysis.summary,
+            interpretation: typeof aiSummary === 'string' ? aiSummary : JSON.stringify(aiSummary),
             details: {}
           });
         }
