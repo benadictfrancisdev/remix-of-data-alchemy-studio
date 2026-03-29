@@ -44,15 +44,27 @@ const ResponsiveSidebar = ({
   children,
 }: ResponsiveSidebarProps) => {
   const isMobile = useIsMobile();
+  const navRef = useRef<HTMLElement>(null);
 
-  const handleItemClick = (value: string, isDisabled: boolean) => {
+  const handleItemClick = useCallback((value: string, isDisabled: boolean) => {
     if (!isDisabled) {
       onTabChange(value);
     }
-  };
+  }, [onTabChange]);
 
-  const SidebarContent = () => (
-    <>
+  if (isMobile) return null;
+
+  return (
+    <aside 
+      data-onboarding="sidebar"
+      style={{ width: collapsed ? "56px" : "224px" }}
+      className={cn(
+        "fixed left-0 top-16 h-[calc(100vh-4rem)] z-40",
+        "transition-all duration-300 ease-out flex flex-col",
+        "hidden md:flex",
+        "bg-card/95 backdrop-blur-xl border-r border-border"
+      )}
+    >
       {/* Sidebar Header */}
       <div className="p-3 border-b border-border/50">
         <button
