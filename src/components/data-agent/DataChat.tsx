@@ -252,43 +252,40 @@ const DataChat = ({ dataset }: DataChatProps) => {
   }, [transcript, isListening]);
 
   // Generate suggestions based on input
-  const generateSuggestions = useCallback(async (text: string) => {
+   const generateSuggestions = useCallback(async (text: string) => {
     if (text.length < 3 || isLoading) return;
     
-    setIsLoadingSuggestions(true);
-    try {
-      const dataContext = `Dataset: ${dataset.name}, Columns: ${dataset.columns.join(', ')}, Rows: ${dataset.rawData.length}`;
-      
-      const { data, error } = await supabase.functions.invoke('voice-synthesis', {
-        body: {
-          action: 'generate-suggestions',
-          text,
-          dataContext,
-          conversationHistory: messages.slice(-5),
-          userContext: preferences,
-        }
-      });
+    // Local suggestion generation — no AI call needed (saves cost)
+    const lowerText = text.toLowerCase();
+    const cols = dataset.columns;
+    const localSuggestions: Suggestion[] = [];
 
-      if (error) throw error;
-
-      const suggestions: Suggestion[] = [
-        ...(data.autoComplete || []).map((s: string) => ({ label: s, query: s, icon: <Sparkles className="w-3 h-3" /> })),
-        ...(data.quickActions || []).map((a: { label: string; query: string }) => ({ 
-          label: a.label, 
-          query: a.query, 
-          icon: <Zap className="w-3 h-3" /> 
-        })),
-      ];
-
-      setAutoSuggestions(suggestions.slice(0, 5));
-      setDidYouMean(data.didYouMean);
-      setShowSuggestions(suggestions.length > 0);
-    } catch (error) {
-      console.error('Failed to generate suggestions:', error);
-    } finally {
-      setIsLoadingSuggestions(false);
+    if (lowerText.includes('trend') || lowerText.includes('over time')) {
+      localSuggestions.push({ label: `Show trends in ${cols[0] || 'data'}`, query: `What are the trends in ${cols[0] || 'the data'}?`, icon: <TrendingUp className="w-3 h-3" /> });
     }
-  }, [dataset, messages, preferences, isLoading]);
+    if (lowerText.includes('compar') || lowerText.includes('differ')) {
+      localSuggestions.push({ label: `Compare top categories`, query: `Compare the top categories in this data`, icon: <BarChart3 className="w-3 h-3" /> });
+    }
+    if (lowerText.includes('outl') || lowerText.includes('anomal')) {
+      localSuggestions.push({ label: `Find outliers`, query: `Find outliers and anomalies in this dataset`, icon: <Lightbulb className="w-3 h-3" /> });
+    }
+    // Column-based suggestions
+    const matchingCols = cols.filter(c => c.toLowerCase().includes(lowerText));
+    matchingCols.slice(0, 2).forEach(col => {
+      localSuggestions.push({ label: `Analyze ${col}`, query: `Analyze the ${col} column in detail`, icon: <Sparkles className="w-3 h-3" /> });
+    });
+
+    if (localSuggestions.length === 0) {
+      localSuggestions.push(
+        { label: `Summarize this data`, query: `Give me a summary of this dataset`, icon: <Brain className="w-3 h-3" /> },
+        { label: `Show distribution`, query: `Show the distribution of key columns`, icon: <BarChart3 className="w-3 h-3" /> },
+      );
+    }
+
+    setAutoSuggestions(localSuggestions.slice(0, 5));
+    setDidYouMean(null);
+    setShowSuggestions(localSuggestions.length > 0);
+  }, [dataset, isLoading]);
 
   // Debounced suggestion generation
   useEffect(() => {
@@ -304,76 +301,55 @@ const DataChat = ({ dataset }: DataChatProps) => {
   }, [input, generateSuggestions, preferences.uiPreferences.autoSuggestions]);
 
   // Analyze sentiment
+  // Local sentiment detection — no AI call needed (saves cost)
   const analyzeSentiment = async (message: string): Promise<any> => {
-    try {
-      const { data, error } = await supabase.functions.invoke('voice-synthesis', {
-        body: {
-          action: 'analyze-sentiment',
-          message,
-          conversationHistory: messages.slice(-3),
-        }
-      });
-
-      if (error) throw error;
-      if (data?.error) throw new Error(typeof data.error === "string" ? data.error : "AI service error");
-      return data;
-    } catch (error) {
-      console.error('Sentiment analysis failed:', error);
-      return null;
-    }
+    const lower = message.toLowerCase();
+    const positiveWords = ['great', 'good', 'excellent', 'amazing', 'helpful', 'thanks', 'perfect'];
+    const negativeWords = ['bad', 'wrong', 'error', 'fail', 'broken', 'issue', 'problem', 'not working'];
+    const questionWords = ['what', 'why', 'how', 'when', 'where', 'which', 'can', 'could', 'would'];
+    
+    const posCount = positiveWords.filter(w => lower.includes(w)).length;
+    const negCount = negativeWords.filter(w => lower.includes(w)).length;
+    const isQuestion = questionWords.some(w => lower.startsWith(w)) || message.includes('?');
+    
+    let sentiment = 'neutral';
+    if (posCount > negCount) sentiment = 'positive';
+    else if (negCount > posCount) sentiment = 'negative';
+    
+    return {
+      sentiment,
+      confidence: 0.7,
+      tone: isQuestion ? 'inquisitive' : sentiment === 'positive' ? 'appreciative' : 'analytical',
+    };
   };
 
   // Adapt response based on user context
-  const adaptResponse = async (originalResponse: string, sentiment: any): Promise<string> => {
-    if (!sentiment || preferences.expertiseLevel === 'expert') {
-      return originalResponse;
-    }
-
-    try {
-      const { data, error } = await supabase.functions.invoke('voice-synthesis', {
-        body: {
-          action: 'adapt-response',
-          originalResponse,
-          sentiment,
-          userLevel: preferences.expertiseLevel,
-        }
-      });
-
-      if (error) throw error;
-      if (data?.error) throw new Error(typeof data.error === "string" ? data.error : "AI service error");
-      return data.adaptedResponse || originalResponse;
-    } catch (error) {
-      console.error('Response adaptation failed:', error);
-      return originalResponse;
-    }
+  // Local response adaptation — no AI call needed
+  const adaptResponse = async (originalResponse: string, _sentiment: any): Promise<string> => {
+    return originalResponse;
   };
 
   // Get AI chart recommendation
+  // Local chart recommendation — no AI call needed (saves cost)
   const getChartRecommendation = async () => {
-    try {
-      const { data, error } = await supabase.functions.invoke('voice-synthesis', {
-        body: {
-          action: 'recommend-chart',
-          datasetName: dataset.name,
-          columns: dataset.columns,
-          columnTypes: dataset.columns.reduce((acc, col) => {
-            const sampleValues = dataset.rawData.slice(0, 10).map(row => row[col]);
-            const numericCount = sampleValues.filter(v => !isNaN(Number(v))).length;
-            acc[col] = numericCount > 7 ? 'numeric' : 'categorical';
-            return acc;
-          }, {} as Record<string, string>),
-          sampleData: dataset.rawData.slice(0, 5),
-          rowCount: dataset.rawData.length,
-          analysisGoal: messages.length > 0 ? messages[messages.length - 1].content : 'General visualization',
-        }
-      });
-
-      if (error) throw error;
-      return data;
-    } catch (error) {
-      console.error('Chart recommendation failed:', error);
-      return null;
+    const numericCols = dataset.columns.filter(col => {
+      const sample = dataset.rawData.slice(0, 10).map(row => row[col]);
+      return sample.filter(v => !isNaN(Number(v))).length > 7;
+    });
+    const categoricalCols = dataset.columns.filter(c => !numericCols.includes(c));
+    
+    let type = 'bar';
+    let xAxis = categoricalCols[0] || dataset.columns[0];
+    let yAxis = numericCols[0] || dataset.columns[1];
+    
+    if (numericCols.length >= 2) type = 'scatter';
+    if (categoricalCols.length > 0 && numericCols.length === 1) type = 'bar';
+    if (dataset.columns.some(c => c.toLowerCase().includes('date') || c.toLowerCase().includes('time'))) {
+      type = 'line';
+      xAxis = dataset.columns.find(c => c.toLowerCase().includes('date') || c.toLowerCase().includes('time')) || xAxis;
     }
+    
+    return { recommendedChart: { type }, configuration: { xAxis, yAxis } };
   };
 
   const handleSend = async () => {
