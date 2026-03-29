@@ -163,7 +163,8 @@ const DataAnalyticsTestingPanel = ({ data, columns, columnTypes, datasetName }: 
             dataContext: `Summarize these data quality test results in 2 sentences:\n${summary.join("\n")}`,
           }
         });
-        if (aiData?.analysis?.summary) {
+        const aiSummary = aiData?.explanation || aiData?.raw_response || null;
+        if (aiSummary) {
           allResults.unshift({
             testName: "AI Summary",
             category: "Summary",
@@ -171,7 +172,7 @@ const DataAnalyticsTestingPanel = ({ data, columns, columnTypes, datasetName }: 
             statistic: 0,
             pValue: 0,
             passed: true,
-            interpretation: aiData.analysis.summary,
+            interpretation: typeof aiSummary === 'string' ? aiSummary : JSON.stringify(aiSummary),
             details: {}
           });
         }
