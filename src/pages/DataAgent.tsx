@@ -590,10 +590,10 @@ const DataAgent = () => {
 
   return (
     <CollaborationProvider>
-      <div className="min-h-screen flex flex-col bg-background">
+      <div className="h-screen flex flex-col bg-background overflow-hidden">
         <Navbar />
         
-        <div className="flex-1 flex pt-16">
+        <div className="flex-1 flex min-h-0 pt-16">
           {!showLanding && (
             <ResponsiveSidebar
               navGroups={navGroups}
@@ -614,8 +614,8 @@ const DataAgent = () => {
 
           <main 
             className={cn(
-              "flex-1 transition-all duration-200",
-              "pb-20 md:pb-0",
+              "flex-1 min-h-0 overflow-y-auto transition-all duration-200",
+              "pb-24 md:pb-6",
               showLanding ? "" : (sidebarCollapsed ? "md:ml-14" : "md:ml-56")
             )}
           >

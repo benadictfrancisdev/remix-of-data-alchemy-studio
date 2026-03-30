@@ -61,8 +61,8 @@ const MobileBottomNav = ({ activeTab, onTabChange, hasData }: MobileBottomNavPro
   };
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-card/95 backdrop-blur-md border-t border-border md:hidden pb-safe">
-      <div className="flex items-center justify-around h-14">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-card/95 backdrop-blur-md border-t border-border md:hidden safe-bottom">
+      <div className="flex items-center justify-around h-16 pb-[env(safe-area-inset-bottom,0px)]">
         {primaryItems.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.value;

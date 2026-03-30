@@ -57,7 +57,7 @@ const ResponsiveSidebar = memo(({
       data-onboarding="sidebar"
       className={cn(
         "fixed left-0 top-16 h-[calc(100vh-4rem)] bg-card/80 backdrop-blur-xl border-r border-border/30 z-40",
-        "transition-all duration-200 flex flex-col",
+        "transition-all duration-200 flex flex-col min-h-0",
         "hidden md:flex",
         collapsed ? "w-14" : "w-56"
       )}

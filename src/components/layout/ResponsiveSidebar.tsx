@@ -59,7 +59,7 @@ const ResponsiveSidebar = memo(({
       style={{ width: collapsed ? "56px" : "224px" }}
       className={cn(
         "fixed left-0 top-16 h-[calc(100vh-4rem)] z-40",
-        "transition-all duration-300 ease-out flex flex-col",
+        "transition-all duration-300 ease-out flex flex-col min-h-0",
         "hidden md:flex",
         "bg-card/95 backdrop-blur-xl border-r border-border"
       )}
