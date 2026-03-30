@@ -96,8 +96,11 @@ const Footer = () => {
           </div>
         </div>
 
-        <div className="flex flex-col md:flex-row items-center justify-between pt-8 border-t border-border">
-          <p className="text-sm text-muted-foreground mb-4 md:mb-0">© SpaceForge AI 2026. All Rights Reserved.</p>
+        <div className="flex flex-col md:flex-row items-center justify-between pt-8 border-t border-border gap-4">
+          <p className="text-sm text-muted-foreground">© SpaceForge AI 2026. All Rights Reserved.</p>
+          <a href="https://marketingdb.live" target="_blank" rel="noopener noreferrer">
+            <img src="https://marketingdb.live/badge.svg" alt="Listed on MarketingDB" width="190" height="44" />
+          </a>
           <div className="flex items-center gap-4 text-sm text-muted-foreground">
             <Link to="/privacy" className="hover:text-primary transition-colors">Privacy</Link>
             <Link to="/terms" className="hover:text-primary transition-colors">Terms</Link>
