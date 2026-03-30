@@ -1,14 +1,14 @@
 import { Composition } from "remotion";
 import { MainVideo } from "./MainVideo";
 
-// 8 scenes: 180+150+150+150+120+120+120+150 = 1140
-// Minus 7 transitions × 25 frames = 175
-// Total: 965 frames ≈ 32 seconds
+// 6 scenes: 150+160+150+140+120+160 = 880
+// Minus 5 transitions × 25 + 1×30 = 155
+// Total: ~750 frames = 25 seconds
 export const RemotionRoot = () => (
   <Composition
     id="main"
     component={MainVideo}
-    durationInFrames={965}
+    durationInFrames={750}
     fps={30}
     width={1920}
     height={1080}
