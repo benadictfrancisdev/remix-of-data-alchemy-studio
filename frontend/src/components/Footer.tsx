@@ -2,6 +2,7 @@ import { Github, Linkedin, Instagram } from "lucide-react";
 import { useState } from "react";
 import DonateModal from "./DonateModal";
 import Logo from "./Logo";
+import startupRankedBadge from "@/assets/startupranked-badge.png";
 
 const Footer = () => {
   const [donateOpen, setDonateOpen] = useState(false);
@@ -50,8 +51,8 @@ const Footer = () => {
 
         <div className="flex flex-col md:flex-row items-center justify-between pt-8 border-t border-border gap-4">
           <p className="text-sm text-muted-foreground">© 2026 SpaceForge AI. All rights reserved.</p>
-          <a href="https://startupranked.com" target="_blank" rel="noopener">
-            <img src="https://startupranked.com/badges/launching-soon.svg" alt="Launching soon on StartupRanked" />
+          <a href="https://startupranked.com" target="_blank" rel="noopener noreferrer">
+            <img src={startupRankedBadge} alt="Launching soon on StartupRanked" className="h-10 w-auto" />
           </a>
           <div className="flex items-center gap-4">
             <a href="https://www.instagram.com/space_forge.in?igsh=MTY2aHNkamdmZXRmbg==" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-xl bg-secondary flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all">

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import DonateModal from "./DonateModal";
 import Logo from "./Logo";
 import { Linkedin, Instagram, Github } from "lucide-react";
+import startupRankedBadge from "@/assets/startupranked-badge.png";
 
 const Footer = () => {
   const [donateOpen, setDonateOpen] = useState(false);
@@ -98,8 +99,8 @@ const Footer = () => {
 
         <div className="flex flex-col md:flex-row items-center justify-between pt-8 border-t border-border gap-4">
           <p className="text-sm text-muted-foreground">© SpaceForge AI 2026. All Rights Reserved.</p>
-          <a href="https://startupranked.com" target="_blank" rel="noopener">
-            <img src="https://startupranked.com/badges/launching-soon.svg" alt="Launching soon on StartupRanked" />
+          <a href="https://startupranked.com" target="_blank" rel="noopener noreferrer">
+            <img src={startupRankedBadge} alt="Launching soon on StartupRanked" className="h-10 w-auto" />
           </a>
           <div className="flex items-center gap-4 text-sm text-muted-foreground">
             <Link to="/privacy" className="hover:text-primary transition-colors">Privacy</Link>
