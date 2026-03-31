@@ -75,9 +75,9 @@ const Footer = () => {
           <div>
             <h4 className="text-xs font-bold tracking-widest uppercase text-foreground mb-4">Solutions</h4>
             <ul className="space-y-3">
-              {solutions.map((s) => (
-                <li key={s.label}>
-                  <Link to={s.href} className="text-sm text-muted-foreground hover:text-primary transition-colors">{s.label}</Link>
+              {solutions.map((solution) => (
+                <li key={solution.label}>
+                  {renderFooterLink(solution)}
                 </li>
               ))}
             </ul>
