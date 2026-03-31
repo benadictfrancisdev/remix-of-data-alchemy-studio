@@ -3,6 +3,9 @@ import { Link } from "react-router-dom";
 import DonateModal from "./DonateModal";
 import Logo from "./Logo";
 import { Linkedin, Instagram, Github } from "lucide-react";
+import startupRankedBadge from "@/assets/startupranked-badge.png";
+import Logo from "./Logo";
+import { Linkedin, Instagram, Github } from "lucide-react";
 
 const Footer = () => {
   const [donateOpen, setDonateOpen] = useState(false);

@@ -2,6 +2,7 @@ import { Github, Linkedin, Instagram } from "lucide-react";
 import { useState } from "react";
 import DonateModal from "./DonateModal";
 import Logo from "./Logo";
+import startupRankedBadge from "@/assets/startupranked-badge.png";
 
 const Footer = () => {
   const [donateOpen, setDonateOpen] = useState(false);
