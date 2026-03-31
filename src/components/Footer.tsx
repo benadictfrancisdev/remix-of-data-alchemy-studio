@@ -9,7 +9,7 @@ const Footer = () => {
   const [donateOpen, setDonateOpen] = useState(false);
 
   const solutions = [
-    { label: "Founders & CEOs", href: "/auth" },
+    { label: "Founders & CEOs", href: "/pricing" },
     { label: "Enterprises", href: "/pricing" },
     { label: "Data Teams", href: "/data-agent" },
     { label: "Business Analysts", href: "/data-agent" },
@@ -17,9 +17,9 @@ const Footer = () => {
 
   const resources = [
     { label: "Documentation", href: "/docs" },
-    { label: "Blog", href: "/docs" },
+    { label: "Blog", href: "/about" },
     { label: "Tutorials", href: "/docs" },
-    { label: "Support", href: "/docs" },
+    { label: "Support", href: "mailto:hello@spaceforge.in", external: true },
   ];
 
   const company = [
@@ -28,6 +28,24 @@ const Footer = () => {
     { label: "Privacy Policy", href: "/privacy" },
     { label: "Terms of Service", href: "/terms" },
   ];
+
+  const renderFooterLink = ({ label, href, external }: { label: string; href: string; external?: boolean }) => {
+    const className = "text-sm text-muted-foreground hover:text-primary transition-colors";
+
+    if (external) {
+      return (
+        <a href={href} className={className} rel="noopener noreferrer">
+          {label}
+        </a>
+      );
+    }
+
+    return (
+      <Link to={href} className={className}>
+        {label}
+      </Link>
+    );
+  };
 
   return (
     <footer className="relative z-10 py-16 border-t border-border bg-card/95 backdrop-blur-xl">
