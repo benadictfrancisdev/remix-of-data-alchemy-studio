@@ -117,9 +117,14 @@ const Footer = () => {
 
         <div className="flex flex-col md:flex-row items-center justify-between pt-8 border-t border-border gap-4">
           <p className="text-sm text-muted-foreground">© SpaceForge AI 2026. All Rights Reserved.</p>
-          <a href="https://startupranked.com" target="_blank" rel="noopener noreferrer">
-            <img src={startupRankedBadge} alt="Launching soon on StartupRanked" className="h-10 w-auto" />
-          </a>
+          <div className="flex items-center gap-4">
+            <a href="https://startupranked.com" target="_blank" rel="noopener noreferrer">
+              <img src={startupRankedBadge} alt="Launching soon on StartupRanked" className="h-10 w-auto" />
+            </a>
+            <a href="https://www.producthunt.com/products/space-forge?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-space-forge" target="_blank" rel="noopener noreferrer">
+              <img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1107965&theme=light&t=1775116625511" alt="Space Forge - AI that turns data into instant decisions | Product Hunt" width="250" height="54" className="h-10 w-auto" />
+            </a>
+          </div>
           <div className="flex items-center gap-4 text-sm text-muted-foreground">
             <Link to="/privacy" className="hover:text-primary transition-colors">Privacy</Link>
             <Link to="/terms" className="hover:text-primary transition-colors">Terms</Link>
