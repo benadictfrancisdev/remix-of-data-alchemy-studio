@@ -971,7 +971,7 @@ const DataAgent = () => {
                     <FeatureGate feature="Multi-Source Data Joins" creditCost={1} requiredPlan="standard">
                       {dataset && (
                         <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
-                          <MultiSourceJoiner 
+                          <MultiDatasetComparison 
                             primaryDataset={dataset} 
                             onJoinComplete={(joinedData, columns) => {
                               const joinedDataset: DatasetState = {
