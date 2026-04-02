@@ -38,10 +38,13 @@ import {
   Timer,
   TrendingUp,
   Activity,
-  Sparkles
+  Sparkles,
+  ChevronDown,
+  Info
 } from "lucide-react";
 import { DatasetState } from "@/pages/DataAgent";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import DatabaseConnector from "./DatabaseConnector";
 
 interface DataConnector {
@@ -714,6 +717,28 @@ const WorkflowBuilder = ({ onDataLoaded }: WorkflowBuilderProps) => {
             <p className="text-xs font-semibold text-primary mb-1">🇮🇳 Tally Prime Integration</p>
             <p className="text-xs text-muted-foreground">Connects to Tally's ODBC/XML interface. Requires Tally Prime running with TallyPrime Server enabled.</p>
           </div>
+          <Collapsible>
+            <CollapsibleTrigger className="flex items-center gap-2 text-xs font-medium text-primary hover:underline w-full py-1">
+              <Info className="w-3.5 h-3.5" />
+              <span>Step-by-step setup guide</span>
+              <ChevronDown className="w-3.5 h-3.5 ml-auto transition-transform [[data-state=open]_&]:rotate-180" />
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <div className="mt-2 p-3 rounded-lg bg-muted/50 border border-border text-xs text-muted-foreground space-y-2">
+                <p className="font-semibold text-foreground">How to enable Tally Prime API:</p>
+                <ol className="list-decimal list-inside space-y-1.5">
+                  <li>Open <strong>Tally Prime</strong> on your computer</li>
+                  <li>Press <strong>F1 → Help → Settings → Connectivity</strong></li>
+                  <li>Set <strong>"Enable Tally.NET Server"</strong> to <strong>Yes</strong></li>
+                  <li>Set port to <strong>9000</strong> (default)</li>
+                  <li>If accessing remotely, note your PC's IP address (e.g. <code className="bg-muted px-1 rounded">192.168.1.100</code>)</li>
+                  <li>For local access, use <code className="bg-muted px-1 rounded">localhost</code></li>
+                  <li>Ensure your firewall allows port <strong>9000</strong></li>
+                </ol>
+                <p className="text-primary/80 pt-1">💡 Tip: Keep Tally Prime running while SpaceForge syncs data.</p>
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
           <div className="space-y-2">
             <Label>Connection Name</Label>
             <Input placeholder="My Tally Company" value={formConfig.name || ""} onChange={(e) => setFormConfig(prev => ({ ...prev, name: e.target.value }))} />
@@ -753,6 +778,28 @@ const WorkflowBuilder = ({ onDataLoaded }: WorkflowBuilderProps) => {
             <p className="text-xs font-semibold text-primary mb-1">🇮🇳 Zoho Books Integration</p>
             <p className="text-xs text-muted-foreground">Connects via Zoho Books API. Generate an API token from Zoho Developer Console.</p>
           </div>
+          <Collapsible>
+            <CollapsibleTrigger className="flex items-center gap-2 text-xs font-medium text-primary hover:underline w-full py-1">
+              <Info className="w-3.5 h-3.5" />
+              <span>Step-by-step setup guide</span>
+              <ChevronDown className="w-3.5 h-3.5 ml-auto transition-transform [[data-state=open]_&]:rotate-180" />
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <div className="mt-2 p-3 rounded-lg bg-muted/50 border border-border text-xs text-muted-foreground space-y-2">
+                <p className="font-semibold text-foreground">How to get Zoho Books credentials:</p>
+                <ol className="list-decimal list-inside space-y-1.5">
+                  <li>Go to <a href="https://api-console.zoho.in/" target="_blank" rel="noopener noreferrer" className="text-primary underline">api-console.zoho.in</a></li>
+                  <li>Click <strong>"Add Client"</strong> → choose <strong>"Self Client"</strong></li>
+                  <li>Enter scope: <code className="bg-muted px-1 rounded">ZohoBooks.fullaccess.all</code></li>
+                  <li>Set duration to <strong>10 minutes</strong> → click <strong>"Create"</strong></li>
+                  <li>Copy the generated <strong>access token</strong></li>
+                  <li>For Org ID: Open <strong>Zoho Books</strong> → <strong>Settings</strong> → <strong>Organization Profile</strong></li>
+                  <li>Copy the <strong>Organization ID</strong> shown at the top</li>
+                </ol>
+                <p className="text-primary/80 pt-1">💡 Tip: Self Client tokens expire quickly. For production, set up a Server-based Client for auto-refresh.</p>
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
           <div className="space-y-2">
             <Label>Connection Name</Label>
             <Input placeholder="My Zoho Books" value={formConfig.name || ""} onChange={(e) => setFormConfig(prev => ({ ...prev, name: e.target.value }))} />
@@ -788,6 +835,28 @@ const WorkflowBuilder = ({ onDataLoaded }: WorkflowBuilderProps) => {
             <p className="text-xs font-semibold text-primary mb-1">🇮🇳 Busy Accounting Integration</p>
             <p className="text-xs text-muted-foreground">Import data exported from Busy Software. Upload CSV/Excel exports from Busy's report module.</p>
           </div>
+          <Collapsible>
+            <CollapsibleTrigger className="flex items-center gap-2 text-xs font-medium text-primary hover:underline w-full py-1">
+              <Info className="w-3.5 h-3.5" />
+              <span>Step-by-step setup guide</span>
+              <ChevronDown className="w-3.5 h-3.5 ml-auto transition-transform [[data-state=open]_&]:rotate-180" />
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <div className="mt-2 p-3 rounded-lg bg-muted/50 border border-border text-xs text-muted-foreground space-y-2">
+                <p className="font-semibold text-foreground">How to export data from Busy:</p>
+                <ol className="list-decimal list-inside space-y-1.5">
+                  <li>Open <strong>Busy Accounting</strong> software</li>
+                  <li>Go to <strong>Administration → Data Export</strong></li>
+                  <li>Select the report you need (Sales, Purchase, Ledger, etc.)</li>
+                  <li>Choose format: <strong>CSV</strong> or <strong>Excel</strong></li>
+                  <li>Click <strong>Export</strong> and save the file</li>
+                  <li>Upload the file to <strong>Google Drive</strong> or <strong>Dropbox</strong></li>
+                  <li>Get the <strong>public share link</strong> and paste below</li>
+                </ol>
+                <p className="text-primary/80 pt-1">💡 Tip: Use Google Drive's "Anyone with the link" sharing for easiest setup.</p>
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
           <div className="space-y-2">
             <Label>Connection Name</Label>
             <Input placeholder="My Busy Export" value={formConfig.name || ""} onChange={(e) => setFormConfig(prev => ({ ...prev, name: e.target.value }))} />
@@ -817,6 +886,29 @@ const WorkflowBuilder = ({ onDataLoaded }: WorkflowBuilderProps) => {
             <p className="text-xs font-semibold text-primary mb-1">🇮🇳 Vyapar Integration</p>
             <p className="text-xs text-muted-foreground">Import GST invoices, business reports and party ledgers from Vyapar app.</p>
           </div>
+          <Collapsible>
+            <CollapsibleTrigger className="flex items-center gap-2 text-xs font-medium text-primary hover:underline w-full py-1">
+              <Info className="w-3.5 h-3.5" />
+              <span>Step-by-step setup guide</span>
+              <ChevronDown className="w-3.5 h-3.5 ml-auto transition-transform [[data-state=open]_&]:rotate-180" />
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <div className="mt-2 p-3 rounded-lg bg-muted/50 border border-border text-xs text-muted-foreground space-y-2">
+                <p className="font-semibold text-foreground">How to export data from Vyapar:</p>
+                <ol className="list-decimal list-inside space-y-1.5">
+                  <li>Open the <strong>Vyapar</strong> app (desktop or mobile)</li>
+                  <li>Go to <strong>Reports</strong> section</li>
+                  <li>Select the report you need (Invoices, Purchase, etc.)</li>
+                  <li>Tap <strong>Share/Export</strong> → choose <strong>CSV</strong> or <strong>Excel</strong></li>
+                  <li>Save or share the file to <strong>Google Drive</strong></li>
+                  <li>Open Google Drive → right-click the file → <strong>"Get link"</strong></li>
+                  <li>Set access to <strong>"Anyone with the link"</strong> → copy the link</li>
+                  <li>Paste the link below</li>
+                </ol>
+                <p className="text-primary/80 pt-1">💡 Tip: Vyapar Cloud Backup users can also share the backup export URL directly.</p>
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
           <div className="space-y-2">
             <Label>Connection Name</Label>
             <Input placeholder="My Vyapar Business" value={formConfig.name || ""} onChange={(e) => setFormConfig(prev => ({ ...prev, name: e.target.value }))} />
