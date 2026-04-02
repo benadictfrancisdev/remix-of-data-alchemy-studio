@@ -38,12 +38,13 @@ import {
   Timer,
   TrendingUp,
   Activity,
-  Sparkles
+  Sparkles,
+  ChevronDown,
+  Info
 } from "lucide-react";
 import { DatasetState } from "@/pages/DataAgent";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { ChevronDown, Info } from "lucide-react";
 import DatabaseConnector from "./DatabaseConnector";
 
 interface DataConnector {
