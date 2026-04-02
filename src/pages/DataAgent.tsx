@@ -90,6 +90,7 @@ const StakeholderReport = lazy(() => import("@/components/data-agent/Stakeholder
 
 // Roadmap features
 const MultiSourceJoiner = lazy(() => import("@/components/data-agent/MultiSourceJoiner"));
+const MultiDatasetComparison = lazy(() => import("@/components/data-agent/MultiDatasetComparison"));
 const PIIGovernanceScanner = lazy(() => import("@/components/data-agent/PIIGovernanceScanner"));
 const ScheduledReportsPanel = lazy(() => import("@/components/data-agent/ScheduledReportsPanel"));
 const TeamCollaborationHub = lazy(() => import("@/components/data-agent/TeamCollaborationHub"));
@@ -970,7 +971,7 @@ const DataAgent = () => {
                     <FeatureGate feature="Multi-Source Data Joins" creditCost={1} requiredPlan="standard">
                       {dataset && (
                         <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
-                          <MultiSourceJoiner 
+                          <MultiDatasetComparison 
                             primaryDataset={dataset} 
                             onJoinComplete={(joinedData, columns) => {
                               const joinedDataset: DatasetState = {
