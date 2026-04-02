@@ -1956,6 +1956,40 @@ Do NOT use markdown formatting — plain text only in all string fields.`,
       };
     }
 
+    case "multi_dataset_query": {
+      const query = params.query as string;
+      const context = params.context as Record<string, unknown>;
+      return {
+        system: `You are a cross-dataset analyst answering questions about two datasets. ${chainOfThought}
+
+You have context about two datasets including their schemas, sample data, and comparison KPIs.
+
+Answer the user's question by analyzing the provided context. Be specific with numbers and comparisons.
+If the question requires data not available in the context, explain what's missing.
+
+Respond in clear, concise paragraphs. Use bullet points for lists. Include specific numbers.`,
+        user: `Question: ${query}\n\nDataset Context:\n${JSON.stringify(context, null, 2)}`
+      };
+    }
+
+    case "multi_dataset_insights": {
+      const context = params.context as Record<string, unknown>;
+      return {
+        system: `You are a senior data analyst performing cross-dataset comparison analysis. ${chainOfThought}
+
+Analyze the relationship between two datasets. Focus on:
+1. Key differences in distributions and central tendencies
+2. Correlations and patterns across datasets
+3. Growth/change detection between datasets
+4. Anomalies unique to each dataset
+5. Actionable recommendations based on the comparison
+
+Be specific with numbers. Structure your response with clear sections.
+Use bullet points for key findings. End with 3-5 actionable recommendations.`,
+        user: `Cross-Dataset Analysis Context:\n${JSON.stringify(context, null, 2)}`
+      };
+    }
+
     default:
       return null;
   }
