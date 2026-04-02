@@ -208,6 +208,14 @@ const AutoMLForecasting = ({ data, columns, columnTypes, datasetName }: Props) =
               )}
             </CardContent>
           </Card>
+
+          {/* Forecast Chatbot */}
+          <ForecastChatbot
+            forecastResult={rawResult}
+            datasetName={datasetName}
+            targetColumn={targetCol}
+            columns={columns}
+          />
         </>
       )}
     </div>
