@@ -60,23 +60,23 @@ const plans = [
     cognitiveFeatures: [],
   },
   {
-    name: "Standard",
+    name: "Starter",
     slug: "standard",
-    monthly: 19.99,
-    annual: 16.67,
-    annualTotal: 199.99,
-    credits: "300/mo",
-    creditsNum: 300,
+    monthly: 4.99,
+    annual: 3.99,
+    annualTotal: 47.88,
+    credits: "200/mo",
+    creditsNum: 200,
     cta: "Buy Now",
     popular: false,
     color: "border-blue-500/40",
     mainFeatures: [
-      { label: "10 Datasets/mo", included: true },
-      { label: "Up to 50,000 Rows", included: true },
-      { label: "Up to 40 Columns", included: true },
-      { label: "20 AI Reports/mo", included: true },
+      { label: "5 Datasets/mo", included: true },
+      { label: "Up to 25,000 Rows", included: true },
+      { label: "Up to 30 Columns", included: true },
+      { label: "10 AI Reports/mo", included: true },
       { label: "Dashboard Generation", included: true },
-      { label: "3 Dashboards", included: true },
+      { label: "2 Dashboards", included: true },
     ],
     lockedFeatures: [
       "Risk Engine",
@@ -93,19 +93,19 @@ const plans = [
   {
     name: "Pro",
     slug: "pro",
-    monthly: 49.99,
-    annual: 41.67,
-    annualTotal: 499.99,
-    credits: "1,500/mo",
-    creditsNum: 1500,
+    monthly: 14.99,
+    annual: 11.99,
+    annualTotal: 143.88,
+    credits: "800/mo",
+    creditsNum: 800,
     cta: "Buy Now",
     popular: true,
     color: "border-primary",
     mainFeatures: [
-      { label: "30 Datasets/mo", included: true },
-      { label: "Up to 250,000 Rows", included: true },
-      { label: "Up to 75 Columns", included: true },
-      { label: "50 AI Reports/mo", included: true },
+      { label: "20 Datasets/mo", included: true },
+      { label: "Up to 150,000 Rows", included: true },
+      { label: "Up to 60 Columns", included: true },
+      { label: "30 AI Reports/mo", included: true },
       { label: "Full Dashboard Generation", included: true },
       { label: "Unlimited Dashboards", included: true },
       { label: "Advanced Predictive Analytics", included: true },
@@ -123,22 +123,22 @@ const plans = [
     ],
   },
   {
-    name: "Team / Enterprise",
+    name: "Team / Business",
     slug: "team",
-    monthly: 99.99,
-    annual: 83.33,
-    annualTotal: 999.99,
-    credits: "4,000/mo",
-    creditsNum: 4000,
+    monthly: 29.99,
+    annual: 24.99,
+    annualTotal: 299.88,
+    credits: "2,000/mo",
+    creditsNum: 2000,
     cta: "Buy Now",
     popular: false,
     color: "border-purple-500/40",
     mainFeatures: [
       { label: "Everything in Pro", included: true },
-      { label: "60+ Datasets/mo", included: true },
+      { label: "50+ Datasets/mo", included: true },
       { label: "Up to 500,000 Rows", included: true },
       { label: "3-User Collaboration", included: true },
-      { label: "100 AI Reports/mo", included: true },
+      { label: "60 AI Reports/mo", included: true },
       { label: "Team Workspace", included: true },
       { label: "Custom AI Models", included: true },
       { label: "API Integrations", included: true },
@@ -161,9 +161,9 @@ const plans = [
 ];
 
 const topups = [
-  { name: "Micro", slug: "micro", price: 9.99, credits: 120 },
-  { name: "Power", slug: "power", price: 39.99, credits: 1500 },
-  { name: "Hyper", slug: "hyper", price: 69.99, credits: 3000 },
+  { name: "Micro", slug: "micro", price: 2.99, credits: 100 },
+  { name: "Power", slug: "power", price: 9.99, credits: 500 },
+  { name: "Hyper", slug: "hyper", price: 19.99, credits: 1500 },
 ];
 
 /* ──────────────────── Feature Comparison Data ──────────────────── */
@@ -494,14 +494,14 @@ const Pricing = () => {
               <h3 className="text-sm font-semibold text-foreground mb-4">Typical Monthly Usage Examples</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <p className="text-xs font-medium text-blue-400 mb-2">Standard User — 10 datasets</p>
+                  <p className="text-xs font-medium text-blue-400 mb-2">Starter User — 5 datasets</p>
                   <p className="text-xs text-muted-foreground">5 NLP queries + Statistics + Hypothesis + Predict + Dashboard + Report per dataset</p>
-                  <p className="text-sm font-bold text-foreground mt-1">≈ 260 credits/mo <span className="text-green-500 font-normal">(within 300)</span></p>
+                  <p className="text-sm font-bold text-foreground mt-1">≈ 130 credits/mo <span className="text-green-500 font-normal">(within 200)</span></p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-primary mb-2">Pro User — 15 datasets (full features)</p>
+                  <p className="text-xs font-medium text-primary mb-2">Pro User — 10 datasets (full features)</p>
                   <p className="text-xs text-muted-foreground">10 NLP + Stats + Hypothesis + Predict + ML + Risk + Dashboard + Reports per dataset</p>
-                  <p className="text-sm font-bold text-foreground mt-1">≈ 1,485 credits/mo <span className="text-green-500 font-normal">(within 1,500)</span></p>
+                  <p className="text-sm font-bold text-foreground mt-1">≈ 740 credits/mo <span className="text-green-500 font-normal">(within 800)</span></p>
                 </div>
               </div>
             </div>
