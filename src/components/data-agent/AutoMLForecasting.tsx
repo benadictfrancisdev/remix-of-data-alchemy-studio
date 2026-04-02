@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { useDataMemory } from "@/hooks/useDataMemory";
 import { usePdfExport } from "@/hooks/usePdfExport";
+import ForecastChatbot from "./ForecastChatbot";
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, ReferenceLine,
@@ -49,6 +50,7 @@ const AutoMLForecasting = ({ data, columns, columnTypes, datasetName }: Props) =
   const { exportToPdf } = usePdfExport();
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<ForecastResult | null>(null);
+  const [rawResult, setRawResult] = useState<Record<string, unknown> | null>(null);
   const [horizon, setHorizon] = useState("30");
   const [targetCol, setTargetCol] = useState("");
 
@@ -75,8 +77,8 @@ const AutoMLForecasting = ({ data, columns, columnTypes, datasetName }: Props) =
       });
       if (error) throw error;
       if (res?.error) throw new Error(typeof res.error === "string" ? res.error : "AI service error");
-      if (res?.error) throw new Error(res.error);
       setResult(res);
+      setRawResult(res);
 
       await saveMemory({
         contextType: "automl_forecast",
@@ -206,6 +208,14 @@ const AutoMLForecasting = ({ data, columns, columnTypes, datasetName }: Props) =
               )}
             </CardContent>
           </Card>
+
+          {/* Forecast Chatbot */}
+          <ForecastChatbot
+            forecastResult={rawResult}
+            datasetName={datasetName}
+            targetColumn={targetCol}
+            columns={columns}
+          />
         </>
       )}
     </div>

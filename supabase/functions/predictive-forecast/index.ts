@@ -8,8 +8,8 @@ const corsHeaders = {
 };
 
 const AI_GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
-
-const CREDIT_COST = 4; // Medium complexity (Pro-based)
+const CREDIT_COST = 1;
+const ADMIN_EMAILS = ["benadictfrancis.dev@gmail.com"];
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -17,7 +17,6 @@ serve(async (req) => {
   }
 
   try {
-    // --- Auth ---
     const authHeader = req.headers.get("Authorization");
     if (!authHeader?.startsWith("Bearer ")) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
@@ -39,210 +38,118 @@ serve(async (req) => {
       });
     }
     const userId = userData.user.id;
+    const userEmail = userData.user.email || "";
+    const isAdmin = ADMIN_EMAILS.includes(userEmail.toLowerCase());
 
-    // --- Parse body ---
     const body = await req.json();
     const { data, columns, datasetName, targetColumn, horizon, method } = body;
 
-    // Validate inputs
     if (!Array.isArray(data) || data.length === 0) {
-      return new Response(JSON.stringify({
-        error: "Dataset is empty. Please upload data with at least 1 row.",
-        confidence_score: 0,
-      }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      return new Response(JSON.stringify({ error: "Dataset is empty.", confidence_score: 0 }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
-    if (!columns || columns.length < 2) {
-      return new Response(JSON.stringify({
-        error: "Dataset must have at least 2 columns (a time/index column and a numeric target).",
-        confidence_score: 0,
-      }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    // Credit check (skip for admins)
+    let currentBalance = 999999;
+    if (!isAdmin) {
+      const { data: creditRow } = await supabase
+        .from("user_credits")
+        .select("balance")
+        .eq("user_id", userId)
+        .maybeSingle();
+      currentBalance = creditRow?.balance ?? 0;
+      if (currentBalance < CREDIT_COST) {
+        return new Response(JSON.stringify({
+          error: `Insufficient credits. Need ${CREDIT_COST}, have ${currentBalance}.`,
+          confidence_score: 0,
+        }), { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+    } else {
+      console.log(`[ADMIN] Bypassing credits for ${userEmail}`);
     }
 
-    // --- Credit check ---
-    const { data: creditRow } = await supabase
-      .from("user_credits")
-      .select("balance")
-      .eq("user_id", userId)
-      .maybeSingle();
-
-    const currentBalance = creditRow?.balance ?? 0;
-    if (currentBalance < CREDIT_COST) {
-      return new Response(JSON.stringify({
-        error: `Insufficient credits. This feature requires ${CREDIT_COST} credits. Your balance: ${currentBalance}.`,
-        confidence_score: 0,
-        credits_required: CREDIT_COST,
-        credits_available: currentBalance,
-      }), { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    }
-
-    // --- Build Gemini prompt ---
-    const sampleData = data.slice(0, 150);
+    // Minimal sample — reduce tokens
+    const sampleData = data.slice(0, 80);
     const numericCols = columns.filter((col: string) => {
       const vals = sampleData.map((r: Record<string, unknown>) => Number(r[col])).filter((v: number) => !isNaN(v));
-      return vals.length > sampleData.length * 0.5;
+      return vals.length > sampleData.length * 0.4;
     });
-
     const target = targetColumn || numericCols[0] || columns[0];
 
-    const systemPrompt = `You are an expert time-series forecasting engine integrated into SpaceForge.
-You perform statistical decomposition, trend analysis, seasonality detection, and predictive modeling.
+    // Compact prompt — saves ~40% tokens vs old version
+    const systemPrompt = `You are SpaceForge forecasting engine. Return ONLY valid JSON, no markdown.
+Rules: INR currency, confidence_score 0-100, plain text (no asterisks/backticks).
+JSON structure:
+{"confidence_score":N,"summary":"...","trend":{"direction":"up|down|stable","magnitude_percent":N,"description":"..."},"seasonality":{"detected":bool,"period":"...","description":"..."},"forecasts":[{"period":"...","predicted_value":N,"lower_bound":N,"upper_bound":N,"confidence_score":N}],"anomalies":[{"description":"...","severity":"high|medium|low","confidence_score":N}],"patterns":[{"type":"...","title":"...","description":"...","confidence_score":N}],"decomposition":{"trend_component":"...","seasonal_component":"...","residual_component":"..."},"recommendations":[{"action":"...","rationale":"...","expected_impact":"...","priority":"high|medium|low"}],"narrative":"..."}`;
 
-CRITICAL RULES:
-- All monetary values must be in INR (Indian Rupees, symbol: ₹)
-- Every insight MUST include a confidence_score (0-100)
-- Do NOT use markdown formatting — no asterisks, headers, backticks, or LaTeX
-- Return ONLY valid JSON, no text before or after
+    const colSummary = sampleData.length > 0
+      ? numericCols.slice(0, 5).map((c: string) => {
+          const vals = sampleData.map((r: Record<string, unknown>) => Number(r[c])).filter((v: number) => !isNaN(v));
+          return `${c}: min=${Math.min(...vals).toFixed(1)}, max=${Math.max(...vals).toFixed(1)}, avg=${(vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1)}`;
+        }).join("; ")
+      : "";
 
-Think step-by-step:
-1. Identify the data domain (sales, finance, operations, etc.)
-2. Detect time-series structure (date columns, sequential patterns)
-3. Calculate trend direction and magnitude
-4. Check for seasonality (daily, weekly, monthly, quarterly)
-5. Identify anomalies that could skew forecasts
-6. Generate predicted values with confidence intervals
-7. Provide actionable recommendations
+    const userPrompt = `Dataset:"${datasetName}" Target:"${target}" Horizon:${horizon || "next 3 periods"} Rows:${data.length} Cols:${columns.join(",")}
+Stats: ${colSummary}
+Sample(${sampleData.length} rows): ${JSON.stringify(sampleData)}`;
 
-You MUST respond with this exact JSON structure:
-{
-  "confidence_score": <0-100>,
-  "summary": "<one paragraph plain-text executive summary of the forecast>",
-  "trend": {
-    "direction": "up" | "down" | "stable",
-    "magnitude_percent": <number>,
-    "description": "<plain-text explanation>"
-  },
-  "seasonality": {
-    "detected": true | false,
-    "period": "<e.g., weekly, monthly, quarterly>",
-    "description": "<plain-text explanation>"
-  },
-  "forecasts": [
-    {
-      "period": "<label, e.g., 'Next Month', 'Q2 2026'>",
-      "predicted_value": <number>,
-      "lower_bound": <number>,
-      "upper_bound": <number>,
-      "confidence_score": <0-100>
-    }
-  ],
-  "anomalies": [
-    {
-      "description": "<plain-text>",
-      "severity": "high" | "medium" | "low",
-      "affected_rows": "<description>",
-      "confidence_score": <0-100>
-    }
-  ],
-  "patterns": [
-    {
-      "type": "trend" | "seasonality" | "correlation" | "cycle",
-      "title": "<plain-text>",
-      "description": "<plain-text>",
-      "affected_columns": ["col1"],
-      "confidence_score": <0-100>
-    }
-  ],
-  "decomposition": {
-    "trend_component": "<description>",
-    "seasonal_component": "<description>",
-    "residual_component": "<description>"
-  },
-  "recommendations": [
-    {
-      "action": "<what to do>",
-      "rationale": "<why>",
-      "expected_impact": "<in INR or percentage>",
-      "priority": "high" | "medium" | "low",
-      "confidence_score": <0-100>
-    }
-  ],
-  "narrative": "<2-3 paragraph plain-text explanation suitable for an executive briefing>"
-}`;
-
-    const userPrompt = `Analyze and forecast the following dataset:
-
-Dataset: "${datasetName}"
-Target column for forecasting: "${target}"
-Forecast horizon: ${horizon || "next 3 periods"}
-Method preference: ${method || "auto-detect best approach"}
-Total rows: ${data.length}
-Columns: ${columns.join(", ")}
-Numeric columns: ${numericCols.join(", ")}
-
-Sample data (first ${sampleData.length} rows):
-${JSON.stringify(sampleData, null, 2)}
-
-Generate a comprehensive forecast with trend analysis, seasonality detection, anomaly flagging, decomposition, and actionable recommendations. Be specific with numbers and INR values where applicable.`;
-
-    // --- Call Gemini ---
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
 
-    const models = ["google/gemini-2.5-pro", "google/gemini-2.5-flash", "google/gemini-2.5-flash-lite"];
+    // Use flash-lite first (cheapest), then flash as fallback
+    const models = ["google/gemini-2.5-flash-lite", "google/gemini-2.5-flash"];
     let aiResponse: Response | null = null;
-    let lastStatus = 0;
-    let tokensUsed = 0;
+    let usedModel = "";
 
     for (const model of models) {
-      for (let attempt = 0; attempt < 3; attempt++) {
-        aiResponse = await fetch(AI_GATEWAY, {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${LOVABLE_API_KEY}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            model,
-            messages: [
-              { role: "system", content: systemPrompt },
-              { role: "user", content: userPrompt },
-            ],
-          }),
-        });
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          aiResponse = await fetch(AI_GATEWAY, {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${LOVABLE_API_KEY}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              model,
+              messages: [
+                { role: "system", content: systemPrompt },
+                { role: "user", content: userPrompt },
+              ],
+            }),
+          });
 
-        lastStatus = aiResponse.status;
+          if (aiResponse.ok) { usedModel = model; break; }
 
-        if (aiResponse.ok) break;
+          const status = aiResponse.status;
+          await aiResponse.text(); // consume body
 
-        if (lastStatus === 429) {
-          const delay = Math.pow(2, attempt + 1) * 1000;
-          await aiResponse.text();
-          await new Promise(r => setTimeout(r, delay));
-          continue;
+          if (status === 429) {
+            await new Promise(r => setTimeout(r, (attempt + 1) * 2000));
+            continue;
+          }
+          break; // non-retryable for this model
+        } catch (fetchErr) {
+          console.error(`Fetch error for ${model}:`, fetchErr);
+          break;
         }
-
-        if (lastStatus === 500 || lastStatus === 503) {
-          await aiResponse.text();
-          break; // try next model
-        }
-
-        break;
       }
       if (aiResponse?.ok) break;
     }
 
     if (!aiResponse || !aiResponse.ok) {
-      if (lastStatus === 429) {
-        return new Response(JSON.stringify({ error: "Rate limit exceeded. Please wait and try again.", confidence_score: 0 }), {
-          status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      if (lastStatus === 402) {
-        return new Response(JSON.stringify({ error: "AI credits exhausted. Please add credits.", confidence_score: 0 }), {
-          status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      return new Response(JSON.stringify({ error: "Forecast generation failed. Please try again.", confidence_score: 0 }), {
-        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return new Response(JSON.stringify({
+        error: "Forecast generation failed. Please try again in a moment.",
+        confidence_score: 0,
+      }), { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
     const aiData = await aiResponse.json();
     const content = aiData.choices?.[0]?.message?.content || "";
-    tokensUsed = aiData.usage?.total_tokens || 0;
+    const tokensUsed = aiData.usage?.total_tokens || 0;
+    console.log(`[FORECAST] model=${usedModel} tokens=${tokensUsed}`);
 
-    // Parse JSON from AI response
     let parsed: Record<string, unknown>;
     try {
       const jsonMatch = content.match(/```(?:json)?\s*([\s\S]*?)```/);
@@ -252,58 +159,49 @@ Generate a comprehensive forecast with trend analysis, seasonality detection, an
       parsed = { raw_response: content, confidence_score: 50 };
     }
 
-    // Ensure confidence_score exists
     if (!parsed.confidence_score) parsed.confidence_score = 60;
 
-    // --- Deduct credits ---
-    const newBalance = currentBalance - CREDIT_COST;
-    await supabase.from("user_credits").update({ balance: newBalance }).eq("user_id", userId);
-    await supabase.from("credit_transactions").insert({
-      user_id: userId,
-      amount: -CREDIT_COST,
-      action: "deduct",
-      feature: "predictive_forecast",
-    });
-
-    // --- Save forecast to DB ---
-    const costInr = (tokensUsed / 1000) * 0.15; // approximate cost
-    try {
-      await supabase.from("forecasts").insert({
-        user_id: userId,
-        dataset_name: datasetName,
-        target_column: target,
-        forecast_horizon: horizon || "next_3_periods",
-        method: method || "auto",
-        current_value: sampleData[sampleData.length - 1]?.[target] ?? null,
-        predicted_values: (parsed as any).forecasts || [],
-        confidence_intervals: ((parsed as any).forecasts || []).map((f: any) => ({ lower: f.lower_bound, upper: f.upper_bound })),
-        confidence_score: parsed.confidence_score as number,
-        trend: (parsed as any).trend?.direction || "stable",
-        change_percent: (parsed as any).trend?.magnitude_percent || 0,
-        ai_narrative: (parsed as any).narrative || (parsed as any).summary || "",
-        ai_recommendations: (parsed as any).recommendations || [],
-        decomposition: (parsed as any).decomposition || {},
-        anomalies_detected: (parsed as any).anomalies || [],
-        patterns: (parsed as any).patterns || [],
-        tokens_used: tokensUsed,
-        cost_inr: costInr,
+    // Deduct credits (skip for admins)
+    let newBalance = currentBalance;
+    if (!isAdmin) {
+      newBalance = currentBalance - CREDIT_COST;
+      await supabase.from("user_credits").update({ balance: newBalance }).eq("user_id", userId);
+      await supabase.from("credit_transactions").insert({
+        user_id: userId, amount: -CREDIT_COST, action: "deduct", feature: "predictive_forecast",
       });
-    } catch (dbErr) {
-      console.error("Failed to save forecast:", dbErr);
-      // Non-critical — continue returning result
     }
 
-    // --- Return result ---
+    // Save forecast (non-blocking)
+    const costInr = (tokensUsed / 1000) * 0.05;
+    supabase.from("forecasts").insert({
+      user_id: userId,
+      dataset_name: datasetName,
+      target_column: target,
+      forecast_horizon: horizon || "next_3_periods",
+      method: method || "auto",
+      current_value: sampleData[sampleData.length - 1]?.[target] ?? null,
+      predicted_values: (parsed as any).forecasts || [],
+      confidence_intervals: ((parsed as any).forecasts || []).map((f: any) => ({ lower: f.lower_bound, upper: f.upper_bound })),
+      confidence_score: parsed.confidence_score as number,
+      trend: (parsed as any).trend?.direction || "stable",
+      change_percent: (parsed as any).trend?.magnitude_percent || 0,
+      ai_narrative: (parsed as any).narrative || (parsed as any).summary || "",
+      ai_recommendations: (parsed as any).recommendations || [],
+      decomposition: (parsed as any).decomposition || {},
+      anomalies_detected: (parsed as any).anomalies || [],
+      patterns: (parsed as any).patterns || [],
+      tokens_used: tokensUsed,
+      cost_inr: costInr,
+    }).then(() => {}).catch(e => console.error("DB save error:", e));
+
     return new Response(JSON.stringify({
       success: true,
       ...parsed,
-      credits_used: CREDIT_COST,
-      credits_remaining: newBalance,
+      credits_used: isAdmin ? 0 : CREDIT_COST,
+      credits_remaining: isAdmin ? 999999 : newBalance,
       tokens_used: tokensUsed,
       cost_inr: costInr,
-    }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
   } catch (e) {
     console.error("predictive-forecast error:", e);
