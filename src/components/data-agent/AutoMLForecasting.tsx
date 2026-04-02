@@ -50,6 +50,7 @@ const AutoMLForecasting = ({ data, columns, columnTypes, datasetName }: Props) =
   const { exportToPdf } = usePdfExport();
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<ForecastResult | null>(null);
+  const [rawResult, setRawResult] = useState<Record<string, unknown> | null>(null);
   const [horizon, setHorizon] = useState("30");
   const [targetCol, setTargetCol] = useState("");
 
