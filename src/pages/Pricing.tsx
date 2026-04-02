@@ -494,14 +494,14 @@ const Pricing = () => {
               <h3 className="text-sm font-semibold text-foreground mb-4">Typical Monthly Usage Examples</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <p className="text-xs font-medium text-blue-400 mb-2">Standard User — 10 datasets</p>
+                  <p className="text-xs font-medium text-blue-400 mb-2">Starter User — 5 datasets</p>
                   <p className="text-xs text-muted-foreground">5 NLP queries + Statistics + Hypothesis + Predict + Dashboard + Report per dataset</p>
-                  <p className="text-sm font-bold text-foreground mt-1">≈ 260 credits/mo <span className="text-green-500 font-normal">(within 300)</span></p>
+                  <p className="text-sm font-bold text-foreground mt-1">≈ 130 credits/mo <span className="text-green-500 font-normal">(within 200)</span></p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-primary mb-2">Pro User — 15 datasets (full features)</p>
+                  <p className="text-xs font-medium text-primary mb-2">Pro User — 10 datasets (full features)</p>
                   <p className="text-xs text-muted-foreground">10 NLP + Stats + Hypothesis + Predict + ML + Risk + Dashboard + Reports per dataset</p>
-                  <p className="text-sm font-bold text-foreground mt-1">≈ 1,485 credits/mo <span className="text-green-500 font-normal">(within 1,500)</span></p>
+                  <p className="text-sm font-bold text-foreground mt-1">≈ 740 credits/mo <span className="text-green-500 font-normal">(within 800)</span></p>
                 </div>
               </div>
             </div>
