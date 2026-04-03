@@ -1133,6 +1133,7 @@ export type Database = {
             }
             Returns: boolean
           }
+      is_owner: { Args: { row_user_id: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
