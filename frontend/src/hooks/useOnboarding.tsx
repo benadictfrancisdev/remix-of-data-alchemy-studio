@@ -76,35 +76,33 @@ export const OnboardingProvider = ({ children }: { children: ReactNode }) => {
     isActive: false,
   });
 
-  // Load onboarding state from database or localStorage
+  // Load onboarding state — localStorage is the primary source of truth
   useEffect(() => {
-    const loadOnboardingState = async () => {
-      if (user) {
-        // Try to load from database
-        const { data } = await supabase
-          .from('user_session_state')
-          .select('state_value')
-          .eq('user_id', user.id)
-          .eq('state_key', 'onboarding-completed')
-          .single();
+    const localState = localStorage.getItem('onboarding-completed');
+    if (localState === 'true') {
+      setState({ isComplete: true, currentStep: 0, isActive: false });
+      return;
+    }
 
-        if (data?.state_value) {
-          const completed = (data.state_value as { completed?: boolean })?.completed ?? false;
-          setState(prev => ({ ...prev, isComplete: completed }));
-        } else {
-          // First time user - start onboarding
-          setState(prev => ({ ...prev, isComplete: false, isActive: true }));
-        }
-      } else {
-        // Check localStorage for non-logged-in users
-        const localState = localStorage.getItem('onboarding-completed');
-        if (localState === 'true') {
-          setState(prev => ({ ...prev, isComplete: true }));
-        }
-      }
-    };
-
-    loadOnboardingState();
+    if (user) {
+      supabase
+        .from('user_session_state')
+        .select('state_value')
+        .eq('user_id', user.id)
+        .eq('state_key', 'onboarding-completed')
+        .maybeSingle()
+        .then(({ data }) => {
+          const completed = (data?.state_value as { completed?: boolean })?.completed ?? false;
+          if (completed) {
+            localStorage.setItem('onboarding-completed', 'true');
+            setState({ isComplete: true, currentStep: 0, isActive: false });
+          } else if (localState === null) {
+            setState({ isComplete: false, currentStep: 0, isActive: true });
+          }
+        });
+    } else if (localState === null) {
+      setState({ isComplete: false, currentStep: 0, isActive: true });
+    }
   }, [user]);
 
   const saveOnboardingState = useCallback(async (completed: boolean) => {
