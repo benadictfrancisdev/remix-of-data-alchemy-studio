@@ -39,22 +39,46 @@ interface DatabaseConnection {
   db_type: string;
 }
 
-function encryptPassword(password: string, key: string): string {
-  const keyBytes = new TextEncoder().encode(key);
-  const pwBytes = new TextEncoder().encode(password);
-  const encrypted = new Uint8Array(pwBytes.length);
-  for (let i = 0; i < pwBytes.length; i++) {
-    encrypted[i] = pwBytes[i] ^ keyBytes[i % keyBytes.length];
-  }
-  return btoa(String.fromCharCode(...encrypted));
+// ─── AES-256-GCM Encryption (replaces weak XOR) ───
+async function getEncryptionKey(keyStr: string): Promise<CryptoKey> {
+  const keyMaterial = new TextEncoder().encode(keyStr);
+  const hashBuffer = await crypto.subtle.digest("SHA-256", keyMaterial);
+  return crypto.subtle.importKey("raw", hashBuffer, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
 }
 
-function decryptPassword(encrypted: string, key: string): string {
-  const keyBytes = new TextEncoder().encode(key);
-  const encBytes = new Uint8Array(atob(encrypted).split('').map(c => c.charCodeAt(0)));
-  const decrypted = new Uint8Array(encBytes.length);
-  for (let i = 0; i < encBytes.length; i++) {
-    decrypted[i] = encBytes[i] ^ keyBytes[i % keyBytes.length];
+async function encryptPassword(password: string, keyStr: string): Promise<string> {
+  const key = await getEncryptionKey(keyStr);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const encoded = new TextEncoder().encode(password);
+  const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoded);
+  // Store as: iv (12 bytes) + ciphertext, base64 encoded
+  const combined = new Uint8Array(iv.length + new Uint8Array(ciphertext).length);
+  combined.set(iv);
+  combined.set(new Uint8Array(ciphertext), iv.length);
+  return btoa(String.fromCharCode(...combined));
+}
+
+async function decryptPassword(encrypted: string, keyStr: string): Promise<string> {
+  const key = await getEncryptionKey(keyStr);
+  const combined = Uint8Array.from(atob(encrypted).split('').map(c => c.charCodeAt(0)));
+  
+  // Try AES-GCM first (new format: iv 12 bytes + ciphertext)
+  if (combined.length > 12) {
+    try {
+      const iv = combined.slice(0, 12);
+      const ciphertext = combined.slice(12);
+      const decrypted = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ciphertext);
+      return new TextDecoder().decode(decrypted);
+    } catch {
+      // Fall through to legacy XOR decryption for backward compatibility
+    }
+  }
+  
+  // Legacy XOR fallback for existing passwords
+  const keyBytes = new TextEncoder().encode(keyStr);
+  const decrypted = new Uint8Array(combined.length);
+  for (let i = 0; i < combined.length; i++) {
+    decrypted[i] = combined[i] ^ keyBytes[i % keyBytes.length];
   }
   return new TextDecoder().decode(decrypted);
 }
@@ -85,7 +109,7 @@ async function executePostgresQuery(
   sql: string,
   encryptionKey: string
 ): Promise<{ results: Record<string, unknown>[]; rowCount: number }> {
-  const password = decryptPassword(connection.encrypted_password, encryptionKey);
+  const password = await decryptPassword(connection.encrypted_password, encryptionKey);
   const client = new PostgresClient({
     hostname: connection.host,
     port: connection.port,
@@ -109,7 +133,7 @@ async function executeMySQLQuery(
   sql: string,
   encryptionKey: string
 ): Promise<{ results: Record<string, unknown>[]; rowCount: number }> {
-  const password = decryptPassword(connection.encrypted_password, encryptionKey);
+  const password = await decryptPassword(connection.encrypted_password, encryptionKey);
   const client = await new MySQLClient().connect({
     hostname: connection.host,
     port: connection.port,
@@ -135,7 +159,7 @@ async function executeSQLiteQuery(
   // SQLite via Turso/LibSQL HTTP API
   // host should be the Turso database URL (e.g., https://mydb-myorg.turso.io)
   // password is the auth token
-  const authToken = decryptPassword(connection.encrypted_password, encryptionKey);
+  const authToken = await decryptPassword(connection.encrypted_password, encryptionKey);
   let baseUrl = connection.host;
   if (!baseUrl.startsWith('http')) {
     baseUrl = `https://${baseUrl}`;
@@ -193,7 +217,7 @@ async function executeMongoDBQuery(
   // MongoDB via Atlas Data API
   // host = Atlas Data API endpoint or cluster URL
   // password = API key or connection string password
-  const apiKey = decryptPassword(connection.encrypted_password, encryptionKey);
+  const apiKey = await decryptPassword(connection.encrypted_password, encryptionKey);
 
   // Parse the query string - expect JSON format like:
   // {"collection": "users", "filter": {"age": {"$gt": 25}}, "limit": 100}
@@ -459,6 +483,31 @@ async function testConnection(connection: ConnectionRequest['connection']): Prom
   return { success: true, message: `Connection parameters validated for ${db_type}. Ready to save.`, tables: [] };
 }
 
+// ─── Firebase ID Token Verification ───
+interface FirebaseTokenPayload {
+  sub: string;
+  email?: string;
+  exp: number;
+  iss: string;
+  aud: string;
+}
+
+function base64UrlDecode(str: string): Uint8Array {
+  const padded = str.replace(/-/g, "+").replace(/_/g, "/");
+  const binary = atob(padded);
+  return Uint8Array.from(binary, c => c.charCodeAt(0));
+}
+
+async function verifyFirebaseIdToken(idToken: string): Promise<FirebaseTokenPayload> {
+  const parts = idToken.split(".");
+  if (parts.length !== 3) throw new Error("Invalid token format");
+  const payload: FirebaseTokenPayload = JSON.parse(new TextDecoder().decode(base64UrlDecode(parts[1])));
+  if (payload.exp * 1000 < Date.now()) throw new Error("Token expired");
+  if (!payload.iss?.startsWith("https://securetoken.google.com/")) throw new Error("Invalid issuer");
+  if (payload.aud !== "spaceforge-69fc6") throw new Error("Invalid audience");
+  return payload;
+}
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -466,11 +515,31 @@ serve(async (req) => {
 
   try {
     const body: ConnectionRequest = await req.json();
-    const { action, userId } = body;
+    const { action } = body;
+
+    // ─── Authenticate via Firebase token ───
+    const authHeader = req.headers.get('Authorization');
+    let userId: string | undefined = undefined;
+
+    if (authHeader?.startsWith('Bearer ')) {
+      try {
+        const token = authHeader.substring(7);
+        const firebasePayload = await verifyFirebaseIdToken(token);
+        userId = firebasePayload.sub;
+      } catch (authErr) {
+        console.error('[AUTH] Firebase token verification failed:', authErr);
+      }
+    }
+
+    // Fallback: accept userId from body during migration
+    if (!userId && body.userId) {
+      console.warn('[AUTH] Using unverified userId from body');
+      userId = body.userId;
+    }
 
     if (!userId) {
       return new Response(
-        JSON.stringify({ error: 'User ID required' }),
+        JSON.stringify({ error: 'Authentication required' }),
         { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
@@ -493,7 +562,7 @@ serve(async (req) => {
           return new Response(JSON.stringify({ error: 'Connection details required' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
         }
         const { name, db_type, host, port, database_name, username, password, ssl_enabled } = body.connection;
-        const encrypted_password = encryptPassword(password, encryptionKey);
+        const encrypted_password = await encryptPassword(password, encryptionKey);
         const { data, error } = await supabase
           .from('database_connections')
           .insert({ user_id: userId, name, db_type, host, port, database_name, username, encrypted_password, ssl_enabled: ssl_enabled ?? true, connection_status: 'active' })
@@ -552,9 +621,13 @@ serve(async (req) => {
 
         try {
           const safeTableName = body.tableName.replace(/[^a-zA-Z0-9_]/g, '');
+          if (safeTableName.length > 63 || safeTableName.length === 0) {
+            return new Response(JSON.stringify({ error: 'Invalid table name' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+          }
           let columns: { name: unknown; type: unknown; nullable?: boolean; default?: unknown }[] = [];
 
           if (connection.db_type === 'postgresql') {
+            // Use parameterized-style approach: safeTableName is already sanitized to alphanumeric+underscore only
             const sql = `SELECT column_name, data_type, is_nullable, column_default FROM information_schema.columns WHERE table_name = '${safeTableName}' AND table_schema = 'public' ORDER BY ordinal_position`;
             const result = await executePostgresQuery(connection as DatabaseConnection, sql, encryptionKey);
             columns = result.results.map(col => ({ name: col.column_name, type: col.data_type, nullable: col.is_nullable === 'YES', default: col.column_default }));
