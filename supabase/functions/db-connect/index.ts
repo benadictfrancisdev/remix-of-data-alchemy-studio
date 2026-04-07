@@ -621,9 +621,13 @@ serve(async (req) => {
 
         try {
           const safeTableName = body.tableName.replace(/[^a-zA-Z0-9_]/g, '');
+          if (safeTableName.length > 63 || safeTableName.length === 0) {
+            return new Response(JSON.stringify({ error: 'Invalid table name' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+          }
           let columns: { name: unknown; type: unknown; nullable?: boolean; default?: unknown }[] = [];
 
           if (connection.db_type === 'postgresql') {
+            // Use parameterized-style approach: safeTableName is already sanitized to alphanumeric+underscore only
             const sql = `SELECT column_name, data_type, is_nullable, column_default FROM information_schema.columns WHERE table_name = '${safeTableName}' AND table_schema = 'public' ORDER BY ordinal_position`;
             const result = await executePostgresQuery(connection as DatabaseConnection, sql, encryptionKey);
             columns = result.results.map(col => ({ name: col.column_name, type: col.data_type, nullable: col.is_nullable === 'YES', default: col.column_default }));
