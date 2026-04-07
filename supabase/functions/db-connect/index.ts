@@ -562,7 +562,7 @@ serve(async (req) => {
           return new Response(JSON.stringify({ error: 'Connection details required' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
         }
         const { name, db_type, host, port, database_name, username, password, ssl_enabled } = body.connection;
-        const encrypted_password = encryptPassword(password, encryptionKey);
+        const encrypted_password = await encryptPassword(password, encryptionKey);
         const { data, error } = await supabase
           .from('database_connections')
           .insert({ user_id: userId, name, db_type, host, port, database_name, username, encrypted_password, ssl_enabled: ssl_enabled ?? true, connection_status: 'active' })
