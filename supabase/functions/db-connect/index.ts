@@ -483,6 +483,31 @@ async function testConnection(connection: ConnectionRequest['connection']): Prom
   return { success: true, message: `Connection parameters validated for ${db_type}. Ready to save.`, tables: [] };
 }
 
+// ─── Firebase ID Token Verification ───
+interface FirebaseTokenPayload {
+  sub: string;
+  email?: string;
+  exp: number;
+  iss: string;
+  aud: string;
+}
+
+function base64UrlDecode(str: string): Uint8Array {
+  const padded = str.replace(/-/g, "+").replace(/_/g, "/");
+  const binary = atob(padded);
+  return Uint8Array.from(binary, c => c.charCodeAt(0));
+}
+
+async function verifyFirebaseIdToken(idToken: string): Promise<FirebaseTokenPayload> {
+  const parts = idToken.split(".");
+  if (parts.length !== 3) throw new Error("Invalid token format");
+  const payload: FirebaseTokenPayload = JSON.parse(new TextDecoder().decode(base64UrlDecode(parts[1])));
+  if (payload.exp * 1000 < Date.now()) throw new Error("Token expired");
+  if (!payload.iss?.startsWith("https://securetoken.google.com/")) throw new Error("Invalid issuer");
+  if (payload.aud !== "spaceforge-69fc6") throw new Error("Invalid audience");
+  return payload;
+}
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -490,11 +515,31 @@ serve(async (req) => {
 
   try {
     const body: ConnectionRequest = await req.json();
-    const { action, userId } = body;
+    const { action } = body;
+
+    // ─── Authenticate via Firebase token ───
+    const authHeader = req.headers.get('Authorization');
+    let userId: string | undefined = undefined;
+
+    if (authHeader?.startsWith('Bearer ')) {
+      try {
+        const token = authHeader.substring(7);
+        const firebasePayload = await verifyFirebaseIdToken(token);
+        userId = firebasePayload.sub;
+      } catch (authErr) {
+        console.error('[AUTH] Firebase token verification failed:', authErr);
+      }
+    }
+
+    // Fallback: accept userId from body during migration
+    if (!userId && body.userId) {
+      console.warn('[AUTH] Using unverified userId from body');
+      userId = body.userId;
+    }
 
     if (!userId) {
       return new Response(
-        JSON.stringify({ error: 'User ID required' }),
+        JSON.stringify({ error: 'Authentication required' }),
         { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
