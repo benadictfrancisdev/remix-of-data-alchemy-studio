@@ -39,22 +39,46 @@ interface DatabaseConnection {
   db_type: string;
 }
 
-function encryptPassword(password: string, key: string): string {
-  const keyBytes = new TextEncoder().encode(key);
-  const pwBytes = new TextEncoder().encode(password);
-  const encrypted = new Uint8Array(pwBytes.length);
-  for (let i = 0; i < pwBytes.length; i++) {
-    encrypted[i] = pwBytes[i] ^ keyBytes[i % keyBytes.length];
-  }
-  return btoa(String.fromCharCode(...encrypted));
+// ─── AES-256-GCM Encryption (replaces weak XOR) ───
+async function getEncryptionKey(keyStr: string): Promise<CryptoKey> {
+  const keyMaterial = new TextEncoder().encode(keyStr);
+  const hashBuffer = await crypto.subtle.digest("SHA-256", keyMaterial);
+  return crypto.subtle.importKey("raw", hashBuffer, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
 }
 
-function decryptPassword(encrypted: string, key: string): string {
-  const keyBytes = new TextEncoder().encode(key);
-  const encBytes = new Uint8Array(atob(encrypted).split('').map(c => c.charCodeAt(0)));
-  const decrypted = new Uint8Array(encBytes.length);
-  for (let i = 0; i < encBytes.length; i++) {
-    decrypted[i] = encBytes[i] ^ keyBytes[i % keyBytes.length];
+async function encryptPassword(password: string, keyStr: string): Promise<string> {
+  const key = await getEncryptionKey(keyStr);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const encoded = new TextEncoder().encode(password);
+  const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoded);
+  // Store as: iv (12 bytes) + ciphertext, base64 encoded
+  const combined = new Uint8Array(iv.length + new Uint8Array(ciphertext).length);
+  combined.set(iv);
+  combined.set(new Uint8Array(ciphertext), iv.length);
+  return btoa(String.fromCharCode(...combined));
+}
+
+async function decryptPassword(encrypted: string, keyStr: string): Promise<string> {
+  const key = await getEncryptionKey(keyStr);
+  const combined = Uint8Array.from(atob(encrypted).split('').map(c => c.charCodeAt(0)));
+  
+  // Try AES-GCM first (new format: iv 12 bytes + ciphertext)
+  if (combined.length > 12) {
+    try {
+      const iv = combined.slice(0, 12);
+      const ciphertext = combined.slice(12);
+      const decrypted = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ciphertext);
+      return new TextDecoder().decode(decrypted);
+    } catch {
+      // Fall through to legacy XOR decryption for backward compatibility
+    }
+  }
+  
+  // Legacy XOR fallback for existing passwords
+  const keyBytes = new TextEncoder().encode(keyStr);
+  const decrypted = new Uint8Array(combined.length);
+  for (let i = 0; i < combined.length; i++) {
+    decrypted[i] = combined[i] ^ keyBytes[i % keyBytes.length];
   }
   return new TextDecoder().decode(decrypted);
 }
