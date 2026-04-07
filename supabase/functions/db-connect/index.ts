@@ -109,7 +109,7 @@ async function executePostgresQuery(
   sql: string,
   encryptionKey: string
 ): Promise<{ results: Record<string, unknown>[]; rowCount: number }> {
-  const password = decryptPassword(connection.encrypted_password, encryptionKey);
+  const password = await decryptPassword(connection.encrypted_password, encryptionKey);
   const client = new PostgresClient({
     hostname: connection.host,
     port: connection.port,
@@ -133,7 +133,7 @@ async function executeMySQLQuery(
   sql: string,
   encryptionKey: string
 ): Promise<{ results: Record<string, unknown>[]; rowCount: number }> {
-  const password = decryptPassword(connection.encrypted_password, encryptionKey);
+  const password = await decryptPassword(connection.encrypted_password, encryptionKey);
   const client = await new MySQLClient().connect({
     hostname: connection.host,
     port: connection.port,
@@ -159,7 +159,7 @@ async function executeSQLiteQuery(
   // SQLite via Turso/LibSQL HTTP API
   // host should be the Turso database URL (e.g., https://mydb-myorg.turso.io)
   // password is the auth token
-  const authToken = decryptPassword(connection.encrypted_password, encryptionKey);
+  const authToken = await decryptPassword(connection.encrypted_password, encryptionKey);
   let baseUrl = connection.host;
   if (!baseUrl.startsWith('http')) {
     baseUrl = `https://${baseUrl}`;
@@ -217,7 +217,7 @@ async function executeMongoDBQuery(
   // MongoDB via Atlas Data API
   // host = Atlas Data API endpoint or cluster URL
   // password = API key or connection string password
-  const apiKey = decryptPassword(connection.encrypted_password, encryptionKey);
+  const apiKey = await decryptPassword(connection.encrypted_password, encryptionKey);
 
   // Parse the query string - expect JSON format like:
   // {"collection": "users", "filter": {"age": {"$gt": 25}}, "limit": 100}
