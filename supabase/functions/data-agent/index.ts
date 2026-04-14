@@ -2124,12 +2124,14 @@ serve(async (req) => {
 
       if (balance < creditCost) {
         return new Response(JSON.stringify({ 
+          success: false,
           error: `Insufficient credits. This action costs ${creditCost} credits but you have ${balance}. Please top up.`,
           code: "INSUFFICIENT_CREDITS",
+          step: "credit_check",
           balance,
           cost: creditCost,
         }), {
-          status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
     }
@@ -2172,8 +2174,8 @@ serve(async (req) => {
     const prompt = buildPrompt(action, body);
     if (!prompt) {
       return new Response(
-        JSON.stringify({ error: `Unknown action: ${action}` }),
-        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        JSON.stringify({ success: false, error: `Unknown action: ${action}`, step: "validation" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
@@ -2187,8 +2189,8 @@ serve(async (req) => {
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {
-      return new Response(JSON.stringify({ error: "AI service is not configured. Please check your project settings." }), {
-        status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      return new Response(JSON.stringify({ success: false, error: "AI service is not configured. Please check your project settings.", step: "config" }), {
+        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
@@ -2247,8 +2249,8 @@ serve(async (req) => {
 
         if (lastStatus === 402) {
           // Payment required — don't retry, surface immediately
-          return new Response(JSON.stringify({ error: "AI credits exhausted. Please add credits in Settings > Workspace > Usage.", code: "AI_CREDITS_EXHAUSTED" }), {
-            status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
+          return new Response(JSON.stringify({ success: false, error: "AI credits exhausted. Please add credits in Settings > Workspace > Usage.", code: "AI_CREDITS_EXHAUSTED", step: "ai_call" }), {
+            status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
           });
         }
 
@@ -2275,14 +2277,14 @@ serve(async (req) => {
 
     if (!aiResponse || !aiResponse.ok) {
       if (lastStatus === 429) {
-        return new Response(JSON.stringify({ error: "Rate limit exceeded. Please wait a moment and try again.", code: "RATE_LIMITED" }), {
-          status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        return new Response(JSON.stringify({ success: false, error: "Rate limit exceeded. Please wait a moment and try again.", code: "RATE_LIMITED", step: "ai_call" }), {
+          status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
       const errText = aiResponse ? await aiResponse.text() : "No response";
       console.error(`[AI] ✗ All models failed. Last status: ${lastStatus}`, errText);
-      return new Response(JSON.stringify({ error: "AI analysis failed. The model may be temporarily unavailable — please try again.", code: "AI_UNAVAILABLE" }), {
-        status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      return new Response(JSON.stringify({ success: false, error: "AI analysis failed. The model may be temporarily unavailable — please try again.", code: "AI_UNAVAILABLE", step: "ai_call" }), {
+        status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
@@ -2361,10 +2363,10 @@ serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
-    console.error("data-agent error:", e);
+    console.error("EDGE FUNCTION ERROR:", e);
     return new Response(
-      JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error", code: "INTERNAL_ERROR" }),
-      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      JSON.stringify({ success: false, error: e instanceof Error ? e.message : "Unknown error", code: "INTERNAL_ERROR", step: "processing" }),
+      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
 });
