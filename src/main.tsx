@@ -1,6 +1,8 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
+// Patch supabase.functions.invoke to auto-inject Firebase auth
+import "./lib/patchSupabaseFunctions";
 
 // Auto-reload on stale chunk errors after deployment
 window.addEventListener("vite:preloadError", () => {
