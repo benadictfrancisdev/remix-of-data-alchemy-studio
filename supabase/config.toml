@@ -32,3 +32,9 @@ verify_jwt = false
 
 [functions.webhook-receiver]
 verify_jwt = false
+
+[functions.save-dataset]
+verify_jwt = false
+
+[functions.send-whatsapp-insight]
+verify_jwt = false
