@@ -1,13 +1,13 @@
 import { useState, useCallback } from "react";
 import { Upload, FileSpreadsheet, AlertCircle, Database, Sparkles } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { SAMPLE_DATASETS, getSampleDataset } from "@/data/sampleDatasets";
 import type { DatasetState } from "@/pages/DataAgent";
 import { parseCSVStreaming, type ParseProgress } from "@/lib/streamingParser";
+import { invokeEdgeFunction } from "@/lib/edgeFunctions";
 import * as XLSX from "xlsx";
 
 interface DataUploadProps {
@@ -95,9 +95,12 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
 
       setProgress({ rowsParsed: totalRows, phase: "saving", percent: 90 });
 
-      const { data: savedDataset, error } = await supabase
-        .from('datasets')
-        .insert([{
+      console.log("Step 1: File parsed successfully");
+      console.log("Step 2: Saving to database...");
+
+      const { data: savedDataset, error } = await invokeEdgeFunction<{ id: string; name: string; status: string }>(
+        "save-dataset",
+        {
           name: datasetName,
           original_filename: file.name,
           raw_data: JSON.parse(JSON.stringify(data)),
@@ -106,17 +109,28 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
           column_count: columns.length,
           file_size: file.size,
           status: 'uploaded',
-          user_id: user.id
-        }])
-        .select()
-        .single();
+        }
+      );
 
-      if (error) throw error;
+      if (error) {
+        console.error("Step 3: Save failed:", error);
+        throw error;
+      }
+
+      if (!savedDataset || !(savedDataset as any).success) {
+        const errMsg = (savedDataset as any)?.error || "Failed to save dataset";
+        const step = (savedDataset as any)?.step || "unknown";
+        console.error(`Step 3: Save failed at step=${step}:`, errMsg);
+        throw new Error(errMsg);
+      }
+
+      const responseData = (savedDataset as any).data || savedDataset;
+      console.log("Step 3: Dataset saved successfully");
 
       setProgress({ rowsParsed: totalRows, phase: "done", percent: 100 });
 
       onDataLoaded({
-        id: savedDataset.id,
+        id: responseData.id,
         name: datasetName,
         rawData: data,
         columns,
