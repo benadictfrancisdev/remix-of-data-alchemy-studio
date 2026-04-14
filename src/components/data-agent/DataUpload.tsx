@@ -1,7 +1,6 @@
 import { useState, useCallback } from "react";
 import { Upload, FileSpreadsheet, AlertCircle, Database, Sparkles } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -9,10 +8,17 @@ import { SAMPLE_DATASETS, getSampleDataset } from "@/data/sampleDatasets";
 import type { DatasetState } from "@/pages/DataAgent";
 
 import { parseCSVStreaming, type ParseProgress } from "@/lib/streamingParser";
+import { invokeEdgeFunction } from "@/lib/edgeFunctions";
 import * as XLSX from "xlsx";
 
 interface DataUploadProps {
   onDataLoaded: (data: DatasetState) => void;
+}
+
+interface SavedDatasetResponse {
+  id: string;
+  name: string;
+  status: string;
 }
 
 const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
@@ -36,6 +42,29 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
   };
 
   const MAX_FILE_SIZE_MB = 500;
+
+  const saveDataset = async (payload: {
+    name: string;
+    original_filename: string;
+    raw_data: Record<string, unknown>[];
+    columns: string[];
+    row_count: number;
+    column_count: number;
+    file_size: number;
+    status?: string;
+  }) => {
+    const { data, error } = await invokeEdgeFunction<SavedDatasetResponse>("save-dataset", payload);
+
+    if (error) {
+      throw new Error(error.message || "Failed to save dataset");
+    }
+
+    if (!data?.id) {
+      throw new Error("Dataset save did not return an id");
+    }
+
+    return data;
+  };
 
   const processFile = async (file: File) => {
     if (!user) {
@@ -101,23 +130,16 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
 
       // ── Save to database (sampled data only for large files) ──
       setProgress({ rowsParsed: totalRows, phase: "saving", percent: 90 });
-      const { data: savedDataset, error } = await supabase
-        .from('datasets')
-        .insert([{
-          name: datasetName,
-          original_filename: file.name,
-          raw_data: JSON.parse(JSON.stringify(data)),
-          columns: JSON.parse(JSON.stringify(columns)),
-          row_count: totalRows,
-          column_count: columns.length,
-          file_size: file.size,
-          status: 'uploaded',
-          user_id: user.id
-        }])
-        .select()
-        .single();
-
-      if (error) throw error;
+      const savedDataset = await saveDataset({
+        name: datasetName,
+        original_filename: file.name,
+        raw_data: JSON.parse(JSON.stringify(data)),
+        columns: JSON.parse(JSON.stringify(columns)),
+        row_count: totalRows,
+        column_count: columns.length,
+        file_size: file.size,
+        status: 'uploaded',
+      });
 
       setProgress({ rowsParsed: totalRows, phase: "done", percent: 100 });
 
@@ -132,7 +154,7 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
       toast.success(`Loaded ${totalRows.toLocaleString()} rows from ${file.name}${totalRows > 2000 ? ' (sampled for display)' : ''}`);
     } catch (error) {
       console.error("File upload error:", error);
-      toast.error(error instanceof Error ? error.message : "Failed to parse file");
+      toast.error(error instanceof Error ? error.message : "Failed to upload file");
     } finally {
       setIsLoading(false);
       setTimeout(() => setProgress(null), 2000);
@@ -175,23 +197,16 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
         return;
       }
 
-      const { data: savedDataset, error } = await supabase
-        .from('datasets')
-        .insert([{
-          name: sample.name,
-          original_filename: `${sample.id}-sample.json`,
-          raw_data: JSON.parse(JSON.stringify(sample.data)),
-          columns: JSON.parse(JSON.stringify(sample.columns)),
-          row_count: sample.data.length,
-          column_count: sample.columns.length,
-          file_size: JSON.stringify(sample.data).length,
-          status: 'uploaded',
-          user_id: user!.id
-        }])
-        .select()
-        .single();
-
-      if (error) throw error;
+      const savedDataset = await saveDataset({
+        name: sample.name,
+        original_filename: `${sample.id}-sample.json`,
+        raw_data: JSON.parse(JSON.stringify(sample.data)),
+        columns: JSON.parse(JSON.stringify(sample.columns)),
+        row_count: sample.data.length,
+        column_count: sample.columns.length,
+        file_size: JSON.stringify(sample.data).length,
+        status: 'uploaded',
+      });
 
       onDataLoaded({
         id: savedDataset.id,
