@@ -182,9 +182,9 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
         return;
       }
 
-      const { data: savedDataset, error } = await supabase
-        .from('datasets')
-        .insert([{
+      const { data: savedDataset, error } = await invokeEdgeFunction<{ id: string; name: string; status: string }>(
+        "save-dataset",
+        {
           name: sample.name,
           original_filename: `${sample.id}-sample.json`,
           raw_data: JSON.parse(JSON.stringify(sample.data)),
@@ -193,15 +193,19 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
           column_count: sample.columns.length,
           file_size: JSON.stringify(sample.data).length,
           status: 'uploaded',
-          user_id: user!.id
-        }])
-        .select()
-        .single();
+        }
+      );
 
       if (error) throw error;
 
+      if (!savedDataset || !(savedDataset as any).success) {
+        throw new Error((savedDataset as any)?.error || "Failed to save sample dataset");
+      }
+
+      const responseData = (savedDataset as any).data || savedDataset;
+
       onDataLoaded({
-        id: savedDataset.id,
+        id: responseData.id,
         name: sample.name,
         rawData: sample.data,
         columns: sample.columns,
