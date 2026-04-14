@@ -174,16 +174,13 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
         return;
       }
 
-      const encodedSampleData = encodeDataset(sample.data);
-      const encodedSampleColumns = encodeColumns(sample.columns);
-
       const { data: savedDataset, error } = await supabase
         .from('datasets')
         .insert([{
           name: sample.name,
           original_filename: `${sample.id}-sample.json`,
-          raw_data: encodedSampleData,
-          columns: encodedSampleColumns,
+          raw_data: JSON.parse(JSON.stringify(sample.data)),
+          columns: JSON.parse(JSON.stringify(sample.columns)),
           row_count: sample.data.length,
           column_count: sample.columns.length,
           file_size: JSON.stringify(sample.data).length,
