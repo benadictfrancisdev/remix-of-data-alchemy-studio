@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { SAMPLE_DATASETS, getSampleDataset } from "@/data/sampleDatasets";
 import type { DatasetState } from "@/pages/DataAgent";
-import { encodeDataset, encodeColumns } from "@/lib/dataEncoding";
+
 import { parseCSVStreaming, type ParseProgress } from "@/lib/streamingParser";
 import * as XLSX from "xlsx";
 
@@ -101,16 +101,13 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
 
       // ── Save to database (sampled data only for large files) ──
       setProgress({ rowsParsed: totalRows, phase: "saving", percent: 90 });
-      const encodedRawData = encodeDataset(data);
-      const encodedColumns = encodeColumns(columns);
-
       const { data: savedDataset, error } = await supabase
         .from('datasets')
         .insert([{
           name: datasetName,
           original_filename: file.name,
-          raw_data: encodedRawData,
-          columns: encodedColumns,
+          raw_data: JSON.parse(JSON.stringify(data)),
+          columns: JSON.parse(JSON.stringify(columns)),
           row_count: totalRows,
           column_count: columns.length,
           file_size: file.size,
@@ -134,6 +131,7 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
 
       toast.success(`Loaded ${totalRows.toLocaleString()} rows from ${file.name}${totalRows > 2000 ? ' (sampled for display)' : ''}`);
     } catch (error) {
+      console.error("File upload error:", error);
       toast.error(error instanceof Error ? error.message : "Failed to parse file");
     } finally {
       setIsLoading(false);
@@ -177,16 +175,13 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
         return;
       }
 
-      const encodedSampleData = encodeDataset(sample.data);
-      const encodedSampleColumns = encodeColumns(sample.columns);
-
       const { data: savedDataset, error } = await supabase
         .from('datasets')
         .insert([{
           name: sample.name,
           original_filename: `${sample.id}-sample.json`,
-          raw_data: encodedSampleData,
-          columns: encodedSampleColumns,
+          raw_data: JSON.parse(JSON.stringify(sample.data)),
+          columns: JSON.parse(JSON.stringify(sample.columns)),
           row_count: sample.data.length,
           column_count: sample.columns.length,
           file_size: JSON.stringify(sample.data).length,
