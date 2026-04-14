@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { SAMPLE_DATASETS, getSampleDataset } from "@/data/sampleDatasets";
 import type { DatasetState } from "@/pages/DataAgent";
-import { encodeDataset, encodeColumns } from "@/lib/dataEncoding";
+
 import { parseCSVStreaming, type ParseProgress } from "@/lib/streamingParser";
 import * as XLSX from "xlsx";
 
