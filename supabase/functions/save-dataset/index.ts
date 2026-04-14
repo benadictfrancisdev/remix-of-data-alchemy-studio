@@ -54,7 +54,7 @@ serve(async (req) => {
   try {
     const authHeader = req.headers.get("Authorization");
     if (!authHeader?.startsWith("Bearer ")) {
-      return new Response(JSON.stringify({ error: "Authentication required" }), {
+      return new Response(JSON.stringify({ success: false, error: "Authentication required", step: "auth" }), {
         status: 401,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -65,14 +65,14 @@ serve(async (req) => {
     const body = (await req.json()) as SaveDatasetRequest;
 
     if (!body.name || !body.original_filename) {
-      return new Response(JSON.stringify({ error: "Dataset name and filename are required" }), {
+      return new Response(JSON.stringify({ success: false, error: "Dataset name and filename are required", step: "validation" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
     if (!Array.isArray(body.raw_data) || !Array.isArray(body.columns)) {
-      return new Response(JSON.stringify({ error: "Dataset content is invalid" }), {
+      return new Response(JSON.stringify({ success: false, error: "Dataset content is invalid", step: "validation" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -102,20 +102,20 @@ serve(async (req) => {
 
     if (error) {
       console.error("[save-dataset] Insert failed:", error);
-      return new Response(JSON.stringify({ error: error.message }), {
+      return new Response(JSON.stringify({ success: false, error: error.message, step: "database_insert" }), {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    return new Response(JSON.stringify(data), {
+    return new Response(JSON.stringify({ success: true, data, message: "Dataset saved successfully" }), {
       status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (error) {
-    console.error("[save-dataset] Request failed:", error);
+    console.error("EDGE FUNCTION ERROR [save-dataset]:", error);
     return new Response(
-      JSON.stringify({ error: error instanceof Error ? error.message : "Failed to save dataset" }),
+      JSON.stringify({ success: false, error: error instanceof Error ? error.message : "Failed to save dataset", step: "processing" }),
       {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
