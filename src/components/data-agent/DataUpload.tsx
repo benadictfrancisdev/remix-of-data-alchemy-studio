@@ -53,17 +53,24 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
     file_size: number;
     status?: string;
   }) => {
-    const { data, error } = await invokeEdgeFunction<SavedDatasetResponse>("save-dataset", payload);
+    const { data, error } = await invokeEdgeFunction<{ success: boolean; data?: SavedDatasetResponse; error?: string; step?: string }>("save-dataset", payload);
 
     if (error) {
       throw new Error(error.message || "Failed to save dataset");
     }
 
-    if (!data?.id) {
+    if (!data?.success) {
+      const errMsg = data?.error || "Failed to save dataset";
+      const step = data?.step || "unknown";
+      console.error(`[DataUpload] Save failed at step=${step}: ${errMsg}`);
+      throw new Error(errMsg);
+    }
+
+    if (!data.data?.id) {
       throw new Error("Dataset save did not return an id");
     }
 
-    return data;
+    return data.data;
   };
 
   const processFile = async (file: File) => {

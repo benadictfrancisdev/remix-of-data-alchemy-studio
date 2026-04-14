@@ -10,7 +10,7 @@ const AI_GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 const MODELS = ["google/gemini-2.5-flash", "google/gemini-2.5-flash-8b"];
 
 const ok  = (body: unknown) => new Response(JSON.stringify(body), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
-const err = (msg: string, status = 200) => new Response(JSON.stringify({ error: msg }), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+const err = (msg: string, status = 500) => new Response(JSON.stringify({ success: false, error: msg, step: "processing" }), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
 const SYSTEM_PROMPT = `You are SpaceBot, the AI assistant for SpaceForge — an autonomous data analytics platform.
 
@@ -47,7 +47,7 @@ serve(async (req) => {
 
     const { messages, dataContext } = body;
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) return err("AI service not configured", 200);
+    if (!LOVABLE_API_KEY) return err("AI service not configured", 500);
 
     let systemContent = SYSTEM_PROMPT;
     if (dataContext) {
@@ -91,8 +91,8 @@ serve(async (req) => {
         const body2 = await response.text().catch(() => "");
         console.error(`SpaceBot: ${model} attempt ${attempt} → ${status}`, body2.slice(0, 200));
 
-        if (status === 402) return err("AI credits exhausted. Please top up in Settings.");
-        if (status === 401) return err("AI gateway authentication error. Please contact support.");
+        if (status === 402) return err("AI credits exhausted. Please top up in Settings.", 402);
+        if (status === 401) return err("AI gateway authentication error. Please contact support.", 401);
         if (status === 429) {
           await new Promise(r => setTimeout(r, (attempt + 1) * 2000));
           continue;
@@ -101,9 +101,9 @@ serve(async (req) => {
       }
     }
 
-    return err("SpaceBot is temporarily unavailable. Please try again in a moment.");
+    return err("SpaceBot is temporarily unavailable. Please try again in a moment.", 502);
   } catch (e) {
     console.error("spacebot error:", e);
-    return err(e instanceof Error ? e.message : "Unexpected error");
+    return err(e instanceof Error ? e.message : "Unexpected error", 500);
   }
 });
