@@ -131,6 +131,7 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
 
       toast.success(`Loaded ${totalRows.toLocaleString()} rows from ${file.name}${totalRows > 2000 ? ' (sampled for display)' : ''}`);
     } catch (error) {
+      console.error("File upload error:", error);
       toast.error(error instanceof Error ? error.message : "Failed to parse file");
     } finally {
       setIsLoading(false);
