@@ -101,16 +101,13 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
 
       // ── Save to database (sampled data only for large files) ──
       setProgress({ rowsParsed: totalRows, phase: "saving", percent: 90 });
-      const encodedRawData = encodeDataset(data);
-      const encodedColumns = encodeColumns(columns);
-
       const { data: savedDataset, error } = await supabase
         .from('datasets')
         .insert([{
           name: datasetName,
           original_filename: file.name,
-          raw_data: encodedRawData,
-          columns: encodedColumns,
+          raw_data: JSON.parse(JSON.stringify(data)),
+          columns: JSON.parse(JSON.stringify(columns)),
           row_count: totalRows,
           column_count: columns.length,
           file_size: file.size,
