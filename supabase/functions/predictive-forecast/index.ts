@@ -72,7 +72,6 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
-    const body = await req.json();
     const { data, columns, datasetName, targetColumn, horizon, method } = body;
 
     if (!Array.isArray(data) || data.length === 0) {
