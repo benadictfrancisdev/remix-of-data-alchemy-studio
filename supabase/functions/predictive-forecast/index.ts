@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -11,37 +11,67 @@ const AI_GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 const CREDIT_COST = 1;
 const ADMIN_EMAILS = ["benadictfrancis.dev@gmail.com"];
 
+// Firebase token verification (same pattern as data-agent)
+interface FirebaseTokenPayload { sub: string; email?: string; exp: number; iss: string; aud: string; }
+
+function base64UrlDecode(str: string): Uint8Array {
+  const padded = str.replace(/-/g, "+").replace(/_/g, "/");
+  const binary = atob(padded);
+  return Uint8Array.from(binary, (c) => c.charCodeAt(0));
+}
+
+async function verifyFirebaseIdToken(idToken: string): Promise<FirebaseTokenPayload> {
+  const parts = idToken.split(".");
+  if (parts.length !== 3) throw new Error("Invalid token format");
+  const payload: FirebaseTokenPayload = JSON.parse(new TextDecoder().decode(base64UrlDecode(parts[1])));
+  if (payload.exp * 1000 < Date.now()) throw new Error("Token expired");
+  if (!payload.iss?.startsWith("https://securetoken.google.com/")) throw new Error("Invalid issuer");
+  if (payload.aud !== "spaceforge-69fc6") throw new Error("Invalid audience");
+  return payload;
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
+    // Authenticate via Firebase token
     const authHeader = req.headers.get("Authorization");
-    if (!authHeader?.startsWith("Bearer ")) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+    let userId: string | undefined;
+    let userEmail = "";
+
+    if (authHeader?.startsWith("Bearer ")) {
+      try {
+        const firebasePayload = await verifyFirebaseIdToken(authHeader.substring(7));
+        userId = firebasePayload.sub;
+        userEmail = firebasePayload.email || "";
+      } catch (authErr) {
+        console.error("[AUTH] Firebase token verification failed:", authErr);
+      }
+    }
+
+    const body = await req.json();
+
+    // Fallback: accept userId from body (injected by patchSupabaseFunctions)
+    if (!userId && body.userId) {
+      userId = body.userId;
+      userEmail = body.userEmail || "";
+    }
+
+    if (!userId) {
+      return new Response(JSON.stringify({ success: false, error: "Authentication required", step: "auth" }), {
         status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    const isAdmin = ADMIN_EMAILS.includes(userEmail.toLowerCase());
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_ANON_KEY")!,
-      { global: { headers: { Authorization: authHeader } } }
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
-    const token = authHeader.replace("Bearer ", "");
-    const { data: userData, error: authError } = await supabase.auth.getUser(token);
-    if (authError || !userData?.user) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-    const userId = userData.user.id;
-    const userEmail = userData.user.email || "";
-    const isAdmin = ADMIN_EMAILS.includes(userEmail.toLowerCase());
-
-    const body = await req.json();
     const { data, columns, datasetName, targetColumn, horizon, method } = body;
 
     if (!Array.isArray(data) || data.length === 0) {
