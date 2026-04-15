@@ -40,9 +40,9 @@ const CTASection = () => {
         <div className="max-w-5xl mx-auto mb-8">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {[
-              { plan: "Standard", price: "$19.99/mo", credits: "300 credits/mo", slug: "standard" },
-              { plan: "Pro", price: "$49.99/mo", credits: "1,500 credits/mo", slug: "pro", popular: true },
-              { plan: "Team", price: "$99.99/mo", credits: "4,000 credits/mo", slug: "team" },
+              { plan: "Starter", price: "$4.99/mo", credits: "200 credits/mo", slug: "standard" },
+              { plan: "Pro", price: "$14.99/mo", credits: "800 credits/mo", slug: "pro", popular: true },
+              { plan: "Team", price: "$29.99/mo", credits: "2,000 credits/mo", slug: "team" },
             ].map((p) => (
               <Link
                 key={p.slug}
