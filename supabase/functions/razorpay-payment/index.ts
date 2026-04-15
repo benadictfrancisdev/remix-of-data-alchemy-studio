@@ -7,8 +7,8 @@ const corsHeaders = {
 };
 
 const PLAN_CREDITS: Record<string, number> = {
-  free: 50, standard: 300, pro: 1500, team: 4000,
-  micro: 120, power: 1500, hyper: 3000,
+  free: 50, standard: 200, pro: 800, team: 2000,
+  micro: 100, power: 500, hyper: 1500,
 };
 
 const VALID_PLAN_SLUGS = ["free", "standard", "pro", "team"];
