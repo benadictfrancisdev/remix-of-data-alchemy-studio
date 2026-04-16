@@ -15,10 +15,11 @@ import { useRollback } from "@/hooks/useRollback";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import {
   Upload, Table, BarChart3, MessageSquare, PieChart, Loader2,
-  FileText, Activity, LayoutDashboard, Cpu,
+  FileText, Activity, LayoutDashboard, Cpu, FlaskConical, Brain,
+  Search, Grid3X3, TrendingUp, FileBarChart,
 } from "lucide-react";
 
-// ─── Lazy imports: ONLY working modules ───
+// ─── Lazy imports ───
 const AnalysisPanel = lazy(() => import("@/components/data-agent/AnalysisPanel"));
 const DataChat = lazy(() => import("@/components/data-agent/DataChat"));
 const VisualizationDashboard = lazy(() => import("@/components/data-agent/VisualizationDashboard"));
@@ -27,6 +28,12 @@ const PredictiveAnalytics = lazy(() => import("@/components/data-agent/Predictiv
 const MasterDashboard = lazy(() => import("@/components/data-agent/MasterDashboard"));
 const AutonomousPipeline = lazy(() => import("@/components/data-agent/AutonomousPipeline"));
 const UnifiedResultsView = lazy(() => import("@/components/data-agent/UnifiedResultsView"));
+const AIDataScientist = lazy(() => import("@/components/data-agent/AIDataScientist"));
+const HypothesisTestingPanel = lazy(() => import("@/components/data-agent/HypothesisTestingPanel"));
+const NaturalLanguageEngine = lazy(() => import("@/components/data-agent/NaturalLanguageEngine"));
+const PowerBIDashboard = lazy(() => import("@/components/data-agent/PowerBIDashboard"));
+const KPIComparisonCards = lazy(() => import("@/components/data-agent/KPIComparisonCards"));
+const StakeholderReport = lazy(() => import("@/components/data-agent/StakeholderReport"));
 
 export interface DatasetState {
   id?: string;
@@ -37,7 +44,7 @@ export interface DatasetState {
   status: string;
 }
 
-// ─── STREAMLINED NAVIGATION: 3 groups, 8 modules ───
+// ─── NAVIGATION: 4 groups, 14 modules ───
 const getNavGroups = () => [
   {
     label: "DATA",
@@ -53,18 +60,28 @@ const getNavGroups = () => [
       { value: "analyze", label: "Statistics", icon: BarChart3, requiresData: true, tier: "free" as const },
       { value: "chat", label: "Chat with Data", icon: MessageSquare, requiresData: true, tier: "free" as const },
       { value: "predict", label: "Predict", icon: Activity, requiresData: true, tier: "free" as const },
+      { value: "ai_scientist", label: "AI Scientist", icon: Brain, requiresData: true, tier: "free" as const },
+      { value: "hypothesis", label: "Hypothesis", icon: FlaskConical, requiresData: true, tier: "free" as const },
+      { value: "nlp_engine", label: "NLP Engine", icon: Search, requiresData: true, tier: "free" as const },
     ],
   },
   {
-    label: "VISUALIZE & EXPORT",
+    label: "VISUALIZE",
     items: [
       { value: "master_dashboard", label: "Dashboard", icon: LayoutDashboard, requiresData: true, tier: "free" as const },
+      { value: "power_bi", label: "Power BI", icon: Grid3X3, requiresData: true, tier: "free" as const },
+      { value: "kpi_cards", label: "KPI Cards", icon: TrendingUp, requiresData: true, tier: "free" as const },
       { value: "visualize", label: "Charts", icon: PieChart, requiresData: true, tier: "free" as const },
-      { value: "report", label: "Report", icon: FileText, requiresData: true, tier: "free" as const },
+    ],
+  },
+  {
+    label: "EXPORT",
+    items: [
+      { value: "stakeholder_report", label: "Stakeholder Report", icon: FileBarChart, requiresData: true, tier: "free" as const },
+      { value: "report", label: "Full Report", icon: FileText, requiresData: true, tier: "free" as const },
     ],
   },
 ];
-
 const getPageDescription = (tab: string) => {
   const descriptions: Record<string, string> = {
     upload: "Upload your data files (CSV, Excel, JSON) to get started",
