@@ -23,40 +23,20 @@ function isAdmin(email?: string | null): boolean {
 // Lite  = everything else (fastest, cheapest — most actions live here now)
 
 function getModel(action: string): string {
-  // Tier 1: Pro — ONLY heavy multi-step reasoning that truly needs it
+  // Tier 1: Pro — ONLY heavy multi-step reasoning
   const proActions = new Set([
-    "generate-report", "executive_narrative",
-    "scientist_paper", "scientist_experiment",
-    "data_scientist_agent", "ceo_mode",
-    "automl_forecast",
+    "generate-report", "prediction", "automl_forecast",
   ]);
 
-  // Tier 2: Flash — moderate complexity analysis
+  // Tier 2: Flash — moderate complexity
   const flashActions = new Set([
-    "prediction", "hypothesis_testing", "causal_analysis",
-    "founder_simulate", "founder_investor",
-    "scientist_arena", "decision_intelligence",
-    "what_if_simulation", "auto_report_narrative",
-    "forge_autopilot", "causal_discovery",
-    "hyperparameter_tuning",
-    "clustering", "anomaly",
-    "forecast", "correlations",
-    "stakeholder_report", "ai_dashboard",
-    "explainability_audit",
+    "forecast", "correlations", "hypothesis_testing",
+    "clustering", "anomaly", "stakeholder_report",
+    "causal_analysis", "decision_intelligence",
   ]);
 
-  // Tier 3: Flash-Lite — EVERYTHING ELSE (cheapest)
-  // insights, query, eda, recommendations, explain, nlp-query, analyze,
-  // chat, validate, clean, calendar_table, dashboard_explain, dashboard_score,
-  // founder_health, founder_risk, founder_actions,
-  // scientist_hypothesis, scientist_features,
-  // intent_dashboard, kpi_dependency, time_intelligence,
-  // smart_imputation, behavioral_segmentation, kpi_comparison,
-  // generate-visualization-report, auto_experiment, proactive_anomaly_watch,
-  // auto_profile, trend_intelligence_auto, segment_discovery,
-  // root_cause_analysis, kpi_intelligence, nl_to_sql, auto_narrative
-
-  if (proActions.has(action)) return "google/gemini-2.5-pro";
+  // Tier 3: Flash-Lite — everything else (cheapest, fastest)
+  if (proActions.has(action)) return "google/gemini-3-flash-preview";
   if (flashActions.has(action)) return "google/gemini-2.5-flash";
   return "google/gemini-2.5-flash-lite";
 }
