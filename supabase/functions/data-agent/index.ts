@@ -2492,9 +2492,9 @@ serve(async (req) => {
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {
-      return new Response(JSON.stringify({ success: false, error: "AI service is not configured. Please check your project settings.", step: "config" }), {
-        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return isReportAction
+        ? jsonResponse(createReportEnvelope(actionModule, false, { error: "AI service is not configured. Please check your project settings.", diagnostics: { step: "config" } }))
+        : jsonResponse({ success: false, error: "AI service is not configured. Please check your project settings.", step: "config" }, 500);
     }
 
     const maxTokens = getMaxTokens(action);
@@ -2708,7 +2708,7 @@ serve(async (req) => {
     const message = e instanceof Error ? e.message : "Unknown error";
     if (typeof requestedAction === "string" && REPORT_ACTIONS.has(requestedAction)) {
       const fallbackResult = createReportEnvelope(getActionModule(requestedAction), true, {
-        data: buildReportFallback(requestedAction, body as Record<string, unknown>, message, true),
+        data: buildReportFallback(requestedAction, body, message, true),
         fallback: true,
         partial: true,
         diagnostics: { step: "processing", error: message },
