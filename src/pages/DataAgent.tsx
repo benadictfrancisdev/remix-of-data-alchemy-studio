@@ -268,11 +268,56 @@ const DataAgent = () => {
                 </FeatureGate>
               )}
 
+              {/* ─── AI Scientist ─── */}
+              {activeTab === "ai_scientist" && dataset && (
+                <FeatureGate feature="AI Scientist" creditCost={1} requiredPlan="free">
+                  <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
+                    <AIDataScientist {...dataProps} />
+                  </Suspense></ErrorBoundary>
+                </FeatureGate>
+              )}
+
+              {/* ─── Hypothesis ─── */}
+              {activeTab === "hypothesis" && dataset && (
+                <FeatureGate feature="Hypothesis Testing" creditCost={1} requiredPlan="free">
+                  <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
+                    <HypothesisTestingPanel {...dataProps} />
+                  </Suspense></ErrorBoundary>
+                </FeatureGate>
+              )}
+
+              {/* ─── NLP Engine ─── */}
+              {activeTab === "nlp_engine" && dataset && (
+                <FeatureGate feature="NLP Engine" creditCost={1} requiredPlan="free">
+                  <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
+                    <NaturalLanguageEngine {...dataProps} />
+                  </Suspense></ErrorBoundary>
+                </FeatureGate>
+              )}
+
               {/* ─── Dashboard ─── */}
               {activeTab === "master_dashboard" && dataset && (
                 <FeatureGate feature="Dashboard" creditCost={0} requiredPlan="free">
                   <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
                     <MasterDashboard {...dataProps} pipelineResults={pipelineResults} />
+                  </Suspense></ErrorBoundary>
+                </FeatureGate>
+              )}
+
+              {/* ─── Power BI ─── */}
+              {activeTab === "power_bi" && dataset && (
+                <FeatureGate feature="Power BI Dashboard" creditCost={0} requiredPlan="free">
+                  <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
+                    <PowerBIDashboard {...dataProps} />
+                  </Suspense></ErrorBoundary>
+                </FeatureGate>
+              )}
+
+              {/* ─── KPI Cards ─── */}
+              {activeTab === "kpi_cards" && dataset && (
+                <FeatureGate feature="KPI Cards" creditCost={0} requiredPlan="free">
+                  <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
+                    <KPIComparisonCards {...dataProps} />
                   </Suspense></ErrorBoundary>
                 </FeatureGate>
               )}
@@ -286,7 +331,16 @@ const DataAgent = () => {
                 </FeatureGate>
               )}
 
-              {/* ─── Report ─── */}
+              {/* ─── Stakeholder Report ─── */}
+              {activeTab === "stakeholder_report" && dataset && (
+                <FeatureGate feature="Stakeholder Report" creditCost={1} requiredPlan="free">
+                  <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
+                    <StakeholderReport data={dataProps.data} columns={dataProps.columns} datasetName={dataProps.datasetName} />
+                  </Suspense></ErrorBoundary>
+                </FeatureGate>
+              )}
+
+              {/* ─── Full Report ─── */}
               {activeTab === "report" && dataset && (
                 <FeatureGate feature="Report" creditCost={1} requiredPlan="free">
                   <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
