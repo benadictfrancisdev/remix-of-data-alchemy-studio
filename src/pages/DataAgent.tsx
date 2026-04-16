@@ -15,10 +15,11 @@ import { useRollback } from "@/hooks/useRollback";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import {
   Upload, Table, BarChart3, MessageSquare, PieChart, Loader2,
-  FileText, Activity, LayoutDashboard, Cpu,
+  FileText, Activity, LayoutDashboard, Cpu, FlaskConical, Brain,
+  Search, Grid3X3, TrendingUp, FileBarChart,
 } from "lucide-react";
 
-// ─── Lazy imports: ONLY working modules ───
+// ─── Lazy imports ───
 const AnalysisPanel = lazy(() => import("@/components/data-agent/AnalysisPanel"));
 const DataChat = lazy(() => import("@/components/data-agent/DataChat"));
 const VisualizationDashboard = lazy(() => import("@/components/data-agent/VisualizationDashboard"));
@@ -27,6 +28,12 @@ const PredictiveAnalytics = lazy(() => import("@/components/data-agent/Predictiv
 const MasterDashboard = lazy(() => import("@/components/data-agent/MasterDashboard"));
 const AutonomousPipeline = lazy(() => import("@/components/data-agent/AutonomousPipeline"));
 const UnifiedResultsView = lazy(() => import("@/components/data-agent/UnifiedResultsView"));
+const AIDataScientist = lazy(() => import("@/components/data-agent/AIDataScientist"));
+const HypothesisTestingPanel = lazy(() => import("@/components/data-agent/HypothesisTestingPanel"));
+const NaturalLanguageEngine = lazy(() => import("@/components/data-agent/NaturalLanguageEngine"));
+const PowerBIDashboard = lazy(() => import("@/components/data-agent/PowerBIDashboard"));
+const KPIComparisonCards = lazy(() => import("@/components/data-agent/KPIComparisonCards"));
+const StakeholderReport = lazy(() => import("@/components/data-agent/StakeholderReport"));
 
 export interface DatasetState {
   id?: string;
@@ -37,7 +44,7 @@ export interface DatasetState {
   status: string;
 }
 
-// ─── STREAMLINED NAVIGATION: 3 groups, 8 modules ───
+// ─── NAVIGATION: 4 groups, 14 modules ───
 const getNavGroups = () => [
   {
     label: "DATA",
@@ -53,18 +60,28 @@ const getNavGroups = () => [
       { value: "analyze", label: "Statistics", icon: BarChart3, requiresData: true, tier: "free" as const },
       { value: "chat", label: "Chat with Data", icon: MessageSquare, requiresData: true, tier: "free" as const },
       { value: "predict", label: "Predict", icon: Activity, requiresData: true, tier: "free" as const },
+      { value: "ai_scientist", label: "AI Scientist", icon: Brain, requiresData: true, tier: "free" as const },
+      { value: "hypothesis", label: "Hypothesis", icon: FlaskConical, requiresData: true, tier: "free" as const },
+      { value: "nlp_engine", label: "NLP Engine", icon: Search, requiresData: true, tier: "free" as const },
     ],
   },
   {
-    label: "VISUALIZE & EXPORT",
+    label: "VISUALIZE",
     items: [
       { value: "master_dashboard", label: "Dashboard", icon: LayoutDashboard, requiresData: true, tier: "free" as const },
+      { value: "power_bi", label: "Power BI", icon: Grid3X3, requiresData: true, tier: "free" as const },
+      { value: "kpi_cards", label: "KPI Cards", icon: TrendingUp, requiresData: true, tier: "free" as const },
       { value: "visualize", label: "Charts", icon: PieChart, requiresData: true, tier: "free" as const },
-      { value: "report", label: "Report", icon: FileText, requiresData: true, tier: "free" as const },
+    ],
+  },
+  {
+    label: "EXPORT",
+    items: [
+      { value: "stakeholder_report", label: "Stakeholder Report", icon: FileBarChart, requiresData: true, tier: "free" as const },
+      { value: "report", label: "Full Report", icon: FileText, requiresData: true, tier: "free" as const },
     ],
   },
 ];
-
 const getPageDescription = (tab: string) => {
   const descriptions: Record<string, string> = {
     upload: "Upload your data files (CSV, Excel, JSON) to get started",
@@ -73,9 +90,15 @@ const getPageDescription = (tab: string) => {
     analyze: "Deep statistical analysis of your data",
     chat: "Ask questions about your data in plain English",
     predict: "Generate predictions using AI-powered analysis",
+    ai_scientist: "Conversational AI agent for advanced data science tasks",
+    hypothesis: "Statistical hypothesis testing — t-test, correlation, p-values",
+    nlp_engine: "Ask questions in natural language, get structured answers",
     master_dashboard: "Unified dashboard with KPIs, charts, and recommendations",
+    power_bi: "Drag-and-drop dashboard builder with AI tiles",
+    kpi_cards: "Auto-detected KPI comparison cards from your dataset",
     visualize: "Create custom charts and visualizations",
-    report: "Generate and export analysis reports",
+    stakeholder_report: "Generate executive stakeholder reports with AI",
+    report: "Generate and export full analysis reports",
   };
   return descriptions[tab] || "";
 };
@@ -245,11 +268,56 @@ const DataAgent = () => {
                 </FeatureGate>
               )}
 
+              {/* ─── AI Scientist ─── */}
+              {activeTab === "ai_scientist" && dataset && (
+                <FeatureGate feature="AI Scientist" creditCost={1} requiredPlan="free">
+                  <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
+                    <AIDataScientist {...dataProps} />
+                  </Suspense></ErrorBoundary>
+                </FeatureGate>
+              )}
+
+              {/* ─── Hypothesis ─── */}
+              {activeTab === "hypothesis" && dataset && (
+                <FeatureGate feature="Hypothesis Testing" creditCost={1} requiredPlan="free">
+                  <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
+                    <HypothesisTestingPanel {...dataProps} />
+                  </Suspense></ErrorBoundary>
+                </FeatureGate>
+              )}
+
+              {/* ─── NLP Engine ─── */}
+              {activeTab === "nlp_engine" && dataset && (
+                <FeatureGate feature="NLP Engine" creditCost={1} requiredPlan="free">
+                  <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
+                    <NaturalLanguageEngine {...dataProps} />
+                  </Suspense></ErrorBoundary>
+                </FeatureGate>
+              )}
+
               {/* ─── Dashboard ─── */}
               {activeTab === "master_dashboard" && dataset && (
                 <FeatureGate feature="Dashboard" creditCost={0} requiredPlan="free">
                   <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
                     <MasterDashboard {...dataProps} pipelineResults={pipelineResults} />
+                  </Suspense></ErrorBoundary>
+                </FeatureGate>
+              )}
+
+              {/* ─── Power BI ─── */}
+              {activeTab === "power_bi" && dataset && (
+                <FeatureGate feature="Power BI Dashboard" creditCost={0} requiredPlan="free">
+                  <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
+                    <PowerBIDashboard {...dataProps} />
+                  </Suspense></ErrorBoundary>
+                </FeatureGate>
+              )}
+
+              {/* ─── KPI Cards ─── */}
+              {activeTab === "kpi_cards" && dataset && (
+                <FeatureGate feature="KPI Cards" creditCost={0} requiredPlan="free">
+                  <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
+                    <KPIComparisonCards {...dataProps} />
                   </Suspense></ErrorBoundary>
                 </FeatureGate>
               )}
@@ -263,7 +331,16 @@ const DataAgent = () => {
                 </FeatureGate>
               )}
 
-              {/* ─── Report ─── */}
+              {/* ─── Stakeholder Report ─── */}
+              {activeTab === "stakeholder_report" && dataset && (
+                <FeatureGate feature="Stakeholder Report" creditCost={1} requiredPlan="free">
+                  <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
+                    <StakeholderReport data={dataProps.data} columns={dataProps.columns} datasetName={dataProps.datasetName} />
+                  </Suspense></ErrorBoundary>
+                </FeatureGate>
+              )}
+
+              {/* ─── Full Report ─── */}
               {activeTab === "report" && dataset && (
                 <FeatureGate feature="Report" creditCost={1} requiredPlan="free">
                   <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
