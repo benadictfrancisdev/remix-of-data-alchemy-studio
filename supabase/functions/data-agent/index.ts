@@ -2345,10 +2345,13 @@ serve(async (req) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const supabase = createClient(supabaseUrl, supabaseServiceKey);
+  let body: Record<string, unknown> = {};
+  let requestedAction = "";
 
   try {
-    const body = await req.json();
-    const requestedAction = typeof body.action === "string" ? body.action : "";
+    const parsedBody = await req.json();
+    body = isPlainObject(parsedBody) ? parsedBody : {};
+    requestedAction = typeof body.action === "string" ? body.action : "";
     const action = normalizeAction(requestedAction);
     const actionModule = getActionModule(requestedAction);
     const isReportAction = REPORT_ACTIONS.has(requestedAction);
