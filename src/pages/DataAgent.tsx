@@ -90,9 +90,15 @@ const getPageDescription = (tab: string) => {
     analyze: "Deep statistical analysis of your data",
     chat: "Ask questions about your data in plain English",
     predict: "Generate predictions using AI-powered analysis",
+    ai_scientist: "Conversational AI agent for advanced data science tasks",
+    hypothesis: "Statistical hypothesis testing — t-test, correlation, p-values",
+    nlp_engine: "Ask questions in natural language, get structured answers",
     master_dashboard: "Unified dashboard with KPIs, charts, and recommendations",
+    power_bi: "Drag-and-drop dashboard builder with AI tiles",
+    kpi_cards: "Auto-detected KPI comparison cards from your dataset",
     visualize: "Create custom charts and visualizations",
-    report: "Generate and export analysis reports",
+    stakeholder_report: "Generate executive stakeholder reports with AI",
+    report: "Generate and export full analysis reports",
   };
   return descriptions[tab] || "";
 };
