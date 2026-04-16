@@ -60,9 +60,9 @@ const AutoReportEngine = ({ data, columns, datasetName, pipelineResults }: AutoR
       });
 
       if (error) throw error;
-      if (result?.error) throw new Error(typeof result.error === "string" ? result.error : "AI service error");
+      if (result?.success === false) throw new Error(typeof result.error === "string" ? result.error : "AI service error");
 
-      const reportData = result || {};
+      const reportData = result?.module === "auto_report_narrative" && result?.data ? result.data : (result || {});
       const generated: ReportSection[] = [
         {
           id: "exec_summary",

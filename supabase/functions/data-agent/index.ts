@@ -83,13 +83,315 @@ function getCacheTTL(action: string): number {
 
 // ─── Max output tokens per tier (cap wasted output) ───
 function getMaxTokens(action: string): number {
-  const model = getModel(action);
+  const model = getModel(normalizeAction(action));
   if (model === "google/gemini-2.5-flash-lite") return 1024;
   if (model === "google/gemini-2.5-flash") return 2048;
   return 4096; // Pro
 }
 
+const REPORT_ACTIONS = new Set(["stakeholder_report", "generate-report", "auto_report_narrative", "full_report"]);
+
+function normalizeAction(action: string): string {
+  return action === "full_report" ? "generate-report" : action;
+}
+
+function getActionModule(action: string): string {
+  return action === "full_report" ? "full_report" : normalizeAction(action);
+}
+
+function jsonResponse(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === "object" && !Array.isArray(value);
+}
+
+function validateReportPayload(payload: Record<string, unknown>): string | null {
+  const table = typeof payload.table === "string" ? payload.table.trim() : "";
+  const hasRows = Array.isArray(payload.data) && payload.data.length > 0;
+  if (!hasRows && !table) return "Invalid payload: provide data rows or a table reference";
+  return null;
+}
+
+function createReportEnvelope(module: string, success: boolean, options: {
+  data?: unknown;
+  error?: string;
+  fallback?: boolean;
+  partial?: boolean;
+  diagnostics?: Record<string, unknown>;
+} = {}) {
+  return {
+    success,
+    module,
+    ...(options.data !== undefined ? { data: options.data } : {}),
+    ...(options.error ? { error: options.error } : {}),
+    ...(options.fallback !== undefined ? { fallback: options.fallback } : {}),
+    ...(options.partial !== undefined ? { partial: options.partial } : {}),
+    ...(options.diagnostics ? { diagnostics: options.diagnostics } : {}),
+  };
+}
+
+function getDatasetSnapshot(payload: Record<string, unknown>) {
+  const data = Array.isArray(payload.data) ? payload.data.filter(isPlainObject) : [];
+  const columns = Array.isArray(payload.columns)
+    ? payload.columns.filter((column): column is string => typeof column === "string")
+    : Object.keys(data[0] ?? {});
+  const numericColumns = columns.filter((column) =>
+    data.some((row) => typeof row[column] === "number" && Number.isFinite(row[column] as number))
+  );
+  const datasetName = typeof payload.datasetName === "string" && payload.datasetName.trim().length > 0
+    ? payload.datasetName
+    : "Dataset";
+
+  return { data, columns, numericColumns, datasetName };
+}
+
+function formatMetricValue(value: number): string {
+  return Number.isFinite(value)
+    ? value.toLocaleString(undefined, { maximumFractionDigits: 2 })
+    : "0";
+}
+
+function computePrimaryMetric(payload: Record<string, unknown>) {
+  const { data, numericColumns } = getDatasetSnapshot(payload);
+  const metricName = numericColumns[0] ?? null;
+  if (!metricName) return null;
+
+  const values = data
+    .map((row) => row[metricName])
+    .filter((value): value is number => typeof value === "number" && Number.isFinite(value));
+
+  if (!values.length) return null;
+
+  const first = values[0] ?? 0;
+  const last = values[values.length - 1] ?? first;
+  const total = values.reduce((sum, value) => sum + value, 0);
+  const average = total / values.length;
+  const change = first !== 0 ? ((last - first) / Math.abs(first)) * 100 : 0;
+
+  return {
+    name: metricName,
+    first,
+    last,
+    total,
+    average,
+    change,
+    changeLabel: first !== 0 ? `${change >= 0 ? "+" : ""}${change.toFixed(1)}%` : "N/A",
+    trend: last > first ? "up" : last < first ? "down" : "stable",
+  };
+}
+
+function buildStakeholderFallback(payload: Record<string, unknown>, reason: string, partial = false) {
+  const { data, columns, datasetName } = getDatasetSnapshot(payload);
+  const metric = computePrimaryMetric(payload);
+  const rowCount = data.length;
+
+  return {
+    reportTitle: `${datasetName} Stakeholder Report`,
+    executiveSummary: {
+      headline: partial ? "Fallback stakeholder report generated" : "Stakeholder report generated from direct dataset summary",
+      summary: metric
+        ? `A fallback stakeholder report was generated because ${reason}. The dataset contains ${rowCount} rows across ${columns.length} columns. The primary numeric metric, ${metric.name}, moved from ${formatMetricValue(metric.first)} to ${formatMetricValue(metric.last)} (${metric.changeLabel}), with a total observed value of ${formatMetricValue(metric.total)}.`
+        : `A fallback stakeholder report was generated because ${reason}. The dataset contains ${rowCount} rows across ${columns.length} columns. No reliable numeric KPI could be derived automatically, so this summary is based on dataset shape and availability only.`,
+      keyMetric: metric
+        ? {
+            name: metric.name,
+            value: formatMetricValue(metric.last),
+            change: metric.changeLabel,
+            context: partial ? "Partial fallback generated after the report pipeline hit a timeout or AI failure." : "Derived directly from uploaded dataset values.",
+          }
+        : {
+            name: "Rows analyzed",
+            value: String(rowCount),
+            change: "N/A",
+            context: "Dataset size used for fallback summary.",
+          },
+    },
+    keyFindings: [
+      {
+        finding: `Processed ${rowCount} rows and ${columns.length} columns from ${datasetName}.`,
+        impact: "Core dataset summary is available even though the narrative generation path failed.",
+        confidence: "medium",
+        icon: "info",
+      },
+      ...(metric
+        ? [{
+            finding: `${metric.name} shows a ${metric.changeLabel} change between the first and latest observed records.`,
+            impact: "This gives stakeholders a direct directional signal from the uploaded data.",
+            confidence: "medium",
+            icon: metric.trend === "up" ? "trending-up" : metric.trend === "down" ? "trending-down" : "check",
+          }]
+        : []),
+    ],
+    performanceSnapshot: {
+      metrics: metric
+        ? [{
+            name: metric.name,
+            current: formatMetricValue(metric.last),
+            previous: formatMetricValue(metric.first),
+            change: metric.changeLabel,
+            status: metric.trend === "up" ? "good" : metric.trend === "down" ? "warning" : "good",
+            explanation: "Computed directly from the uploaded dataset as a fallback KPI.",
+          }]
+        : [{
+            name: "Rows analyzed",
+            current: String(rowCount),
+            previous: "N/A",
+            change: "N/A",
+            status: "warning",
+            explanation: "No stable numeric KPI was available, so fallback is based on dataset volume.",
+          }],
+      overallHealth: metric ? (metric.trend === "down" ? "needs attention" : "moderate") : "moderate",
+      healthExplanation: `This is a fallback summary generated because ${reason}.`,
+    },
+    trendAnalysis: {
+      summary: metric
+        ? `${metric.name} is currently ${metric.trend === "stable" ? "stable" : metric.trend === "up" ? "improving" : "declining"} based on the sampled records.`
+        : "Trend analysis is limited because no stable numeric series was available in the payload.",
+      trends: metric
+        ? [{
+            name: metric.name,
+            direction: metric.trend === "up" ? "improving" : metric.trend === "down" ? "declining" : "stable",
+            magnitude: metric.changeLabel,
+            implication: "Use this as a directional signal until the full AI-generated report becomes available.",
+          }]
+        : [],
+    },
+    riskAndOpportunities: {
+      risks: [{
+        risk: partial ? "The report was generated via fallback mode after a timeout or upstream processing issue." : "Narrative generation could not complete normally.",
+        severity: "medium",
+        mitigation: "Retry with the same dataset after verifying connectivity and authentication.",
+      }],
+      opportunities: [{
+        opportunity: "The underlying dataset is still available for direct KPI extraction and retry.",
+        potentialValue: "Keeps stakeholders informed even when AI narrative generation is degraded.",
+        effort: "low",
+      }],
+    },
+    actionItems: [{
+      priority: 1,
+      action: "Review the fallback summary and retry report generation once the report pipeline is stable.",
+      owner: "Analytics Team",
+      timeline: "this week",
+      expectedOutcome: "A richer stakeholder narrative with the same base dataset.",
+    }],
+    appendixNotes: `Fallback stakeholder report generated because ${reason}.`,
+    generatedAt: new Date().toISOString(),
+    confidenceScore: partial ? 0.42 : 0.55,
+    dataQualityNote: rowCount < 3 ? "Very small sample size; conclusions are directional only." : "Fallback summary is based on uploaded rows only and may omit deeper AI interpretation.",
+  };
+}
+
+function buildFullReportFallback(payload: Record<string, unknown>, reason: string, partial = false) {
+  const { data, columns, datasetName } = getDatasetSnapshot(payload);
+  const metric = computePrimaryMetric(payload);
+  const rowCount = data.length;
+  const analysisResults = isPlainObject(payload.analysisResults) ? payload.analysisResults : {};
+  const availableAnalyses = Object.keys(analysisResults).filter((key) => analysisResults[key] != null);
+
+  return {
+    title: `${datasetName} Analysis Report`,
+    executiveSummary: metric
+      ? `A fallback full report was generated because ${reason}. The dataset contains ${rowCount} rows and ${columns.length} columns. ${metric.name} changed ${metric.changeLabel} from ${formatMetricValue(metric.first)} to ${formatMetricValue(metric.last)}. ${availableAnalyses.length ? `Pre-computed analysis modules available: ${availableAnalyses.join(", ")}.` : "No pre-computed analysis modules were available."}`
+      : `A fallback full report was generated because ${reason}. The dataset contains ${rowCount} rows and ${columns.length} columns. ${availableAnalyses.length ? `Pre-computed analysis modules available: ${availableAnalyses.join(", ")}.` : "No pre-computed analysis modules were available."}`,
+    situationAnalysis: `Report pipeline entered fallback mode because ${reason}.`,
+    introduction: `This report summarizes the uploaded dataset ${datasetName} using direct dataset signals and any available pre-computed analysis results.`,
+    objectives: [
+      "Summarize dataset structure and key metrics",
+      "Preserve report availability during partial backend failures",
+      "Provide actionable next steps for deeper analysis",
+    ],
+    problemStatement: "The primary report generation path failed or timed out, so a resilient fallback report was produced instead of crashing.",
+    methodology: partial
+      ? "Fallback methodology: validate payload, summarize dataset shape, extract direct numeric KPIs, merge any available pre-computed analysis, and return a partial but valid report within timeout limits."
+      : "Fallback methodology: validate payload, summarize dataset shape, and extract direct numeric KPIs from uploaded data.",
+    toolsAndTechnologies: ["Unified Data Agent", "Fallback report handler", "Direct dataset summary"],
+    implementationSteps: [
+      "Validate incoming report payload",
+      "Extract dataset snapshot and primary metric",
+      "Merge available partial analysis outputs",
+      "Return stable JSON report payload",
+    ],
+    keyFindings: [
+      `Dataset contains ${rowCount} rows and ${columns.length} columns.`,
+      ...(metric ? [`Primary metric ${metric.name} changed ${metric.changeLabel}.`] : ["No stable numeric metric was available for automated KPI extraction."]),
+      ...(availableAnalyses.length ? [`Available analysis modules: ${availableAnalyses.join(", ")}.`] : ["No upstream analysis modules completed successfully."]),
+    ],
+    recommendations: [
+      "Review the fallback report sections and retry full generation once the pipeline is stable.",
+      "Persist or inspect upstream analysis results to reduce full-report recomputation.",
+      "Use direct KPIs and available partial analysis to keep decision-making unblocked.",
+    ],
+    conclusion: "The full report path did not complete normally, but the system returned a safe partial report instead of failing outright.",
+    futureScope: [
+      "Retry full narrative generation",
+      "Improve dataset reference loading for report actions",
+      "Expand partial report assembly from cached analysis outputs",
+    ],
+    keyMetrics: metric
+      ? [{
+          name: metric.name,
+          value: formatMetricValue(metric.last),
+          change: metric.changeLabel,
+          trend: metric.trend,
+          status: metric.trend === "down" ? "warning" : "good",
+        }]
+      : undefined,
+    confidence: partial ? 0.35 : 0.5,
+    wordCount: undefined,
+    generatedAt: new Date().toISOString(),
+  };
+}
+
+function buildAutoNarrativeFallback(payload: Record<string, unknown>, reason: string, partial = false) {
+  const { data, columns, datasetName } = getDatasetSnapshot(payload);
+  const metric = computePrimaryMetric(payload);
+
+  return {
+    executive_summary: `A fallback auto report was generated for ${datasetName} because ${reason}. The dataset includes ${data.length} rows across ${columns.length} columns.${metric ? ` Primary metric ${metric.name} changed ${metric.changeLabel}.` : ""}`,
+    kpi_dashboard: metric
+      ? `${metric.name} is the strongest directly measurable KPI in the uploaded sample. The latest observed value is ${formatMetricValue(metric.last)}, with an average of ${formatMetricValue(metric.average)} across the sampled rows.`
+      : "No stable numeric KPI was available for automatic extraction, so KPI coverage is limited in fallback mode.",
+    kpis: metric
+      ? [{ name: metric.name, value: formatMetricValue(metric.last), change: metric.changeLabel, status: metric.trend === "down" ? "warning" : "good" }]
+      : [],
+    anomaly_report: `Fallback mode was triggered because ${reason}. No advanced anomaly model output is available, so anomaly reporting is limited to dataset-level continuity.`,
+    anomalies: [],
+    root_cause_analysis: "Root-cause generation was skipped in fallback mode. Review pre-computed modules or retry the report to obtain deeper causal explanation.",
+    root_causes: [],
+    forecast_section: metric
+      ? `Directional trend for ${metric.name} is ${metric.trend}. This fallback does not include confidence intervals or a full forecasting model.`
+      : "Forecast generation was not available in fallback mode.",
+    forecasts: metric
+      ? [{ metric: metric.name, current: Number(metric.last.toFixed(2)), projected: Number(metric.last.toFixed(2)), confidence: partial ? "low" : "medium" }]
+      : [],
+    recommendations_section: "Use this fallback report for continuity, then retry the full report pipeline for richer narrative sections and deeper analytical detail.",
+    action_items: [{ action: "Retry auto report generation after verifying backend availability.", expected_impact: "Restore full narrative coverage.", priority: partial ? "high" : "medium", timeline: "immediate" }],
+  };
+}
+
+function buildReportFallback(action: string, payload: Record<string, unknown>, reason: string, partial = false) {
+  const module = getActionModule(action);
+  if (module === "stakeholder_report") return buildStakeholderFallback(payload, reason, partial);
+  if (module === "auto_report_narrative") return buildAutoNarrativeFallback(payload, reason, partial);
+  return buildFullReportFallback(payload, reason, partial);
+}
+
+function isValidReportResult(action: string, data: unknown): boolean {
+  if (!isPlainObject(data)) return false;
+  const module = getActionModule(action);
+  if (module === "stakeholder_report") return typeof data.reportTitle === "string" && isPlainObject(data.executiveSummary);
+  if (module === "auto_report_narrative") return typeof data.executive_summary === "string";
+  return typeof data.title === "string" && typeof data.executiveSummary === "string";
+}
+
 function buildPrompt(action: string, params: Record<string, unknown>): { system: string; user: string } | null {
+  const resolvedAction = normalizeAction(action);
   const { data, columns, query, datasetName, focusAreas, analysisType, analysisResults, dataContext, businessContext, conversationHistory, targetColumn, featureColumns, algorithm, method, privacyPayload, preComputedStats } = params;
 
   const privacyProcessed = !!privacyPayload;
@@ -97,10 +399,9 @@ function buildPrompt(action: string, params: Record<string, unknown>): { system:
     ? "\n\nIMPORTANT: This data has been pre-processed for privacy. PII columns have been tokenized (e.g., PERSON_1234, EMAIL_5678). Work with the statistical summary and anonymised samples provided. Do NOT attempt to infer or reconstruct original PII values.\n\nStatistical Summary:\n" + JSON.stringify((privacyPayload as Record<string, unknown>)?.dataSummary || {}, null, 2) + "\n"
     : "";
 
-  // ─── Smart sampling: fewer rows/cols for cheaper models ───
   const totalRows = Array.isArray(data) ? data.length : 0;
-  const sampleRows = getSampleSize(action, totalRows);
-  const maxCols = getMaxColumns(action);
+  const sampleRows = getSampleSize(resolvedAction, totalRows);
+  const maxCols = getMaxColumns(resolvedAction);
   const allColumns = columns as string[] || Object.keys((Array.isArray(data) ? data[0] : {}) || {});
   const truncatedCols = allColumns.slice(0, maxCols);
   const sampleData = Array.isArray(data) ? data.slice(0, sampleRows).map((row: Record<string, unknown>) => {
@@ -119,14 +420,12 @@ function buildPrompt(action: string, params: Record<string, unknown>): { system:
     ? `Dataset "${datasetName || "Dataset"}" with ${totalRows} rows and ${allColumns.length} columns${colNote}: ${truncatedCols.join(", ")}.\n\nSample data (first ${sampleData.length} rows):\n${JSON.stringify(sampleData, null, 2)}${privacyNote}`
     : "No data provided." + privacyNote;
 
-  // ─── Use pre-computed stats when available to reduce tokens ───
   const hasPreComputed = preComputedStats && typeof preComputedStats === "object";
   const preComputedSummary = hasPreComputed
     ? `\n\nPre-computed local statistics (use these instead of recalculating):\n${JSON.stringify(preComputedStats, null, 1)}`
     : "";
 
-  // ─── Compressed chain-of-thought for Lite tier ───
-  const promptModel = getModel(action);
+  const promptModel = getModel(resolvedAction);
   const chainOfThought = promptModel.includes("flash-lite")
     ? `Be concise. Reference column names and values. Respond with valid JSON only.`
     : `Think step-by-step before answering:
@@ -136,7 +435,7 @@ function buildPrompt(action: string, params: Record<string, unknown>): { system:
 4. Provide confidence levels where applicable
 5. Note any caveats or data quality concerns that affect your analysis`;
 
-  switch (action) {
+  switch (resolvedAction) {
     case "insights":
       return {
         system: `You are an expert data scientist. ${chainOfThought}
@@ -404,7 +703,8 @@ Do NOT return actual cleaned data rows — just return an empty array for cleane
         user: dataSummary
       };
 
-    case "generate-report": {
+    case "generate-report":
+    case "full_report": {
       const ar = params.analysisResults as Record<string, unknown> | undefined;
       const analysisContext = ar
         ? `\n\n=== PRE-COMPUTED ANALYSIS RESULTS ===\n\nEDA Results:\n${JSON.stringify(ar?.eda || {}, null, 2)}\n\nInsights Results:\n${JSON.stringify(ar?.insights || {}, null, 2)}\n\nCorrelation Results:\n${JSON.stringify(ar?.correlations || {}, null, 2)}\n\nAnomaly Detection Results:\n${JSON.stringify(ar?.anomaly || {}, null, 2)}\n\nForecast Results:\n${JSON.stringify(ar?.forecast || {}, null, 2)}\n\n=== END ANALYSIS RESULTS ===`
@@ -2045,15 +2345,26 @@ serve(async (req) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const supabase = createClient(supabaseUrl, supabaseServiceKey);
+  let body: Record<string, unknown> = {};
+  let requestedAction = "";
 
   try {
-    const body = await req.json();
-    const { action } = body;
+    const parsedBody = await req.json();
+    body = isPlainObject(parsedBody) ? parsedBody : {};
+    requestedAction = typeof body.action === "string" ? body.action : "";
+    const action = normalizeAction(requestedAction);
+    const actionModule = getActionModule(requestedAction);
+    const isReportAction = REPORT_ACTIONS.has(requestedAction);
 
-    // ─── Authenticate: verify Firebase ID token from Authorization header ───
+    console.log("ACTION:", requestedAction);
+    console.log("PAYLOAD:", JSON.stringify({
+      ...body,
+      data: Array.isArray(body.data) ? { rows: body.data.length } : body.data,
+    }));
+
     const authHeader = req.headers.get("Authorization");
     let userId: string | undefined = undefined;
-    
+
     if (authHeader?.startsWith("Bearer ")) {
       try {
         const token = authHeader.substring(7);
@@ -2064,19 +2375,28 @@ serve(async (req) => {
       }
     }
 
-    // Fallback: accept userId from body only if no auth header (backward compat during migration)
     if (!userId && body.userId) {
       console.warn("[AUTH] Using unverified userId from body — clients should migrate to Authorization header");
       userId = body.userId;
     }
 
     if (!userId) {
-      return new Response(JSON.stringify({ error: "Authentication required. Please sign in.", code: "UNAUTHORIZED" }), {
-        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      const authError = { error: "Authentication required. Please sign in.", code: "UNAUTHORIZED" };
+      return isReportAction
+        ? jsonResponse(createReportEnvelope(actionModule, false, { ...authError, diagnostics: { step: "auth" } }))
+        : jsonResponse(authError, 401);
     }
 
-    // ─── Admin detection: check email from body or look up from profiles ───
+    if (isReportAction) {
+      const validationError = validateReportPayload(body);
+      if (validationError) {
+        return jsonResponse(createReportEnvelope(actionModule, false, {
+          error: validationError,
+          diagnostics: { step: "validation" },
+        }));
+      }
+    }
+
     let userEmail: string | undefined = body.userEmail;
     if (!userEmail && userId) {
       const { data: profile } = await supabase
@@ -2089,7 +2409,6 @@ serve(async (req) => {
     const adminBypass = isAdmin(userEmail);
     if (adminBypass) console.log(`[ADMIN] Bypassing credit checks for ${userEmail}`);
 
-    // ─── Credit pre-check (skipped for admins) ───
     const selectedModel = getModel(action);
     const creditCost = selectedModel.includes("pro") ? 2 : 1;
 
@@ -2103,27 +2422,30 @@ serve(async (req) => {
       const balance = credits?.balance ?? 0;
 
       if (balance < creditCost) {
-        return new Response(JSON.stringify({ 
+        const creditError = {
           success: false,
           error: `Insufficient credits. This action costs ${creditCost} credits but you have ${balance}. Please top up.`,
           code: "INSUFFICIENT_CREDITS",
           step: "credit_check",
           balance,
           cost: creditCost,
-        }), {
-          status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
+        };
+        return isReportAction
+          ? jsonResponse(createReportEnvelope(actionModule, false, {
+              error: creditError.error,
+              diagnostics: { step: "credit_check", balance, cost: creditCost },
+            }))
+          : jsonResponse(creditError, 402);
       }
     }
 
-    // ─── Response Cache Check ───
     const datasetName = body.datasetName || "unknown";
     const cacheExtraKey = (body.query || body.targetColumn || body.method || "").toString().slice(0, 100);
     let cacheKey: string | null = null;
 
     if (CACHEABLE_ACTIONS.has(action) && userId) {
       cacheKey = await generateCacheKey(action, userId, datasetName, cacheExtraKey);
-      
+
       const { data: cached } = await supabase
         .from("ai_response_cache")
         .select("response, id, hit_count")
@@ -2132,31 +2454,32 @@ serve(async (req) => {
         .maybeSingle();
 
       if (cached) {
-        // Cache HIT — no AI call, no credit deduction
         await supabase
           .from("ai_response_cache")
           .update({ hit_count: (cached.hit_count || 0) + 1 })
           .eq("id", cached.id);
-        
+
         console.log(`[CACHE HIT] action=${action} key=${cacheKey.slice(0, 12)}... hits=${(cached.hit_count || 0) + 1}`);
-        
+
         const cachedResp = cached.response as Record<string, unknown> ?? {};
         const cachedMeta = (cachedResp._meta as Record<string, unknown>) ?? {};
-        return new Response(JSON.stringify({
+        const cachedResult = {
           ...cachedResp,
           _meta: { ...cachedMeta, cached: true },
-        }), {
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
+        };
+        console.log("RESULT:", JSON.stringify(cachedResult));
+        return jsonResponse(cachedResult);
       }
     }
 
     const prompt = buildPrompt(action, body);
     if (!prompt) {
-      return new Response(
-        JSON.stringify({ success: false, error: `Unknown action: ${action}`, step: "validation" }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+      return isReportAction
+        ? jsonResponse(createReportEnvelope(actionModule, false, {
+            error: `Unknown action: ${requestedAction}`,
+            diagnostics: { step: "validation" },
+          }))
+        : jsonResponse({ success: false, error: `Unknown action: ${requestedAction}`, step: "validation" }, 400);
     }
 
     const activeModel = selectedModel;
@@ -2169,55 +2492,67 @@ serve(async (req) => {
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {
-      return new Response(JSON.stringify({ success: false, error: "AI service is not configured. Please check your project settings.", step: "config" }), {
-        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return isReportAction
+        ? jsonResponse(createReportEnvelope(actionModule, false, { error: "AI service is not configured. Please check your project settings.", diagnostics: { step: "config" } }))
+        : jsonResponse({ success: false, error: "AI service is not configured. Please check your project settings.", step: "config" }, 500);
     }
 
     const maxTokens = getMaxTokens(action);
+    const requestTimeoutMs = isReportAction ? 10000 : 55000;
 
     const callAI = async (selectedModel: string) => {
       const controller = new AbortController();
-      const _t = setTimeout(() => controller.abort(), 55000);
+      const timeoutId = setTimeout(() => controller.abort(), requestTimeoutMs);
       try {
-      const res = await fetch(AI_GATEWAY, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${LOVABLE_API_KEY}`,
-          "Content-Type": "application/json",
-        },
-        signal: controller.signal,
-        body: JSON.stringify({
-          model: selectedModel,
-          max_tokens: maxTokens,
-          messages: [
-            { role: "system", content: prompt.system },
-            { role: "user", content: prompt.user },
-          ],
-        }),
-      });
-      clearTimeout(_t);
-      return res;
-      } catch(e) { clearTimeout(_t); throw e; }
+        const res = await fetch(AI_GATEWAY, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${LOVABLE_API_KEY}`,
+            "Content-Type": "application/json",
+          },
+          signal: controller.signal,
+          body: JSON.stringify({
+            model: selectedModel,
+            max_tokens: maxTokens,
+            messages: [
+              { role: "system", content: prompt.system },
+              { role: "user", content: prompt.user },
+            ],
+          }),
+        });
+        clearTimeout(timeoutId);
+        return res;
+      } catch (error) {
+        clearTimeout(timeoutId);
+        throw error;
+      }
     };
 
     const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 
-    // ─── Tiered fallback: Pro → Flash → Lite ───
     const modelsToTry = activeModel === "google/gemini-2.5-pro"
       ? ["google/gemini-2.5-pro", "google/gemini-2.5-flash", "google/gemini-2.5-flash-lite"]
       : activeModel === "google/gemini-2.5-flash"
         ? ["google/gemini-2.5-flash", "google/gemini-2.5-flash-lite"]
-        : ["google/gemini-2.5-flash-lite", "google/gemini-2.5-flash"]; // Lite fallback → Flash
+        : ["google/gemini-2.5-flash-lite", "google/gemini-2.5-flash"];
 
     let aiResponse: Response | null = null;
     let lastStatus = 0;
     let usedModel = activeModel;
+    let callFailure: Error | null = null;
 
     for (const tryModel of modelsToTry) {
-      for (let attempt = 0; attempt < 2; attempt++) { // 2 retries per model (not 3 — saves time)
+      for (let attempt = 0; attempt < 2; attempt++) {
         const callStart = Date.now();
-        aiResponse = await callAI(tryModel);
+        try {
+          aiResponse = await callAI(tryModel);
+        } catch (error) {
+          callFailure = error instanceof Error ? error : new Error("AI request failed");
+          console.error(`[AI] ✗ ${tryModel} request failed`, callFailure);
+          if (isReportAction) break;
+          continue;
+        }
+
         lastStatus = aiResponse.status;
         const callMs = Date.now() - callStart;
 
@@ -2228,14 +2563,16 @@ serve(async (req) => {
         }
 
         if (lastStatus === 402) {
-          // Payment required — don't retry, surface immediately
-          return new Response(JSON.stringify({ success: false, error: "AI credits exhausted. Please add credits in Settings > Workspace > Usage.", code: "AI_CREDITS_EXHAUSTED", step: "ai_call" }), {
-            status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
-          });
+          return isReportAction
+            ? jsonResponse(createReportEnvelope(actionModule, false, {
+                error: "AI credits exhausted. Please add credits in Settings > Workspace > Usage.",
+                diagnostics: { step: "ai_call", code: "AI_CREDITS_EXHAUSTED" },
+              }))
+            : jsonResponse({ success: false, error: "AI credits exhausted. Please add credits in Settings > Workspace > Usage.", code: "AI_CREDITS_EXHAUSTED", step: "ai_call" }, 402);
         }
 
         if (lastStatus === 429) {
-          const delay = Math.pow(2, attempt + 1) * 1000; // 2s, 4s
+          const delay = Math.pow(2, attempt + 1) * 1000;
           console.log(`[AI] ⚠ 429 on ${tryModel}, attempt ${attempt + 1}, backoff ${delay}ms`);
           await aiResponse.text();
           await sleep(delay);
@@ -2245,38 +2582,47 @@ serve(async (req) => {
         if (lastStatus === 503 || lastStatus === 500) {
           console.log(`[AI] ⚠ ${tryModel} returned ${lastStatus} in ${callMs}ms, falling back...`);
           await aiResponse.text();
-          break; // try next model
+          break;
         }
 
-        // Other error, stop retrying this model
         break;
       }
 
-      if (aiResponse?.ok) break;
+      if (aiResponse?.ok || (isReportAction && callFailure)) break;
     }
 
     if (!aiResponse || !aiResponse.ok) {
-      if (lastStatus === 429) {
-        return new Response(JSON.stringify({ success: false, error: "Rate limit exceeded. Please wait a moment and try again.", code: "RATE_LIMITED", step: "ai_call" }), {
-          status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      if (isReportAction) {
+        const reason = callFailure?.name === "AbortError"
+          ? `the report request exceeded the ${requestTimeoutMs / 1000}s timeout`
+          : callFailure?.message || `upstream AI request failed with status ${lastStatus || "unknown"}`;
+        const fallbackData = buildReportFallback(requestedAction, body, reason, true);
+        const fallbackResult = createReportEnvelope(actionModule, true, {
+          data: fallbackData,
+          fallback: true,
+          partial: true,
+          diagnostics: { step: "ai_call", timeout_ms: requestTimeoutMs, last_status: lastStatus || null },
         });
+        console.log("RESULT:", JSON.stringify(fallbackResult));
+        return jsonResponse(fallbackResult);
+      }
+
+      if (lastStatus === 429) {
+        return jsonResponse({ success: false, error: "Rate limit exceeded. Please wait a moment and try again.", code: "RATE_LIMITED", step: "ai_call" }, 429);
       }
       const errText = aiResponse ? await aiResponse.text() : "No response";
       console.error(`[AI] ✗ All models failed. Last status: ${lastStatus}`, errText);
-      return new Response(JSON.stringify({ success: false, error: "AI analysis failed. The model may be temporarily unavailable — please try again.", code: "AI_UNAVAILABLE", step: "ai_call" }), {
-        status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return jsonResponse({ success: false, error: "AI analysis failed. The model may be temporarily unavailable — please try again.", code: "AI_UNAVAILABLE", step: "ai_call" }, 502);
     }
 
     const aiData = await aiResponse.json();
     const content = aiData.choices?.[0]?.message?.content || "";
 
-    // Extract token usage from response if available
     const usage = aiData.usage || {};
     const totalMs = Date.now() - startTime;
     console.log(`[AI] ✓ action=${action} model=${usedModel} prompt_tokens=${usage.prompt_tokens || "?"} completion_tokens=${usage.completion_tokens || "?"} total_ms=${totalMs}`);
 
-    let parsed;
+    let parsed: unknown;
     try {
       const jsonMatch = content.match(/```(?:json)?\s*([\s\S]*?)```/);
       const jsonStr = jsonMatch ? jsonMatch[1].trim() : content.trim();
@@ -2285,7 +2631,6 @@ serve(async (req) => {
       parsed = { raw_response: content };
     }
 
-    // ─── Deduct credits after successful AI call (skipped for admins) ───
     const actualCreditCost = usedModel.includes("pro") ? 2 : 1;
     if (body.userId && !adminBypass) {
       const { data: currentCredits } = await supabase
@@ -2307,20 +2652,38 @@ serve(async (req) => {
       }
     }
 
-    const result = {
-      success: true,
-      action,
-      _meta: {
-        model: usedModel,
-        tier,
-        prompt_tokens: usage.prompt_tokens || null,
-        completion_tokens: usage.completion_tokens || null,
-        latency_ms: totalMs,
-      },
-      ...parsed,
-    };
+    const reportData = isReportAction
+      ? (isValidReportResult(requestedAction, parsed)
+          ? parsed
+          : buildReportFallback(requestedAction, body, "the AI response was invalid or incomplete", false))
+      : parsed;
 
-    // ─── Store in cache for cacheable actions ───
+    const result = isReportAction
+      ? createReportEnvelope(actionModule, true, {
+          data: reportData,
+          fallback: !isValidReportResult(requestedAction, parsed),
+          partial: false,
+          diagnostics: {
+            model: usedModel,
+            tier,
+            prompt_tokens: usage.prompt_tokens || null,
+            completion_tokens: usage.completion_tokens || null,
+            latency_ms: totalMs,
+          },
+        })
+      : {
+          success: true,
+          action,
+          _meta: {
+            model: usedModel,
+            tier,
+            prompt_tokens: usage.prompt_tokens || null,
+            completion_tokens: usage.completion_tokens || null,
+            latency_ms: totalMs,
+          },
+          ...(isPlainObject(parsed) ? parsed : { data: parsed }),
+        };
+
     if (cacheKey && CACHEABLE_ACTIONS.has(action)) {
       const ttlHours = getCacheTTL(action);
       const expiresAt = new Date(Date.now() + ttlHours * 60 * 60 * 1000).toISOString();
@@ -2336,17 +2699,23 @@ serve(async (req) => {
       });
     }
 
-    // ─── Log cost via credit_transactions (already logged above) ───
     console.log(`[COST] action=${action} model=${usedModel} tier=${tier} credits=${actualCreditCost} latency=${totalMs}ms`);
+    console.log("RESULT:", JSON.stringify(result));
 
-    return new Response(JSON.stringify(result), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return jsonResponse(result);
   } catch (e) {
     console.error("EDGE FUNCTION ERROR:", e);
-    return new Response(
-      JSON.stringify({ success: false, error: e instanceof Error ? e.message : "Unknown error", code: "INTERNAL_ERROR", step: "processing" }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
+    const message = e instanceof Error ? e.message : "Unknown error";
+    if (typeof requestedAction === "string" && REPORT_ACTIONS.has(requestedAction)) {
+      const fallbackResult = createReportEnvelope(getActionModule(requestedAction), true, {
+        data: buildReportFallback(requestedAction, body, message, true),
+        fallback: true,
+        partial: true,
+        diagnostics: { step: "processing", error: message },
+      });
+      console.log("RESULT:", JSON.stringify(fallbackResult));
+      return jsonResponse(fallbackResult);
+    }
+    return jsonResponse({ success: false, error: message, code: "INTERNAL_ERROR", step: "processing" }, 500);
   }
 });

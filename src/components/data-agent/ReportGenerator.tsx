@@ -269,7 +269,11 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
       setProgressLabel("Formatting report...");
 
       if (error) throw error;
-      if (data?.error) throw new Error(typeof data.error === "string" ? data.error : "AI service error");
+      if (data?.success === false) throw new Error(typeof data.error === "string" ? data.error : "AI service error");
+
+      const responseData = data?.module === 'generate-report' || data?.module === 'full_report'
+        ? (data.data || {})
+        : (data || {});
 
       const extractFindingText = (f: unknown): string => {
         if (typeof f === 'string') return f;
@@ -284,13 +288,13 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
       };
 
       const reportData: GeneratedReport = {
-        title: data.title || `${dataset.name} Analysis Report`,
-        executiveSummary: data.executiveSummary || data.summary || "Comprehensive analysis has been completed.",
-        situationAnalysis: data.situationAnalysis || undefined,
-        introduction: data.introduction || `This report presents a comprehensive analysis of the ${dataset.name} dataset.`,
-        objectives: Array.isArray(data.objectives) ? data.objectives.map((o: unknown) => typeof o === 'string' ? o : String(o)) : ["Analyze data patterns", "Identify key insights", "Provide recommendations"],
-        problemStatement: data.problemStatement || "Understanding complex data patterns to derive actionable intelligence.",
-        methodology: data.methodology || "Multi-phase approach including data validation, statistical analysis, and AI-driven insight generation.",
+        title: responseData.title || `${dataset.name} Analysis Report`,
+        executiveSummary: responseData.executiveSummary || responseData.summary || "Comprehensive analysis has been completed.",
+        situationAnalysis: responseData.situationAnalysis || undefined,
+        introduction: responseData.introduction || `This report presents a comprehensive analysis of the ${dataset.name} dataset.`,
+        objectives: Array.isArray(responseData.objectives) ? responseData.objectives.map((o: unknown) => typeof o === 'string' ? o : String(o)) : ["Analyze data patterns", "Identify key insights", "Provide recommendations"],
+        problemStatement: responseData.problemStatement || "Understanding complex data patterns to derive actionable intelligence.",
+        methodology: responseData.methodology || "Multi-phase approach including data validation, statistical analysis, and AI-driven insight generation.",
         datasetOverview: {
           name: dataset.name,
           records: dataToAnalyze.length,
@@ -300,29 +304,29 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
             return typeof sample === 'number' ? 'Numeric' : typeof sample === 'boolean' ? 'Boolean' : 'Text';
           }),
         },
-        toolsAndTechnologies: Array.isArray(data.toolsAndTechnologies) ? data.toolsAndTechnologies.map((t: unknown) => String(t)) : ["AI Data Analysis Engine", "Statistical Processing Module"],
-        implementationSteps: Array.isArray(data.implementationSteps) ? data.implementationSteps : ["Data Upload", "Automated Cleaning", "Statistical Analysis", "Report Compilation"],
-        keyFindings: Array.isArray(data.keyFindings) ? data.keyFindings.map(extractFindingText) : ["Analysis completed successfully"],
-        dataDictionary: data.dataDictionary || undefined,
-        descriptiveStatistics: data.descriptiveStatistics || undefined,
-        dataQualityAssessment: data.dataQualityAssessment || undefined,
-        distributionAnalysis: data.distributionAnalysis || undefined,
-        correlationMatrix: data.correlationMatrix || undefined,
-        outlierAnalysis: data.outlierAnalysis || undefined,
-        trendAnalysis: data.trendAnalysis || undefined,
-        patternAnalysis: data.patternAnalysis || undefined,
-        rootCauseAnalysis: data.rootCauseAnalysis || undefined,
-        riskAssessment: data.riskAssessment || undefined,
-        opportunities: data.opportunities || undefined,
-        recommendations: Array.isArray(data.recommendations) ? data.recommendations.map(extractRecommendationText) : ["Review detailed findings"],
-        implementationRoadmap: data.implementationRoadmap || undefined,
-        limitationsAndAssumptions: data.limitationsAndAssumptions || undefined,
-        appendix: data.appendix || undefined,
-        conclusion: data.conclusion || "The analysis has been successfully completed.",
-        futureScope: Array.isArray(data.futureScope) ? data.futureScope.map((s: unknown) => String(s)) : ["Continuous monitoring", "Predictive modeling"],
-        keyMetrics: data.keyMetrics || undefined,
-        confidence: data.confidence || undefined,
-        wordCount: data.wordCount || undefined,
+        toolsAndTechnologies: Array.isArray(responseData.toolsAndTechnologies) ? responseData.toolsAndTechnologies.map((t: unknown) => String(t)) : ["AI Data Analysis Engine", "Statistical Processing Module"],
+        implementationSteps: Array.isArray(responseData.implementationSteps) ? responseData.implementationSteps : ["Data Upload", "Automated Cleaning", "Statistical Analysis", "Report Compilation"],
+        keyFindings: Array.isArray(responseData.keyFindings) ? responseData.keyFindings.map(extractFindingText) : ["Analysis completed successfully"],
+        dataDictionary: responseData.dataDictionary || undefined,
+        descriptiveStatistics: responseData.descriptiveStatistics || undefined,
+        dataQualityAssessment: responseData.dataQualityAssessment || undefined,
+        distributionAnalysis: responseData.distributionAnalysis || undefined,
+        correlationMatrix: responseData.correlationMatrix || undefined,
+        outlierAnalysis: responseData.outlierAnalysis || undefined,
+        trendAnalysis: responseData.trendAnalysis || undefined,
+        patternAnalysis: responseData.patternAnalysis || undefined,
+        rootCauseAnalysis: responseData.rootCauseAnalysis || undefined,
+        riskAssessment: responseData.riskAssessment || undefined,
+        opportunities: responseData.opportunities || undefined,
+        recommendations: Array.isArray(responseData.recommendations) ? responseData.recommendations.map(extractRecommendationText) : ["Review detailed findings"],
+        implementationRoadmap: responseData.implementationRoadmap || undefined,
+        limitationsAndAssumptions: responseData.limitationsAndAssumptions || undefined,
+        appendix: responseData.appendix || undefined,
+        conclusion: responseData.conclusion || "The analysis has been successfully completed.",
+        futureScope: Array.isArray(responseData.futureScope) ? responseData.futureScope.map((s: unknown) => String(s)) : ["Continuous monitoring", "Predictive modeling"],
+        keyMetrics: responseData.keyMetrics || undefined,
+        confidence: responseData.confidence || undefined,
+        wordCount: responseData.wordCount || undefined,
         generatedAt: new Date().toISOString(),
       };
 

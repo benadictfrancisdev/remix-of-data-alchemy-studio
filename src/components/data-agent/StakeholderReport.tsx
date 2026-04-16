@@ -99,10 +99,19 @@ const StakeholderReport = ({ data, columns, datasetName }: StakeholderReportProp
           focusArea: focusArea || undefined,
         },
       });
+
       if (error) throw error;
-      if (result?.error) throw new Error(typeof result.error === "string" ? result.error : "AI service error");
-      setReport(result);
-      toast.success("Stakeholder report generated!");
+      if (result?.success === false) {
+        throw new Error(typeof result.error === "string" ? result.error : "Stakeholder report generation failed");
+      }
+
+      const reportPayload = result?.module === "stakeholder_report" && result?.data ? result.data : result;
+      if (!reportPayload?.reportTitle || !reportPayload?.executiveSummary) {
+        throw new Error("Stakeholder report response was incomplete");
+      }
+
+      setReport(reportPayload);
+      toast.success(result?.fallback ? "Stakeholder report generated in fallback mode" : "Stakeholder report generated!");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Report generation failed");
     } finally {
