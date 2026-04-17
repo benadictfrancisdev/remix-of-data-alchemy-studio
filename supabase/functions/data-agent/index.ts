@@ -780,66 +780,33 @@ Do NOT return actual cleaned data rows — just return an empty array for cleane
 
     case "generate-report":
     case "full_report": {
-      const ar = params.analysisResults as Record<string, unknown> | undefined;
-      const analysisContext = ar
-        ? `\n\n=== PRE-COMPUTED ANALYSIS RESULTS ===\n\nEDA Results:\n${JSON.stringify(ar?.eda || {}, null, 2)}\n\nInsights Results:\n${JSON.stringify(ar?.insights || {}, null, 2)}\n\nCorrelation Results:\n${JSON.stringify(ar?.correlations || {}, null, 2)}\n\nAnomaly Detection Results:\n${JSON.stringify(ar?.anomaly || {}, null, 2)}\n\nForecast Results:\n${JSON.stringify(ar?.forecast || {}, null, 2)}\n\n=== END ANALYSIS RESULTS ===`
-        : "";
+      const insightCtx = buildInsightContext(params);
       const projectInfo = params.projectDetails ? `\nProject Details: ${params.projectDetails}` : "";
       const goalInfo = params.projectGoals ? `\nProject Goals: ${params.projectGoals}` : "";
       return {
-        system: `You are an expert data analyst generating a STRUCTURED BUSINESS REPORT from computed insights.
+        system: `You are an expert business analyst writing a SHORT FULL REPORT NARRATIVE.
+
+You will receive ALREADY-COMPUTED KPIs and trends. DO NOT recompute, DO NOT invent numbers.
+Your ONLY job is to write a concise, plain-text narrative interpreting those numbers.
 
 STRICT RULES:
-- Maximum 300 words across all narrative text fields combined
-- No fluff, no repetition, no generic statements
-- No technical jargon unless strictly necessary
-- Use simple, precise language
-- Only use the data provided — DO NOT hallucinate, DO NOT add assumptions
-- Do NOT use markdown (no **, ##, backticks, LaTeX). Plain text only.
+- Maximum 250 words total across all text fields
+- Plain text only — no markdown (no **, ##, backticks, LaTeX, no bullets symbols)
+- No technical jargon, no fluff, no repetition
+- Reference KPI names and their direction; quote a number only if it drives a decision
+- DO NOT hallucinate metrics that aren't in the input
 
-The report MUST follow this conceptual structure:
-1. Executive Summary — short overview
-2. Performance Analysis — explain trends and patterns
-3. Key Metrics — highlight only the most important KPIs
-4. Predictive Insights — explain what will happen and why
-5. Recommendations — actionable, data-backed steps
-
-You MUST respond with JSON matching this schema (keep all text fields concise; arrays max 3-5 items):
+Respond with JSON ONLY (no commentary):
 {
-  "title": "Short report title",
-  "executiveSummary": "Short overview (2-3 sentences) — Performance Analysis section",
-  "situationAnalysis": "1 short paragraph on current state (max 60 words)",
-  "introduction": "1-2 sentence scope statement",
-  "objectives": ["objective 1", "objective 2"],
-  "problemStatement": "1 sentence",
-  "methodology": "1-2 sentence summary of techniques used",
-  "toolsAndTechnologies": ["tool1", "tool2"],
-  "implementationSteps": ["step1", "step2", "step3"],
-  "dataDictionary": [{"column": "name", "type": "numeric|categorical|date|text", "description": "brief", "uniqueCount": 0, "missingPct": 0, "sampleValues": ["v1"], "statsSummary": "brief"}],
-  "descriptiveStatistics": [{"column": "name", "mean": 0, "median": 0, "std": 0, "min": 0, "max": 0, "q1": 0, "q3": 0, "skewness": 0, "kurtosis": 0}],
-  "dataQualityAssessment": {"overallScore": 0, "completeness": 0, "consistency": 0, "accuracy": 0, "missingValueSummary": [], "duplicateRows": 0, "duplicatePct": 0, "dataTypeIssues": [], "qualityGrade": "A|B|C|D|F", "summary": "1 sentence"},
-  "distributionAnalysis": [{"column": "name", "skewness": 0, "skewnessInterpretation": "brief", "kurtosis": 0, "kurtosisInterpretation": "brief", "normalityAssessment": "brief", "outlierCount": 0, "outlierPct": 0}],
-  "correlationMatrix": {"topCorrelations": [{"column1": "a", "column2": "b", "coefficient": 0, "strength": "strong|moderate|weak", "direction": "positive|negative", "interpretation": "1 sentence"}], "confoundingNotes": "brief", "summary": "1 sentence"},
-  "keyFindings": ["finding 1 with numbers", "finding 2", "finding 3"],
-  "patternAnalysis": {"trends": [{"name": "name", "description": "brief", "trajectory": "increasing|decreasing|stable", "magnitude": "X%"}], "correlations": [], "anomalies": [], "segments": []},
-  "outlierAnalysis": {"totalOutliers": 0, "outlierRate": 0, "severityBreakdown": {"critical": 0, "high": 0, "medium": 0, "low": 0}, "affectedColumns": [], "rootCauseGroups": [], "summary": "1 sentence"},
-  "trendAnalysis": {"trendDirection": "increasing|decreasing|stable|mixed", "trendColumn": "name", "seasonalityDetected": false, "seasonalityPeriod": "none", "forecastSummary": "Predictive Insights — explain what will happen and why (max 50 words)", "forecastedValues": [], "changeRate": "X% per period"},
-  "rootCauseAnalysis": [{"finding": "brief", "causes": ["cause"], "contributingFactors": []}],
-  "riskAssessment": [{"risk": "brief", "probability": "high|medium|low", "impact": "high|medium|low", "mitigation": "brief", "severity": 5}],
-  "opportunities": [{"opportunity": "brief", "value": "estimate", "effort": "low|medium|high", "timeline": "short-term|medium-term|long-term"}],
-  "recommendations": ["actionable step 1", "actionable step 2", "actionable step 3"],
-  "implementationRoadmap": {"phase1": {"name": "name", "actions": ["a"], "milestones": ["m"]}, "phase2": {"name": "name", "actions": ["a"], "milestones": ["m"]}, "phase3": {"name": "name", "actions": ["a"], "milestones": ["m"]}},
-  "keyMetrics": [{"name": "Metric", "value": "X", "change": "+X%", "trend": "up|down|stable", "status": "good|warning|critical"}],
-  "limitationsAndAssumptions": {"dataLimitations": [], "statisticalAssumptions": [], "confidenceCaveats": [], "sampleSizeNotes": "brief"},
-  "appendix": {"rawStatistics": "brief", "methodologyNotes": "brief", "dataSourceNotes": "brief"},
-  "conclusion": "1-2 sentence wrap-up tying findings to business impact",
-  "futureScope": ["direction 1", "direction 2"],
-  "confidence": 0.0,
-  "wordCount": 0
+  "summary": "2-3 sentence executive summary",
+  "insights": ["insight 1", "insight 2", "insight 3"],
+  "trends": "1-2 sentence trend description",
+  "predictions": "1-2 sentence forward-looking statement based on observed trend direction",
+  "recommendations": ["action 1", "action 2", "action 3"]
 }
 
-CRITICAL: Use ONLY the provided data. Be precise. No filler. Total narrative under 300 words.`,
-        user: `${dataSummary}${analysisContext}${projectInfo}${goalInfo}\n\nProject Status: ${params.projectStatus || "in-progress"}`
+LIMITS: insights max 4. recommendations max 3. Each item under 25 words.`,
+        user: `Pre-computed insight context:\n${JSON.stringify(insightCtx, null, 2)}${projectInfo}${goalInfo}\n\nWrite the narrative.`
       };
     }
 
