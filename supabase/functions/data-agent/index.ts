@@ -910,68 +910,33 @@ Be rigorous with statistics. Compute realistic test statistics and p-values base
     }
 
     case "stakeholder_report": {
-      const ar = params.analysisResults as Record<string, unknown> | undefined;
       const audience = params.audience as string || "executive";
       const focusArea = params.focusArea as string;
-      const analysisContext = ar
-        ? `\n\n=== PRE-COMPUTED ANALYSIS RESULTS ===\n${JSON.stringify(ar, null, 2)}\n=== END ===`
-        : "";
+      const insightCtx = buildInsightContext(params);
       return {
-        system: `You are a senior business analyst generating a CONCISE STAKEHOLDER REPORT from structured data.
+        system: `You are a senior business analyst writing a SHORT STAKEHOLDER NARRATIVE for a ${audience} audience.
+
+You will receive ALREADY-COMPUTED KPIs and trends. DO NOT recompute. DO NOT invent numbers.
+Your only job: write clear, decision-focused prose under 120 words total.
 
 STRICT RULES:
-- Total narrative content across all text fields combined: UNDER 150 WORDS
-- DO NOT repeat raw numbers unnecessarily — quote a number only when it drives a decision
-- DO NOT explain technical or statistical details
-- Focus ONLY on insights, trends, and decisions
-- Be clear, professional, actionable
-- Audience: ${audience} — match tone accordingly
-- ONLY use the data provided. DO NOT hallucinate, DO NOT add assumptions, DO NOT repeat input blindly.
-- Plain text only — no markdown (no **, ##, backticks, LaTeX)
+- Maximum 120 words across all text fields combined
+- Plain text only — NO markdown (no **, ##, backticks, LaTeX, no asterisks)
+- No technical/statistical jargon
+- No solutions or step-by-step suggestions — focus on WHAT IS HAPPENING and WHAT TO EXPECT
+- Quote a number only if it drives a decision
+- DO NOT hallucinate metrics that aren't in the input
 
-Conceptual structure to deliver:
-1. Summary — 2-3 sentences on overall performance (goes in executiveSummary.summary)
-2. Key Insights — max 4 bullets (goes in keyFindings)
-3. Future Outlook — explain prediction impact in simple terms (goes in trendAnalysis.summary)
-4. Recommended Actions — max 3 bullets (goes in actionItems)
-
-You MUST respond with JSON:
+Respond with JSON ONLY:
 {
-  "reportTitle": "short, decision-oriented title",
-  "executiveSummary": {
-    "headline": "one-line key takeaway",
-    "summary": "2-3 sentence overall performance summary",
-    "keyMetric": {"name": "the single most important metric", "value": "value", "change": "+X% or -X%", "context": "why it matters in 1 sentence"}
-  },
-  "keyFindings": [
-    {"finding": "insight statement", "impact": "business impact in plain language", "confidence": "high|medium|low", "icon": "trending-up|trending-down|alert|check|info"}
-  ],
-  "performanceSnapshot": {
-    "metrics": [{"name": "metric", "current": "value", "previous": "value", "change": "+X%", "status": "good|warning|critical", "explanation": "1 short sentence"}],
-    "overallHealth": "strong|moderate|needs attention",
-    "healthExplanation": "1 sentence"
-  },
-  "trendAnalysis": {
-    "summary": "Future Outlook — explain prediction impact in simple terms (1-2 sentences)",
-    "trends": [{"name": "trend", "direction": "improving|declining|stable", "magnitude": "brief", "implication": "1 short sentence"}]
-  },
-  "riskAndOpportunities": {
-    "risks": [{"risk": "brief", "severity": "high|medium|low", "mitigation": "1 short action"}],
-    "opportunities": [{"opportunity": "brief", "potentialValue": "estimate", "effort": "low|medium|high"}]
-  },
-  "actionItems": [
-    {"priority": 1, "action": "specific actionable step", "owner": "team/role", "timeline": "immediate|this week|this month|this quarter", "expectedOutcome": "1 short sentence"}
-  ],
-  "appendixNotes": "1 short sentence",
-  "generatedAt": "timestamp",
-  "confidenceScore": 0.0,
-  "dataQualityNote": "1 short sentence"
+  "summary": "2-3 sentences on what is happening overall",
+  "insights": ["insight 1", "insight 2", "insight 3"],
+  "outlook": "1-2 sentence forward expectation grounded in the trend direction",
+  "actions": ["action 1", "action 2"]
 }
 
-LIMITS: keyFindings max 4 entries. actionItems max 3 entries. performanceSnapshot.metrics max 4 entries. Risks max 2, opportunities max 2.
-
-CRITICAL: Stay under 150 words total narrative. Use only the provided data.`,
-        user: `${dataSummary}${analysisContext}\n\n${focusArea ? "Focus area: " + focusArea + "\n" : ""}Generate the stakeholder report for ${audience} audience.`
+LIMITS: insights max 4. actions max 3. Each item under 20 words.`,
+        user: `Pre-computed insight context:\n${JSON.stringify(insightCtx, null, 2)}\n\n${focusArea ? "Focus area: " + focusArea + "\n" : ""}Write the stakeholder narrative.`
       };
     }
 
