@@ -465,6 +465,155 @@ function isValidReportResult(action: string, data: unknown): boolean {
     || (typeof data.title === "string" && typeof data.executiveSummary === "string");
 }
 
+// Takes the AI's tiny narrative {summary, insights[], outlook|trends, predictions, actions|recommendations}
+// and the original payload, and assembles the rich structured shape expected by the frontend.
+function assembleStakeholderReport(narrative: Record<string, unknown>, payload: Record<string, unknown>) {
+  const ctx = buildInsightContext(payload);
+  const allKpis = computeAllKPIs(payload, 4);
+  const primary = allKpis[0];
+
+  const insights = Array.isArray(narrative.insights) ? narrative.insights as string[] : [];
+  const actions = Array.isArray(narrative.actions)
+    ? narrative.actions as string[]
+    : Array.isArray(narrative.recommendations) ? narrative.recommendations as string[] : [];
+  const outlook = typeof narrative.outlook === "string"
+    ? narrative.outlook
+    : typeof narrative.predictions === "string" ? narrative.predictions : "";
+  const summary = typeof narrative.summary === "string" ? narrative.summary : "";
+
+  return {
+    reportTitle: `${ctx.datasetName} Stakeholder Report`,
+    executiveSummary: {
+      headline: insights[0] || summary.split(".")[0] || "Performance summary",
+      summary,
+      keyMetric: primary
+        ? {
+            name: primary.name,
+            value: formatMetricValue(primary.last),
+            change: primary.changeLabel,
+            context: outlook || `Based on ${primary.sampleSize} observations.`,
+          }
+        : { name: "Rows analyzed", value: String(ctx.rowCount), change: "N/A", context: "Dataset volume." },
+    },
+    keyFindings: insights.slice(0, 4).map((finding) => ({
+      finding,
+      impact: "Plain-language interpretation derived from computed KPIs.",
+      confidence: "medium",
+      icon: primary?.trend === "up" ? "trending-up" : primary?.trend === "down" ? "trending-down" : "info",
+    })),
+    performanceSnapshot: {
+      metrics: allKpis.slice(0, 4).map((k) => ({
+        name: k.name,
+        current: formatMetricValue(k.last),
+        previous: formatMetricValue(k.first),
+        change: k.changeLabel,
+        status: k.trend === "down" ? "warning" : k.trend === "up" ? "good" : "good",
+        explanation: `${k.name} averaged ${formatMetricValue(k.average)} across ${k.sampleSize} observations.`,
+      })),
+      overallHealth: primary?.trend === "down" ? "needs attention" : primary?.trend === "up" ? "strong" : "moderate",
+      healthExplanation: outlook || summary || "Health derived from primary metric trend.",
+    },
+    trendAnalysis: {
+      summary: outlook || summary,
+      trends: allKpis.slice(0, 3).map((k) => ({
+        name: k.name,
+        direction: k.trend === "up" ? "improving" : k.trend === "down" ? "declining" : "stable",
+        magnitude: k.changeLabel,
+        implication: `${k.name} is moving ${k.trend === "up" ? "up" : k.trend === "down" ? "down" : "sideways"}.`,
+      })),
+    },
+    riskAndOpportunities: {
+      risks: primary?.trend === "down"
+        ? [{ risk: `${primary.name} is declining`, severity: "medium", mitigation: actions[0] || "Investigate root cause." }]
+        : [],
+      opportunities: primary?.trend === "up"
+        ? [{ opportunity: `${primary.name} is improving`, potentialValue: primary.changeLabel, effort: "low" }]
+        : [],
+    },
+    actionItems: actions.slice(0, 3).map((action, i) => ({
+      priority: i + 1,
+      action,
+      owner: "Analytics Team",
+      timeline: i === 0 ? "this week" : "this month",
+      expectedOutcome: "Address the highlighted insight.",
+    })),
+    appendixNotes: `Generated from ${ctx.rowCount} rows, ${ctx.columnCount} columns.`,
+    generatedAt: new Date().toISOString(),
+    confidenceScore: 0.75,
+    dataQualityNote: ctx.rowCount < 10 ? "Small sample — directional only." : "Based on uploaded dataset statistics.",
+  };
+}
+
+function assembleFullReport(narrative: Record<string, unknown>, payload: Record<string, unknown>) {
+  const ctx = buildInsightContext(payload);
+  const allKpis = computeAllKPIs(payload, 6);
+  const primary = allKpis[0];
+
+  const summary = typeof narrative.summary === "string"
+    ? narrative.summary
+    : typeof narrative.executiveSummary === "string" ? narrative.executiveSummary : "";
+  const insights = Array.isArray(narrative.insights) ? narrative.insights as string[] : [];
+  const trendsText = typeof narrative.trends === "string" ? narrative.trends : "";
+  const predictions = typeof narrative.predictions === "string" ? narrative.predictions : "";
+  const recommendations = Array.isArray(narrative.recommendations)
+    ? narrative.recommendations as string[]
+    : Array.isArray(narrative.actions) ? narrative.actions as string[] : [];
+
+  return {
+    title: `${ctx.datasetName} Analysis Report`,
+    executiveSummary: summary,
+    situationAnalysis: trendsText || summary,
+    introduction: `Report covering ${ctx.rowCount} rows and ${ctx.columnCount} columns from ${ctx.datasetName}.`,
+    objectives: ["Surface key performance signals", "Highlight trend direction", "Recommend next actions"],
+    problemStatement: insights[0] || "Provide an at-a-glance view of dataset performance.",
+    methodology: "Backend computes KPIs and trends deterministically; AI provides narrative interpretation only.",
+    toolsAndTechnologies: ["Unified Data Agent", "Stats-First Engine"],
+    implementationSteps: ["Validate payload", "Compute KPIs", "Generate narrative", "Assemble report"],
+    keyFindings: insights.slice(0, 5),
+    keyMetrics: allKpis.slice(0, 6).map((k) => ({
+      name: k.name,
+      value: formatMetricValue(k.last),
+      change: k.changeLabel,
+      trend: k.trend,
+      status: k.trend === "down" ? "warning" : "good",
+    })),
+    trendAnalysis: {
+      trendDirection: primary?.trend === "up" ? "increasing" : primary?.trend === "down" ? "decreasing" : "stable",
+      trendColumn: primary?.name || "N/A",
+      forecastSummary: predictions || trendsText || "No forecast generated.",
+      changeRate: primary?.changeLabel || "N/A",
+    },
+    recommendations: recommendations.slice(0, 5),
+    conclusion: predictions || summary,
+    futureScope: ["Deeper segment analysis", "Predictive modeling", "Automated monitoring"],
+    confidence: 0.8,
+    wordCount: (summary + insights.join(" ") + trendsText + predictions + recommendations.join(" ")).split(/\s+/).filter(Boolean).length,
+    generatedAt: new Date().toISOString(),
+  };
+}
+
+function assembleReportFromNarrative(action: string, narrative: unknown, payload: Record<string, unknown>) {
+  if (!isPlainObject(narrative)) return null;
+  const module = getActionModule(action);
+  // If AI already returned the legacy rich shape, keep it
+  if (module === "stakeholder_report") {
+    if (typeof narrative.reportTitle === "string" && isPlainObject(narrative.executiveSummary)) return narrative;
+    if (typeof narrative.summary === "string") return assembleStakeholderReport(narrative, payload);
+    return null;
+  }
+  if (module === "auto_report_narrative") {
+    if (typeof narrative.executive_summary === "string") return narrative;
+    if (typeof narrative.summary === "string") {
+      return { ...narrative, executive_summary: narrative.summary };
+    }
+    return null;
+  }
+  // full_report / generate-report
+  if (typeof narrative.title === "string" && typeof narrative.executiveSummary === "string") return narrative;
+  if (typeof narrative.summary === "string") return assembleFullReport(narrative, payload);
+  return null;
+}
+
 function buildPrompt(action: string, params: Record<string, unknown>): { system: string; user: string } | null {
   const resolvedAction = normalizeAction(action);
   const { data, columns, query, datasetName, focusAreas, analysisType, analysisResults, dataContext, businessContext, conversationHistory, targetColumn, featureColumns, algorithm, method, privacyPayload, preComputedStats } = params;
