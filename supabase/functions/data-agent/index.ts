@@ -2786,16 +2786,22 @@ serve(async (req) => {
       }
     }
 
-    const reportData = isReportAction
-      ? (isValidReportResult(requestedAction, parsed)
-          ? parsed
-          : buildReportFallback(requestedAction, body, "the AI response was invalid or incomplete", false))
-      : parsed;
+    let reportData: unknown = parsed;
+    let reportFallback = false;
+    if (isReportAction) {
+      const assembled = assembleReportFromNarrative(requestedAction, parsed, body);
+      if (assembled) {
+        reportData = assembled;
+      } else {
+        reportData = buildReportFallback(requestedAction, body, "the AI response was invalid or incomplete", false);
+        reportFallback = true;
+      }
+    }
 
     const result = isReportAction
       ? createReportEnvelope(actionModule, true, {
           data: reportData,
-          fallback: !isValidReportResult(requestedAction, parsed),
+          fallback: reportFallback,
           partial: false,
           diagnostics: {
             model: usedModel,
