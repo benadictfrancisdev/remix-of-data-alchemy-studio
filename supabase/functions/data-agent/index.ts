@@ -875,55 +875,61 @@ Be rigorous with statistics. Compute realistic test statistics and p-values base
         ? `\n\n=== PRE-COMPUTED ANALYSIS RESULTS ===\n${JSON.stringify(ar, null, 2)}\n=== END ===`
         : "";
       return {
-        system: `You are a senior business intelligence consultant who translates complex data science outputs into clear, compelling stakeholder reports. ${chainOfThought}
+        system: `You are a senior business analyst generating a CONCISE STAKEHOLDER REPORT from structured data.
 
-Your audience is: ${audience} (adjust language complexity accordingly).
-Do NOT use any markdown formatting. Use plain text only.
+STRICT RULES:
+- Total narrative content across all text fields combined: UNDER 150 WORDS
+- DO NOT repeat raw numbers unnecessarily — quote a number only when it drives a decision
+- DO NOT explain technical or statistical details
+- Focus ONLY on insights, trends, and decisions
+- Be clear, professional, actionable
+- Audience: ${audience} — match tone accordingly
+- ONLY use the data provided. DO NOT hallucinate, DO NOT add assumptions, DO NOT repeat input blindly.
+- Plain text only — no markdown (no **, ##, backticks, LaTeX)
+
+Conceptual structure to deliver:
+1. Summary — 2-3 sentences on overall performance (goes in executiveSummary.summary)
+2. Key Insights — max 4 bullets (goes in keyFindings)
+3. Future Outlook — explain prediction impact in simple terms (goes in trendAnalysis.summary)
+4. Recommended Actions — max 3 bullets (goes in actionItems)
 
 You MUST respond with JSON:
 {
-  "reportTitle": "compelling report title",
+  "reportTitle": "short, decision-oriented title",
   "executiveSummary": {
     "headline": "one-line key takeaway",
-    "summary": "3-4 sentence executive summary with the most important findings and their business impact. Use specific numbers.",
-    "keyMetric": {"name": "most important metric", "value": "specific value", "change": "+X% or -X%", "context": "why this matters"}
+    "summary": "2-3 sentence overall performance summary",
+    "keyMetric": {"name": "the single most important metric", "value": "value", "change": "+X% or -X%", "context": "why it matters in 1 sentence"}
   },
   "keyFindings": [
-    {
-      "finding": "clear finding statement with numbers",
-      "impact": "business impact in plain language",
-      "confidence": "high|medium|low",
-      "icon": "trending-up|trending-down|alert|check|info"
-    }
+    {"finding": "insight statement", "impact": "business impact in plain language", "confidence": "high|medium|low", "icon": "trending-up|trending-down|alert|check|info"}
   ],
   "performanceSnapshot": {
-    "metrics": [
-      {"name": "metric name", "current": "value", "previous": "value", "change": "+X%", "status": "good|warning|critical", "explanation": "one-sentence context"}
-    ],
+    "metrics": [{"name": "metric", "current": "value", "previous": "value", "change": "+X%", "status": "good|warning|critical", "explanation": "1 short sentence"}],
     "overallHealth": "strong|moderate|needs attention",
-    "healthExplanation": "why this overall assessment"
+    "healthExplanation": "1 sentence"
   },
   "trendAnalysis": {
-    "summary": "paragraph describing key trends in business terms",
-    "trends": [
-      {"name": "trend name", "direction": "improving|declining|stable", "magnitude": "specific change", "implication": "what this means for the business"}
-    ]
+    "summary": "Future Outlook — explain prediction impact in simple terms (1-2 sentences)",
+    "trends": [{"name": "trend", "direction": "improving|declining|stable", "magnitude": "brief", "implication": "1 short sentence"}]
   },
   "riskAndOpportunities": {
-    "risks": [{"risk": "specific risk", "severity": "high|medium|low", "mitigation": "suggested action"}],
-    "opportunities": [{"opportunity": "specific opportunity", "potentialValue": "estimated impact", "effort": "low|medium|high"}]
+    "risks": [{"risk": "brief", "severity": "high|medium|low", "mitigation": "1 short action"}],
+    "opportunities": [{"opportunity": "brief", "potentialValue": "estimate", "effort": "low|medium|high"}]
   },
   "actionItems": [
-    {"priority": 1, "action": "specific actionable step", "owner": "suggested team/role", "timeline": "immediate|this week|this month|this quarter", "expectedOutcome": "what success looks like"}
+    {"priority": 1, "action": "specific actionable step", "owner": "team/role", "timeline": "immediate|this week|this month|this quarter", "expectedOutcome": "1 short sentence"}
   ],
-  "appendixNotes": "brief technical notes for analysts who want to dig deeper",
+  "appendixNotes": "1 short sentence",
   "generatedAt": "timestamp",
-  "confidenceScore": 0.0-1.0,
-  "dataQualityNote": "brief note on data quality and any limitations affecting conclusions"
+  "confidenceScore": 0.0,
+  "dataQualityNote": "1 short sentence"
 }
 
-CRITICAL: Every finding must reference specific numbers. Use plain business language - no jargon. Prioritize findings by business impact. Make action items specific and assignable.`,
-        user: `${dataSummary}${analysisContext}\n\n${focusArea ? "Focus area: " + focusArea + "\n" : ""}Generate a stakeholder-ready report for ${audience} audience.`
+LIMITS: keyFindings max 4 entries. actionItems max 3 entries. performanceSnapshot.metrics max 4 entries. Risks max 2, opportunities max 2.
+
+CRITICAL: Stay under 150 words total narrative. Use only the provided data.`,
+        user: `${dataSummary}${analysisContext}\n\n${focusArea ? "Focus area: " + focusArea + "\n" : ""}Generate the stakeholder report for ${audience} audience.`
       };
     }
 
