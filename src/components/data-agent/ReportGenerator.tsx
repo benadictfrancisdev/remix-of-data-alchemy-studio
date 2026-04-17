@@ -207,6 +207,10 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
   };
 
   const generateReport = async () => {
+    if (!user) {
+      toast.error("Please sign in to generate a full report.");
+      return;
+    }
     setIsGenerating(true);
     setGenerationProgress(5);
     setProgressLabel("Preparing analysis...");
@@ -214,26 +218,27 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
     try {
       const dataToAnalyze = dataset.cleanedData || dataset.rawData;
       const sampleData = dataToAnalyze.slice(0, 200);
-      
+      const authBody = { userId: user.id, userEmail: user.email };
+
       // Step 1: Run 5 analysis calls in parallel
       setGenerationProgress(10);
       setProgressLabel("Running analysis dashboard (EDA, insights, correlations, anomaly, forecast)...");
 
       const [edaResult, insightsResult, correlationsResult, anomalyResult, forecastResult] = await Promise.allSettled([
         supabase.functions.invoke('data-agent', {
-          body: { action: 'eda', data: sampleData, columns: dataset.columns, datasetName: dataset.name }
+          body: { action: 'eda', data: sampleData, columns: dataset.columns, datasetName: dataset.name, ...authBody }
         }),
         supabase.functions.invoke('data-agent', {
-          body: { action: 'insights', data: sampleData, columns: dataset.columns, datasetName: dataset.name }
+          body: { action: 'insights', data: sampleData, columns: dataset.columns, datasetName: dataset.name, ...authBody }
         }),
         supabase.functions.invoke('data-agent', {
-          body: { action: 'correlations', data: sampleData, columns: dataset.columns, datasetName: dataset.name }
+          body: { action: 'correlations', data: sampleData, columns: dataset.columns, datasetName: dataset.name, ...authBody }
         }),
         supabase.functions.invoke('data-agent', {
-          body: { action: 'anomaly', data: sampleData, columns: dataset.columns, datasetName: dataset.name }
+          body: { action: 'anomaly', data: sampleData, columns: dataset.columns, datasetName: dataset.name, ...authBody }
         }),
         supabase.functions.invoke('data-agent', {
-          body: { action: 'forecast', data: sampleData, columns: dataset.columns, datasetName: dataset.name }
+          body: { action: 'forecast', data: sampleData, columns: dataset.columns, datasetName: dataset.name, ...authBody }
         }),
       ]);
 
@@ -263,6 +268,7 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
           projectStatus,
           columns: dataset.columns,
           analysisResults,
+          ...authBody,
         }
       });
 
