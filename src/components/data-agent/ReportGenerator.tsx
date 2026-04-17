@@ -172,6 +172,7 @@ const TOC_SECTIONS = [
 ];
 
 const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
+  const { user } = useAuth();
   const [isGenerating, setIsGenerating] = useState(false);
   const [report, setReport] = useState<GeneratedReport | null>(null);
   const [projectDetails, setProjectDetails] = useState("");
