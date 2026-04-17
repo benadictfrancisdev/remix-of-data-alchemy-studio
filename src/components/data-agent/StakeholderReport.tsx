@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -84,9 +85,14 @@ const StakeholderReport = ({ data, columns, datasetName }: StakeholderReportProp
   const [report, setReport] = useState<ReportData | null>(null);
   const [audience, setAudience] = useState("executive");
   const [focusArea, setFocusArea] = useState("");
+  const { user } = useAuth();
   const { exportToPdf } = usePdfExport();
 
   const handleGenerate = async () => {
+    if (!user) {
+      toast.error("Please sign in to generate a stakeholder report.");
+      return;
+    }
     setIsGenerating(true);
     try {
       const { data: result, error } = await supabase.functions.invoke("data-agent", {
@@ -97,6 +103,8 @@ const StakeholderReport = ({ data, columns, datasetName }: StakeholderReportProp
           datasetName,
           audience,
           focusArea: focusArea || undefined,
+          userId: user.id,
+          userEmail: user.email,
         },
       });
 
@@ -111,7 +119,7 @@ const StakeholderReport = ({ data, columns, datasetName }: StakeholderReportProp
       }
 
       setReport(reportPayload);
-      toast.success(result?.fallback ? "Stakeholder report generated in fallback mode" : "Stakeholder report generated!");
+      toast.success(result?.fallback ? "Report generated in fallback mode (AI returned partial data)" : "Stakeholder report generated!");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Report generation failed");
     } finally {
