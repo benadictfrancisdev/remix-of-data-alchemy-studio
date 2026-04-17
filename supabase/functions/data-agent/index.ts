@@ -452,9 +452,17 @@ function buildReportFallback(action: string, payload: Record<string, unknown>, r
 function isValidReportResult(action: string, data: unknown): boolean {
   if (!isPlainObject(data)) return false;
   const module = getActionModule(action);
-  if (module === "stakeholder_report") return typeof data.reportTitle === "string" && isPlainObject(data.executiveSummary);
-  if (module === "auto_report_narrative") return typeof data.executive_summary === "string";
-  return typeof data.title === "string" && typeof data.executiveSummary === "string";
+  // New narrative-only contract: AI returns { summary, insights[], outlook, actions[] }
+  // Backend assembles the rich structured envelope around it.
+  if (module === "stakeholder_report") {
+    return typeof data.summary === "string" && Array.isArray(data.insights);
+  }
+  if (module === "auto_report_narrative") {
+    return typeof data.executive_summary === "string" || typeof data.summary === "string";
+  }
+  // full_report / generate-report
+  return (typeof data.summary === "string" && Array.isArray(data.insights))
+    || (typeof data.title === "string" && typeof data.executiveSummary === "string");
 }
 
 function buildPrompt(action: string, params: Record<string, unknown>): { system: string; user: string } | null {
