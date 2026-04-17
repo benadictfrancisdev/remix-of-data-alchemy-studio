@@ -2475,7 +2475,8 @@ serve(async (req) => {
     }
 
     const maxTokens = getMaxTokens(action);
-    const requestTimeoutMs = isReportAction ? 10000 : 55000;
+    // Report actions get more time — they involve complex multi-section JSON generation
+    const requestTimeoutMs = isReportAction ? 45000 : 55000;
 
     const callAI = async (selectedModel: string) => {
       const controller = new AbortController();
