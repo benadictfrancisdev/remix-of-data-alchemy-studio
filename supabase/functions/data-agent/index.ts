@@ -156,11 +156,7 @@ function formatMetricValue(value: number): string {
     : "0";
 }
 
-function computePrimaryMetric(payload: Record<string, unknown>) {
-  const { data, numericColumns } = getDatasetSnapshot(payload);
-  const metricName = numericColumns[0] ?? null;
-  if (!metricName) return null;
-
+function computeMetricForColumn(data: Record<string, unknown>[], metricName: string) {
   const values = data
     .map((row) => row[metricName])
     .filter((value): value is number => typeof value === "number" && Number.isFinite(value));
@@ -171,6 +167,8 @@ function computePrimaryMetric(payload: Record<string, unknown>) {
   const last = values[values.length - 1] ?? first;
   const total = values.reduce((sum, value) => sum + value, 0);
   const average = total / values.length;
+  const min = Math.min(...values);
+  const max = Math.max(...values);
   const change = first !== 0 ? ((last - first) / Math.abs(first)) * 100 : 0;
 
   return {
@@ -179,9 +177,78 @@ function computePrimaryMetric(payload: Record<string, unknown>) {
     last,
     total,
     average,
+    min,
+    max,
     change,
     changeLabel: first !== 0 ? `${change >= 0 ? "+" : ""}${change.toFixed(1)}%` : "N/A",
-    trend: last > first ? "up" : last < first ? "down" : "stable",
+    trend: last > first ? "up" : last < first ? "down" : "stable" as "up" | "down" | "stable",
+    sampleSize: values.length,
+  };
+}
+
+function computePrimaryMetric(payload: Record<string, unknown>) {
+  const { data, numericColumns } = getDatasetSnapshot(payload);
+  const metricName = numericColumns[0] ?? null;
+  if (!metricName) return null;
+  return computeMetricForColumn(data, metricName);
+}
+
+// Computes up to N KPIs (one per numeric column) — deterministic, AI-free
+function computeAllKPIs(payload: Record<string, unknown>, max = 6) {
+  const { data, numericColumns } = getDatasetSnapshot(payload);
+  return numericColumns
+    .slice(0, max)
+    .map((col) => computeMetricForColumn(data, col))
+    .filter((m): m is NonNullable<ReturnType<typeof computeMetricForColumn>> => m !== null);
+}
+
+// Top categorical breakdown — useful for "top category" KPI
+function computeTopCategory(payload: Record<string, unknown>) {
+  const { data, columns, numericColumns } = getDatasetSnapshot(payload);
+  const categoricalCols = columns.filter((c) => !numericColumns.includes(c));
+  const catCol = categoricalCols[0];
+  if (!catCol) return null;
+  const counts: Record<string, number> = {};
+  for (const row of data) {
+    const key = String(row[catCol] ?? "Unknown");
+    counts[key] = (counts[key] || 0) + 1;
+  }
+  const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  if (!sorted.length) return null;
+  const [topName, topCount] = sorted[0];
+  return {
+    column: catCol,
+    name: topName,
+    count: topCount,
+    pct: data.length ? (topCount / data.length) * 100 : 0,
+    uniqueValues: sorted.length,
+  };
+}
+
+// Builds a tiny pre-computed insight object to feed to the AI for narrative-only generation
+function buildInsightContext(payload: Record<string, unknown>) {
+  const { data, columns, datasetName } = getDatasetSnapshot(payload);
+  const kpis = computeAllKPIs(payload, 4);
+  const topCategory = computeTopCategory(payload);
+  const primary = kpis[0] ?? null;
+
+  return {
+    datasetName,
+    rowCount: data.length,
+    columnCount: columns.length,
+    primaryKpi: primary
+      ? { name: primary.name, value: formatMetricValue(primary.last), change: primary.changeLabel, trend: primary.trend }
+      : null,
+    kpis: kpis.map((k) => ({
+      name: k.name,
+      value: formatMetricValue(k.last),
+      average: formatMetricValue(k.average),
+      change: k.changeLabel,
+      trend: k.trend,
+    })),
+    topCategory: topCategory
+      ? { column: topCategory.column, name: topCategory.name, share: `${topCategory.pct.toFixed(1)}%` }
+      : null,
   };
 }
 
@@ -385,9 +452,166 @@ function buildReportFallback(action: string, payload: Record<string, unknown>, r
 function isValidReportResult(action: string, data: unknown): boolean {
   if (!isPlainObject(data)) return false;
   const module = getActionModule(action);
-  if (module === "stakeholder_report") return typeof data.reportTitle === "string" && isPlainObject(data.executiveSummary);
-  if (module === "auto_report_narrative") return typeof data.executive_summary === "string";
-  return typeof data.title === "string" && typeof data.executiveSummary === "string";
+  // New narrative-only contract: AI returns { summary, insights[], outlook, actions[] }
+  // Backend assembles the rich structured envelope around it.
+  if (module === "stakeholder_report") {
+    return typeof data.summary === "string" && Array.isArray(data.insights);
+  }
+  if (module === "auto_report_narrative") {
+    return typeof data.executive_summary === "string" || typeof data.summary === "string";
+  }
+  // full_report / generate-report
+  return (typeof data.summary === "string" && Array.isArray(data.insights))
+    || (typeof data.title === "string" && typeof data.executiveSummary === "string");
+}
+
+// Takes the AI's tiny narrative {summary, insights[], outlook|trends, predictions, actions|recommendations}
+// and the original payload, and assembles the rich structured shape expected by the frontend.
+function assembleStakeholderReport(narrative: Record<string, unknown>, payload: Record<string, unknown>) {
+  const ctx = buildInsightContext(payload);
+  const allKpis = computeAllKPIs(payload, 4);
+  const primary = allKpis[0];
+
+  const insights = Array.isArray(narrative.insights) ? narrative.insights as string[] : [];
+  const actions = Array.isArray(narrative.actions)
+    ? narrative.actions as string[]
+    : Array.isArray(narrative.recommendations) ? narrative.recommendations as string[] : [];
+  const outlook = typeof narrative.outlook === "string"
+    ? narrative.outlook
+    : typeof narrative.predictions === "string" ? narrative.predictions : "";
+  const summary = typeof narrative.summary === "string" ? narrative.summary : "";
+
+  return {
+    reportTitle: `${ctx.datasetName} Stakeholder Report`,
+    executiveSummary: {
+      headline: insights[0] || summary.split(".")[0] || "Performance summary",
+      summary,
+      keyMetric: primary
+        ? {
+            name: primary.name,
+            value: formatMetricValue(primary.last),
+            change: primary.changeLabel,
+            context: outlook || `Based on ${primary.sampleSize} observations.`,
+          }
+        : { name: "Rows analyzed", value: String(ctx.rowCount), change: "N/A", context: "Dataset volume." },
+    },
+    keyFindings: insights.slice(0, 4).map((finding) => ({
+      finding,
+      impact: "Plain-language interpretation derived from computed KPIs.",
+      confidence: "medium",
+      icon: primary?.trend === "up" ? "trending-up" : primary?.trend === "down" ? "trending-down" : "info",
+    })),
+    performanceSnapshot: {
+      metrics: allKpis.slice(0, 4).map((k) => ({
+        name: k.name,
+        current: formatMetricValue(k.last),
+        previous: formatMetricValue(k.first),
+        change: k.changeLabel,
+        status: k.trend === "down" ? "warning" : k.trend === "up" ? "good" : "good",
+        explanation: `${k.name} averaged ${formatMetricValue(k.average)} across ${k.sampleSize} observations.`,
+      })),
+      overallHealth: primary?.trend === "down" ? "needs attention" : primary?.trend === "up" ? "strong" : "moderate",
+      healthExplanation: outlook || summary || "Health derived from primary metric trend.",
+    },
+    trendAnalysis: {
+      summary: outlook || summary,
+      trends: allKpis.slice(0, 3).map((k) => ({
+        name: k.name,
+        direction: k.trend === "up" ? "improving" : k.trend === "down" ? "declining" : "stable",
+        magnitude: k.changeLabel,
+        implication: `${k.name} is moving ${k.trend === "up" ? "up" : k.trend === "down" ? "down" : "sideways"}.`,
+      })),
+    },
+    riskAndOpportunities: {
+      risks: primary?.trend === "down"
+        ? [{ risk: `${primary.name} is declining`, severity: "medium", mitigation: actions[0] || "Investigate root cause." }]
+        : [],
+      opportunities: primary?.trend === "up"
+        ? [{ opportunity: `${primary.name} is improving`, potentialValue: primary.changeLabel, effort: "low" }]
+        : [],
+    },
+    actionItems: actions.slice(0, 3).map((action, i) => ({
+      priority: i + 1,
+      action,
+      owner: "Analytics Team",
+      timeline: i === 0 ? "this week" : "this month",
+      expectedOutcome: "Address the highlighted insight.",
+    })),
+    appendixNotes: `Generated from ${ctx.rowCount} rows, ${ctx.columnCount} columns.`,
+    generatedAt: new Date().toISOString(),
+    confidenceScore: 0.75,
+    dataQualityNote: ctx.rowCount < 10 ? "Small sample — directional only." : "Based on uploaded dataset statistics.",
+  };
+}
+
+function assembleFullReport(narrative: Record<string, unknown>, payload: Record<string, unknown>) {
+  const ctx = buildInsightContext(payload);
+  const allKpis = computeAllKPIs(payload, 6);
+  const primary = allKpis[0];
+
+  const summary = typeof narrative.summary === "string"
+    ? narrative.summary
+    : typeof narrative.executiveSummary === "string" ? narrative.executiveSummary : "";
+  const insights = Array.isArray(narrative.insights) ? narrative.insights as string[] : [];
+  const trendsText = typeof narrative.trends === "string" ? narrative.trends : "";
+  const predictions = typeof narrative.predictions === "string" ? narrative.predictions : "";
+  const recommendations = Array.isArray(narrative.recommendations)
+    ? narrative.recommendations as string[]
+    : Array.isArray(narrative.actions) ? narrative.actions as string[] : [];
+
+  return {
+    title: `${ctx.datasetName} Analysis Report`,
+    executiveSummary: summary,
+    situationAnalysis: trendsText || summary,
+    introduction: `Report covering ${ctx.rowCount} rows and ${ctx.columnCount} columns from ${ctx.datasetName}.`,
+    objectives: ["Surface key performance signals", "Highlight trend direction", "Recommend next actions"],
+    problemStatement: insights[0] || "Provide an at-a-glance view of dataset performance.",
+    methodology: "Backend computes KPIs and trends deterministically; AI provides narrative interpretation only.",
+    toolsAndTechnologies: ["Unified Data Agent", "Stats-First Engine"],
+    implementationSteps: ["Validate payload", "Compute KPIs", "Generate narrative", "Assemble report"],
+    keyFindings: insights.slice(0, 5),
+    keyMetrics: allKpis.slice(0, 6).map((k) => ({
+      name: k.name,
+      value: formatMetricValue(k.last),
+      change: k.changeLabel,
+      trend: k.trend,
+      status: k.trend === "down" ? "warning" : "good",
+    })),
+    trendAnalysis: {
+      trendDirection: primary?.trend === "up" ? "increasing" : primary?.trend === "down" ? "decreasing" : "stable",
+      trendColumn: primary?.name || "N/A",
+      forecastSummary: predictions || trendsText || "No forecast generated.",
+      changeRate: primary?.changeLabel || "N/A",
+    },
+    recommendations: recommendations.slice(0, 5),
+    conclusion: predictions || summary,
+    futureScope: ["Deeper segment analysis", "Predictive modeling", "Automated monitoring"],
+    confidence: 0.8,
+    wordCount: (summary + insights.join(" ") + trendsText + predictions + recommendations.join(" ")).split(/\s+/).filter(Boolean).length,
+    generatedAt: new Date().toISOString(),
+  };
+}
+
+function assembleReportFromNarrative(action: string, narrative: unknown, payload: Record<string, unknown>) {
+  if (!isPlainObject(narrative)) return null;
+  const module = getActionModule(action);
+  // If AI already returned the legacy rich shape, keep it
+  if (module === "stakeholder_report") {
+    if (typeof narrative.reportTitle === "string" && isPlainObject(narrative.executiveSummary)) return narrative;
+    if (typeof narrative.summary === "string") return assembleStakeholderReport(narrative, payload);
+    return null;
+  }
+  if (module === "auto_report_narrative") {
+    if (typeof narrative.executive_summary === "string") return narrative;
+    if (typeof narrative.summary === "string") {
+      return { ...narrative, executive_summary: narrative.summary };
+    }
+    return null;
+  }
+  // full_report / generate-report
+  if (typeof narrative.title === "string" && typeof narrative.executiveSummary === "string") return narrative;
+  if (typeof narrative.summary === "string") return assembleFullReport(narrative, payload);
+  return null;
 }
 
 function buildPrompt(action: string, params: Record<string, unknown>): { system: string; user: string } | null {
@@ -705,66 +929,33 @@ Do NOT return actual cleaned data rows — just return an empty array for cleane
 
     case "generate-report":
     case "full_report": {
-      const ar = params.analysisResults as Record<string, unknown> | undefined;
-      const analysisContext = ar
-        ? `\n\n=== PRE-COMPUTED ANALYSIS RESULTS ===\n\nEDA Results:\n${JSON.stringify(ar?.eda || {}, null, 2)}\n\nInsights Results:\n${JSON.stringify(ar?.insights || {}, null, 2)}\n\nCorrelation Results:\n${JSON.stringify(ar?.correlations || {}, null, 2)}\n\nAnomaly Detection Results:\n${JSON.stringify(ar?.anomaly || {}, null, 2)}\n\nForecast Results:\n${JSON.stringify(ar?.forecast || {}, null, 2)}\n\n=== END ANALYSIS RESULTS ===`
-        : "";
+      const insightCtx = buildInsightContext(params);
       const projectInfo = params.projectDetails ? `\nProject Details: ${params.projectDetails}` : "";
       const goalInfo = params.projectGoals ? `\nProject Goals: ${params.projectGoals}` : "";
       return {
-        system: `You are an expert data analyst generating a STRUCTURED BUSINESS REPORT from computed insights.
+        system: `You are an expert business analyst writing a SHORT FULL REPORT NARRATIVE.
+
+You will receive ALREADY-COMPUTED KPIs and trends. DO NOT recompute, DO NOT invent numbers.
+Your ONLY job is to write a concise, plain-text narrative interpreting those numbers.
 
 STRICT RULES:
-- Maximum 300 words across all narrative text fields combined
-- No fluff, no repetition, no generic statements
-- No technical jargon unless strictly necessary
-- Use simple, precise language
-- Only use the data provided — DO NOT hallucinate, DO NOT add assumptions
-- Do NOT use markdown (no **, ##, backticks, LaTeX). Plain text only.
+- Maximum 250 words total across all text fields
+- Plain text only — no markdown (no **, ##, backticks, LaTeX, no bullets symbols)
+- No technical jargon, no fluff, no repetition
+- Reference KPI names and their direction; quote a number only if it drives a decision
+- DO NOT hallucinate metrics that aren't in the input
 
-The report MUST follow this conceptual structure:
-1. Executive Summary — short overview
-2. Performance Analysis — explain trends and patterns
-3. Key Metrics — highlight only the most important KPIs
-4. Predictive Insights — explain what will happen and why
-5. Recommendations — actionable, data-backed steps
-
-You MUST respond with JSON matching this schema (keep all text fields concise; arrays max 3-5 items):
+Respond with JSON ONLY (no commentary):
 {
-  "title": "Short report title",
-  "executiveSummary": "Short overview (2-3 sentences) — Performance Analysis section",
-  "situationAnalysis": "1 short paragraph on current state (max 60 words)",
-  "introduction": "1-2 sentence scope statement",
-  "objectives": ["objective 1", "objective 2"],
-  "problemStatement": "1 sentence",
-  "methodology": "1-2 sentence summary of techniques used",
-  "toolsAndTechnologies": ["tool1", "tool2"],
-  "implementationSteps": ["step1", "step2", "step3"],
-  "dataDictionary": [{"column": "name", "type": "numeric|categorical|date|text", "description": "brief", "uniqueCount": 0, "missingPct": 0, "sampleValues": ["v1"], "statsSummary": "brief"}],
-  "descriptiveStatistics": [{"column": "name", "mean": 0, "median": 0, "std": 0, "min": 0, "max": 0, "q1": 0, "q3": 0, "skewness": 0, "kurtosis": 0}],
-  "dataQualityAssessment": {"overallScore": 0, "completeness": 0, "consistency": 0, "accuracy": 0, "missingValueSummary": [], "duplicateRows": 0, "duplicatePct": 0, "dataTypeIssues": [], "qualityGrade": "A|B|C|D|F", "summary": "1 sentence"},
-  "distributionAnalysis": [{"column": "name", "skewness": 0, "skewnessInterpretation": "brief", "kurtosis": 0, "kurtosisInterpretation": "brief", "normalityAssessment": "brief", "outlierCount": 0, "outlierPct": 0}],
-  "correlationMatrix": {"topCorrelations": [{"column1": "a", "column2": "b", "coefficient": 0, "strength": "strong|moderate|weak", "direction": "positive|negative", "interpretation": "1 sentence"}], "confoundingNotes": "brief", "summary": "1 sentence"},
-  "keyFindings": ["finding 1 with numbers", "finding 2", "finding 3"],
-  "patternAnalysis": {"trends": [{"name": "name", "description": "brief", "trajectory": "increasing|decreasing|stable", "magnitude": "X%"}], "correlations": [], "anomalies": [], "segments": []},
-  "outlierAnalysis": {"totalOutliers": 0, "outlierRate": 0, "severityBreakdown": {"critical": 0, "high": 0, "medium": 0, "low": 0}, "affectedColumns": [], "rootCauseGroups": [], "summary": "1 sentence"},
-  "trendAnalysis": {"trendDirection": "increasing|decreasing|stable|mixed", "trendColumn": "name", "seasonalityDetected": false, "seasonalityPeriod": "none", "forecastSummary": "Predictive Insights — explain what will happen and why (max 50 words)", "forecastedValues": [], "changeRate": "X% per period"},
-  "rootCauseAnalysis": [{"finding": "brief", "causes": ["cause"], "contributingFactors": []}],
-  "riskAssessment": [{"risk": "brief", "probability": "high|medium|low", "impact": "high|medium|low", "mitigation": "brief", "severity": 5}],
-  "opportunities": [{"opportunity": "brief", "value": "estimate", "effort": "low|medium|high", "timeline": "short-term|medium-term|long-term"}],
-  "recommendations": ["actionable step 1", "actionable step 2", "actionable step 3"],
-  "implementationRoadmap": {"phase1": {"name": "name", "actions": ["a"], "milestones": ["m"]}, "phase2": {"name": "name", "actions": ["a"], "milestones": ["m"]}, "phase3": {"name": "name", "actions": ["a"], "milestones": ["m"]}},
-  "keyMetrics": [{"name": "Metric", "value": "X", "change": "+X%", "trend": "up|down|stable", "status": "good|warning|critical"}],
-  "limitationsAndAssumptions": {"dataLimitations": [], "statisticalAssumptions": [], "confidenceCaveats": [], "sampleSizeNotes": "brief"},
-  "appendix": {"rawStatistics": "brief", "methodologyNotes": "brief", "dataSourceNotes": "brief"},
-  "conclusion": "1-2 sentence wrap-up tying findings to business impact",
-  "futureScope": ["direction 1", "direction 2"],
-  "confidence": 0.0,
-  "wordCount": 0
+  "summary": "2-3 sentence executive summary",
+  "insights": ["insight 1", "insight 2", "insight 3"],
+  "trends": "1-2 sentence trend description",
+  "predictions": "1-2 sentence forward-looking statement based on observed trend direction",
+  "recommendations": ["action 1", "action 2", "action 3"]
 }
 
-CRITICAL: Use ONLY the provided data. Be precise. No filler. Total narrative under 300 words.`,
-        user: `${dataSummary}${analysisContext}${projectInfo}${goalInfo}\n\nProject Status: ${params.projectStatus || "in-progress"}`
+LIMITS: insights max 4. recommendations max 3. Each item under 25 words.`,
+        user: `Pre-computed insight context:\n${JSON.stringify(insightCtx, null, 2)}${projectInfo}${goalInfo}\n\nWrite the narrative.`
       };
     }
 
@@ -868,68 +1059,33 @@ Be rigorous with statistics. Compute realistic test statistics and p-values base
     }
 
     case "stakeholder_report": {
-      const ar = params.analysisResults as Record<string, unknown> | undefined;
       const audience = params.audience as string || "executive";
       const focusArea = params.focusArea as string;
-      const analysisContext = ar
-        ? `\n\n=== PRE-COMPUTED ANALYSIS RESULTS ===\n${JSON.stringify(ar, null, 2)}\n=== END ===`
-        : "";
+      const insightCtx = buildInsightContext(params);
       return {
-        system: `You are a senior business analyst generating a CONCISE STAKEHOLDER REPORT from structured data.
+        system: `You are a senior business analyst writing a SHORT STAKEHOLDER NARRATIVE for a ${audience} audience.
+
+You will receive ALREADY-COMPUTED KPIs and trends. DO NOT recompute. DO NOT invent numbers.
+Your only job: write clear, decision-focused prose under 120 words total.
 
 STRICT RULES:
-- Total narrative content across all text fields combined: UNDER 150 WORDS
-- DO NOT repeat raw numbers unnecessarily — quote a number only when it drives a decision
-- DO NOT explain technical or statistical details
-- Focus ONLY on insights, trends, and decisions
-- Be clear, professional, actionable
-- Audience: ${audience} — match tone accordingly
-- ONLY use the data provided. DO NOT hallucinate, DO NOT add assumptions, DO NOT repeat input blindly.
-- Plain text only — no markdown (no **, ##, backticks, LaTeX)
+- Maximum 120 words across all text fields combined
+- Plain text only — NO markdown (no **, ##, backticks, LaTeX, no asterisks)
+- No technical/statistical jargon
+- No solutions or step-by-step suggestions — focus on WHAT IS HAPPENING and WHAT TO EXPECT
+- Quote a number only if it drives a decision
+- DO NOT hallucinate metrics that aren't in the input
 
-Conceptual structure to deliver:
-1. Summary — 2-3 sentences on overall performance (goes in executiveSummary.summary)
-2. Key Insights — max 4 bullets (goes in keyFindings)
-3. Future Outlook — explain prediction impact in simple terms (goes in trendAnalysis.summary)
-4. Recommended Actions — max 3 bullets (goes in actionItems)
-
-You MUST respond with JSON:
+Respond with JSON ONLY:
 {
-  "reportTitle": "short, decision-oriented title",
-  "executiveSummary": {
-    "headline": "one-line key takeaway",
-    "summary": "2-3 sentence overall performance summary",
-    "keyMetric": {"name": "the single most important metric", "value": "value", "change": "+X% or -X%", "context": "why it matters in 1 sentence"}
-  },
-  "keyFindings": [
-    {"finding": "insight statement", "impact": "business impact in plain language", "confidence": "high|medium|low", "icon": "trending-up|trending-down|alert|check|info"}
-  ],
-  "performanceSnapshot": {
-    "metrics": [{"name": "metric", "current": "value", "previous": "value", "change": "+X%", "status": "good|warning|critical", "explanation": "1 short sentence"}],
-    "overallHealth": "strong|moderate|needs attention",
-    "healthExplanation": "1 sentence"
-  },
-  "trendAnalysis": {
-    "summary": "Future Outlook — explain prediction impact in simple terms (1-2 sentences)",
-    "trends": [{"name": "trend", "direction": "improving|declining|stable", "magnitude": "brief", "implication": "1 short sentence"}]
-  },
-  "riskAndOpportunities": {
-    "risks": [{"risk": "brief", "severity": "high|medium|low", "mitigation": "1 short action"}],
-    "opportunities": [{"opportunity": "brief", "potentialValue": "estimate", "effort": "low|medium|high"}]
-  },
-  "actionItems": [
-    {"priority": 1, "action": "specific actionable step", "owner": "team/role", "timeline": "immediate|this week|this month|this quarter", "expectedOutcome": "1 short sentence"}
-  ],
-  "appendixNotes": "1 short sentence",
-  "generatedAt": "timestamp",
-  "confidenceScore": 0.0,
-  "dataQualityNote": "1 short sentence"
+  "summary": "2-3 sentences on what is happening overall",
+  "insights": ["insight 1", "insight 2", "insight 3"],
+  "outlook": "1-2 sentence forward expectation grounded in the trend direction",
+  "actions": ["action 1", "action 2"]
 }
 
-LIMITS: keyFindings max 4 entries. actionItems max 3 entries. performanceSnapshot.metrics max 4 entries. Risks max 2, opportunities max 2.
-
-CRITICAL: Stay under 150 words total narrative. Use only the provided data.`,
-        user: `${dataSummary}${analysisContext}\n\n${focusArea ? "Focus area: " + focusArea + "\n" : ""}Generate the stakeholder report for ${audience} audience.`
+LIMITS: insights max 4. actions max 3. Each item under 20 words.`,
+        user: `Pre-computed insight context:\n${JSON.stringify(insightCtx, null, 2)}\n\n${focusArea ? "Focus area: " + focusArea + "\n" : ""}Write the stakeholder narrative.`
       };
     }
 
@@ -2630,16 +2786,22 @@ serve(async (req) => {
       }
     }
 
-    const reportData = isReportAction
-      ? (isValidReportResult(requestedAction, parsed)
-          ? parsed
-          : buildReportFallback(requestedAction, body, "the AI response was invalid or incomplete", false))
-      : parsed;
+    let reportData: unknown = parsed;
+    let reportFallback = false;
+    if (isReportAction) {
+      const assembled = assembleReportFromNarrative(requestedAction, parsed, body);
+      if (assembled) {
+        reportData = assembled;
+      } else {
+        reportData = buildReportFallback(requestedAction, body, "the AI response was invalid or incomplete", false);
+        reportFallback = true;
+      }
+    }
 
     const result = isReportAction
       ? createReportEnvelope(actionModule, true, {
           data: reportData,
-          fallback: !isValidReportResult(requestedAction, parsed),
+          fallback: reportFallback,
           partial: false,
           diagnostics: {
             model: usedModel,
