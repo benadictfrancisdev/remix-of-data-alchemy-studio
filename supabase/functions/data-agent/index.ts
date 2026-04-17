@@ -2346,14 +2346,22 @@ serve(async (req) => {
 
     if (!userId && body.userId) {
       console.warn("[AUTH] Using unverified userId from body — clients should migrate to Authorization header");
-      userId = body.userId;
+      userId = body.userId as string;
     }
 
     if (!userId) {
-      const authError = { error: "Authentication required. Please sign in.", code: "UNAUTHORIZED" };
-      return isReportAction
-        ? jsonResponse(createReportEnvelope(actionModule, false, { ...authError, diagnostics: { step: "auth" } }))
-        : jsonResponse(authError, 401);
+      // For report actions, return a graceful fallback instead of a hard 401 — keeps the UX unblocked
+      if (isReportAction) {
+        console.warn("[AUTH] No userId for report action — returning anonymous fallback");
+        const fallbackData = buildReportFallback(requestedAction, body, "no authenticated session was attached to the request", true);
+        return jsonResponse(createReportEnvelope(actionModule, true, {
+          data: fallbackData,
+          fallback: true,
+          partial: true,
+          diagnostics: { step: "auth", note: "anonymous_fallback" },
+        }));
+      }
+      return jsonResponse({ error: "Authentication required. Please sign in.", code: "UNAUTHORIZED" }, 401);
     }
 
     if (isReportAction) {
