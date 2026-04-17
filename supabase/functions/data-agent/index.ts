@@ -156,11 +156,7 @@ function formatMetricValue(value: number): string {
     : "0";
 }
 
-function computePrimaryMetric(payload: Record<string, unknown>) {
-  const { data, numericColumns } = getDatasetSnapshot(payload);
-  const metricName = numericColumns[0] ?? null;
-  if (!metricName) return null;
-
+function computeMetricForColumn(data: Record<string, unknown>[], metricName: string) {
   const values = data
     .map((row) => row[metricName])
     .filter((value): value is number => typeof value === "number" && Number.isFinite(value));
@@ -171,6 +167,8 @@ function computePrimaryMetric(payload: Record<string, unknown>) {
   const last = values[values.length - 1] ?? first;
   const total = values.reduce((sum, value) => sum + value, 0);
   const average = total / values.length;
+  const min = Math.min(...values);
+  const max = Math.max(...values);
   const change = first !== 0 ? ((last - first) / Math.abs(first)) * 100 : 0;
 
   return {
@@ -179,9 +177,78 @@ function computePrimaryMetric(payload: Record<string, unknown>) {
     last,
     total,
     average,
+    min,
+    max,
     change,
     changeLabel: first !== 0 ? `${change >= 0 ? "+" : ""}${change.toFixed(1)}%` : "N/A",
-    trend: last > first ? "up" : last < first ? "down" : "stable",
+    trend: last > first ? "up" : last < first ? "down" : "stable" as "up" | "down" | "stable",
+    sampleSize: values.length,
+  };
+}
+
+function computePrimaryMetric(payload: Record<string, unknown>) {
+  const { data, numericColumns } = getDatasetSnapshot(payload);
+  const metricName = numericColumns[0] ?? null;
+  if (!metricName) return null;
+  return computeMetricForColumn(data, metricName);
+}
+
+// Computes up to N KPIs (one per numeric column) — deterministic, AI-free
+function computeAllKPIs(payload: Record<string, unknown>, max = 6) {
+  const { data, numericColumns } = getDatasetSnapshot(payload);
+  return numericColumns
+    .slice(0, max)
+    .map((col) => computeMetricForColumn(data, col))
+    .filter((m): m is NonNullable<ReturnType<typeof computeMetricForColumn>> => m !== null);
+}
+
+// Top categorical breakdown — useful for "top category" KPI
+function computeTopCategory(payload: Record<string, unknown>) {
+  const { data, columns, numericColumns } = getDatasetSnapshot(payload);
+  const categoricalCols = columns.filter((c) => !numericColumns.includes(c));
+  const catCol = categoricalCols[0];
+  if (!catCol) return null;
+  const counts: Record<string, number> = {};
+  for (const row of data) {
+    const key = String(row[catCol] ?? "Unknown");
+    counts[key] = (counts[key] || 0) + 1;
+  }
+  const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  if (!sorted.length) return null;
+  const [topName, topCount] = sorted[0];
+  return {
+    column: catCol,
+    name: topName,
+    count: topCount,
+    pct: data.length ? (topCount / data.length) * 100 : 0,
+    uniqueValues: sorted.length,
+  };
+}
+
+// Builds a tiny pre-computed insight object to feed to the AI for narrative-only generation
+function buildInsightContext(payload: Record<string, unknown>) {
+  const { data, columns, datasetName } = getDatasetSnapshot(payload);
+  const kpis = computeAllKPIs(payload, 4);
+  const topCategory = computeTopCategory(payload);
+  const primary = kpis[0] ?? null;
+
+  return {
+    datasetName,
+    rowCount: data.length,
+    columnCount: columns.length,
+    primaryKpi: primary
+      ? { name: primary.name, value: formatMetricValue(primary.last), change: primary.changeLabel, trend: primary.trend }
+      : null,
+    kpis: kpis.map((k) => ({
+      name: k.name,
+      value: formatMetricValue(k.last),
+      average: formatMetricValue(k.average),
+      change: k.changeLabel,
+      trend: k.trend,
+    })),
+    topCategory: topCategory
+      ? { column: topCategory.column, name: topCategory.name, share: `${topCategory.pct.toFixed(1)}%` }
+      : null,
   };
 }
 
