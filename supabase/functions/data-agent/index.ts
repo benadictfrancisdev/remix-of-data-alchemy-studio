@@ -465,14 +465,17 @@ function isValidReportResult(action: string, data: unknown): boolean {
     || (typeof data.title === "string" && typeof data.executiveSummary === "string");
 }
 
-// Takes the AI's tiny narrative {summary, insights[], outlook|trends, predictions, actions|recommendations}
-// and the original payload, and assembles the rich structured shape expected by the frontend.
+// Takes the AI's tiny narrative and the original payload, and assembles the rich
+// structured shape expected by the frontend.
 function assembleStakeholderReport(narrative: Record<string, unknown>, payload: Record<string, unknown>) {
   const ctx = buildInsightContext(payload);
   const allKpis = computeAllKPIs(payload, 4);
   const primary = allKpis[0];
 
   const insights = Array.isArray(narrative.insights) ? narrative.insights as string[] : [];
+  const execBullets = Array.isArray(narrative.executiveBullets) ? narrative.executiveBullets as string[] : [];
+  const aiRisks = Array.isArray(narrative.risks) ? narrative.risks as string[] : [];
+  const aiOpps = Array.isArray(narrative.opportunities) ? narrative.opportunities as string[] : [];
   const actions = Array.isArray(narrative.actions)
     ? narrative.actions as string[]
     : Array.isArray(narrative.recommendations) ? narrative.recommendations as string[] : [];
@@ -481,11 +484,34 @@ function assembleStakeholderReport(narrative: Record<string, unknown>, payload: 
     : typeof narrative.predictions === "string" ? narrative.predictions : "";
   const summary = typeof narrative.summary === "string" ? narrative.summary : "";
 
+  // Combine AI risks with computed signals (declining KPIs)
+  const computedRisks = allKpis
+    .filter((k) => k.trend === "down")
+    .slice(0, 2)
+    .map((k) => ({ risk: `${k.name} is declining (${k.changeLabel})`, severity: "medium", mitigation: actions[0] || "Investigate root cause." }));
+  const aiRiskObjs = aiRisks.slice(0, 2).map((r) => ({ risk: r, severity: "medium", mitigation: actions[0] || "Review and address." }));
+  const mergedRisks = [...aiRiskObjs, ...computedRisks].slice(0, 3);
+
+  const computedOpps = allKpis
+    .filter((k) => k.trend === "up")
+    .slice(0, 2)
+    .map((k) => ({ opportunity: `${k.name} is improving (${k.changeLabel})`, potentialValue: k.changeLabel, effort: "low" }));
+  const aiOppObjs = aiOpps.slice(0, 2).map((o) => ({ opportunity: o, potentialValue: "TBD", effort: "low" }));
+  const mergedOpps = [...aiOppObjs, ...computedOpps].slice(0, 3);
+
+  // Executive bullets (5-7) — prefer AI, fallback to insights + KPI summaries
+  const fallbackBullets = [
+    ...insights,
+    ...allKpis.slice(0, 3).map((k) => `${k.name} ${k.trend === "up" ? "up" : k.trend === "down" ? "down" : "flat"} ${k.changeLabel}`),
+  ];
+  const finalBullets = (execBullets.length >= 5 ? execBullets : fallbackBullets).slice(0, 7);
+
   return {
     reportTitle: `${ctx.datasetName} Stakeholder Report`,
     executiveSummary: {
       headline: insights[0] || summary.split(".")[0] || "Performance summary",
       summary,
+      bullets: finalBullets,
       keyMetric: primary
         ? {
             name: primary.name,
@@ -523,12 +549,8 @@ function assembleStakeholderReport(narrative: Record<string, unknown>, payload: 
       })),
     },
     riskAndOpportunities: {
-      risks: primary?.trend === "down"
-        ? [{ risk: `${primary.name} is declining`, severity: "medium", mitigation: actions[0] || "Investigate root cause." }]
-        : [],
-      opportunities: primary?.trend === "up"
-        ? [{ opportunity: `${primary.name} is improving`, potentialValue: primary.changeLabel, effort: "low" }]
-        : [],
+      risks: mergedRisks,
+      opportunities: mergedOpps,
     },
     actionItems: actions.slice(0, 3).map((action, i) => ({
       priority: i + 1,
@@ -552,23 +574,28 @@ function assembleFullReport(narrative: Record<string, unknown>, payload: Record<
   const summary = typeof narrative.summary === "string"
     ? narrative.summary
     : typeof narrative.executiveSummary === "string" ? narrative.executiveSummary : "";
+  const objective = typeof narrative.objective === "string" ? narrative.objective : "";
+  const datasetOverview = typeof narrative.datasetOverview === "string" ? narrative.datasetOverview : "";
   const insights = Array.isArray(narrative.insights) ? narrative.insights as string[] : [];
   const trendsText = typeof narrative.trends === "string" ? narrative.trends : "";
   const predictions = typeof narrative.predictions === "string" ? narrative.predictions : "";
   const recommendations = Array.isArray(narrative.recommendations)
     ? narrative.recommendations as string[]
     : Array.isArray(narrative.actions) ? narrative.actions as string[] : [];
+  const risks = Array.isArray(narrative.risks) ? narrative.risks as string[] : [];
+  const opportunities = Array.isArray(narrative.opportunities) ? narrative.opportunities as string[] : [];
+  const limitations = Array.isArray(narrative.limitations) ? narrative.limitations as string[] : [];
 
   return {
     title: `${ctx.datasetName} Analysis Report`,
     executiveSummary: summary,
     situationAnalysis: trendsText || summary,
-    introduction: `Report covering ${ctx.rowCount} rows and ${ctx.columnCount} columns from ${ctx.datasetName}.`,
-    objectives: ["Surface key performance signals", "Highlight trend direction", "Recommend next actions"],
-    problemStatement: insights[0] || "Provide an at-a-glance view of dataset performance.",
-    methodology: "Backend computes KPIs and trends deterministically; AI provides narrative interpretation only.",
-    toolsAndTechnologies: ["Unified Data Agent", "Stats-First Engine"],
-    implementationSteps: ["Validate payload", "Compute KPIs", "Generate narrative", "Assemble report"],
+    introduction: datasetOverview || `Report covering ${ctx.rowCount} rows and ${ctx.columnCount} columns from ${ctx.datasetName}.`,
+    objectives: objective ? [objective] : ["Surface key performance signals", "Highlight trend direction", "Recommend next actions"],
+    problemStatement: objective || insights[0] || "Provide an at-a-glance view of dataset performance.",
+    methodology: "Backend computes KPIs and trends deterministically using statistical methods (mean, change %, trend direction). AI generates narrative interpretation only — never numbers.",
+    toolsAndTechnologies: ["Unified Data Agent", "Stats-First Engine", "Lovable AI Gateway"],
+    implementationSteps: ["Validate payload", "Detect schema (numeric/categorical/date)", "Compute KPIs deterministically", "Generate narrative", "Assemble report"],
     keyFindings: insights.slice(0, 5),
     keyMetrics: allKpis.slice(0, 6).map((k) => ({
       name: k.name,
@@ -583,9 +610,15 @@ function assembleFullReport(narrative: Record<string, unknown>, payload: Record<
       forecastSummary: predictions || trendsText || "No forecast generated.",
       changeRate: primary?.changeLabel || "N/A",
     },
+    risks: risks.slice(0, 3),
+    opportunities: opportunities.slice(0, 3),
     recommendations: recommendations.slice(0, 5),
     conclusion: predictions || summary,
     futureScope: ["Deeper segment analysis", "Predictive modeling", "Automated monitoring"],
+    limitations: limitations.length > 0 ? limitations : [
+      ctx.rowCount < 30 ? "Small sample size — findings are directional, not statistically conclusive." : "Findings reflect the uploaded dataset only; external factors not modeled.",
+      "Predictive statements assume current trend direction continues.",
+    ],
     confidence: 0.8,
     wordCount: (summary + insights.join(" ") + trendsText + predictions + recommendations.join(" ")).split(/\s+/).filter(Boolean).length,
     generatedAt: new Date().toISOString(),
