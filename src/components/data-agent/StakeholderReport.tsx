@@ -22,6 +22,7 @@ interface ReportData {
   executiveSummary: {
     headline: string;
     summary: string;
+    bullets?: string[];
     keyMetric: { name: string; value: string; change: string; context: string };
   };
   keyFindings: Array<{
@@ -238,6 +239,19 @@ const StakeholderReport = ({ data, columns, datasetName }: StakeholderReportProp
         <CardContent className="py-5">
           <p className="text-lg font-semibold mb-2">{report.executiveSummary.headline}</p>
           <p className="text-sm text-muted-foreground leading-relaxed mb-4">{report.executiveSummary.summary}</p>
+
+          {/* Executive Bullets (5-7 high-impact bullets) */}
+          {Array.isArray(report.executiveSummary.bullets) && report.executiveSummary.bullets.length > 0 && (
+            <ul className="space-y-1.5 mb-4">
+              {report.executiveSummary.bullets.map((bullet, i) => (
+                <li key={i} className="flex items-start gap-2 text-sm">
+                  <span className="text-amber-400 mt-1">•</span>
+                  <span className="text-foreground/90 leading-snug">{bullet}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+
           <div className="inline-flex items-center gap-3 p-3 bg-background/50 rounded-lg">
             <div>
               <p className="text-xs text-muted-foreground">{report.executiveSummary.keyMetric.name}</p>
