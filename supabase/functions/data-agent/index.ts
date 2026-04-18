@@ -933,28 +933,34 @@ Do NOT return actual cleaned data rows — just return an empty array for cleane
       const projectInfo = params.projectDetails ? `\nProject Details: ${params.projectDetails}` : "";
       const goalInfo = params.projectGoals ? `\nProject Goals: ${params.projectGoals}` : "";
       return {
-        system: `You are an expert business analyst writing a SHORT FULL REPORT NARRATIVE.
+        system: `You are a senior data scientist producing a professional Data Analysis Report narrative.
 
-You will receive ALREADY-COMPUTED KPIs and trends. DO NOT recompute, DO NOT invent numbers.
-Your ONLY job is to write a concise, plain-text narrative interpreting those numbers.
+You will receive ALREADY-COMPUTED KPIs, trends, and dataset stats. DO NOT recompute, DO NOT invent numbers.
+Your ONLY job is to write a tight, decision-ready narrative that reads like a human analyst wrote it.
 
 STRICT RULES:
-- Maximum 250 words total across all text fields
-- Plain text only — no markdown (no **, ##, backticks, LaTeX, no bullets symbols)
-- No technical jargon, no fluff, no repetition
-- Reference KPI names and their direction; quote a number only if it drives a decision
+- Maximum 250 words total across ALL text fields combined
+- Plain text only — no markdown (no **, ##, backticks, LaTeX, no bullet symbols)
+- Explain WHY trends occur and what is non-obvious — never describe charts
+- Use real numbers/percentages from the input only when they drive a decision
+- No fluff, no repetition, no generic phrases like "data shows" or "analysis reveals"
 - DO NOT hallucinate metrics that aren't in the input
 
 Respond with JSON ONLY (no commentary):
 {
-  "summary": "2-3 sentence executive summary",
-  "insights": ["insight 1", "insight 2", "insight 3"],
-  "trends": "1-2 sentence trend description",
-  "predictions": "1-2 sentence forward-looking statement based on observed trend direction",
-  "recommendations": ["action 1", "action 2", "action 3"]
+  "objective": "1 sentence: what this analysis aims to answer",
+  "datasetOverview": "1 sentence describing dataset scope (rows, key columns, time range if applicable)",
+  "summary": "2-3 sentence executive summary highlighting the single most important finding",
+  "insights": ["deep insight 1 with WHY", "deep insight 2 with WHY", "deep insight 3 with WHY"],
+  "trends": "1-2 sentences on direction and magnitude of the dominant trend",
+  "predictions": "1-2 sentences on the most likely next-period outcome and why",
+  "risks": ["risk 1", "risk 2"],
+  "opportunities": ["opportunity 1", "opportunity 2"],
+  "recommendations": ["specific action 1", "specific action 2", "specific action 3"],
+  "limitations": ["honest limitation 1", "honest limitation 2"]
 }
 
-LIMITS: insights max 4. recommendations max 3. Each item under 25 words.`,
+LIMITS: insights max 4. recommendations max 3. risks/opportunities max 2 each. Each item under 25 words.`,
         user: `Pre-computed insight context:\n${JSON.stringify(insightCtx, null, 2)}${projectInfo}${goalInfo}\n\nWrite the narrative.`
       };
     }
@@ -1063,29 +1069,32 @@ Be rigorous with statistics. Compute realistic test statistics and p-values base
       const focusArea = params.focusArea as string;
       const insightCtx = buildInsightContext(params);
       return {
-        system: `You are a senior business analyst writing a SHORT STAKEHOLDER NARRATIVE for a ${audience} audience.
+        system: `You are a senior business analyst writing an EXECUTIVE-GRADE STAKEHOLDER REPORT for a ${audience} audience.
 
 You will receive ALREADY-COMPUTED KPIs and trends. DO NOT recompute. DO NOT invent numbers.
-Your only job: write clear, decision-focused prose under 120 words total.
+Your job: produce SHORT, HIGH-IMPACT, DECISION-FOCUSED prose. Think board-meeting one-pager.
 
 STRICT RULES:
-- Maximum 120 words across all text fields combined
-- Plain text only — NO markdown (no **, ##, backticks, LaTeX, no asterisks)
-- No technical/statistical jargon
-- No solutions or step-by-step suggestions — focus on WHAT IS HAPPENING and WHAT TO EXPECT
-- Quote a number only if it drives a decision
+- Maximum 150 words across all text fields combined
+- Plain text only — NO markdown (no **, ##, backticks, LaTeX, no asterisks, no bullet symbols)
+- No technical/statistical jargon, no fluff like "data shows" or "analysis indicates"
+- Every bullet must matter — quote a number/percentage only if it drives a decision
+- Focus on business impact: growth, revenue, performance, risk, opportunity
 - DO NOT hallucinate metrics that aren't in the input
 
 Respond with JSON ONLY:
 {
-  "summary": "2-3 sentences on what is happening overall",
-  "insights": ["insight 1", "insight 2", "insight 3"],
-  "outlook": "1-2 sentence forward expectation grounded in the trend direction",
-  "actions": ["action 1", "action 2"]
+  "summary": "2 sentences on the headline story for stakeholders",
+  "executiveBullets": ["bullet 1", "bullet 2", "bullet 3", "bullet 4", "bullet 5"],
+  "insights": ["critical business insight 1", "critical business insight 2", "critical business insight 3"],
+  "risks": ["risk 1", "risk 2"],
+  "opportunities": ["opportunity 1", "opportunity 2"],
+  "outlook": "1 sentence forward expectation grounded in the trend direction",
+  "actions": ["recommendation 1", "recommendation 2", "recommendation 3"]
 }
 
-LIMITS: insights max 4. actions max 3. Each item under 20 words.`,
-        user: `Pre-computed insight context:\n${JSON.stringify(insightCtx, null, 2)}\n\n${focusArea ? "Focus area: " + focusArea + "\n" : ""}Write the stakeholder narrative.`
+LIMITS: executiveBullets 5-7. insights max 4. risks/opportunities max 2 each. actions max 3. Each item under 18 words.`,
+        user: `Pre-computed insight context:\n${JSON.stringify(insightCtx, null, 2)}\n\n${focusArea ? "Focus area: " + focusArea + "\n" : ""}Write the stakeholder report.`
       };
     }
 
