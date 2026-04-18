@@ -465,14 +465,17 @@ function isValidReportResult(action: string, data: unknown): boolean {
     || (typeof data.title === "string" && typeof data.executiveSummary === "string");
 }
 
-// Takes the AI's tiny narrative {summary, insights[], outlook|trends, predictions, actions|recommendations}
-// and the original payload, and assembles the rich structured shape expected by the frontend.
+// Takes the AI's tiny narrative and the original payload, and assembles the rich
+// structured shape expected by the frontend.
 function assembleStakeholderReport(narrative: Record<string, unknown>, payload: Record<string, unknown>) {
   const ctx = buildInsightContext(payload);
   const allKpis = computeAllKPIs(payload, 4);
   const primary = allKpis[0];
 
   const insights = Array.isArray(narrative.insights) ? narrative.insights as string[] : [];
+  const execBullets = Array.isArray(narrative.executiveBullets) ? narrative.executiveBullets as string[] : [];
+  const aiRisks = Array.isArray(narrative.risks) ? narrative.risks as string[] : [];
+  const aiOpps = Array.isArray(narrative.opportunities) ? narrative.opportunities as string[] : [];
   const actions = Array.isArray(narrative.actions)
     ? narrative.actions as string[]
     : Array.isArray(narrative.recommendations) ? narrative.recommendations as string[] : [];
@@ -481,11 +484,34 @@ function assembleStakeholderReport(narrative: Record<string, unknown>, payload: 
     : typeof narrative.predictions === "string" ? narrative.predictions : "";
   const summary = typeof narrative.summary === "string" ? narrative.summary : "";
 
+  // Combine AI risks with computed signals (declining KPIs)
+  const computedRisks = allKpis
+    .filter((k) => k.trend === "down")
+    .slice(0, 2)
+    .map((k) => ({ risk: `${k.name} is declining (${k.changeLabel})`, severity: "medium", mitigation: actions[0] || "Investigate root cause." }));
+  const aiRiskObjs = aiRisks.slice(0, 2).map((r) => ({ risk: r, severity: "medium", mitigation: actions[0] || "Review and address." }));
+  const mergedRisks = [...aiRiskObjs, ...computedRisks].slice(0, 3);
+
+  const computedOpps = allKpis
+    .filter((k) => k.trend === "up")
+    .slice(0, 2)
+    .map((k) => ({ opportunity: `${k.name} is improving (${k.changeLabel})`, potentialValue: k.changeLabel, effort: "low" }));
+  const aiOppObjs = aiOpps.slice(0, 2).map((o) => ({ opportunity: o, potentialValue: "TBD", effort: "low" }));
+  const mergedOpps = [...aiOppObjs, ...computedOpps].slice(0, 3);
+
+  // Executive bullets (5-7) — prefer AI, fallback to insights + KPI summaries
+  const fallbackBullets = [
+    ...insights,
+    ...allKpis.slice(0, 3).map((k) => `${k.name} ${k.trend === "up" ? "up" : k.trend === "down" ? "down" : "flat"} ${k.changeLabel}`),
+  ];
+  const finalBullets = (execBullets.length >= 5 ? execBullets : fallbackBullets).slice(0, 7);
+
   return {
     reportTitle: `${ctx.datasetName} Stakeholder Report`,
     executiveSummary: {
       headline: insights[0] || summary.split(".")[0] || "Performance summary",
       summary,
+      bullets: finalBullets,
       keyMetric: primary
         ? {
             name: primary.name,
@@ -523,12 +549,8 @@ function assembleStakeholderReport(narrative: Record<string, unknown>, payload: 
       })),
     },
     riskAndOpportunities: {
-      risks: primary?.trend === "down"
-        ? [{ risk: `${primary.name} is declining`, severity: "medium", mitigation: actions[0] || "Investigate root cause." }]
-        : [],
-      opportunities: primary?.trend === "up"
-        ? [{ opportunity: `${primary.name} is improving`, potentialValue: primary.changeLabel, effort: "low" }]
-        : [],
+      risks: mergedRisks,
+      opportunities: mergedOpps,
     },
     actionItems: actions.slice(0, 3).map((action, i) => ({
       priority: i + 1,
@@ -552,23 +574,28 @@ function assembleFullReport(narrative: Record<string, unknown>, payload: Record<
   const summary = typeof narrative.summary === "string"
     ? narrative.summary
     : typeof narrative.executiveSummary === "string" ? narrative.executiveSummary : "";
+  const objective = typeof narrative.objective === "string" ? narrative.objective : "";
+  const datasetOverview = typeof narrative.datasetOverview === "string" ? narrative.datasetOverview : "";
   const insights = Array.isArray(narrative.insights) ? narrative.insights as string[] : [];
   const trendsText = typeof narrative.trends === "string" ? narrative.trends : "";
   const predictions = typeof narrative.predictions === "string" ? narrative.predictions : "";
   const recommendations = Array.isArray(narrative.recommendations)
     ? narrative.recommendations as string[]
     : Array.isArray(narrative.actions) ? narrative.actions as string[] : [];
+  const risks = Array.isArray(narrative.risks) ? narrative.risks as string[] : [];
+  const opportunities = Array.isArray(narrative.opportunities) ? narrative.opportunities as string[] : [];
+  const limitations = Array.isArray(narrative.limitations) ? narrative.limitations as string[] : [];
 
   return {
     title: `${ctx.datasetName} Analysis Report`,
     executiveSummary: summary,
     situationAnalysis: trendsText || summary,
-    introduction: `Report covering ${ctx.rowCount} rows and ${ctx.columnCount} columns from ${ctx.datasetName}.`,
-    objectives: ["Surface key performance signals", "Highlight trend direction", "Recommend next actions"],
-    problemStatement: insights[0] || "Provide an at-a-glance view of dataset performance.",
-    methodology: "Backend computes KPIs and trends deterministically; AI provides narrative interpretation only.",
-    toolsAndTechnologies: ["Unified Data Agent", "Stats-First Engine"],
-    implementationSteps: ["Validate payload", "Compute KPIs", "Generate narrative", "Assemble report"],
+    introduction: datasetOverview || `Report covering ${ctx.rowCount} rows and ${ctx.columnCount} columns from ${ctx.datasetName}.`,
+    objectives: objective ? [objective] : ["Surface key performance signals", "Highlight trend direction", "Recommend next actions"],
+    problemStatement: objective || insights[0] || "Provide an at-a-glance view of dataset performance.",
+    methodology: "Backend computes KPIs and trends deterministically using statistical methods (mean, change %, trend direction). AI generates narrative interpretation only — never numbers.",
+    toolsAndTechnologies: ["Unified Data Agent", "Stats-First Engine", "Lovable AI Gateway"],
+    implementationSteps: ["Validate payload", "Detect schema (numeric/categorical/date)", "Compute KPIs deterministically", "Generate narrative", "Assemble report"],
     keyFindings: insights.slice(0, 5),
     keyMetrics: allKpis.slice(0, 6).map((k) => ({
       name: k.name,
@@ -583,9 +610,36 @@ function assembleFullReport(narrative: Record<string, unknown>, payload: Record<
       forecastSummary: predictions || trendsText || "No forecast generated.",
       changeRate: primary?.changeLabel || "N/A",
     },
+    risks: risks.slice(0, 3),
+    opportunities: opportunities.slice(0, 3).map((o) => ({
+      opportunity: o,
+      value: "TBD",
+      effort: "low",
+      timeline: "this quarter",
+    })),
+    riskAssessment: risks.slice(0, 3).map((r) => ({
+      risk: r,
+      severity: "medium",
+      likelihood: "medium",
+      mitigation: recommendations[0] || "Investigate and address.",
+    })),
     recommendations: recommendations.slice(0, 5),
     conclusion: predictions || summary,
     futureScope: ["Deeper segment analysis", "Predictive modeling", "Automated monitoring"],
+    limitations: limitations.length > 0 ? limitations : [
+      ctx.rowCount < 30 ? "Small sample size — findings are directional, not statistically conclusive." : "Findings reflect the uploaded dataset only; external factors not modeled.",
+      "Predictive statements assume current trend direction continues.",
+    ],
+    limitationsAndAssumptions: {
+      dataLimitations: limitations.length > 0 ? limitations : [
+        ctx.rowCount < 30 ? "Small sample size — findings are directional, not statistically conclusive." : "Findings reflect the uploaded dataset only; external factors not modeled.",
+      ],
+      statisticalAssumptions: [
+        "Trend direction calculated from first vs last observation slope.",
+        "Predictive statements assume current trend direction continues into the next period.",
+      ],
+      scopeBoundaries: [`Analysis scoped to ${ctx.rowCount} rows and ${ctx.columnCount} columns.`],
+    },
     confidence: 0.8,
     wordCount: (summary + insights.join(" ") + trendsText + predictions + recommendations.join(" ")).split(/\s+/).filter(Boolean).length,
     generatedAt: new Date().toISOString(),
@@ -933,28 +987,34 @@ Do NOT return actual cleaned data rows — just return an empty array for cleane
       const projectInfo = params.projectDetails ? `\nProject Details: ${params.projectDetails}` : "";
       const goalInfo = params.projectGoals ? `\nProject Goals: ${params.projectGoals}` : "";
       return {
-        system: `You are an expert business analyst writing a SHORT FULL REPORT NARRATIVE.
+        system: `You are a senior data scientist producing a professional Data Analysis Report narrative.
 
-You will receive ALREADY-COMPUTED KPIs and trends. DO NOT recompute, DO NOT invent numbers.
-Your ONLY job is to write a concise, plain-text narrative interpreting those numbers.
+You will receive ALREADY-COMPUTED KPIs, trends, and dataset stats. DO NOT recompute, DO NOT invent numbers.
+Your ONLY job is to write a tight, decision-ready narrative that reads like a human analyst wrote it.
 
 STRICT RULES:
-- Maximum 250 words total across all text fields
-- Plain text only — no markdown (no **, ##, backticks, LaTeX, no bullets symbols)
-- No technical jargon, no fluff, no repetition
-- Reference KPI names and their direction; quote a number only if it drives a decision
+- Maximum 250 words total across ALL text fields combined
+- Plain text only — no markdown (no **, ##, backticks, LaTeX, no bullet symbols)
+- Explain WHY trends occur and what is non-obvious — never describe charts
+- Use real numbers/percentages from the input only when they drive a decision
+- No fluff, no repetition, no generic phrases like "data shows" or "analysis reveals"
 - DO NOT hallucinate metrics that aren't in the input
 
 Respond with JSON ONLY (no commentary):
 {
-  "summary": "2-3 sentence executive summary",
-  "insights": ["insight 1", "insight 2", "insight 3"],
-  "trends": "1-2 sentence trend description",
-  "predictions": "1-2 sentence forward-looking statement based on observed trend direction",
-  "recommendations": ["action 1", "action 2", "action 3"]
+  "objective": "1 sentence: what this analysis aims to answer",
+  "datasetOverview": "1 sentence describing dataset scope (rows, key columns, time range if applicable)",
+  "summary": "2-3 sentence executive summary highlighting the single most important finding",
+  "insights": ["deep insight 1 with WHY", "deep insight 2 with WHY", "deep insight 3 with WHY"],
+  "trends": "1-2 sentences on direction and magnitude of the dominant trend",
+  "predictions": "1-2 sentences on the most likely next-period outcome and why",
+  "risks": ["risk 1", "risk 2"],
+  "opportunities": ["opportunity 1", "opportunity 2"],
+  "recommendations": ["specific action 1", "specific action 2", "specific action 3"],
+  "limitations": ["honest limitation 1", "honest limitation 2"]
 }
 
-LIMITS: insights max 4. recommendations max 3. Each item under 25 words.`,
+LIMITS: insights max 4. recommendations max 3. risks/opportunities max 2 each. Each item under 25 words.`,
         user: `Pre-computed insight context:\n${JSON.stringify(insightCtx, null, 2)}${projectInfo}${goalInfo}\n\nWrite the narrative.`
       };
     }
@@ -1063,29 +1123,32 @@ Be rigorous with statistics. Compute realistic test statistics and p-values base
       const focusArea = params.focusArea as string;
       const insightCtx = buildInsightContext(params);
       return {
-        system: `You are a senior business analyst writing a SHORT STAKEHOLDER NARRATIVE for a ${audience} audience.
+        system: `You are a senior business analyst writing an EXECUTIVE-GRADE STAKEHOLDER REPORT for a ${audience} audience.
 
 You will receive ALREADY-COMPUTED KPIs and trends. DO NOT recompute. DO NOT invent numbers.
-Your only job: write clear, decision-focused prose under 120 words total.
+Your job: produce SHORT, HIGH-IMPACT, DECISION-FOCUSED prose. Think board-meeting one-pager.
 
 STRICT RULES:
-- Maximum 120 words across all text fields combined
-- Plain text only — NO markdown (no **, ##, backticks, LaTeX, no asterisks)
-- No technical/statistical jargon
-- No solutions or step-by-step suggestions — focus on WHAT IS HAPPENING and WHAT TO EXPECT
-- Quote a number only if it drives a decision
+- Maximum 150 words across all text fields combined
+- Plain text only — NO markdown (no **, ##, backticks, LaTeX, no asterisks, no bullet symbols)
+- No technical/statistical jargon, no fluff like "data shows" or "analysis indicates"
+- Every bullet must matter — quote a number/percentage only if it drives a decision
+- Focus on business impact: growth, revenue, performance, risk, opportunity
 - DO NOT hallucinate metrics that aren't in the input
 
 Respond with JSON ONLY:
 {
-  "summary": "2-3 sentences on what is happening overall",
-  "insights": ["insight 1", "insight 2", "insight 3"],
-  "outlook": "1-2 sentence forward expectation grounded in the trend direction",
-  "actions": ["action 1", "action 2"]
+  "summary": "2 sentences on the headline story for stakeholders",
+  "executiveBullets": ["bullet 1", "bullet 2", "bullet 3", "bullet 4", "bullet 5"],
+  "insights": ["critical business insight 1", "critical business insight 2", "critical business insight 3"],
+  "risks": ["risk 1", "risk 2"],
+  "opportunities": ["opportunity 1", "opportunity 2"],
+  "outlook": "1 sentence forward expectation grounded in the trend direction",
+  "actions": ["recommendation 1", "recommendation 2", "recommendation 3"]
 }
 
-LIMITS: insights max 4. actions max 3. Each item under 20 words.`,
-        user: `Pre-computed insight context:\n${JSON.stringify(insightCtx, null, 2)}\n\n${focusArea ? "Focus area: " + focusArea + "\n" : ""}Write the stakeholder narrative.`
+LIMITS: executiveBullets 5-7. insights max 4. risks/opportunities max 2 each. actions max 3. Each item under 18 words.`,
+        user: `Pre-computed insight context:\n${JSON.stringify(insightCtx, null, 2)}\n\n${focusArea ? "Focus area: " + focusArea + "\n" : ""}Write the stakeholder report.`
       };
     }
 
