@@ -611,7 +611,18 @@ function assembleFullReport(narrative: Record<string, unknown>, payload: Record<
       changeRate: primary?.changeLabel || "N/A",
     },
     risks: risks.slice(0, 3),
-    opportunities: opportunities.slice(0, 3),
+    opportunities: opportunities.slice(0, 3).map((o) => ({
+      opportunity: o,
+      value: "TBD",
+      effort: "low",
+      timeline: "this quarter",
+    })),
+    riskAssessment: risks.slice(0, 3).map((r) => ({
+      risk: r,
+      severity: "medium",
+      likelihood: "medium",
+      mitigation: recommendations[0] || "Investigate and address.",
+    })),
     recommendations: recommendations.slice(0, 5),
     conclusion: predictions || summary,
     futureScope: ["Deeper segment analysis", "Predictive modeling", "Automated monitoring"],
@@ -619,6 +630,16 @@ function assembleFullReport(narrative: Record<string, unknown>, payload: Record<
       ctx.rowCount < 30 ? "Small sample size — findings are directional, not statistically conclusive." : "Findings reflect the uploaded dataset only; external factors not modeled.",
       "Predictive statements assume current trend direction continues.",
     ],
+    limitationsAndAssumptions: {
+      dataLimitations: limitations.length > 0 ? limitations : [
+        ctx.rowCount < 30 ? "Small sample size — findings are directional, not statistically conclusive." : "Findings reflect the uploaded dataset only; external factors not modeled.",
+      ],
+      statisticalAssumptions: [
+        "Trend direction calculated from first vs last observation slope.",
+        "Predictive statements assume current trend direction continues into the next period.",
+      ],
+      scopeBoundaries: [`Analysis scoped to ${ctx.rowCount} rows and ${ctx.columnCount} columns.`],
+    },
     confidence: 0.8,
     wordCount: (summary + insights.join(" ") + trendsText + predictions + recommendations.join(" ")).split(/\s+/).filter(Boolean).length,
     generatedAt: new Date().toISOString(),
