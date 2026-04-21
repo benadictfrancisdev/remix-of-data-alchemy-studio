@@ -62,6 +62,7 @@ const SUGGESTION_ICONS: Record<string, typeof Search> = {
 const ProactiveAnomalyWatch = ({ data, columns, datasetName, columnTypes }: ProactiveAnomalyWatchProps) => {
   const { user } = useAuth();
   const [result, setResult] = useState<WatchResult | null>(null);
+  const [enterprise, setEnterprise] = useState<UniversalEnvelope | null>(null);
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState<string>("all");
 
