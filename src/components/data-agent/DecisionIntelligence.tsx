@@ -161,6 +161,13 @@ const DecisionIntelligence = ({ data, columns, columnTypes, datasetName, autoRun
 
       {result && (
         <>
+          {result.enterprise && isUniversalEnvelope(result.enterprise) && (
+            <EnterpriseInsightView
+              envelope={result.enterprise as any}
+              title="Decision Briefing"
+              module="decision_intelligence"
+            />
+          )}
           <Card>
             <CardContent className="pt-4">
               <p className="text-sm text-muted-foreground">{result.summary}</p>
