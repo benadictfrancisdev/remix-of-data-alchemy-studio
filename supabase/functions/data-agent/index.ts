@@ -3066,9 +3066,18 @@ serve(async (req) => {
       }
     }
 
+    // ─── Synthesize Universal Output Contract envelope (Databricks-grade) ───
+    let enterpriseEnvelope: UniversalEnvelope | null = null;
+    try {
+      const envelopeSource = isReportAction ? reportData : parsed;
+      enterpriseEnvelope = synthesizeEnvelope(action, envelopeSource, body);
+    } catch (envErr) {
+      console.warn("[Envelope] synthesis failed:", envErr);
+    }
+
     const result = isReportAction
       ? createReportEnvelope(actionModule, true, {
-          data: reportData,
+          data: { ...(isPlainObject(reportData) ? reportData : { data: reportData }), enterprise: enterpriseEnvelope },
           fallback: reportFallback,
           partial: false,
           diagnostics: {
@@ -3090,6 +3099,7 @@ serve(async (req) => {
             latency_ms: totalMs,
           },
           ...(isPlainObject(parsed) ? parsed : { data: parsed }),
+          enterprise: enterpriseEnvelope,
         };
 
     if (cacheKey && CACHEABLE_ACTIONS.has(action)) {
