@@ -704,14 +704,24 @@ function buildPrompt(action: string, params: Record<string, unknown>): { system:
     : "";
 
   const promptModel = getModel(resolvedAction);
-  const chainOfThought = promptModel.includes("flash-lite")
-    ? `Be concise. Reference column names and values. Respond with valid JSON only.`
+  const enterpriseAddendum = `
+
+ENTERPRISE OUTPUT RULES (Databricks-grade):
+- Every claim MUST cite a specific number AND source column (e.g., "revenue dropped 18.3% in segment_X based on 'monthly_sales' column").
+- BANNED phrases: "data shows", "performing well", "looks good", "seems fine", "appears to be", "in general", "overall the data".
+- Every finding must answer: WHY (statistical basis) + SO WHAT (business impact) + NOW WHAT (action).
+- Each recommendation MUST include: expected_outcome, effort (low/medium/high), priority, kpi_to_track, and where applicable roi_estimate, payback_period, counter_factual ("if you don't act…").
+- Confidence levels are required (0-100), grounded in sample size and effect size — not vibes.
+- Reference cross-module findings if provided in context (e.g., "as Anomaly Watch flagged…").`;
+
+  const chainOfThought = (promptModel.includes("flash-lite")
+    ? `Be concise. Reference column names and exact values. Respond with valid JSON only.`
     : `Think step-by-step before answering:
-1. First, identify the domain of this data (financial, healthcare, sales, HR, IoT, etc.)
-2. Consider statistical significance and sample size limitations
+1. Identify the domain (financial, healthcare, sales, HR, IoT, etc.)
+2. Consider statistical significance, sample size, and effect size
 3. Reference specific column names, exact values, and row counts
-4. Provide confidence levels where applicable
-5. Note any caveats or data quality concerns that affect your analysis`;
+4. Provide confidence levels (0-100) backed by stats
+5. Note caveats and data quality concerns`) + enterpriseAddendum;
 
   switch (resolvedAction) {
     case "insights":
