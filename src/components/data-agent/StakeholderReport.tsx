@@ -238,6 +238,11 @@ const StakeholderReport = ({ data, columns, datasetName }: StakeholderReportProp
         </Badge>
       </div>
 
+      {/* Enterprise envelope (Databricks-grade briefing) */}
+      {enterprise && (
+        <EnterpriseInsightView envelope={enterprise} title="Board Briefing" module="stakeholder_report" />
+      )}
+
       {/* Executive Summary */}
       <Card className="bg-gradient-to-br from-amber-500/10 to-orange-500/10 border-amber-500/20">
         <CardContent className="py-5">

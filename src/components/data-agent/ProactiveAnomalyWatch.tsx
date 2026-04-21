@@ -8,6 +8,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { summarizeDataset } from "@/lib/statisticalSummarizer";
 import { Eye, Loader2, RefreshCw, AlertTriangle, CheckCircle, Search, XCircle } from "lucide-react";
+import EnterpriseInsightView from "./EnterpriseInsightView";
+import { isUniversalEnvelope, type UniversalEnvelope } from "@/lib/outputEnvelope";
+import { recordFinding } from "@/lib/insightMemory";
 
 interface ProactiveAnomalyWatchProps {
   data: Record<string, unknown>[];
