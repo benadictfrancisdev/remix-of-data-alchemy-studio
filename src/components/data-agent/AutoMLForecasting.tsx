@@ -83,6 +83,8 @@ const AutoMLForecasting = ({ data, columns, columnTypes, datasetName }: Props) =
       if (res?.error) throw new Error(typeof res.error === "string" ? res.error : "AI service error");
       setResult(res);
       setRawResult(res);
+      const env = (res as any)?.enterprise;
+      if (isUniversalEnvelope(env)) { setEnterprise(env); recordFinding(datasetName, "forecast", env); } else { setEnterprise(null); }
 
       await saveMemory({
         contextType: "automl_forecast",
