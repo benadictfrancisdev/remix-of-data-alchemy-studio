@@ -10,6 +10,9 @@ import { useAuth } from "@/hooks/useAuth";
 import { useDataMemory } from "@/hooks/useDataMemory";
 import { usePdfExport } from "@/hooks/usePdfExport";
 import ForecastChatbot from "./ForecastChatbot";
+import EnterpriseInsightView from "./EnterpriseInsightView";
+import { isUniversalEnvelope, type UniversalEnvelope } from "@/lib/outputEnvelope";
+import { recordFinding } from "@/lib/insightMemory";
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, ReferenceLine,
@@ -51,6 +54,7 @@ const AutoMLForecasting = ({ data, columns, columnTypes, datasetName }: Props) =
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<ForecastResult | null>(null);
   const [rawResult, setRawResult] = useState<Record<string, unknown> | null>(null);
+  const [enterprise, setEnterprise] = useState<UniversalEnvelope | null>(null);
   const [horizon, setHorizon] = useState("30");
   const [targetCol, setTargetCol] = useState("");
 

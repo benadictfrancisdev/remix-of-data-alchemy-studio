@@ -83,6 +83,8 @@ const ProactiveAnomalyWatch = ({ data, columns, datasetName, columnTypes }: Proa
       if (res?.error) throw new Error(typeof res.error === "string" ? res.error : "AI service error");
       if (res?.error) throw new Error(res.error);
       setResult(res.result);
+      const env = (res as any)?.enterprise;
+      if (isUniversalEnvelope(env)) { setEnterprise(env); recordFinding(datasetName, "anomaly_watch", env); } else { setEnterprise(null); }
       toast.success(`Scan complete: ${res.result?.total_anomalies || 0} anomalies detected`);
     } catch (e: any) {
       toast.error(e.message || "Failed to scan for anomalies");
