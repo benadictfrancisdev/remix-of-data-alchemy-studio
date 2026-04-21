@@ -10,6 +10,9 @@ import { Input } from "@/components/ui/input";
 import { FileBarChart, Loader2, TrendingUp, TrendingDown, AlertTriangle, CheckCircle, Info, ArrowRight, Minus, Download } from "lucide-react";
 import { toast } from "sonner";
 import { usePdfExport } from "@/hooks/usePdfExport";
+import EnterpriseInsightView from "./EnterpriseInsightView";
+import { isUniversalEnvelope, type UniversalEnvelope } from "@/lib/outputEnvelope";
+import { recordFinding } from "@/lib/insightMemory";
 
 interface StakeholderReportProps {
   data: Record<string, unknown>[];
@@ -84,6 +87,7 @@ const statusColor: Record<string, string> = {
 const StakeholderReport = ({ data, columns, datasetName }: StakeholderReportProps) => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [report, setReport] = useState<ReportData | null>(null);
+  const [enterprise, setEnterprise] = useState<UniversalEnvelope | null>(null);
   const [audience, setAudience] = useState("executive");
   const [focusArea, setFocusArea] = useState("");
   const { user } = useAuth();
