@@ -8,6 +8,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { summarizeDataset } from "@/lib/statisticalSummarizer";
 import { Eye, Loader2, RefreshCw, AlertTriangle, CheckCircle, Search, XCircle } from "lucide-react";
+import EnterpriseInsightView from "./EnterpriseInsightView";
+import { isUniversalEnvelope, type UniversalEnvelope } from "@/lib/outputEnvelope";
+import { recordFinding } from "@/lib/insightMemory";
 
 interface ProactiveAnomalyWatchProps {
   data: Record<string, unknown>[];
@@ -59,6 +62,7 @@ const SUGGESTION_ICONS: Record<string, typeof Search> = {
 const ProactiveAnomalyWatch = ({ data, columns, datasetName, columnTypes }: ProactiveAnomalyWatchProps) => {
   const { user } = useAuth();
   const [result, setResult] = useState<WatchResult | null>(null);
+  const [enterprise, setEnterprise] = useState<UniversalEnvelope | null>(null);
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState<string>("all");
 
@@ -80,6 +84,8 @@ const ProactiveAnomalyWatch = ({ data, columns, datasetName, columnTypes }: Proa
       if (res?.error) throw new Error(typeof res.error === "string" ? res.error : "AI service error");
       if (res?.error) throw new Error(res.error);
       setResult(res.result);
+      const env = (res as any)?.enterprise;
+      if (isUniversalEnvelope(env)) { setEnterprise(env); recordFinding(datasetName, "anomaly_watch", env); } else { setEnterprise(null); }
       toast.success(`Scan complete: ${res.result?.total_anomalies || 0} anomalies detected`);
     } catch (e: any) {
       toast.error(e.message || "Failed to scan for anomalies");

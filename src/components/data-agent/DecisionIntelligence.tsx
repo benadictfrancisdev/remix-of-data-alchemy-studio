@@ -11,6 +11,9 @@ import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { useDataMemory } from "@/hooks/useDataMemory";
 import { usePdfExport } from "@/hooks/usePdfExport";
+import EnterpriseInsightView from "./EnterpriseInsightView";
+import { isUniversalEnvelope } from "@/lib/outputEnvelope";
+import { recordFinding, getCrossModuleContext } from "@/lib/insightMemory";
 
 interface Props {
   data: Record<string, unknown>[];
@@ -39,6 +42,7 @@ interface DecisionResult {
   decisions: Decision[];
   summary: string;
   data_quality_note: string;
+  enterprise?: unknown;
 }
 
 const priorityColors: Record<string, string> = {
@@ -67,7 +71,7 @@ const DecisionIntelligence = ({ data, columns, columnTypes, datasetName, autoRun
   const analyze = async () => {
     setLoading(true);
     try {
-      const memoryContext = getContextForPrompt();
+      const memoryContext = getContextForPrompt() + getCrossModuleContext(datasetName, "decision_intelligence");
       const { data: res, error } = await supabase.functions.invoke("data-agent", {
         body: {
           action: "decision_intelligence",
@@ -81,8 +85,10 @@ const DecisionIntelligence = ({ data, columns, columnTypes, datasetName, autoRun
       });
       if (error) throw error;
       if (res?.error) throw new Error(typeof res.error === "string" ? res.error : "AI service error");
-      if (res?.error) throw new Error(res.error);
       setResult(res);
+      if (res?.enterprise && isUniversalEnvelope(res.enterprise)) {
+        recordFinding(datasetName, "decision_intelligence", res.enterprise);
+      }
       if (res?.decisions) {
         await saveMemory({
           contextType: "decision_intelligence",
@@ -155,6 +161,13 @@ const DecisionIntelligence = ({ data, columns, columnTypes, datasetName, autoRun
 
       {result && (
         <>
+          {result.enterprise && isUniversalEnvelope(result.enterprise) && (
+            <EnterpriseInsightView
+              envelope={result.enterprise as any}
+              title="Decision Briefing"
+              module="decision_intelligence"
+            />
+          )}
           <Card>
             <CardContent className="pt-4">
               <p className="text-sm text-muted-foreground">{result.summary}</p>

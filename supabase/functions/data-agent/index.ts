@@ -704,14 +704,24 @@ function buildPrompt(action: string, params: Record<string, unknown>): { system:
     : "";
 
   const promptModel = getModel(resolvedAction);
-  const chainOfThought = promptModel.includes("flash-lite")
-    ? `Be concise. Reference column names and values. Respond with valid JSON only.`
+  const enterpriseAddendum = `
+
+ENTERPRISE OUTPUT RULES (Databricks-grade):
+- Every claim MUST cite a specific number AND source column (e.g., "revenue dropped 18.3% in segment_X based on 'monthly_sales' column").
+- BANNED phrases: "data shows", "performing well", "looks good", "seems fine", "appears to be", "in general", "overall the data".
+- Every finding must answer: WHY (statistical basis) + SO WHAT (business impact) + NOW WHAT (action).
+- Each recommendation MUST include: expected_outcome, effort (low/medium/high), priority, kpi_to_track, and where applicable roi_estimate, payback_period, counter_factual ("if you don't act…").
+- Confidence levels are required (0-100), grounded in sample size and effect size — not vibes.
+- Reference cross-module findings if provided in context (e.g., "as Anomaly Watch flagged…").`;
+
+  const chainOfThought = (promptModel.includes("flash-lite")
+    ? `Be concise. Reference column names and exact values. Respond with valid JSON only.`
     : `Think step-by-step before answering:
-1. First, identify the domain of this data (financial, healthcare, sales, HR, IoT, etc.)
-2. Consider statistical significance and sample size limitations
+1. Identify the domain (financial, healthcare, sales, HR, IoT, etc.)
+2. Consider statistical significance, sample size, and effect size
 3. Reference specific column names, exact values, and row counts
-4. Provide confidence levels where applicable
-5. Note any caveats or data quality concerns that affect your analysis`;
+4. Provide confidence levels (0-100) backed by stats
+5. Note caveats and data quality concerns`) + enterpriseAddendum;
 
   switch (resolvedAction) {
     case "insights":
@@ -2463,6 +2473,211 @@ Use bullet points for key findings. End with 3-5 actionable recommendations.`,
   }
 }
 
+// ─── Universal Output Contract — Databricks-grade envelope synthesizer ───
+// Wraps any AI parsed output into a consistent shape the UI can render.
+// Non-breaking: original parsed fields are preserved alongside `enterprise`.
+
+const BANNED_PHRASES = [
+  "data shows", "performing well", "looks good", "seems fine",
+  "appears to be", "in general", "overall the data", "in conclusion",
+];
+
+function stripGeneric(text: unknown): string {
+  if (typeof text !== "string") return "";
+  let out = text;
+  for (const p of BANNED_PHRASES) {
+    out = out.replace(new RegExp(p, "gi"), "");
+  }
+  return out.trim();
+}
+
+function asArr(v: unknown): unknown[] {
+  return Array.isArray(v) ? v : [];
+}
+
+function asStr(v: unknown, fallback = ""): string {
+  return typeof v === "string" ? v : fallback;
+}
+
+function asNum(v: unknown, fallback = 0): number {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function clamp(n: number, lo: number, hi: number): number {
+  return Math.max(lo, Math.min(hi, n));
+}
+
+interface UniversalEnvelope {
+  headline: string;
+  confidence: number;
+  evidence: { metric: string; value: string | number; source_column?: string; sample_size?: number }[];
+  insights: {
+    finding: string;
+    why_it_matters: string;
+    magnitude?: string;
+    direction?: string;
+    statistical_basis?: string;
+    business_impact_$?: string;
+    confidence: number;
+    drill_to?: string;
+  }[];
+  recommendations: {
+    action: string;
+    expected_outcome: string;
+    effort: string;
+    priority: string;
+    owner_role?: string;
+    deadline_window?: string;
+    kpi_to_track?: string;
+    roi_estimate?: string;
+    payback_period?: string;
+    success_probability?: number;
+    counter_factual?: string;
+    dependency_chain?: string[];
+  }[];
+  risks_and_caveats?: string[];
+  next_questions?: string[];
+  drill_down_paths?: { label: string; module: string }[];
+}
+
+function synthesizeEnvelope(
+  action: string,
+  parsed: unknown,
+  body: Record<string, unknown>,
+): UniversalEnvelope {
+  const obj = isPlainObject(parsed) ? parsed : {};
+  const datasetName = asStr(body.datasetName, "dataset");
+
+  // Try to pull pre-existing structured fields from the AI output
+  const findings = asArr((obj as any).findings ?? (obj as any).insights ?? (obj as any).key_findings);
+  const recs = asArr((obj as any).recommendations ?? (obj as any).actions ?? (obj as any).decisions ?? (obj as any).next_steps);
+  const risks = asArr((obj as any).risks ?? (obj as any).risks_and_caveats ?? (obj as any).caveats ?? (obj as any).warnings);
+  const followups = asArr((obj as any).suggested_followups ?? (obj as any).next_questions ?? (obj as any).follow_up_questions);
+  const drivers = asArr((obj as any).drivers ?? (obj as any).attribution);
+
+  // Headline
+  const headline = stripGeneric(
+    asStr((obj as any).headline) ||
+    asStr((obj as any).executive_summary) ||
+    asStr((obj as any).summary) ||
+    asStr((obj as any).overview) ||
+    asStr(findings[0]) ||
+    `${action.replace(/_/g, " ")} analysis for ${datasetName}`
+  ).slice(0, 220);
+
+  // Confidence
+  const confidence = clamp(
+    asNum((obj as any).confidence ?? (obj as any).confidence_score ?? (obj as any).quality_score, 75),
+    0, 100
+  );
+
+  // Evidence
+  const evidenceRaw = asArr((obj as any).evidence ?? (obj as any).statistics ?? drivers);
+  const evidence = evidenceRaw.slice(0, 12).map((e) => {
+    if (isPlainObject(e)) {
+      const o = e as any;
+      return {
+        metric: asStr(o.metric ?? o.factor ?? o.name ?? o.key, "metric"),
+        value: o.value ?? o.contribution ?? o.val ?? "—",
+        source_column: asStr(o.source_column ?? o.column ?? o.col) || undefined,
+        sample_size: o.sample_size ?? o.n ?? undefined,
+      };
+    }
+    return { metric: "datapoint", value: String(e) };
+  });
+
+  // Insights — normalize each finding into the envelope shape
+  const insights = (findings.length > 0 ? findings : [headline]).slice(0, 8).map((f) => {
+    if (isPlainObject(f)) {
+      const o = f as any;
+      return {
+        finding: stripGeneric(asStr(o.finding ?? o.title ?? o.insight ?? o.description)),
+        why_it_matters: stripGeneric(asStr(o.why_it_matters ?? o.impact ?? o.business_context ?? o.reasoning ?? o.explanation)),
+        magnitude: asStr(o.magnitude ?? o.size ?? o.estimated_impact) || undefined,
+        direction: asStr(o.direction ?? o.trend) || undefined,
+        statistical_basis: asStr(o.statistical_basis ?? o.evidence ?? o.method) || undefined,
+        business_impact_$: asStr(o.business_impact_$ ?? o.business_impact ?? o.roi_estimate ?? o.dollar_impact) || undefined,
+        confidence: clamp(asNum(o.confidence ?? o.confidence_level, confidence), 0, 100),
+        drill_to: asStr(o.drill_to) || undefined,
+      };
+    }
+    return {
+      finding: stripGeneric(String(f)),
+      why_it_matters: "",
+      confidence,
+    };
+  }).filter((i) => i.finding);
+
+  // Recommendations
+  const recommendations = recs.slice(0, 8).map((r) => {
+    if (isPlainObject(r)) {
+      const o = r as any;
+      const priority = asStr(o.priority, "medium").toLowerCase();
+      const effort = asStr(o.effort, "medium").toLowerCase();
+      return {
+        action: stripGeneric(asStr(o.action ?? o.recommendation ?? o.next_step ?? o.title ?? o.what)),
+        expected_outcome: stripGeneric(asStr(o.expected_outcome ?? o.expected_impact ?? o.estimated_impact ?? o.outcome ?? o.why)),
+        effort: ["low", "medium", "high"].includes(effort) ? effort : "medium",
+        priority: ["critical", "high", "medium", "low"].includes(priority) ? priority : "medium",
+        owner_role: asStr(o.owner_role ?? o.owner ?? o.who) || undefined,
+        deadline_window: asStr(o.deadline_window ?? o.timeline ?? o.when ?? o.deadline) || undefined,
+        kpi_to_track: asStr(o.kpi_to_track ?? o.kpi ?? o.metric_to_track) || undefined,
+        roi_estimate: asStr(o.roi_estimate ?? o.roi) || undefined,
+        payback_period: asStr(o.payback_period ?? o.payback) || undefined,
+        success_probability: o.success_probability != null ? clamp(asNum(o.success_probability), 0, 100) : undefined,
+        counter_factual: asStr(o.counter_factual ?? o.if_no_action ?? o.do_nothing_cost) || undefined,
+        dependency_chain: Array.isArray(o.dependency_chain) ? o.dependency_chain.map(String).slice(0, 5) : undefined,
+      };
+    }
+    return {
+      action: stripGeneric(String(r)),
+      expected_outcome: "",
+      effort: "medium",
+      priority: "medium",
+    };
+  }).filter((r) => r.action);
+
+  // Module-aware drill-down paths
+  const drillMap: Record<string, { label: string; module: string }[]> = {
+    stakeholder_report: [
+      { label: "Open Decision Intelligence", module: "decision_intelligence" },
+      { label: "Open Anomaly Watch", module: "anomaly_watch" },
+      { label: "Open Forecast", module: "forecast" },
+    ],
+    decision_intelligence: [
+      { label: "View underlying KPIs", module: "kpi_cards" },
+      { label: "Run Forecast on impacted metric", module: "forecast" },
+    ],
+    anomaly: [
+      { label: "Run Root Cause Agent", module: "root_cause" },
+      { label: "Forecast impact", module: "forecast" },
+    ],
+    forecast: [
+      { label: "Open Decision Intelligence", module: "decision_intelligence" },
+      { label: "Anomaly Watch on driver", module: "anomaly_watch" },
+    ],
+    "generate-report": [
+      { label: "Stakeholder Summary", module: "stakeholder_report" },
+      { label: "Decision Intelligence", module: "decision_intelligence" },
+    ],
+  };
+
+  return {
+    headline,
+    confidence,
+    evidence,
+    insights,
+    recommendations,
+    risks_and_caveats: risks.map((r) => stripGeneric(typeof r === "string" ? r : asStr((r as any)?.text ?? (r as any)?.message))).filter(Boolean).slice(0, 6),
+    next_questions: followups.map((q) => stripGeneric(typeof q === "string" ? q : asStr((q as any)?.question))).filter(Boolean).slice(0, 6),
+    drill_down_paths: drillMap[action] || [
+      { label: "Open Stakeholder Report", module: "stakeholder_report" },
+      { label: "Open Decision Intelligence", module: "decision_intelligence" },
+    ],
+  };
+}
+
 // ─── Firebase ID Token Verification ───
 interface FirebaseTokenPayload {
   sub: string; // Firebase UID
@@ -2861,9 +3076,18 @@ serve(async (req) => {
       }
     }
 
+    // ─── Synthesize Universal Output Contract envelope (Databricks-grade) ───
+    let enterpriseEnvelope: UniversalEnvelope | null = null;
+    try {
+      const envelopeSource = isReportAction ? reportData : parsed;
+      enterpriseEnvelope = synthesizeEnvelope(action, envelopeSource, body);
+    } catch (envErr) {
+      console.warn("[Envelope] synthesis failed:", envErr);
+    }
+
     const result = isReportAction
       ? createReportEnvelope(actionModule, true, {
-          data: reportData,
+          data: { ...(isPlainObject(reportData) ? reportData : { data: reportData }), enterprise: enterpriseEnvelope },
           fallback: reportFallback,
           partial: false,
           diagnostics: {
@@ -2885,6 +3109,7 @@ serve(async (req) => {
             latency_ms: totalMs,
           },
           ...(isPlainObject(parsed) ? parsed : { data: parsed }),
+          enterprise: enterpriseEnvelope,
         };
 
     if (cacheKey && CACHEABLE_ACTIONS.has(action)) {
