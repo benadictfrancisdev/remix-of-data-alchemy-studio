@@ -370,6 +370,16 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
       };
 
       setReport(reportData);
+
+      // Capture Universal Envelope from edge function response (Databricks-grade output)
+      const env = (responseData as { enterprise?: unknown })?.enterprise;
+      if (isUniversalEnvelope(env)) {
+        setEnterprise(env);
+        recordFinding(dataset.name, "full_report", env);
+      } else {
+        setEnterprise(null);
+      }
+
       setGenerationProgress(100);
       setLastDataHash(calculateDataHash());
       toast.success("Report generated successfully!");
