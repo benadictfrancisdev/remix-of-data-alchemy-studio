@@ -2724,11 +2724,12 @@ async function verifyFirebaseIdToken(idToken: string): Promise<FirebaseTokenPayl
   const payload: FirebaseTokenPayload = JSON.parse(new TextDecoder().decode(base64UrlDecode(parts[1])));
 
   // Check expiration
-  if (payload.exp * 1000 < Date.now()) throw new Error("Token expired");
-  // Check issuer
-  if (!payload.iss?.startsWith("https://securetoken.google.com/")) throw new Error("Invalid issuer");
+  if (payload.exp * 1000 < Date.now()) throw new Error(`Token expired (exp=${payload.exp})`);
+  // Check issuer (Firebase format: https://securetoken.google.com/<projectId>)
+  const expectedIssuer = "https://securetoken.google.com/spaceforge-69fc6";
+  if (payload.iss !== expectedIssuer) throw new Error(`Invalid issuer: got "${payload.iss}", expected "${expectedIssuer}"`);
   // Check audience matches Firebase project
-  if (payload.aud !== "spaceforge-69fc6") throw new Error("Invalid audience");
+  if (payload.aud !== "spaceforge-69fc6") throw new Error(`Invalid audience: got "${payload.aud}"`);
 
   // For full cryptographic verification we'd need X.509 parsing.
   // As a pragmatic defense-in-depth, we verify structure + claims + expiry.

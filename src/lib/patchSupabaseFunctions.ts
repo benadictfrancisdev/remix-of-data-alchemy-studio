@@ -10,9 +10,28 @@ import { auth } from "@/lib/firebase";
 
 const originalInvoke = supabase.functions.invoke.bind(supabase.functions);
 
+// Wait briefly for Firebase auth to initialize (handles race on first page load)
+function waitForAuthReady(timeoutMs = 1500): Promise<void> {
+  return new Promise((resolve) => {
+    if (auth.currentUser) return resolve();
+    const timer = setTimeout(() => {
+      unsub();
+      resolve();
+    }, timeoutMs);
+    const unsub = auth.onAuthStateChanged(() => {
+      clearTimeout(timer);
+      unsub();
+      resolve();
+    });
+  });
+}
+
 supabase.functions.invoke = async (functionName: string, options?: any) => {
   const opts = options ?? {};
   const headers: Record<string, string> = { ...(opts.headers ?? {}) };
+
+  // Ensure Firebase auth has resolved before reading currentUser
+  await waitForAuthReady();
 
   const currentUser = auth.currentUser;
   if (currentUser) {
