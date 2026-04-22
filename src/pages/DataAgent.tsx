@@ -16,7 +16,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import {
   Upload, Table, BarChart3, MessageSquare, PieChart, Loader2,
   FileText, Activity, LayoutDashboard, Cpu, FlaskConical, Brain,
-  Search, Grid3X3, TrendingUp, FileBarChart,
+  Search, Grid3X3, TrendingUp, FileBarChart, ServerCog,
 } from "lucide-react";
 
 // ─── Lazy imports ───
@@ -34,6 +34,7 @@ const NaturalLanguageEngine = lazy(() => import("@/components/data-agent/Natural
 const PowerBIDashboard = lazy(() => import("@/components/data-agent/PowerBIDashboard"));
 const KPIComparisonCards = lazy(() => import("@/components/data-agent/KPIComparisonCards"));
 const StakeholderReport = lazy(() => import("@/components/data-agent/StakeholderReport"));
+const EdgeFunctionStatus = lazy(() => import("@/components/data-agent/EdgeFunctionStatus"));
 
 export interface DatasetState {
   id?: string;
@@ -79,6 +80,7 @@ const getNavGroups = () => [
     items: [
       { value: "stakeholder_report", label: "Stakeholder Report", icon: FileBarChart, requiresData: true, tier: "free" as const },
       { value: "report", label: "Full Report", icon: FileText, requiresData: true, tier: "free" as const },
+      { value: "system_status", label: "System Status", icon: ServerCog, requiresData: false, tier: "free" as const },
     ],
   },
 ];
@@ -99,6 +101,7 @@ const getPageDescription = (tab: string) => {
     visualize: "Create custom charts and visualizations",
     stakeholder_report: "Generate executive stakeholder reports with AI",
     report: "Generate and export full analysis reports",
+    system_status: "Live health checks and diagnostics for the AI edge function",
   };
   return descriptions[tab] || "";
 };
@@ -347,6 +350,13 @@ const DataAgent = () => {
                     <ReportGenerator dataset={dataset} />
                   </Suspense></ErrorBoundary>
                 </FeatureGate>
+              )}
+
+              {/* ─── System Status (no data required) ─── */}
+              {activeTab === "system_status" && (
+                <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
+                  <EdgeFunctionStatus />
+                </Suspense></ErrorBoundary>
               )}
             </div>
           </ResponsiveContainer>
