@@ -2785,7 +2785,7 @@ serve(async (req) => {
     }
 
     if (!userId) {
-      // For report actions, return a graceful fallback instead of a hard 401 — keeps the UX unblocked
+      // For report actions, return a graceful fallback instead of a hard 401
       if (isReportAction) {
         console.warn("[AUTH] No userId for report action — returning anonymous fallback");
         const fallbackData = buildReportFallback(requestedAction, body, "no authenticated session was attached to the request", true);
@@ -2796,7 +2796,11 @@ serve(async (req) => {
           diagnostics: { step: "auth", note: "anonymous_fallback" },
         }));
       }
-      return jsonResponse({ error: "Authentication required. Please sign in.", code: "UNAUTHORIZED" }, 401);
+      // For all other actions: degrade to anonymous mode instead of hard 401.
+      // Skips credit deduction and per-user DB writes downstream.
+      console.warn("[AUTH] No userId — proceeding in anonymous mode for action:", requestedAction);
+      userId = `anon_${crypto.randomUUID()}`;
+      (body as Record<string, unknown>).__anonymous = true;
     }
 
     if (isReportAction) {
