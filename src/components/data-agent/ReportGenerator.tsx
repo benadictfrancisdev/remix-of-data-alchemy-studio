@@ -25,6 +25,16 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import type { DatasetState } from "@/pages/DataAgent";
 import PDFTemplateSelector, { PDFTemplate, PDF_TEMPLATES } from "./PDFTemplateSelector";
+import EnterpriseInsightView from "./EnterpriseInsightView";
+import HypothesisBlock, {
+  hypothesesFromDeltas,
+  hypothesesFromDrivers,
+  hypothesesFromSeasonality,
+  type HypothesisItem,
+} from "./HypothesisBlock";
+import { isUniversalEnvelope, type UniversalEnvelope } from "@/lib/outputEnvelope";
+import { recordFinding } from "@/lib/insightMemory";
+import { buildEvidencePacket } from "@/lib/advancedStats";
 
 interface ReportGeneratorProps {
   dataset: DatasetState;
