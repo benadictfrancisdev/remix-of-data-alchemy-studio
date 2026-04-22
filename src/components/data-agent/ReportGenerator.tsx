@@ -930,6 +930,34 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
                 </CardContent>
               </Card>
 
+              {/* Enterprise Envelope (Databricks-grade structured output) */}
+              {enterprise && (
+                <div id="report-enterprise-briefing">
+                  <EnterpriseInsightView
+                    envelope={enterprise}
+                    title="Executive Briefing"
+                    module="full_report"
+                  />
+                </div>
+              )}
+
+              {/* Hypothesis → Test → Result blocks (Stats-First, no AI) */}
+              {hypotheses.length > 0 && (
+                <Card className="stat-card" id="report-hypothesis-tests">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-base font-medium flex items-center gap-2">
+                      <Search className="h-4 w-4 text-primary" /> Hypothesis · Test · Result ({hypotheses.length})
+                    </CardTitle>
+                    <CardDescription className="text-xs">
+                      Auto-generated scientific reasoning blocks backed by Welch's t-tests, Pearson correlations, and autocorrelation analysis.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <HypothesisBlock items={hypotheses} />
+                  </CardContent>
+                </Card>
+              )}
+
               {/* Key Metrics */}
               {report.keyMetrics && report.keyMetrics.length > 0 && (
                 <Card className="stat-card" id="report-key-metrics">
