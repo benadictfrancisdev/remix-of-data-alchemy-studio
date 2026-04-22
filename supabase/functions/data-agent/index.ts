@@ -2746,12 +2746,71 @@ async function verifyFirebaseIdToken(idToken: string): Promise<FirebaseTokenPayl
   return payload;
 }
 
+// ─── In-memory rolling diagnostics (last 50 invocations) ───
+type InvocationLog = {
+  ts: number;
+  action: string;
+  status: "ok" | "error" | "fallback";
+  code?: string;
+  step?: string;
+  http_status: number;
+  duration_ms: number;
+  user_mode: "authenticated" | "anonymous" | "admin";
+  model?: string;
+};
+const RECENT_INVOCATIONS: InvocationLog[] = [];
+function recordInvocation(log: InvocationLog) {
+  RECENT_INVOCATIONS.unshift(log);
+  if (RECENT_INVOCATIONS.length > 50) RECENT_INVOCATIONS.length = 50;
+}
+
+const FUNCTION_BOOTED_AT = Date.now();
+const FUNCTION_VERSION = "2026-04-22.health-v1";
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
   const startTime = Date.now();
+
+  // ─── Health check endpoint (GET or ?health=1) ───
+  const url = new URL(req.url);
+  if (req.method === "GET" || url.searchParams.get("health") === "1") {
+    const total = RECENT_INVOCATIONS.length;
+    const errors = RECENT_INVOCATIONS.filter(l => l.status === "error").length;
+    const fallbacks = RECENT_INVOCATIONS.filter(l => l.status === "fallback").length;
+    const avgLatency = total
+      ? Math.round(RECENT_INVOCATIONS.reduce((a, l) => a + l.duration_ms, 0) / total)
+      : 0;
+    const lovableKey = !!Deno.env.get("LOVABLE_API_KEY");
+    const supaUrl = !!Deno.env.get("SUPABASE_URL");
+    const supaKey = !!Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+
+    return new Response(JSON.stringify({
+      ok: true,
+      service: "data-agent",
+      version: FUNCTION_VERSION,
+      uptime_seconds: Math.round((Date.now() - FUNCTION_BOOTED_AT) / 1000),
+      timestamp: new Date().toISOString(),
+      environment: {
+        lovable_api_key: lovableKey,
+        supabase_url: supaUrl,
+        supabase_service_role: supaKey,
+      },
+      stats: {
+        total_invocations: total,
+        errors,
+        fallbacks,
+        success_rate: total ? Math.round(((total - errors) / total) * 100) : 100,
+        avg_latency_ms: avgLatency,
+      },
+      recent: RECENT_INVOCATIONS.slice(0, 20),
+    }, null, 2), {
+      status: 200,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
 
   // ─── Credit check & deduction setup ───
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
