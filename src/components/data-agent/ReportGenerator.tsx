@@ -25,6 +25,16 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import type { DatasetState } from "@/pages/DataAgent";
 import PDFTemplateSelector, { PDFTemplate, PDF_TEMPLATES } from "./PDFTemplateSelector";
+import EnterpriseInsightView from "./EnterpriseInsightView";
+import HypothesisBlock, {
+  hypothesesFromDeltas,
+  hypothesesFromDrivers,
+  hypothesesFromSeasonality,
+  type HypothesisItem,
+} from "./HypothesisBlock";
+import { isUniversalEnvelope, type UniversalEnvelope } from "@/lib/outputEnvelope";
+import { recordFinding } from "@/lib/insightMemory";
+import { buildEvidencePacket } from "@/lib/advancedStats";
 
 interface ReportGeneratorProps {
   dataset: DatasetState;
@@ -185,6 +195,8 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
   const [selectedTemplate, setSelectedTemplate] = useState<PDFTemplate>(PDF_TEMPLATES[0]);
   const [progressLabel, setProgressLabel] = useState("");
   const [appendixOpen, setAppendixOpen] = useState(false);
+  const [enterprise, setEnterprise] = useState<UniversalEnvelope | null>(null);
+  const [hypotheses, setHypotheses] = useState<HypothesisItem[]>([]);
   const reportRef = useRef<HTMLDivElement>(null);
 
   const calculateDataHash = useCallback(() => {
@@ -220,26 +232,44 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
       const sampleData = dataToAnalyze.slice(0, 200);
       const authBody = { userId: user.id, userEmail: user.email };
 
-      // Step 1: Run 5 analysis calls in parallel
+      // ─── Stats-First: build evidence packet locally before any AI call ───
+      const numericColumns = dataset.columns.filter((c) => {
+        for (const row of dataToAnalyze.slice(0, 100)) {
+          const v = row?.[c];
+          if (v != null && v !== "" && Number.isFinite(Number(v))) return true;
+        }
+        return false;
+      });
+      const evidencePacket = buildEvidencePacket(dataToAnalyze, numericColumns);
+
+      // Derive Hypothesis → Test → Result blocks from local stats (no AI needed)
+      const localHypotheses: HypothesisItem[] = [
+        ...hypothesesFromDeltas(evidencePacket.topDeltas),
+        ...evidencePacket.topDrivers.flatMap((d) =>
+          hypothesesFromDrivers(d.target, d.drivers),
+        ),
+        ...hypothesesFromSeasonality(evidencePacket.seasonality),
+      ];
+      setHypotheses(localHypotheses);
+
+      // Step 1: Run 5 analysis calls in parallel (now passing preComputedStats)
       setGenerationProgress(10);
       setProgressLabel("Running analysis dashboard (EDA, insights, correlations, anomaly, forecast)...");
 
+      const baseBody = {
+        data: sampleData,
+        columns: dataset.columns,
+        datasetName: dataset.name,
+        preComputedStats: evidencePacket,
+        ...authBody,
+      };
+
       const [edaResult, insightsResult, correlationsResult, anomalyResult, forecastResult] = await Promise.allSettled([
-        supabase.functions.invoke('data-agent', {
-          body: { action: 'eda', data: sampleData, columns: dataset.columns, datasetName: dataset.name, ...authBody }
-        }),
-        supabase.functions.invoke('data-agent', {
-          body: { action: 'insights', data: sampleData, columns: dataset.columns, datasetName: dataset.name, ...authBody }
-        }),
-        supabase.functions.invoke('data-agent', {
-          body: { action: 'correlations', data: sampleData, columns: dataset.columns, datasetName: dataset.name, ...authBody }
-        }),
-        supabase.functions.invoke('data-agent', {
-          body: { action: 'anomaly', data: sampleData, columns: dataset.columns, datasetName: dataset.name, ...authBody }
-        }),
-        supabase.functions.invoke('data-agent', {
-          body: { action: 'forecast', data: sampleData, columns: dataset.columns, datasetName: dataset.name, ...authBody }
-        }),
+        supabase.functions.invoke('data-agent', { body: { action: 'eda', ...baseBody } }),
+        supabase.functions.invoke('data-agent', { body: { action: 'insights', ...baseBody } }),
+        supabase.functions.invoke('data-agent', { body: { action: 'correlations', ...baseBody } }),
+        supabase.functions.invoke('data-agent', { body: { action: 'anomaly', ...baseBody } }),
+        supabase.functions.invoke('data-agent', { body: { action: 'forecast', ...baseBody } }),
       ]);
 
       setGenerationProgress(50);
@@ -268,6 +298,7 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
           projectStatus,
           columns: dataset.columns,
           analysisResults,
+          preComputedStats: evidencePacket,
           ...authBody,
         }
       });
@@ -339,6 +370,16 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
       };
 
       setReport(reportData);
+
+      // Capture Universal Envelope from edge function response (Databricks-grade output)
+      const env = (responseData as { enterprise?: unknown })?.enterprise;
+      if (isUniversalEnvelope(env)) {
+        setEnterprise(env);
+        recordFinding(dataset.name, "full_report", env);
+      } else {
+        setEnterprise(null);
+      }
+
       setGenerationProgress(100);
       setLastDataHash(calculateDataHash());
       toast.success("Report generated successfully!");
@@ -888,6 +929,34 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
                   <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">{report.executiveSummary}</p>
                 </CardContent>
               </Card>
+
+              {/* Enterprise Envelope (Databricks-grade structured output) */}
+              {enterprise && (
+                <div id="report-enterprise-briefing">
+                  <EnterpriseInsightView
+                    envelope={enterprise}
+                    title="Executive Briefing"
+                    module="full_report"
+                  />
+                </div>
+              )}
+
+              {/* Hypothesis → Test → Result blocks (Stats-First, no AI) */}
+              {hypotheses.length > 0 && (
+                <Card className="stat-card" id="report-hypothesis-tests">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-base font-medium flex items-center gap-2">
+                      <Search className="h-4 w-4 text-primary" /> Hypothesis · Test · Result ({hypotheses.length})
+                    </CardTitle>
+                    <CardDescription className="text-xs">
+                      Auto-generated scientific reasoning blocks backed by Welch's t-tests, Pearson correlations, and autocorrelation analysis.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <HypothesisBlock items={hypotheses} />
+                  </CardContent>
+                </Card>
+              )}
 
               {/* Key Metrics */}
               {report.keyMetrics && report.keyMetrics.length > 0 && (
