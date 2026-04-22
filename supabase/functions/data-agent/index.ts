@@ -3230,10 +3230,30 @@ serve(async (req) => {
     console.log(`[COST] action=${action} model=${usedModel} tier=${tier} credits=${actualCreditCost} latency=${totalMs}ms`);
     console.log("RESULT:", JSON.stringify(result));
 
+    recordInvocation({
+      ts: Date.now(),
+      action,
+      status: reportFallback ? "fallback" : "ok",
+      http_status: 200,
+      duration_ms: totalMs,
+      user_mode: adminBypass ? "admin" : isAnonymousRequest ? "anonymous" : "authenticated",
+      model: usedModel,
+    });
+
     return jsonResponse(result);
   } catch (e) {
     console.error("EDGE FUNCTION ERROR:", e);
     const message = e instanceof Error ? e.message : "Unknown error";
+    recordInvocation({
+      ts: Date.now(),
+      action: requestedAction || "unknown",
+      status: "error",
+      code: "INTERNAL_ERROR",
+      step: "processing",
+      http_status: 500,
+      duration_ms: Date.now() - startTime,
+      user_mode: "anonymous",
+    });
     if (typeof requestedAction === "string" && REPORT_ACTIONS.has(requestedAction)) {
       const fallbackResult = createReportEnvelope(getActionModule(requestedAction), true, {
         data: buildReportFallback(requestedAction, body, message, true),
