@@ -195,6 +195,8 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
   const [selectedTemplate, setSelectedTemplate] = useState<PDFTemplate>(PDF_TEMPLATES[0]);
   const [progressLabel, setProgressLabel] = useState("");
   const [appendixOpen, setAppendixOpen] = useState(false);
+  const [enterprise, setEnterprise] = useState<UniversalEnvelope | null>(null);
+  const [hypotheses, setHypotheses] = useState<HypothesisItem[]>([]);
   const reportRef = useRef<HTMLDivElement>(null);
 
   const calculateDataHash = useCallback(() => {
@@ -230,26 +232,44 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
       const sampleData = dataToAnalyze.slice(0, 200);
       const authBody = { userId: user.id, userEmail: user.email };
 
-      // Step 1: Run 5 analysis calls in parallel
+      // ─── Stats-First: build evidence packet locally before any AI call ───
+      const numericColumns = dataset.columns.filter((c) => {
+        for (const row of dataToAnalyze.slice(0, 100)) {
+          const v = row?.[c];
+          if (v != null && v !== "" && Number.isFinite(Number(v))) return true;
+        }
+        return false;
+      });
+      const evidencePacket = buildEvidencePacket(dataToAnalyze, numericColumns);
+
+      // Derive Hypothesis → Test → Result blocks from local stats (no AI needed)
+      const localHypotheses: HypothesisItem[] = [
+        ...hypothesesFromDeltas(evidencePacket.topDeltas),
+        ...evidencePacket.topDrivers.flatMap((d) =>
+          hypothesesFromDrivers(d.target, d.drivers),
+        ),
+        ...hypothesesFromSeasonality(evidencePacket.seasonality),
+      ];
+      setHypotheses(localHypotheses);
+
+      // Step 1: Run 5 analysis calls in parallel (now passing preComputedStats)
       setGenerationProgress(10);
       setProgressLabel("Running analysis dashboard (EDA, insights, correlations, anomaly, forecast)...");
 
+      const baseBody = {
+        data: sampleData,
+        columns: dataset.columns,
+        datasetName: dataset.name,
+        preComputedStats: evidencePacket,
+        ...authBody,
+      };
+
       const [edaResult, insightsResult, correlationsResult, anomalyResult, forecastResult] = await Promise.allSettled([
-        supabase.functions.invoke('data-agent', {
-          body: { action: 'eda', data: sampleData, columns: dataset.columns, datasetName: dataset.name, ...authBody }
-        }),
-        supabase.functions.invoke('data-agent', {
-          body: { action: 'insights', data: sampleData, columns: dataset.columns, datasetName: dataset.name, ...authBody }
-        }),
-        supabase.functions.invoke('data-agent', {
-          body: { action: 'correlations', data: sampleData, columns: dataset.columns, datasetName: dataset.name, ...authBody }
-        }),
-        supabase.functions.invoke('data-agent', {
-          body: { action: 'anomaly', data: sampleData, columns: dataset.columns, datasetName: dataset.name, ...authBody }
-        }),
-        supabase.functions.invoke('data-agent', {
-          body: { action: 'forecast', data: sampleData, columns: dataset.columns, datasetName: dataset.name, ...authBody }
-        }),
+        supabase.functions.invoke('data-agent', { body: { action: 'eda', ...baseBody } }),
+        supabase.functions.invoke('data-agent', { body: { action: 'insights', ...baseBody } }),
+        supabase.functions.invoke('data-agent', { body: { action: 'correlations', ...baseBody } }),
+        supabase.functions.invoke('data-agent', { body: { action: 'anomaly', ...baseBody } }),
+        supabase.functions.invoke('data-agent', { body: { action: 'forecast', ...baseBody } }),
       ]);
 
       setGenerationProgress(50);
