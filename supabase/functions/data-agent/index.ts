@@ -2827,6 +2827,32 @@ serve(async (req) => {
     const actionModule = getActionModule(requestedAction);
     const isReportAction = REPORT_ACTIONS.has(requestedAction);
 
+    // ─── Self-test action: returns instantly without touching AI/DB ───
+    if (requestedAction === "__ping" || requestedAction === "__health") {
+      const elapsed = Date.now() - startTime;
+      recordInvocation({
+        ts: Date.now(),
+        action: "__ping",
+        status: "ok",
+        http_status: 200,
+        duration_ms: elapsed,
+        user_mode: "anonymous",
+      });
+      return jsonResponse({
+        ok: true,
+        success: true,
+        action: "__ping",
+        version: FUNCTION_VERSION,
+        echo: body.echo ?? null,
+        roundtrip_ms: elapsed,
+        environment_ready: {
+          lovable_api_key: !!Deno.env.get("LOVABLE_API_KEY"),
+          supabase_service_role: !!Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),
+        },
+      });
+    }
+
+
     console.log("ACTION:", requestedAction);
     console.log("PAYLOAD:", JSON.stringify({
       ...body,
