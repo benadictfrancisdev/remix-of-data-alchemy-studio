@@ -351,6 +351,13 @@ const DataAgent = () => {
                   </Suspense></ErrorBoundary>
                 </FeatureGate>
               )}
+
+              {/* ─── System Status (no data required) ─── */}
+              {activeTab === "system_status" && (
+                <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
+                  <EdgeFunctionStatus />
+                </Suspense></ErrorBoundary>
+              )}
             </div>
           </ResponsiveContainer>
         </main>
