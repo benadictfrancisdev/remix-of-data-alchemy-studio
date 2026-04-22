@@ -100,8 +100,16 @@ function getActionModule(action: string): string {
 }
 
 function jsonResponse(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
-    status,
+  const payload = isPlainObject(body)
+    ? {
+        ...body,
+        ...(status !== 200 ? { http_status: status } : {}),
+        ...(body.ok === undefined ? { ok: status < 400 } : {}),
+      }
+    : body;
+
+  return new Response(JSON.stringify(payload), {
+    status: 200,
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
 }
@@ -2813,8 +2821,10 @@ serve(async (req) => {
       }
     }
 
-    let userEmail: string | undefined = body.userEmail;
-    if (!userEmail && userId) {
+    const isAnonymousRequest = body.__anonymous === true || userId.startsWith("anon_");
+
+    let userEmail: string | undefined = typeof body.userEmail === "string" ? body.userEmail : undefined;
+    if (!userEmail && userId && !isAnonymousRequest) {
       const { data: profile } = await supabase
         .from("profiles")
         .select("email")
@@ -2828,7 +2838,7 @@ serve(async (req) => {
     const selectedModel = getModel(action);
     const creditCost = selectedModel.includes("pro") ? 2 : 1;
 
-    if (userId && !adminBypass) {
+    if (userId && !adminBypass && !isAnonymousRequest) {
       const { data: credits } = await supabase
         .from("user_credits")
         .select("balance")
@@ -3049,7 +3059,7 @@ serve(async (req) => {
     }
 
     const actualCreditCost = usedModel.includes("pro") ? 2 : 1;
-    if (body.userId && !adminBypass) {
+    if (typeof body.userId === "string" && !adminBypass && !isAnonymousRequest) {
       const { data: currentCredits } = await supabase
         .from("user_credits")
         .select("balance")
