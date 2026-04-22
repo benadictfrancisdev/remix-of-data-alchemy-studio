@@ -298,6 +298,7 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
           projectStatus,
           columns: dataset.columns,
           analysisResults,
+          preComputedStats: evidencePacket,
           ...authBody,
         }
       });
