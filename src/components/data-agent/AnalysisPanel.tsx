@@ -119,6 +119,40 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
     return value <= 1 ? value * 100 : value;
   };
 
+  // Some AI responses return arrays of objects instead of strings.
+  // This safely flattens any value to a readable string so React never
+  // tries to render a raw object (avoids "Minified React error #31").
+  const toText = (val: unknown): string => {
+    if (val == null) return "";
+    if (typeof val === "string") return val;
+    if (typeof val === "number" || typeof val === "boolean") return String(val);
+    if (Array.isArray(val)) return val.map(toText).filter(Boolean).join(", ");
+    if (typeof val === "object") {
+      const o = val as Record<string, unknown>;
+      // Common semantic keys returned by the AI
+      const candidate =
+        o.finding ?? o.recommendation ?? o.text ?? o.description ??
+        o.message ?? o.summary ?? o.title ?? o.action ?? o.issue ??
+        o.step ?? o.trend ?? o.insight ?? o.why ?? o.so_what ?? o.now_what ?? o.value;
+      if (candidate != null && typeof candidate !== "object") return String(candidate);
+      // Fallback: join "key: value" pairs (skip nested objects)
+      try {
+        return Object.entries(o)
+          .filter(([, v]) => v != null && typeof v !== "object")
+          .map(([k, v]) => `${k}: ${v}`)
+          .join(" • ") || JSON.stringify(o);
+      } catch {
+        return "";
+      }
+    }
+    return String(val);
+  };
+
+  const toTextList = (arr: unknown): string[] => {
+    if (!Array.isArray(arr)) return [];
+    return arr.map(toText).filter((s) => s && s.trim().length > 0);
+  };
+
   const callAgent = async (action: string, extra: Record<string, unknown> = {}) => {
     const dataToAnalyze = dataset.cleanedData || dataset.rawData;
     // Pre-compute local stats to send alongside reduced data — AI skips recalculating
