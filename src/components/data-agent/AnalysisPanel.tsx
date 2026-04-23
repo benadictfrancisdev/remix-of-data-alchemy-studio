@@ -620,9 +620,9 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
                     <tbody>
                       {eda.column_info.map((col, i) => (
                         <tr key={i} className="border-b border-border/20">
-                          <td className="py-2 pr-4 font-medium text-foreground">{col.name}</td>
+                          <td className="py-2 pr-4 font-medium text-foreground">{toText(col.name)}</td>
                           <td className="py-2 pr-4">
-                            <Badge variant="outline" className="text-xs">{col.type}</Badge>
+                            <Badge variant="outline" className="text-xs">{toText(col.type)}</Badge>
                           </td>
                           <td className="py-2 pr-4 text-right">
                             <span className={col.missing_count > 0 ? "text-orange-400" : "text-green-400"}>
