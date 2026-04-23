@@ -43,6 +43,9 @@ interface Message {
   charts?: ChartSuggestion[];
   insights?: string[];
   actions?: ActionItem[];
+  recommendations?: { action: string; expected_outcome?: string; priority?: string }[];
+  evidence?: { metric: string; value: string | number }[];
+  nextQuestions?: string[];
 }
 
 interface ChartSuggestion {
@@ -155,18 +158,56 @@ const NaturalLanguageEngine = ({
 
       const responseTime = (performance.now() - startTimeRef.current) / 1000;
 
+      // Network/edge-level failure
       if (error) throw new Error(error.message || "Query failed");
-      if (!responseData?.success) throw new Error(responseData?.error || "Query failed");
 
-      // Parse AI response and clean markdown
-      let aiResponse = responseData.answer || "I've analyzed your data. Here's what I found...";
-      aiResponse = aiResponse.replace(/\*\*/g, '');
-      aiResponse = aiResponse.replace(/\*/g, '');
-      aiResponse = aiResponse.replace(/#{1,6}\s*/g, '');
-      aiResponse = aiResponse.replace(/`{1,3}/g, '');
-      aiResponse = aiResponse.replace(/\n{3,}/g, '\n\n');
-      aiResponse = aiResponse.trim();
-      
+      // Accept any of the new envelope success signals
+      const envelope = responseData?.enterprise as
+        | {
+            headline?: string;
+            insights?: { finding: string; why_it_matters?: string; confidence?: number }[];
+            recommendations?: { action: string; expected_outcome?: string; priority?: string }[];
+            evidence?: { metric: string; value: string | number }[];
+            next_questions?: string[];
+            confidence?: number;
+          }
+        | undefined;
+
+      const isOk =
+        responseData?.ok === true ||
+        responseData?.success === true ||
+        !!responseData?.answer ||
+        !!envelope?.headline;
+
+      if (!isOk) {
+        throw new Error(responseData?.error || "Query failed");
+      }
+
+      // Build the answer text — prefer rich envelope, then plain answer, then summary
+      let aiResponse = "";
+      if (envelope?.headline) {
+        aiResponse = envelope.headline;
+        const findings = (envelope.insights || [])
+          .slice(0, 3)
+          .map((i) => `• ${i.finding}${i.why_it_matters ? ` — ${i.why_it_matters}` : ""}`)
+          .join("\n");
+        if (findings) aiResponse += `\n\n${findings}`;
+      } else {
+        aiResponse =
+          responseData.answer ||
+          responseData.data?.summary ||
+          "I've analyzed your data. Here's what I found...";
+      }
+
+      // Strip markdown
+      aiResponse = aiResponse
+        .replace(/\*\*/g, "")
+        .replace(/\*/g, "")
+        .replace(/#{1,6}\s*/g, "")
+        .replace(/`{1,3}/g, "")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+
       const charts = (responseData.suggested_charts || []).map((c: any) => ({
         type: c.type as ChartSuggestion["type"],
         title: `${c.type} chart`,
@@ -174,7 +215,13 @@ const NaturalLanguageEngine = ({
         yAxis: columns[1] || columns[0],
         description: c.type
       }));
-      const confidence = (responseData.confidence || 0.95) * 100;
+
+      const confidence =
+        (envelope?.confidence ?? (responseData.confidence ?? 0.95) * 100) || 95;
+
+      const insightChips: string[] = (envelope?.insights || [])
+        .slice(0, 4)
+        .map((i) => i.finding);
 
       const assistantMessage: Message = {
         id: crypto.randomUUID(),
@@ -184,23 +231,26 @@ const NaturalLanguageEngine = ({
         responseTime: Math.round(responseTime * 100) / 100,
         confidence: Math.round(confidence * 10) / 10,
         charts,
-        insights: [],
-        actions: []
+        insights: insightChips,
+        actions: [],
+        recommendations: envelope?.recommendations?.slice(0, 3),
+        evidence: envelope?.evidence?.slice(0, 4),
+        nextQuestions: envelope?.next_questions?.slice(0, 3),
       };
 
       setMessages(prev => [...prev, assistantMessage]);
-      
+
       // Update metrics
       setAvgResponseTime(prev => (prev + responseTime) / 2);
       setAccuracy(prev => Math.min(99, prev + (confidence > 95 ? 0.1 : -0.1)));
 
     } catch (error) {
       console.error('NLP Engine error:', error);
-      
+
       // Fallback to local analysis
       const responseTime = (performance.now() - startTimeRef.current) / 1000;
       const localResponse = generateLocalResponse(query, getDataContext());
-      
+
       const assistantMessage: Message = {
         id: crypto.randomUUID(),
         role: "assistant",
@@ -576,9 +626,8 @@ const NaturalLanguageEngine = ({
                 {message.insights && message.insights.length > 0 && (
                   <div className="flex flex-wrap gap-2 mt-2">
                     {message.insights.map((insight, i) => {
-                      // Handle both string and object insights from API
-                      const insightText = typeof insight === 'string' 
-                        ? insight 
+                      const insightText = typeof insight === 'string'
+                        ? insight
                         : (insight as any)?.description || (insight as any)?.metric || JSON.stringify(insight);
                       return (
                         <Badge key={i} variant="secondary" className="text-xs">
@@ -587,6 +636,65 @@ const NaturalLanguageEngine = ({
                         </Badge>
                       );
                     })}
+                  </div>
+                )}
+
+                {/* Evidence chips */}
+                {message.evidence && message.evidence.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    {message.evidence.map((ev, i) => (
+                      <Badge key={i} variant="outline" className="text-xs">
+                        <Target className="h-3 w-3 mr-1" />
+                        {ev.metric}: {String(ev.value)}
+                      </Badge>
+                    ))}
+                  </div>
+                )}
+
+                {/* Recommendations */}
+                {message.recommendations && message.recommendations.length > 0 && (
+                  <div className="mt-3 space-y-1.5">
+                    <p className="text-xs font-medium text-muted-foreground">Recommended actions:</p>
+                    {message.recommendations.map((rec, i) => (
+                      <div
+                        key={i}
+                        className="text-xs bg-primary/5 border border-primary/20 rounded-lg p-2 flex items-start gap-2"
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5 text-primary mt-0.5 flex-shrink-0" />
+                        <div className="flex-1">
+                          <span className="font-medium">{rec.action}</span>
+                          {rec.expected_outcome && (
+                            <span className="text-muted-foreground"> — {rec.expected_outcome}</span>
+                          )}
+                        </div>
+                        {rec.priority && (
+                          <Badge variant="outline" className="text-[9px] py-0 px-1.5">
+                            {rec.priority}
+                          </Badge>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Suggested follow-up questions */}
+                {message.nextQuestions && message.nextQuestions.length > 0 && (
+                  <div className="mt-3 space-y-1.5">
+                    <p className="text-xs font-medium text-muted-foreground">You might also ask:</p>
+                    <div className="flex flex-wrap gap-2">
+                      {message.nextQuestions.map((q, i) => (
+                        <Button
+                          key={i}
+                          variant="outline"
+                          size="sm"
+                          className="text-xs h-7 hover:bg-primary/10"
+                          onClick={() => processQuery(q)}
+                          disabled={isLoading}
+                        >
+                          {q}
+                        </Button>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
@@ -643,8 +751,8 @@ const NaturalLanguageEngine = ({
         <div className="flex items-center justify-between mt-2 text-xs text-muted-foreground">
           <span>Press Enter to send • Voice input available</span>
           <span className="flex items-center gap-1">
-            <CheckCircle2 className="h-3 w-3 text-green-500" />
-            GPT-4 powered • {">"}95% accuracy
+            <CheckCircle2 className="h-3 w-3 text-emerald-500" />
+            SpaceForge AI • {">"}95% accuracy
           </span>
         </div>
       </div>

@@ -2476,6 +2476,24 @@ Use bullet points for key findings. End with 3-5 actionable recommendations.`,
       };
     }
 
+    case "viz_intelligence": {
+      return {
+        system: `You are a Visualization Intelligence engine. Analyze the dataset profile and recommend the best KPIs to track and the optimal chart configurations. Return ONLY JSON, no markdown.
+{
+  "headline": "1-line summary of the data story",
+  "confidence": 0-100,
+  "kpis": [
+    {"name": "KPI name", "column": "col", "current": N, "target": N, "delta_pct": N, "anomaly": bool, "narrative": "1-line why this matters", "recommended_action": "1-line action"}
+  ],
+  "charts": [
+    {"chart_type": "bar|line|pie|area|scatter", "x": "col", "y": "col", "groupBy": "col|null", "why_this_chart": "1-line rationale", "key_finding": "1-line insight from this chart", "confidence": 0-100}
+  ]
+}
+Rules: skip ID-like columns (high cardinality, monotonic) for chart axes. Prefer date/time columns for x when present. Generate 3-6 KPIs and 3-5 charts.`,
+        user: dataSummary
+      };
+    }
+
     default:
       return null;
   }
