@@ -303,12 +303,15 @@ const HypothesisTestingPanel = ({ data, columns, columnTypes, datasetName }: Hyp
       <Card className="bg-card/50 border-border/50">
         <CardHeader><CardTitle className="text-base">Assumption Checks</CardTitle></CardHeader>
         <CardContent className="space-y-2">
-          {results.assumptions.checked.map((a, i) => (
-            <div key={i} className="flex items-center gap-2 text-sm">
-              {a.toLowerCase().includes("met") ? <CheckCircle className="w-4 h-4 text-green-400" /> : <AlertTriangle className="w-4 h-4 text-yellow-400" />}
-              <span>{a}</span>
-            </div>
-          ))}
+          {(results.assumptions?.checked ?? []).map((a, i) => {
+            const text = typeof a === "string" ? a : (a as any)?.text || (a as any)?.description || JSON.stringify(a);
+            return (
+              <div key={i} className="flex items-center gap-2 text-sm">
+                {text.toLowerCase().includes("met") ? <CheckCircle className="w-4 h-4 text-green-400" /> : <AlertTriangle className="w-4 h-4 text-yellow-400" />}
+                <span>{text}</span>
+              </div>
+            );
+          })}
         </CardContent>
       </Card>
 
@@ -317,12 +320,15 @@ const HypothesisTestingPanel = ({ data, columns, columnTypes, datasetName }: Hyp
         <Card className="bg-card/50 border-border/50">
           <CardHeader><CardTitle className="text-base">Recommendations</CardTitle></CardHeader>
           <CardContent className="space-y-2">
-            {results.recommendations.map((r, i) => (
-              <div key={i} className="flex items-start gap-2 text-sm">
-                <div className="w-1.5 h-1.5 mt-2 rounded-full bg-primary shrink-0" />
-                <span>{r}</span>
-              </div>
-            ))}
+            {results.recommendations.map((r, i) => {
+              const text = typeof r === "string" ? r : (r as any)?.action || (r as any)?.text || (r as any)?.recommendation || JSON.stringify(r);
+              return (
+                <div key={i} className="flex items-start gap-2 text-sm">
+                  <div className="w-1.5 h-1.5 mt-2 rounded-full bg-primary shrink-0" />
+                  <span>{text}</span>
+                </div>
+              );
+            })}
           </CardContent>
         </Card>
       )}
@@ -330,9 +336,12 @@ const HypothesisTestingPanel = ({ data, columns, columnTypes, datasetName }: Hyp
       {results.followUpTests && results.followUpTests.length > 0 && (
         <div className="flex flex-wrap gap-2">
           <span className="text-xs text-muted-foreground">Suggested follow-up tests:</span>
-          {results.followUpTests.map((t, i) => (
-            <Badge key={i} variant="outline" className="text-xs">{t}</Badge>
-          ))}
+          {results.followUpTests.map((t, i) => {
+            const text = typeof t === "string" ? t : (t as any)?.name || (t as any)?.test || JSON.stringify(t);
+            return (
+              <Badge key={i} variant="outline" className="text-xs">{text}</Badge>
+            );
+          })}
         </div>
       )}
 
