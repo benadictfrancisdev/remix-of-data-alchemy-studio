@@ -501,7 +501,7 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
-                {insights.key_findings.map((finding, i) => (
+                {toTextList(insights.key_findings).map((finding, i) => (
                   <div key={i} className="flex items-start gap-3 p-3 rounded-lg bg-muted/30 border border-border/30">
                     <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/20 text-primary text-xs font-bold flex items-center justify-center mt-0.5">
                       {i + 1}
@@ -522,7 +522,7 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
-                {insights.trends.map((trend, i) => (
+                {toTextList(insights.trends).map((trend, i) => (
                   <div key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
                     <ArrowUpRight className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
                     <span>{trend}</span>
@@ -541,7 +541,7 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
-                {insights.recommendations.map((rec, i) => (
+                {toTextList(insights.recommendations).map((rec, i) => (
                   <div key={i} className="p-3 rounded-lg bg-green-500/5 border border-green-500/20 text-sm text-foreground">
                     {rec}
                   </div>
@@ -559,7 +559,7 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
-                {insights.data_quality_issues.map((issue, i) => (
+                {toTextList(insights.data_quality_issues).map((issue, i) => (
                   <div key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
                     <AlertTriangle className="w-4 h-4 text-orange-400 flex-shrink-0 mt-0.5" />
                     <span>{issue}</span>
@@ -579,7 +579,7 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
               </CardHeader>
               <CardContent>
                 <ol className="list-decimal list-inside space-y-1.5 text-sm text-muted-foreground">
-                  {insights.next_steps.map((step, i) => (
+                  {toTextList(insights.next_steps).map((step, i) => (
                     <li key={i}>{step}</li>
                   ))}
                 </ol>
