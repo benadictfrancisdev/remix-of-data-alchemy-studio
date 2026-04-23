@@ -125,12 +125,22 @@ const PredictiveAnalytics = ({ data, columns, columnTypes, datasetName }: Predic
   }, [result, data, targetColumn, numericColumns]);
 
   const runForecast = async () => {
-    if (!user) {
-      toast.error("Please sign in to use predictive forecasting.");
+    // Sign-in is now optional — anonymous mode works for everyone.
+    // Only enforce credit gate when the user IS signed in.
+    if (user && credits.balance < 1) {
+      toast.error("Insufficient credits. You need at least 1 credit to forecast.");
       return;
     }
-    if (credits.balance < 4) {
-      toast.error("Insufficient credits. You need at least 4 credits for forecasting.");
+
+    // Pre-flight: need enough numeric data
+    const target = targetColumn || numericColumns[0];
+    if (!target) {
+      toast.error("No numeric column found. Forecast needs at least one numeric column.");
+      return;
+    }
+    const numericVals = data.map((r) => Number(r[target])).filter((v) => Number.isFinite(v));
+    if (numericVals.length < 10) {
+      toast.error(`Need at least 10 numeric rows for ${target}. Found ${numericVals.length}.`);
       return;
     }
 
@@ -150,19 +160,27 @@ const PredictiveAnalytics = ({ data, columns, columnTypes, datasetName }: Predic
           data: data.slice(0, 200),
           columns,
           datasetName,
-          targetColumn: targetColumn || numericColumns[0],
+          targetColumn: target,
           horizon,
           method,
         },
       });
 
-      if (error) throw error;
-      if (res?.error) throw new Error(typeof res.error === "string" ? res.error : "AI service error");
+      // Network/edge-level failure (rare now since edge always returns 200)
+      if (error) {
+        const msg = error.message || "Edge function unavailable";
+        console.error("Forecast network error:", error);
+        toast.error(msg);
+        return;
+      }
 
-      if (res?.error) {
-        toast.error(res.error);
-        setIsAnalyzing(false);
-        setProgress(0);
+      // Application-level failure surfaced via { ok: false, error }
+      if (res && (res.ok === false || (res.error && res.success !== true))) {
+        const friendlyMsg =
+          typeof res.error === "string"
+            ? res.error
+            : "Forecast failed. Please try again.";
+        toast.error(friendlyMsg);
         return;
       }
 
@@ -170,7 +188,9 @@ const PredictiveAnalytics = ({ data, columns, columnTypes, datasetName }: Predic
       setProgress(100);
 
       toast.success(
-        `Forecast complete! Confidence: ${res.confidence_score}% | Credits used: ${res.credits_used}`
+        `Forecast complete! Confidence: ${res.confidence_score}%${
+          res.credits_used ? ` | Credits used: ${res.credits_used}` : ""
+        }`
       );
     } catch (err: any) {
       console.error("Forecast error:", err);
@@ -254,7 +274,7 @@ const PredictiveAnalytics = ({ data, columns, columnTypes, datasetName }: Predic
             <div className="flex items-center gap-2">
               <Badge variant="outline" className="text-xs">
                 <CreditCard className="h-3 w-3 mr-1" />
-                4 credits
+                1 credit
               </Badge>
               {result && (
                 <Button variant="outline" size="sm" onClick={handleExportPdf}>
@@ -310,8 +330,13 @@ const PredictiveAnalytics = ({ data, columns, columnTypes, datasetName }: Predic
             </div>
             <Button onClick={runForecast} disabled={isAnalyzing || numericColumns.length === 0} className="w-full">
               <Zap className="h-4 w-4 mr-2" />
-              Generate AI Forecast (4 credits)
+              Generate AI Forecast (1 credit)
             </Button>
+            {numericColumns.length === 0 && (
+              <p className="text-xs text-muted-foreground mt-2 text-center">
+                Forecasting needs at least one numeric column with 10+ rows.
+              </p>
+            )}
           </CardContent>
         </Card>
       )}
