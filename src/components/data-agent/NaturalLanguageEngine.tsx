@@ -626,9 +626,8 @@ const NaturalLanguageEngine = ({
                 {message.insights && message.insights.length > 0 && (
                   <div className="flex flex-wrap gap-2 mt-2">
                     {message.insights.map((insight, i) => {
-                      // Handle both string and object insights from API
-                      const insightText = typeof insight === 'string' 
-                        ? insight 
+                      const insightText = typeof insight === 'string'
+                        ? insight
                         : (insight as any)?.description || (insight as any)?.metric || JSON.stringify(insight);
                       return (
                         <Badge key={i} variant="secondary" className="text-xs">
@@ -637,6 +636,65 @@ const NaturalLanguageEngine = ({
                         </Badge>
                       );
                     })}
+                  </div>
+                )}
+
+                {/* Evidence chips */}
+                {message.evidence && message.evidence.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    {message.evidence.map((ev, i) => (
+                      <Badge key={i} variant="outline" className="text-xs">
+                        <Target className="h-3 w-3 mr-1" />
+                        {ev.metric}: {String(ev.value)}
+                      </Badge>
+                    ))}
+                  </div>
+                )}
+
+                {/* Recommendations */}
+                {message.recommendations && message.recommendations.length > 0 && (
+                  <div className="mt-3 space-y-1.5">
+                    <p className="text-xs font-medium text-muted-foreground">Recommended actions:</p>
+                    {message.recommendations.map((rec, i) => (
+                      <div
+                        key={i}
+                        className="text-xs bg-primary/5 border border-primary/20 rounded-lg p-2 flex items-start gap-2"
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5 text-primary mt-0.5 flex-shrink-0" />
+                        <div className="flex-1">
+                          <span className="font-medium">{rec.action}</span>
+                          {rec.expected_outcome && (
+                            <span className="text-muted-foreground"> — {rec.expected_outcome}</span>
+                          )}
+                        </div>
+                        {rec.priority && (
+                          <Badge variant="outline" className="text-[9px] py-0 px-1.5">
+                            {rec.priority}
+                          </Badge>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Suggested follow-up questions */}
+                {message.nextQuestions && message.nextQuestions.length > 0 && (
+                  <div className="mt-3 space-y-1.5">
+                    <p className="text-xs font-medium text-muted-foreground">You might also ask:</p>
+                    <div className="flex flex-wrap gap-2">
+                      {message.nextQuestions.map((q, i) => (
+                        <Button
+                          key={i}
+                          variant="outline"
+                          size="sm"
+                          className="text-xs h-7 hover:bg-primary/10"
+                          onClick={() => processQuery(q)}
+                          disabled={isLoading}
+                        >
+                          {q}
+                        </Button>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
@@ -693,8 +751,8 @@ const NaturalLanguageEngine = ({
         <div className="flex items-center justify-between mt-2 text-xs text-muted-foreground">
           <span>Press Enter to send • Voice input available</span>
           <span className="flex items-center gap-1">
-            <CheckCircle2 className="h-3 w-3 text-green-500" />
-            GPT-4 powered • {">"}95% accuracy
+            <CheckCircle2 className="h-3 w-3 text-emerald-500" />
+            SpaceForge AI • {">"}95% accuracy
           </span>
         </div>
       </div>
