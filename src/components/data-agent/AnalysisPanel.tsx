@@ -785,21 +785,21 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
               </CardHeader>
               <CardContent className="space-y-3">
                 {anomalies.anomalies.map((a, i) => (
-                  <div key={i} className={`p-3 rounded-lg border ${severityColor(a.severity)}`}>
+                  <div key={i} className={`p-3 rounded-lg border ${severityColor(toText(a.severity))}`}>
                     <div className="flex items-center gap-2 mb-1">
-                      <Badge className={severityColor(a.severity)} variant="outline">
-                        {a.severity}
+                      <Badge className={severityColor(toText(a.severity))} variant="outline">
+                        {toText(a.severity)}
                       </Badge>
                       {a.affected_columns?.length > 0 && (
                         <span className="text-xs text-muted-foreground">
-                          Columns: {a.affected_columns.join(", ")}
+                          Columns: {a.affected_columns.map(toText).join(", ")}
                         </span>
                       )}
                     </div>
-                    <p className="text-sm mb-1">{a.description}</p>
+                    <p className="text-sm mb-1">{toText(a.description)}</p>
                     {a.recommendation && (
                       <p className="text-xs text-muted-foreground mt-1">
-                        💡 {a.recommendation}
+                        💡 {toText(a.recommendation)}
                       </p>
                     )}
                   </div>
