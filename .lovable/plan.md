@@ -1,85 +1,70 @@
 
 
-# Upgrade SpaceForge to Databricks-Grade Output & AI Solutions
+# Fix Predict, NLP Output & Visualize Quality
 
-Goal: transform every AI/analytics module's **output quality** to match enterprise platforms like Databricks — deep, structured, evidence-backed, decision-ready. No design changes. Pure output + AI reasoning upgrade.
+Three targeted fixes — no design changes.
 
-## What changes (output-side only)
+## 1. Predict feature broken (`PredictiveAnalytics.tsx` + `predictive-forecast` edge function)
 
-### 1. Universal Output Contract
-Every AI module returns the same enterprise-grade envelope:
+**Root causes:**
+- Edge function still hard-rejects with **401** when no Firebase token (anonymous fallback never reached, unlike `data-agent`).
+- Edge function returns **402** for "Insufficient credits" but client surfaces it as a generic error.
+- Edge function returns **400/502** with raw `status` codes — the client `supabase.functions.invoke` treats anything non-2xx as a thrown `FunctionsHttpError` and the inner `res.error` text is never read, so the user sees only "Edge function returned non-2xx".
+- Client checks `credits.balance < 4` but server only charges `1` credit → false-block for users with 1–3 credits.
 
-```text
-{
-  headline: string              // 1-line executive takeaway
-  confidence: 0-100             // backed by stats, not vibes
-  evidence: [{metric, value, source_column, sample_size}]
-  insights: [{
-    finding, why_it_matters, magnitude, direction,
-    statistical_basis, business_impact_$, confidence
-  }]
-  recommendations: [{
-    action, expected_outcome, effort, priority,
-    owner_role, deadline_window, kpi_to_track
-  }]
-  risks_and_caveats: [...]
-  next_questions: [...]         // chain-of-analysis prompts
-  drill_down_paths: [...]       // links to related modules
-}
-```
-Applied uniformly to: Stakeholder Report, Full Report, Decision Intelligence, Anomaly Watch, Forecast, Root Cause, Auto-Narrative, CEO Mode, Insight Inbox.
+**Fix plan:**
+- **`supabase/functions/predictive-forecast/index.ts`**:
+  - Mirror `data-agent` pattern: drop the 401 hard-fail; assign `anon_<uuid>` and skip credit check/deduct when anonymous.
+  - Always return HTTP **200** for handled errors with `{ ok:false, error, code, http_status }` so the client can read the message.
+  - Add lightweight in-memory invocation log + accept `?health=1` GET so the existing **EdgeFunctionStatus** panel can also probe this function.
+- **`src/components/data-agent/PredictiveAnalytics.tsx`**:
+  - Lower client-side credit gate to `1` to match server.
+  - Read `res.ok === false` and surface `res.error` cleanly via toast (no thrown stack trace).
+  - Treat empty/short numeric series gracefully (render an inline "Need ≥10 numeric rows" hint instead of failing).
 
-### 2. Stats-First Reasoning Pipeline (Databricks-style)
-Every AI call now follows a 4-stage chain inside `supabase/functions/data-agent/index.ts`:
+## 2. NLP Engine result not displayed
 
-```text
-[1] Local Stats Engine    →  hard numbers (means, deltas, correlations, trends, outliers via z/IQR)
-[2] Pattern Detector      →  flags significance (p-values, effect size, seasonality)
-[3] AI Interpreter        →  explains WHY using only #1 + #2 evidence
-[4] Decision Synthesizer  →  ranks actions by Impact × Confidence × Urgency × Reversibility
-```
-The AI never sees raw rows — only the structured evidence packet. This eliminates hallucinations and matches Databricks AI/BI Genie behavior.
+**Root cause:** `NaturalLanguageEngine.processQuery` only renders messages when `responseData.success === true`. The upgraded `data-agent` now returns the universal envelope shape `{ ok, data, enterprise, ... }` — `success` is often undefined → branch falls through to `catch` and shows the generic local fallback instead of the real AI answer.
 
-### 3. Module-Specific Output Upgrades
+**Fix plan:**
+- **`src/components/data-agent/NaturalLanguageEngine.tsx`**:
+  - Accept any of `responseData.ok`, `responseData.success`, or presence of `responseData.answer`/`responseData.enterprise.headline` as success.
+  - Extract answer from (in priority): `responseData.enterprise.headline + insights[].finding`, `responseData.answer`, `responseData.data.summary`, then fallback.
+  - Render `enterprise.insights`, `enterprise.recommendations`, and `enterprise.evidence` as structured chips below the assistant bubble (reuse existing `EnterpriseInsightView` collapsed mini-version).
+  - Show `enterprise.next_questions` as clickable follow-up suggestion buttons.
+  - Replace the hard-coded "GPT-4 powered" footer with neutral wording (per white-label rule).
 
-**Stakeholder Report** — adds: Board-ready 1-page summary, MoM/QoQ deltas with significance flags, top-3 risks with $ exposure, top-3 opportunities with $ upside, "What changed since last report" diff, KPI scorecard with trend arrows + targets.
+## 3. Visualize quality (Dashboard / PowerBI / KPI cards / Charts)
 
-**Full Report (Data Analysis)** — adds: Hypothesis → Test → Result format, EDA section with auto-generated profile (cardinality, skew, missingness per column), correlation matrix with significance, segmentation breakdowns (cohort × metric grid), forecast with confidence intervals + assumption log, executive appendix with methodology + limitations.
+**Root cause:** Visualize tab uses only local heuristics (random "trends", static "95% accurate" badges, no AI reasoning). Charts auto-pick xKey=`columns[0]` blindly — yielding meaningless bar charts when col[0] is an ID.
 
-**Decision Intelligence** — adds: Each recommendation gets ROI estimate, payback period, success probability, dependency chain, and counter-factual ("if you don't act…").
+**Fix plan:**
+- **New edge action** `data-agent` → `action: "viz_intelligence"`:
+  - Input: column profile + sample (50 rows, no PII).
+  - Output (UniversalEnvelope): for each KPI → `target`, `delta_pct`, `anomaly`, `narrative`, `recommended_action`; for each chart → `chart_type`, `x`, `y`, `groupBy`, `why_this_chart`, `key_finding`, `confidence`.
+- **`src/components/data-agent/VisualizationDashboard.tsx`**:
+  - On dataset load (debounced 1s), call the new action once and cache result in state.
+  - Replace random `Math.random()` predictions in `generateLocalResponse`-style logic with the real envelope.
+  - Auto-select smarter axes: skip ID-like columns (high cardinality + monotonic) and prefer date/time for x when present.
+  - Each auto-chart card shows: AI headline + 1-line "why" + confidence badge (real value, not hard-coded 95%).
+- **`src/components/data-agent/KPIComparisonCards.tsx`**:
+  - Pull AI `narrative` and `recommended_action` from the envelope (when available) — render below the existing sparkline + anomaly badge.
+- **`src/components/data-agent/PowerBIDashboard.tsx`**:
+  - In `IntentDashboardBuilder` flow, pass the new envelope so generated tiles include AI rationale + drill_to.
+  - `PredictiveOverlay` already calls `forecast`; pipe its result into KPI tile subtitle ("Next 30d: ↑12.3% (87% conf.)") instead of just a badge.
 
-**Anomaly Watch** — adds: Root-cause hypothesis ranking, blast-radius estimate, similar historical incidents, recommended containment + investigation steps.
+## Validation
+- Predict: run with admin email + signed-out → both succeed (anon mode for signed-out).
+- NLP: ask "summarize this data" — AI answer renders, evidence chips appear.
+- Visualize: load `sampleDatasets.ts` retail file → KPI cards show real deltas + AI narrative; Auto-charts skip ID column; PowerBI tiles show forecast subtitle.
+- Confirm `EdgeFunctionStatus` panel turns green for both `data-agent` and `predictive-forecast`.
 
-**Forecast / Predictive** — adds: Multi-horizon (7d/30d/90d), confidence bands, scenario fork (best/base/worst), key driver attribution, "what would change the forecast" levers.
-
-**KPI Cards** — adds: vs prior period, vs target, sparkline trend, anomaly badge, drill path, contributing factor breakdown.
-
-### 4. Evidence-Backed Output Rules (enforced in prompts)
-- Every claim must cite a number + source column
-- No generic phrases ("data shows", "performing well") — banned via prompt
-- Every insight tagged with confidence + statistical basis
-- AI must produce "WHY" + "SO WHAT" + "NOW WHAT" for each finding
-- Token cap per section to keep outputs scannable (CEO: 150w, Full: 250w/section, Stakeholder: 200w)
-
-### 5. Cross-Module Intelligence (Genie-style)
-- Shared **Insight Memory**: every module reads/writes to a unified findings store so reports cite each other ("As Anomaly Watch flagged on day 3…")
-- **Auto-chained analysis**: anomaly → root cause → forecast impact → recommended decision, all returned together
-- **Drill-down resolver**: every output line carries a `drill_to` token that the UI uses to deep-link to the source module
-
-## Technical implementation
-
-**Files to modify:**
-- `supabase/functions/data-agent/index.ts` — new shared envelope schema, 4-stage pipeline, banned-phrase filter, evidence validator, per-action prompts rewritten with few-shot examples
-- `src/lib/statisticsEngine.ts` — extend with significance testing, effect size, seasonality detection, driver attribution
-- `src/lib/insightMemory.ts` (new) — unified findings store keyed by datasetName
-- `src/components/data-agent/StakeholderReport.tsx` — render new envelope (board summary, KPI scorecard, "what changed" diff)
-- `src/components/data-agent/ReportGenerator.tsx` — render Hypothesis→Test→Result blocks, EDA profile, scenario forks
-- `src/components/data-agent/DecisionIntelligence.tsx` — render ROI/payback/counter-factual
-- `src/components/data-agent/ProactiveAnomalyWatch.tsx` — render root-cause ranking + containment steps
-- `src/components/data-agent/AutoMLForecasting.tsx` — render multi-horizon + scenario forks + driver attribution
-- `src/components/data-agent/KPIComparisonCards.tsx` — add target, sparkline, anomaly badge, drill path
-
-**Validation:** Test on small (50 rows) + medium (5k rows) CSVs. Each module must return the new envelope, render fully, and complete in under 8s for medium datasets.
-
-**No design changes** — same components, richer content. Existing layout, colors, glassmorphism, sidebar untouched.
+**Files touched (no new files):**
+- `supabase/functions/predictive-forecast/index.ts`
+- `supabase/functions/data-agent/index.ts` (add `viz_intelligence` action only)
+- `src/components/data-agent/PredictiveAnalytics.tsx`
+- `src/components/data-agent/NaturalLanguageEngine.tsx`
+- `src/components/data-agent/VisualizationDashboard.tsx`
+- `src/components/data-agent/KPIComparisonCards.tsx`
+- `src/components/data-agent/PowerBIDashboard.tsx`
 
