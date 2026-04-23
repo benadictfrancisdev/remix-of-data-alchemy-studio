@@ -10,16 +10,46 @@ const corsHeaders = {
 const AI_GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 const CREDIT_COST = 1;
 const ADMIN_EMAILS = ["benadictfrancis.dev@gmail.com"];
+const FUNCTION_VERSION = "2.0.0";
+const FUNCTION_BOOTED_AT = Date.now();
 
-// Firebase token verification (same pattern as data-agent)
+// ─── Diagnostics: rolling in-memory invocation log ───
+type InvocationLog = {
+  ts: number;
+  status: "ok" | "error" | "fallback";
+  http_status: number;
+  duration_ms: number;
+  user_mode: "admin" | "authenticated" | "anonymous";
+  model?: string;
+  error?: string;
+};
+const RECENT_INVOCATIONS: InvocationLog[] = [];
+const MAX_LOG = 50;
+function recordInvocation(log: InvocationLog) {
+  RECENT_INVOCATIONS.unshift(log);
+  if (RECENT_INVOCATIONS.length > MAX_LOG) RECENT_INVOCATIONS.length = MAX_LOG;
+}
+
+// ─── Always return HTTP 200 for handled errors so the client can read body ───
+function jsonResponse(body: Record<string, unknown>, status = 200): Response {
+  const payload = {
+    ...body,
+    ...(status !== 200 ? { http_status: status } : {}),
+    ...(body.ok === undefined ? { ok: status < 400 } : {}),
+  };
+  return new Response(JSON.stringify(payload), {
+    status: 200,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+
+// ─── Firebase token verification ───
 interface FirebaseTokenPayload { sub: string; email?: string; exp: number; iss: string; aud: string; }
-
 function base64UrlDecode(str: string): Uint8Array {
   const padded = str.replace(/-/g, "+").replace(/_/g, "/");
   const binary = atob(padded);
   return Uint8Array.from(binary, (c) => c.charCodeAt(0));
 }
-
 async function verifyFirebaseIdToken(idToken: string): Promise<FirebaseTokenPayload> {
   const parts = idToken.split(".");
   if (parts.length !== 3) throw new Error("Invalid token format");
@@ -31,12 +61,70 @@ async function verifyFirebaseIdToken(idToken: string): Promise<FirebaseTokenPayl
 }
 
 serve(async (req) => {
+  const startTime = Date.now();
+
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
+  // ─── Health endpoint: GET or ?health=1 ───
+  const url = new URL(req.url);
+  if (req.method === "GET" || url.searchParams.get("health") === "1") {
+    const total = RECENT_INVOCATIONS.length;
+    const errors = RECENT_INVOCATIONS.filter(l => l.status === "error").length;
+    const avgLatency = total
+      ? Math.round(RECENT_INVOCATIONS.reduce((a, l) => a + l.duration_ms, 0) / total)
+      : 0;
+    return new Response(JSON.stringify({
+      ok: true,
+      service: "predictive-forecast",
+      version: FUNCTION_VERSION,
+      uptime_seconds: Math.round((Date.now() - FUNCTION_BOOTED_AT) / 1000),
+      timestamp: new Date().toISOString(),
+      environment: {
+        lovable_api_key: !!Deno.env.get("LOVABLE_API_KEY"),
+        supabase_url: !!Deno.env.get("SUPABASE_URL"),
+        supabase_service_role: !!Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),
+      },
+      stats: {
+        total_invocations: total,
+        errors,
+        success_rate: total ? Math.round(((total - errors) / total) * 100) : 100,
+        avg_latency_ms: avgLatency,
+      },
+      recent: RECENT_INVOCATIONS.slice(0, 20),
+    }, null, 2), {
+      status: 200,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
+  let body: Record<string, unknown> = {};
   try {
-    // Authenticate via Firebase token
+    body = await req.json();
+  } catch {
+    return jsonResponse({ ok: false, error: "Invalid JSON body", code: "BAD_REQUEST" }, 400);
+  }
+
+  // ─── Self-test action ───
+  if (body.action === "__ping" || body.action === "__health") {
+    const elapsed = Date.now() - startTime;
+    recordInvocation({ ts: Date.now(), status: "ok", http_status: 200, duration_ms: elapsed, user_mode: "anonymous" });
+    return jsonResponse({
+      ok: true,
+      success: true,
+      action: "__ping",
+      version: FUNCTION_VERSION,
+      roundtrip_ms: elapsed,
+      environment_ready: {
+        lovable_api_key: !!Deno.env.get("LOVABLE_API_KEY"),
+        supabase_service_role: !!Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),
+      },
+    });
+  }
+
+  try {
+    // ─── Auth: try Firebase token, fall back to body.userId, then anonymous ───
     const authHeader = req.headers.get("Authorization");
     let userId: string | undefined;
     let userEmail = "";
@@ -47,42 +135,49 @@ serve(async (req) => {
         userId = firebasePayload.sub;
         userEmail = firebasePayload.email || "";
       } catch (authErr) {
-        console.error("[AUTH] Firebase token verification failed:", authErr);
+        console.warn("[AUTH] Firebase token verification failed:", authErr);
       }
     }
 
-    const body = await req.json();
-
-    // Fallback: accept userId from body (injected by patchSupabaseFunctions)
     if (!userId && body.userId) {
-      userId = body.userId;
-      userEmail = body.userEmail || "";
+      userId = body.userId as string;
+      userEmail = (body.userEmail as string) || "";
     }
 
+    // Anonymous mode — never hard-reject
+    let isAnonymous = false;
     if (!userId) {
-      return new Response(JSON.stringify({ success: false, error: "Authentication required", step: "auth" }), {
-        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      userId = `anon_${crypto.randomUUID()}`;
+      isAnonymous = true;
+      console.log("[AUTH] No userId — proceeding in anonymous mode");
     }
 
-    const isAdmin = ADMIN_EMAILS.includes(userEmail.toLowerCase());
+    const isAdmin = !isAnonymous && ADMIN_EMAILS.includes(userEmail.toLowerCase());
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
-    const { data, columns, datasetName, targetColumn, horizon, method } = body;
+    const { data, columns, datasetName, targetColumn, horizon, method } = body as {
+      data?: unknown[]; columns?: string[]; datasetName?: string;
+      targetColumn?: string; horizon?: string; method?: string;
+    };
 
     if (!Array.isArray(data) || data.length === 0) {
-      return new Response(JSON.stringify({ error: "Dataset is empty.", confidence_score: 0 }), {
-        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      const elapsed = Date.now() - startTime;
+      recordInvocation({ ts: Date.now(), status: "error", http_status: 400, duration_ms: elapsed, user_mode: isAnonymous ? "anonymous" : "authenticated", error: "empty_dataset" });
+      return jsonResponse({
+        ok: false,
+        error: "Dataset is empty. Please upload data with at least 10 numeric rows.",
+        code: "EMPTY_DATASET",
+        confidence_score: 0,
+      }, 400);
     }
 
-    // Credit check (skip for admins)
+    // ─── Credit check (skip for admins and anonymous) ───
     let currentBalance = 999999;
-    if (!isAdmin) {
+    if (!isAdmin && !isAnonymous) {
       const { data: creditRow } = await supabase
         .from("user_credits")
         .select("balance")
@@ -90,44 +185,58 @@ serve(async (req) => {
         .maybeSingle();
       currentBalance = creditRow?.balance ?? 0;
       if (currentBalance < CREDIT_COST) {
-        return new Response(JSON.stringify({
-          error: `Insufficient credits. Need ${CREDIT_COST}, have ${currentBalance}.`,
+        const elapsed = Date.now() - startTime;
+        recordInvocation({ ts: Date.now(), status: "error", http_status: 402, duration_ms: elapsed, user_mode: "authenticated", error: "insufficient_credits" });
+        return jsonResponse({
+          ok: false,
+          error: `Insufficient credits. This action needs ${CREDIT_COST} credit. Top up to continue forecasting.`,
+          code: "INSUFFICIENT_CREDITS",
           confidence_score: 0,
-        }), { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+          balance: currentBalance,
+          cost: CREDIT_COST,
+        }, 402);
       }
-    } else {
+    } else if (isAdmin) {
       console.log(`[ADMIN] Bypassing credits for ${userEmail}`);
     }
 
-    // Minimal sample — reduce tokens
-    const sampleData = data.slice(0, 80);
-    const numericCols = columns.filter((col: string) => {
-      const vals = sampleData.map((r: Record<string, unknown>) => Number(r[col])).filter((v: number) => !isNaN(v));
+    const sampleData = data.slice(0, 80) as Record<string, unknown>[];
+    const cols = columns || Object.keys(sampleData[0] || {});
+    const numericCols = cols.filter((col) => {
+      const vals = sampleData.map((r) => Number(r[col])).filter((v) => !isNaN(v));
       return vals.length > sampleData.length * 0.4;
     });
-    const target = targetColumn || numericCols[0] || columns[0];
+    const target = targetColumn || numericCols[0] || cols[0];
 
-    // Compact prompt — saves ~40% tokens vs old version
     const systemPrompt = `You are SpaceForge forecasting engine. Return ONLY valid JSON, no markdown.
 Rules: INR currency, confidence_score 0-100, plain text (no asterisks/backticks).
 JSON structure:
 {"confidence_score":N,"summary":"...","trend":{"direction":"up|down|stable","magnitude_percent":N,"description":"..."},"seasonality":{"detected":bool,"period":"...","description":"..."},"forecasts":[{"period":"...","predicted_value":N,"lower_bound":N,"upper_bound":N,"confidence_score":N}],"anomalies":[{"description":"...","severity":"high|medium|low","confidence_score":N}],"patterns":[{"type":"...","title":"...","description":"...","confidence_score":N}],"decomposition":{"trend_component":"...","seasonal_component":"...","residual_component":"..."},"recommendations":[{"action":"...","rationale":"...","expected_impact":"...","priority":"high|medium|low"}],"narrative":"..."}`;
 
     const colSummary = sampleData.length > 0
-      ? numericCols.slice(0, 5).map((c: string) => {
-          const vals = sampleData.map((r: Record<string, unknown>) => Number(r[c])).filter((v: number) => !isNaN(v));
+      ? numericCols.slice(0, 5).map((c) => {
+          const vals = sampleData.map((r) => Number(r[c])).filter((v) => !isNaN(v));
+          if (vals.length === 0) return `${c}: n/a`;
           return `${c}: min=${Math.min(...vals).toFixed(1)}, max=${Math.max(...vals).toFixed(1)}, avg=${(vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1)}`;
         }).join("; ")
       : "";
 
-    const userPrompt = `Dataset:"${datasetName}" Target:"${target}" Horizon:${horizon || "next 3 periods"} Rows:${data.length} Cols:${columns.join(",")}
+    const userPrompt = `Dataset:"${datasetName || "dataset"}" Target:"${target}" Horizon:${horizon || "next 3 periods"} Rows:${data.length} Cols:${cols.join(",")}
 Stats: ${colSummary}
 Sample(${sampleData.length} rows): ${JSON.stringify(sampleData)}`;
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
+    if (!LOVABLE_API_KEY) {
+      const elapsed = Date.now() - startTime;
+      recordInvocation({ ts: Date.now(), status: "error", http_status: 500, duration_ms: elapsed, user_mode: isAnonymous ? "anonymous" : "authenticated", error: "missing_api_key" });
+      return jsonResponse({
+        ok: false,
+        error: "AI service is not configured. Please contact support.",
+        code: "AI_NOT_CONFIGURED",
+        confidence_score: 0,
+      }, 500);
+    }
 
-    // Use flash-lite first (cheapest), then flash as fallback
     const models = ["google/gemini-2.5-flash-lite", "google/gemini-2.5-flash"];
     let aiResponse: Response | null = null;
     let usedModel = "";
@@ -137,10 +246,7 @@ Sample(${sampleData.length} rows): ${JSON.stringify(sampleData)}`;
         try {
           aiResponse = await fetch(AI_GATEWAY, {
             method: "POST",
-            headers: {
-              Authorization: `Bearer ${LOVABLE_API_KEY}`,
-              "Content-Type": "application/json",
-            },
+            headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
             body: JSON.stringify({
               model,
               messages: [
@@ -149,17 +255,14 @@ Sample(${sampleData.length} rows): ${JSON.stringify(sampleData)}`;
               ],
             }),
           });
-
           if (aiResponse.ok) { usedModel = model; break; }
-
           const status = aiResponse.status;
-          await aiResponse.text(); // consume body
-
+          await aiResponse.text();
           if (status === 429) {
             await new Promise(r => setTimeout(r, (attempt + 1) * 2000));
             continue;
           }
-          break; // non-retryable for this model
+          break;
         } catch (fetchErr) {
           console.error(`Fetch error for ${model}:`, fetchErr);
           break;
@@ -169,10 +272,14 @@ Sample(${sampleData.length} rows): ${JSON.stringify(sampleData)}`;
     }
 
     if (!aiResponse || !aiResponse.ok) {
-      return new Response(JSON.stringify({
-        error: "Forecast generation failed. Please try again in a moment.",
+      const elapsed = Date.now() - startTime;
+      recordInvocation({ ts: Date.now(), status: "error", http_status: 502, duration_ms: elapsed, user_mode: isAnonymous ? "anonymous" : "authenticated", error: "ai_unavailable" });
+      return jsonResponse({
+        ok: false,
+        error: "Forecast model is temporarily unavailable. Please retry in a moment.",
+        code: "AI_UNAVAILABLE",
         confidence_score: 0,
-      }), { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }, 502);
     }
 
     const aiData = await aiResponse.json();
@@ -188,12 +295,11 @@ Sample(${sampleData.length} rows): ${JSON.stringify(sampleData)}`;
     } catch {
       parsed = { raw_response: content, confidence_score: 50 };
     }
-
     if (!parsed.confidence_score) parsed.confidence_score = 60;
 
-    // Deduct credits (skip for admins)
+    // Deduct credits (skip admin & anonymous)
     let newBalance = currentBalance;
-    if (!isAdmin) {
+    if (!isAdmin && !isAnonymous) {
       newBalance = currentBalance - CREDIT_COST;
       await supabase.from("user_credits").update({ balance: newBalance }).eq("user_id", userId);
       await supabase.from("credit_transactions").insert({
@@ -201,43 +307,62 @@ Sample(${sampleData.length} rows): ${JSON.stringify(sampleData)}`;
       });
     }
 
-    // Save forecast (non-blocking)
-    const costInr = (tokensUsed / 1000) * 0.05;
-    supabase.from("forecasts").insert({
-      user_id: userId,
-      dataset_name: datasetName,
-      target_column: target,
-      forecast_horizon: horizon || "next_3_periods",
-      method: method || "auto",
-      current_value: sampleData[sampleData.length - 1]?.[target] ?? null,
-      predicted_values: (parsed as any).forecasts || [],
-      confidence_intervals: ((parsed as any).forecasts || []).map((f: any) => ({ lower: f.lower_bound, upper: f.upper_bound })),
-      confidence_score: parsed.confidence_score as number,
-      trend: (parsed as any).trend?.direction || "stable",
-      change_percent: (parsed as any).trend?.magnitude_percent || 0,
-      ai_narrative: (parsed as any).narrative || (parsed as any).summary || "",
-      ai_recommendations: (parsed as any).recommendations || [],
-      decomposition: (parsed as any).decomposition || {},
-      anomalies_detected: (parsed as any).anomalies || [],
-      patterns: (parsed as any).patterns || [],
-      tokens_used: tokensUsed,
-      cost_inr: costInr,
-    }).then(() => {}).catch(e => console.error("DB save error:", e));
+    // Save forecast (non-blocking, only for authenticated)
+    if (!isAnonymous) {
+      const costInr = (tokensUsed / 1000) * 0.05;
+      supabase.from("forecasts").insert({
+        user_id: userId,
+        dataset_name: datasetName || "unknown",
+        target_column: target,
+        forecast_horizon: horizon || "next_3_periods",
+        method: method || "auto",
+        current_value: sampleData[sampleData.length - 1]?.[target] ?? null,
+        predicted_values: (parsed as any).forecasts || [],
+        confidence_intervals: ((parsed as any).forecasts || []).map((f: any) => ({ lower: f.lower_bound, upper: f.upper_bound })),
+        confidence_score: parsed.confidence_score as number,
+        trend: (parsed as any).trend?.direction || "stable",
+        change_percent: (parsed as any).trend?.magnitude_percent || 0,
+        ai_narrative: (parsed as any).narrative || (parsed as any).summary || "",
+        ai_recommendations: (parsed as any).recommendations || [],
+        decomposition: (parsed as any).decomposition || {},
+        anomalies_detected: (parsed as any).anomalies || [],
+        patterns: (parsed as any).patterns || [],
+        tokens_used: tokensUsed,
+        cost_inr: costInr,
+      }).then(() => {}).catch(e => console.error("DB save error:", e));
+    }
 
-    return new Response(JSON.stringify({
+    const elapsed = Date.now() - startTime;
+    recordInvocation({
+      ts: Date.now(),
+      status: "ok",
+      http_status: 200,
+      duration_ms: elapsed,
+      user_mode: isAdmin ? "admin" : isAnonymous ? "anonymous" : "authenticated",
+      model: usedModel,
+    });
+
+    const costInr = (tokensUsed / 1000) * 0.05;
+    return jsonResponse({
+      ok: true,
       success: true,
       ...parsed,
-      credits_used: isAdmin ? 0 : CREDIT_COST,
-      credits_remaining: isAdmin ? 999999 : newBalance,
+      credits_used: isAdmin || isAnonymous ? 0 : CREDIT_COST,
+      credits_remaining: isAdmin ? 999999 : isAnonymous ? 0 : newBalance,
       tokens_used: tokensUsed,
       cost_inr: costInr,
-    }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    });
 
   } catch (e) {
+    const elapsed = Date.now() - startTime;
+    const message = e instanceof Error ? e.message : "Unknown error";
     console.error("predictive-forecast error:", e);
-    return new Response(
-      JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error", confidence_score: 0 }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
+    recordInvocation({ ts: Date.now(), status: "error", http_status: 500, duration_ms: elapsed, user_mode: "anonymous", error: message });
+    return jsonResponse({
+      ok: false,
+      error: message,
+      code: "INTERNAL_ERROR",
+      confidence_score: 0,
+    }, 500);
   }
 });
