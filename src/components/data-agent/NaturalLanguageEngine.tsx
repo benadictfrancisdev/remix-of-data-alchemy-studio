@@ -183,21 +183,35 @@ const NaturalLanguageEngine = ({
         throw new Error(responseData?.error || "Query failed");
       }
 
-      // Build the answer text — prefer rich envelope, then plain answer, then summary
-      let aiResponse = "";
-      if (envelope?.headline) {
-        aiResponse = envelope.headline;
-        const findings = (envelope.insights || [])
-          .slice(0, 3)
-          .map((i) => `• ${i.finding}${i.why_it_matters ? ` — ${i.why_it_matters}` : ""}`)
-          .join("\n");
-        if (findings) aiResponse += `\n\n${findings}`;
-      } else {
-        aiResponse =
-          responseData.answer ||
-          responseData.data?.summary ||
-          "I've analyzed your data. Here's what I found...";
-      }
+      // Build the answer text — prefer the most informative field available.
+      // The data-agent envelope can vary, so collect every plausible source
+      // and pick the longest meaningful one (avoids generic "query analysis
+      // for dataset" placeholders surfacing as the whole answer).
+      const candidateAnswers: string[] = [];
+      const pushIf = (s: unknown) => {
+        if (typeof s === "string" && s.trim().length > 0) candidateAnswers.push(s.trim());
+      };
+      pushIf(responseData?.answer);
+      pushIf(responseData?.data?.answer);
+      pushIf(responseData?.data?.summary);
+      pushIf(responseData?.summary);
+      pushIf(envelope?.headline);
+
+      // Pick the longest candidate (most informative); fallback to default
+      let aiResponse =
+        candidateAnswers.sort((a, b) => b.length - a.length)[0] ||
+        "I've analyzed your data. Here's what I found...";
+
+      // Append findings only when they add new info beyond the headline
+      const headlineLower = aiResponse.toLowerCase();
+      const findings = (envelope?.insights || [])
+        .map((i) => (typeof i === "string" ? i : i?.finding))
+        .filter((f): f is string => typeof f === "string" && f.trim().length > 0)
+        .filter((f) => !headlineLower.includes(f.toLowerCase().slice(0, 30)))
+        .slice(0, 3)
+        .map((f) => `• ${f}`)
+        .join("\n");
+      if (findings) aiResponse += `\n\n${findings}`;
 
       // Strip markdown
       aiResponse = aiResponse
