@@ -119,6 +119,40 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
     return value <= 1 ? value * 100 : value;
   };
 
+  // Some AI responses return arrays of objects instead of strings.
+  // This safely flattens any value to a readable string so React never
+  // tries to render a raw object (avoids "Minified React error #31").
+  const toText = (val: unknown): string => {
+    if (val == null) return "";
+    if (typeof val === "string") return val;
+    if (typeof val === "number" || typeof val === "boolean") return String(val);
+    if (Array.isArray(val)) return val.map(toText).filter(Boolean).join(", ");
+    if (typeof val === "object") {
+      const o = val as Record<string, unknown>;
+      // Common semantic keys returned by the AI
+      const candidate =
+        o.finding ?? o.recommendation ?? o.text ?? o.description ??
+        o.message ?? o.summary ?? o.title ?? o.action ?? o.issue ??
+        o.step ?? o.trend ?? o.insight ?? o.why ?? o.so_what ?? o.now_what ?? o.value;
+      if (candidate != null && typeof candidate !== "object") return String(candidate);
+      // Fallback: join "key: value" pairs (skip nested objects)
+      try {
+        return Object.entries(o)
+          .filter(([, v]) => v != null && typeof v !== "object")
+          .map(([k, v]) => `${k}: ${v}`)
+          .join(" • ") || JSON.stringify(o);
+      } catch {
+        return "";
+      }
+    }
+    return String(val);
+  };
+
+  const toTextList = (arr: unknown): string[] => {
+    if (!Array.isArray(arr)) return [];
+    return arr.map(toText).filter((s) => s && s.trim().length > 0);
+  };
+
   const callAgent = async (action: string, extra: Record<string, unknown> = {}) => {
     const dataToAnalyze = dataset.cleanedData || dataset.rawData;
     // Pre-compute local stats to send alongside reduced data — AI skips recalculating
@@ -467,7 +501,7 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
-                {insights.key_findings.map((finding, i) => (
+                {toTextList(insights.key_findings).map((finding, i) => (
                   <div key={i} className="flex items-start gap-3 p-3 rounded-lg bg-muted/30 border border-border/30">
                     <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/20 text-primary text-xs font-bold flex items-center justify-center mt-0.5">
                       {i + 1}
@@ -488,7 +522,7 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
-                {insights.trends.map((trend, i) => (
+                {toTextList(insights.trends).map((trend, i) => (
                   <div key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
                     <ArrowUpRight className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
                     <span>{trend}</span>
@@ -507,7 +541,7 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
-                {insights.recommendations.map((rec, i) => (
+                {toTextList(insights.recommendations).map((rec, i) => (
                   <div key={i} className="p-3 rounded-lg bg-green-500/5 border border-green-500/20 text-sm text-foreground">
                     {rec}
                   </div>
@@ -525,7 +559,7 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
-                {insights.data_quality_issues.map((issue, i) => (
+                {toTextList(insights.data_quality_issues).map((issue, i) => (
                   <div key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
                     <AlertTriangle className="w-4 h-4 text-orange-400 flex-shrink-0 mt-0.5" />
                     <span>{issue}</span>
@@ -545,7 +579,7 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
               </CardHeader>
               <CardContent>
                 <ol className="list-decimal list-inside space-y-1.5 text-sm text-muted-foreground">
-                  {insights.next_steps.map((step, i) => (
+                  {toTextList(insights.next_steps).map((step, i) => (
                     <li key={i}>{step}</li>
                   ))}
                 </ol>
@@ -586,9 +620,9 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
                     <tbody>
                       {eda.column_info.map((col, i) => (
                         <tr key={i} className="border-b border-border/20">
-                          <td className="py-2 pr-4 font-medium text-foreground">{col.name}</td>
+                          <td className="py-2 pr-4 font-medium text-foreground">{toText(col.name)}</td>
                           <td className="py-2 pr-4">
-                            <Badge variant="outline" className="text-xs">{col.type}</Badge>
+                            <Badge variant="outline" className="text-xs">{toText(col.type)}</Badge>
                           </td>
                           <td className="py-2 pr-4 text-right">
                             <span className={col.missing_count > 0 ? "text-orange-400" : "text-green-400"}>
@@ -751,21 +785,21 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
               </CardHeader>
               <CardContent className="space-y-3">
                 {anomalies.anomalies.map((a, i) => (
-                  <div key={i} className={`p-3 rounded-lg border ${severityColor(a.severity)}`}>
+                  <div key={i} className={`p-3 rounded-lg border ${severityColor(toText(a.severity))}`}>
                     <div className="flex items-center gap-2 mb-1">
-                      <Badge className={severityColor(a.severity)} variant="outline">
-                        {a.severity}
+                      <Badge className={severityColor(toText(a.severity))} variant="outline">
+                        {toText(a.severity)}
                       </Badge>
                       {a.affected_columns?.length > 0 && (
                         <span className="text-xs text-muted-foreground">
-                          Columns: {a.affected_columns.join(", ")}
+                          Columns: {a.affected_columns.map(toText).join(", ")}
                         </span>
                       )}
                     </div>
-                    <p className="text-sm mb-1">{a.description}</p>
+                    <p className="text-sm mb-1">{toText(a.description)}</p>
                     {a.recommendation && (
                       <p className="text-xs text-muted-foreground mt-1">
-                        💡 {a.recommendation}
+                        💡 {toText(a.recommendation)}
                       </p>
                     )}
                   </div>
