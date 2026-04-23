@@ -2582,8 +2582,12 @@ function synthesizeEnvelope(
   const followups = asArr((obj as any).suggested_followups ?? (obj as any).next_questions ?? (obj as any).follow_up_questions);
   const drivers = asArr((obj as any).drivers ?? (obj as any).attribution);
 
-  // Headline
+  // Headline — for action=query, prefer the AI's actual `answer` so the
+  // envelope headline matches the real answer (avoids the generic
+  // "query analysis for dataset" placeholder leaking into the UI).
+  const queryAnswer = action === "query" ? asStr((obj as any).answer) : "";
   const headline = stripGeneric(
+    queryAnswer ||
     asStr((obj as any).headline) ||
     asStr((obj as any).executive_summary) ||
     asStr((obj as any).summary) ||
