@@ -67,15 +67,46 @@ const HypothesisTestingPanel = ({ data, columns, columnTypes, datasetName }: Hyp
           data: data.slice(0, 500),
           columns,
           datasetName,
-          testType: testType || undefined,
-          groupColumn: groupColumn || undefined,
+          testType: testType && testType !== "__auto__" ? testType : undefined,
+          groupColumn: groupColumn && groupColumn !== "__none__" ? groupColumn : undefined,
           valueColumn,
           hypothesisDescription: hypothesis || undefined,
         },
       });
       if (error) throw error;
-      if (result?.error) throw new Error(typeof result.error === "string" ? result.error : "AI service error");
-      setResults(result);
+      // The edge function may return either:
+      //   { ...TestResults }           — old shape
+      //   { ok:true, data: {...} }     — new envelope
+      //   { ok:false, error: "..." }   — handled error (HTTP 200)
+      if (result?.ok === false) {
+        throw new Error(typeof result.error === "string" ? result.error : "AI service error");
+      }
+      if (result?.error && !result?.results) {
+        throw new Error(typeof result.error === "string" ? result.error : "AI service error");
+      }
+      const payload = (result?.data && typeof result.data === "object" && (result.data as any).results)
+        ? (result.data as TestResults)
+        : (result as TestResults);
+
+      // Defensive: ensure required nested shape exists
+      if (!payload || !payload.results || typeof payload.results.p_value !== "number") {
+        throw new Error("AI returned an incomplete result. Please try again or pick a different test.");
+      }
+      // Fill safe defaults for optional nested objects so the UI never crashes
+      payload.hypothesis = payload.hypothesis ?? { null: "—", alternative: "—", significance_level: 0.05 };
+      payload.assumptions = payload.assumptions ?? { checked: [], normality: { assessment: "—", method: "—", details: "—" }, equal_variance: { assessment: "—", method: "—", details: "—" }, sample_size_adequate: true };
+      payload.results.effect_size = payload.results.effect_size ?? { value: 0, name: "—", interpretation: "—" };
+      payload.results.confidence_interval = payload.results.confidence_interval ?? { lower: 0, upper: 0, level: 0.95 };
+      payload.results.power = typeof payload.results.power === "number" ? payload.results.power : 0;
+      payload.groups = Array.isArray(payload.groups) ? payload.groups : [];
+      payload.recommendations = Array.isArray(payload.recommendations) ? payload.recommendations : [];
+      payload.followUpTests = Array.isArray(payload.followUpTests) ? payload.followUpTests : [];
+      payload.caveats = Array.isArray(payload.caveats) ? payload.caveats : [];
+      payload.testSelected = payload.testSelected || (testType && testType !== "__auto__" ? testType : "auto");
+      payload.decision = payload.decision || (payload.results.p_value < 0.05 ? "reject" : "fail to reject");
+      payload.interpretation = payload.interpretation || "Result computed. Review the statistics above for the full picture.";
+
+      setResults(payload);
       toast.success("Hypothesis test complete!");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Test failed");
