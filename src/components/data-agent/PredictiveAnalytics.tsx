@@ -408,21 +408,32 @@ const PredictiveAnalytics = ({ data, columns, columnTypes, datasetName }: Predic
                 <ResponsiveContainer width="100%" height={300}>
                   <AreaChart data={chartData}>
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                    <XAxis dataKey="index" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" />
-                    <YAxis tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" />
+                    <XAxis dataKey="index" tick={{ fontSize: 10, fill: "hsl(var(--foreground))" }} stroke="hsl(var(--muted-foreground))" />
+                    <YAxis tick={{ fontSize: 10, fill: "hsl(var(--foreground))" }} stroke="hsl(var(--muted-foreground))" domain={["auto", "auto"]} />
                     <Tooltip
                       contentStyle={{
-                        background: "hsl(var(--card))",
+                        background: "hsl(var(--popover))",
                         border: "1px solid hsl(var(--border))",
                         borderRadius: "8px",
                         fontSize: "12px",
+                        boxShadow: "0 8px 24px rgba(0,0,0,0.35)",
+                        color: "hsl(var(--popover-foreground))",
                       }}
+                      labelStyle={{ color: "hsl(var(--foreground))", fontWeight: 600, marginBottom: 4 }}
+                      itemStyle={{ color: "hsl(var(--foreground))" }}
+                      formatter={(value: number, name: string) => [
+                        typeof value === "number" ? value.toFixed(2) : value,
+                        name,
+                      ]}
                     />
-                    <Legend />
-                    <Area type="monotone" dataKey="upper" stroke="none" fill="hsl(var(--primary) / 0.1)" name="Upper Bound" />
-                    <Area type="monotone" dataKey="lower" stroke="none" fill="hsl(var(--primary) / 0.05)" name="Lower Bound" />
-                    <Line type="monotone" dataKey="actual" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} name="Actual" />
-                    <Line type="monotone" dataKey="predicted" stroke="hsl(var(--primary))" strokeWidth={2} strokeDasharray="5 5" dot={{ r: 4 }} name="Predicted" />
+                    <Legend
+                      wrapperStyle={{ color: "hsl(var(--foreground))", fontSize: 12, paddingTop: 8 }}
+                      iconType="line"
+                    />
+                    <Area type="monotone" dataKey="upper" stroke="hsl(var(--primary) / 0.4)" strokeWidth={1} fill="hsl(var(--primary) / 0.15)" name="Confidence (Upper)" />
+                    <Area type="monotone" dataKey="lower" stroke="hsl(var(--primary) / 0.4)" strokeWidth={1} fill="hsl(var(--background))" name="Confidence (Lower)" />
+                    <Line type="monotone" dataKey="actual" stroke="hsl(var(--primary))" strokeWidth={2.5} dot={false} connectNulls name="Actual" />
+                    <Line type="monotone" dataKey="predicted" stroke="hsl(var(--accent))" strokeWidth={2.5} strokeDasharray="6 4" dot={{ r: 4, fill: "hsl(var(--accent))" }} connectNulls name="Forecast" />
                   </AreaChart>
                 </ResponsiveContainer>
               </CardContent>
