@@ -329,7 +329,7 @@ Sample(${sampleData.length} rows): ${JSON.stringify(sampleData)}`;
         patterns: (parsed as any).patterns || [],
         tokens_used: tokensUsed,
         cost_inr: costInr,
-      }).then(() => {}).catch(e => console.error("DB save error:", e));
+      }).then(() => {}, (e: unknown) => console.error("DB save error:", e));
     }
 
     const elapsed = Date.now() - startTime;

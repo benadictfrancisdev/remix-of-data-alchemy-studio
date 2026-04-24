@@ -342,7 +342,31 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
           const insightsData = await callAgent("insights", {
             focusAreas: ["patterns", "outliers", "business value", "data quality"],
           });
-          result.insights = insightsData?.insights || insightsData;
+          let insights = insightsData?.insights || insightsData;
+          // Salvage: if model returned a fenced JSON blob, parse it client-side
+          if (insights?.raw_response && (!insights.key_findings || insights.key_findings.length === 0)) {
+            const raw = String(insights.raw_response);
+            const stripped = raw.replace(/^\s*```(?:json)?\s*/i, "").replace(/```\s*$/i, "").trim();
+            try {
+              const reparsed = JSON.parse(stripped);
+              if (reparsed && typeof reparsed === "object") {
+                insights = { ...reparsed, raw_response: undefined };
+              }
+            } catch {
+              // try greedy { ... } extraction
+              const first = raw.indexOf("{");
+              const last = raw.lastIndexOf("}");
+              if (first !== -1 && last > first) {
+                try {
+                  const reparsed = JSON.parse(raw.slice(first, last + 1));
+                  if (reparsed && typeof reparsed === "object") {
+                    insights = { ...reparsed, raw_response: undefined };
+                  }
+                } catch { /* keep raw_response */ }
+              }
+            }
+          }
+          result.insights = insights;
         } catch {
           result.insights = null;
           aiAvailable = false;
@@ -590,7 +614,12 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
           {insights?.raw_response && !insights.key_findings && (
             <Card className="bg-card/50 border-border/50">
               <CardContent className="pt-6">
-                <p className="text-sm text-muted-foreground whitespace-pre-wrap">{insights.raw_response}</p>
+                <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+                  {String(insights.raw_response)
+                    .replace(/```(?:json)?/gi, "")
+                    .replace(/```/g, "")
+                    .trim()}
+                </p>
               </CardContent>
             </Card>
           )}

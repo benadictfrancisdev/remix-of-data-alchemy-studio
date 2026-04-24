@@ -364,9 +364,12 @@ const PredictiveAnalytics = ({ data, columns, columnTypes, datasetName }: Predic
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <Card>
               <CardContent className="pt-4 pb-3 text-center">
-                <p className="text-xs text-muted-foreground mb-1">Confidence</p>
+                <p className="text-xs text-muted-foreground mb-1">Forecast Confidence</p>
                 <p className="text-2xl font-bold text-primary">{result.confidence_score}%</p>
                 <Progress value={result.confidence_score} className="h-1 mt-2" />
+                <p className="text-[10px] text-muted-foreground mt-1.5">
+                  {result.confidence_score >= 80 ? "High reliability" : result.confidence_score >= 60 ? "Moderate reliability" : "Low — treat as directional"}
+                </p>
               </CardContent>
             </Card>
             <Card>
@@ -374,23 +377,31 @@ const PredictiveAnalytics = ({ data, columns, columnTypes, datasetName }: Predic
                 <p className="text-xs text-muted-foreground mb-1">Trend</p>
                 <div className="flex items-center justify-center gap-1">
                   {getTrendIcon(result.trend?.direction)}
-                  <p className="text-2xl font-bold">{result.trend?.magnitude_percent?.toFixed(1)}%</p>
+                  <p className="text-2xl font-bold">
+                    {Math.abs(result.trend?.magnitude_percent ?? 0).toFixed(1)}%
+                  </p>
                 </div>
-                <p className="text-xs text-muted-foreground capitalize">{result.trend?.direction}</p>
+                <p className="text-xs text-muted-foreground capitalize mt-0.5">
+                  {result.trend?.direction === "up" ? "Upward trajectory" : result.trend?.direction === "down" ? "Downward trajectory" : "Stable / flat"}
+                </p>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="pt-4 pb-3 text-center">
                 <p className="text-xs text-muted-foreground mb-1">Seasonality</p>
-                <p className="text-lg font-bold">{result.seasonality?.detected ? "Yes" : "No"}</p>
-                <p className="text-xs text-muted-foreground">{result.seasonality?.period || "N/A"}</p>
+                <p className="text-lg font-bold">{result.seasonality?.detected ? "Detected" : "Not detected"}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  {result.seasonality?.detected ? (result.seasonality.period || "Cyclical pattern") : "Treat as non-cyclical"}
+                </p>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="pt-4 pb-3 text-center">
-                <p className="text-xs text-muted-foreground mb-1">Credits Used</p>
-                <p className="text-2xl font-bold">{result.credits_used}</p>
-                <p className="text-xs text-muted-foreground">Remaining: {result.credits_remaining}</p>
+                <p className="text-xs text-muted-foreground mb-1">Forecast Horizon</p>
+                <p className="text-2xl font-bold">{result.forecasts?.length || 0}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  {(result.forecasts?.length || 0) > 0 ? "Periods ahead" : "No projection"}
+                </p>
               </CardContent>
             </Card>
           </div>
@@ -408,21 +419,32 @@ const PredictiveAnalytics = ({ data, columns, columnTypes, datasetName }: Predic
                 <ResponsiveContainer width="100%" height={300}>
                   <AreaChart data={chartData}>
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                    <XAxis dataKey="index" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" />
-                    <YAxis tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" />
+                    <XAxis dataKey="index" tick={{ fontSize: 10, fill: "hsl(var(--foreground))" }} stroke="hsl(var(--muted-foreground))" />
+                    <YAxis tick={{ fontSize: 10, fill: "hsl(var(--foreground))" }} stroke="hsl(var(--muted-foreground))" domain={["auto", "auto"]} />
                     <Tooltip
                       contentStyle={{
-                        background: "hsl(var(--card))",
+                        background: "hsl(var(--popover))",
                         border: "1px solid hsl(var(--border))",
                         borderRadius: "8px",
                         fontSize: "12px",
+                        boxShadow: "0 8px 24px rgba(0,0,0,0.35)",
+                        color: "hsl(var(--popover-foreground))",
                       }}
+                      labelStyle={{ color: "hsl(var(--foreground))", fontWeight: 600, marginBottom: 4 }}
+                      itemStyle={{ color: "hsl(var(--foreground))" }}
+                      formatter={(value: number, name: string) => [
+                        typeof value === "number" ? value.toFixed(2) : value,
+                        name,
+                      ]}
                     />
-                    <Legend />
-                    <Area type="monotone" dataKey="upper" stroke="none" fill="hsl(var(--primary) / 0.1)" name="Upper Bound" />
-                    <Area type="monotone" dataKey="lower" stroke="none" fill="hsl(var(--primary) / 0.05)" name="Lower Bound" />
-                    <Line type="monotone" dataKey="actual" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} name="Actual" />
-                    <Line type="monotone" dataKey="predicted" stroke="hsl(var(--primary))" strokeWidth={2} strokeDasharray="5 5" dot={{ r: 4 }} name="Predicted" />
+                    <Legend
+                      wrapperStyle={{ color: "hsl(var(--foreground))", fontSize: 12, paddingTop: 8 }}
+                      iconType="line"
+                    />
+                    <Area type="monotone" dataKey="upper" stroke="hsl(var(--primary) / 0.4)" strokeWidth={1} fill="hsl(var(--primary) / 0.15)" name="Confidence (Upper)" />
+                    <Area type="monotone" dataKey="lower" stroke="hsl(var(--primary) / 0.4)" strokeWidth={1} fill="hsl(var(--background))" name="Confidence (Lower)" />
+                    <Line type="monotone" dataKey="actual" stroke="hsl(var(--primary))" strokeWidth={2.5} dot={false} connectNulls name="Actual" />
+                    <Line type="monotone" dataKey="predicted" stroke="hsl(var(--accent))" strokeWidth={2.5} strokeDasharray="6 4" dot={{ r: 4, fill: "hsl(var(--accent))" }} connectNulls name="Forecast" />
                   </AreaChart>
                 </ResponsiveContainer>
               </CardContent>
