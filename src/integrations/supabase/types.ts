@@ -651,6 +651,42 @@ export type Database = {
         }
         Relationships: []
       }
+      feature_history: {
+        Row: {
+          created_at: string
+          dataset_name: string | null
+          feature: string
+          id: string
+          input_summary: Json
+          output: Json
+          pinned: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          dataset_name?: string | null
+          feature: string
+          id?: string
+          input_summary?: Json
+          output: Json
+          pinned?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          dataset_name?: string | null
+          feature?: string
+          id?: string
+          input_summary?: Json
+          output?: Json
+          pinned?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       forecasts: {
         Row: {
           ai_narrative: string | null
