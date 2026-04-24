@@ -3048,6 +3048,8 @@ serve(async (req) => {
           body: JSON.stringify({
             model: selectedModel,
             max_tokens: maxTokens,
+            // Force structured JSON — eliminates ```json fences leaking to the UI
+            response_format: { type: "json_object" },
             messages: [
               { role: "system", content: prompt.system },
               { role: "user", content: prompt.user },
