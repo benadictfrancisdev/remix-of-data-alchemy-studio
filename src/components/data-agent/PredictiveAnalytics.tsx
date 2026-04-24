@@ -364,9 +364,12 @@ const PredictiveAnalytics = ({ data, columns, columnTypes, datasetName }: Predic
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <Card>
               <CardContent className="pt-4 pb-3 text-center">
-                <p className="text-xs text-muted-foreground mb-1">Confidence</p>
+                <p className="text-xs text-muted-foreground mb-1">Forecast Confidence</p>
                 <p className="text-2xl font-bold text-primary">{result.confidence_score}%</p>
                 <Progress value={result.confidence_score} className="h-1 mt-2" />
+                <p className="text-[10px] text-muted-foreground mt-1.5">
+                  {result.confidence_score >= 80 ? "High reliability" : result.confidence_score >= 60 ? "Moderate reliability" : "Low — treat as directional"}
+                </p>
               </CardContent>
             </Card>
             <Card>
@@ -374,23 +377,31 @@ const PredictiveAnalytics = ({ data, columns, columnTypes, datasetName }: Predic
                 <p className="text-xs text-muted-foreground mb-1">Trend</p>
                 <div className="flex items-center justify-center gap-1">
                   {getTrendIcon(result.trend?.direction)}
-                  <p className="text-2xl font-bold">{result.trend?.magnitude_percent?.toFixed(1)}%</p>
+                  <p className="text-2xl font-bold">
+                    {Math.abs(result.trend?.magnitude_percent ?? 0).toFixed(1)}%
+                  </p>
                 </div>
-                <p className="text-xs text-muted-foreground capitalize">{result.trend?.direction}</p>
+                <p className="text-xs text-muted-foreground capitalize mt-0.5">
+                  {result.trend?.direction === "up" ? "Upward trajectory" : result.trend?.direction === "down" ? "Downward trajectory" : "Stable / flat"}
+                </p>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="pt-4 pb-3 text-center">
                 <p className="text-xs text-muted-foreground mb-1">Seasonality</p>
-                <p className="text-lg font-bold">{result.seasonality?.detected ? "Yes" : "No"}</p>
-                <p className="text-xs text-muted-foreground">{result.seasonality?.period || "N/A"}</p>
+                <p className="text-lg font-bold">{result.seasonality?.detected ? "Detected" : "Not detected"}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  {result.seasonality?.detected ? (result.seasonality.period || "Cyclical pattern") : "Treat as non-cyclical"}
+                </p>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="pt-4 pb-3 text-center">
-                <p className="text-xs text-muted-foreground mb-1">Credits Used</p>
-                <p className="text-2xl font-bold">{result.credits_used}</p>
-                <p className="text-xs text-muted-foreground">Remaining: {result.credits_remaining}</p>
+                <p className="text-xs text-muted-foreground mb-1">Forecast Horizon</p>
+                <p className="text-2xl font-bold">{result.forecasts?.length || 0}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  {(result.forecasts?.length || 0) > 0 ? "Periods ahead" : "No projection"}
+                </p>
               </CardContent>
             </Card>
           </div>
