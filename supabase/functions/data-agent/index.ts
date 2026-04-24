@@ -2972,7 +2972,7 @@ serve(async (req) => {
       }
     }
 
-    const datasetName = body.datasetName || "unknown";
+    const datasetName = (typeof body.datasetName === "string" ? body.datasetName : "") || "unknown";
     const cacheExtraKey = (body.query || body.targetColumn || body.method || "").toString().slice(0, 100);
     let cacheKey: string | null = null;
 
