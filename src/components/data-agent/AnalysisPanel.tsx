@@ -415,6 +415,8 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
       } else {
         toast.info("AI service unavailable — showing local statistical analysis");
       }
+      // Save to history (best-effort)
+      history.save(result, { rows: dataset.rawData.length, columns: dataset.columns.length }).catch(() => {});
     } catch (error) {
       // Even if everything fails, try local EDA
       result.eda = buildLocalEda(profile);
@@ -422,6 +424,7 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
       result.anomalies = buildLocalAnomalies(profile);
       setAnalysis(result);
       toast.info("AI service unavailable — showing local statistical analysis");
+      history.save(result, { rows: dataset.rawData.length, columns: dataset.columns.length, fallback: true }).catch(() => {});
     } finally {
       setTimeout(() => setIsAnalyzing(false), 500);
     }
