@@ -17,6 +17,8 @@ import { toast } from "sonner";
 import { usePdfExport } from "@/hooks/usePdfExport";
 import { useCredits } from "@/hooks/useCredits";
 import { useAuth } from "@/hooks/useAuth";
+import { useFeatureHistory } from "@/hooks/useFeatureHistory";
+import { useEffect } from "react";
 import {
   LineChart as RechartsLine, Line, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, Area, AreaChart, ReferenceLine, Legend,
@@ -96,6 +98,18 @@ const PredictiveAnalytics = ({ data, columns, columnTypes, datasetName }: Predic
   const [targetColumn, setTargetColumn] = useState("");
   const [horizon, setHorizon] = useState("next_3_periods");
   const [method, setMethod] = useState("auto");
+
+  // Persist & restore the latest forecast for this dataset
+  const history = useFeatureHistory("predict", datasetName);
+  useEffect(() => {
+    if (!result && history.latest?.output) {
+      const restored = history.latest.output as ForecastResult;
+      setResult(restored);
+      const inputTarget = (history.latest.input_summary as Record<string, unknown>)?.targetColumn;
+      if (typeof inputTarget === "string") setTargetColumn(inputTarget);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [history.latest?.id]);
 
   const numericColumns = useMemo(
     () => columns.filter((c) => columnTypes[c] === "numeric"),
@@ -186,6 +200,9 @@ const PredictiveAnalytics = ({ data, columns, columnTypes, datasetName }: Predic
 
       setResult(res as ForecastResult);
       setProgress(100);
+
+      // Save to history (best-effort, non-blocking)
+      history.save(res, { targetColumn: target, horizon, method }).catch(() => {});
 
       toast.success(
         `Forecast complete! Confidence: ${res.confidence_score}%${
