@@ -3158,14 +3158,41 @@ serve(async (req) => {
     const totalMs = Date.now() - startTime;
     console.log(`[AI] ✓ action=${action} model=${usedModel} prompt_tokens=${usage.prompt_tokens || "?"} completion_tokens=${usage.completion_tokens || "?"} total_ms=${totalMs}`);
 
-    let parsed: unknown;
-    try {
-      const jsonMatch = content.match(/```(?:json)?\s*([\s\S]*?)```/);
-      const jsonStr = jsonMatch ? jsonMatch[1].trim() : content.trim();
-      parsed = JSON.parse(jsonStr);
-    } catch {
-      parsed = { raw_response: content };
+    let parsed: unknown = null;
+    const tryParse = (s: string): unknown => { try { return JSON.parse(s); } catch { return null; } };
+
+    // 1) Direct parse (works when response_format json_object is honored)
+    parsed = tryParse(content.trim());
+
+    // 2) Strip ```json fences (open + optional close) and re-parse
+    if (parsed == null) {
+      const fenced = content.replace(/^\s*```(?:json)?\s*/i, "").replace(/```\s*$/i, "").trim();
+      parsed = tryParse(fenced);
     }
+
+    // 3) Greedy extract outermost { ... } block
+    if (parsed == null) {
+      const first = content.indexOf("{");
+      const last = content.lastIndexOf("}");
+      if (first !== -1 && last > first) {
+        parsed = tryParse(content.slice(first, last + 1));
+      }
+    }
+
+    // 4) Salvage bullet/numbered list into key_findings so UI never shows raw text
+    if (parsed == null) {
+      const cleaned = content.replace(/```[a-z]*\n?/gi, "").replace(/```/g, "").trim();
+      const lines = cleaned.split(/\r?\n/);
+      const findings: string[] = [];
+      for (const ln of lines) {
+        const m = ln.match(/^\s*(?:[-*•]|\d+[.)])\s+(.+?)\s*$/);
+        if (m && m[1].length > 8) findings.push(m[1].replace(/^["']|["']$/g, ""));
+      }
+      parsed = findings.length > 0
+        ? { key_findings: findings.slice(0, 12), raw_response: cleaned, salvaged: true }
+        : { raw_response: cleaned };
+    }
+
 
     const actualCreditCost = usedModel.includes("pro") ? 2 : 1;
     if (typeof body.userId === "string" && !adminBypass && !isAnonymousRequest) {
