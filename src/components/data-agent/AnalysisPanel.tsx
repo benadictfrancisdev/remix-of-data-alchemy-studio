@@ -614,7 +614,12 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
           {insights?.raw_response && !insights.key_findings && (
             <Card className="bg-card/50 border-border/50">
               <CardContent className="pt-6">
-                <p className="text-sm text-muted-foreground whitespace-pre-wrap">{insights.raw_response}</p>
+                <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+                  {String(insights.raw_response)
+                    .replace(/```(?:json)?/gi, "")
+                    .replace(/```/g, "")
+                    .trim()}
+                </p>
               </CardContent>
             </Card>
           )}
