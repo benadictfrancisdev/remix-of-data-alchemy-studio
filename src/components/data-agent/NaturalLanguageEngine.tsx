@@ -32,6 +32,7 @@ import {
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { cleanMarkdown } from "@/lib/cleanMarkdown";
+import { useFeatureHistory } from "@/hooks/useFeatureHistory";
 
 interface Message {
   id: string;
@@ -94,6 +95,33 @@ const NaturalLanguageEngine = ({
   const [accuracy, setAccuracy] = useState(96.5);
   const [avgResponseTime, setAvgResponseTime] = useState(1.2);
   const [isListening, setIsListening] = useState(false);
+
+  // Persist & restore conversation per dataset
+  const history = useFeatureHistory("nlp_engine", datasetName);
+  useEffect(() => {
+    if (messages.length === 0 && history.latest?.output) {
+      const stored = history.latest.output as { messages?: Message[] };
+      if (stored?.messages?.length) {
+        // Re-hydrate Date objects (they get serialized to strings)
+        const restored = stored.messages.map((m) => ({
+          ...m,
+          timestamp: new Date(m.timestamp),
+        }));
+        setMessages(restored);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [history.latest?.id]);
+
+  // Auto-save messages whenever they change (debounced)
+  useEffect(() => {
+    if (messages.length === 0) return;
+    const t = setTimeout(() => {
+      history.save({ messages }, { count: messages.length }).catch(() => {});
+    }, 1500);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [messages]);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const startTimeRef = useRef<number>(0);
