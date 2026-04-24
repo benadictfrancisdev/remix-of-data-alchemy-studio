@@ -16,7 +16,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import {
   Upload, Table, BarChart3, MessageSquare, PieChart, Loader2,
   FileText, Activity, LayoutDashboard, Cpu, FlaskConical, Brain,
-  Search, Grid3X3, TrendingUp, FileBarChart, ServerCog,
+  Search, Grid3X3, TrendingUp, FileBarChart, ServerCog, History,
 } from "lucide-react";
 
 // ─── Lazy imports ───
@@ -35,6 +35,7 @@ const PowerBIDashboard = lazy(() => import("@/components/data-agent/PowerBIDashb
 const KPIComparisonCards = lazy(() => import("@/components/data-agent/KPIComparisonCards"));
 const StakeholderReport = lazy(() => import("@/components/data-agent/StakeholderReport"));
 const EdgeFunctionStatus = lazy(() => import("@/components/data-agent/EdgeFunctionStatus"));
+const FeatureHistoryPanel = lazy(() => import("@/components/data-agent/FeatureHistoryPanel"));
 
 export interface DatasetState {
   id?: string;
@@ -80,6 +81,7 @@ const getNavGroups = () => [
     items: [
       { value: "stakeholder_report", label: "Stakeholder Report", icon: FileBarChart, requiresData: true, tier: "free" as const },
       { value: "report", label: "Full Report", icon: FileText, requiresData: true, tier: "free" as const },
+      { value: "history", label: "History", icon: History, requiresData: false, tier: "free" as const },
       { value: "system_status", label: "System Status", icon: ServerCog, requiresData: false, tier: "free" as const },
     ],
   },
@@ -101,6 +103,7 @@ const getPageDescription = (tab: string) => {
     visualize: "Create custom charts and visualizations",
     stakeholder_report: "Generate executive stakeholder reports with AI",
     report: "Generate and export full analysis reports",
+    history: "All your past AI runs — pinned, searchable, and per-account",
     system_status: "Live health checks and diagnostics for the AI edge function",
   };
   return descriptions[tab] || "";
@@ -350,6 +353,13 @@ const DataAgent = () => {
                     <ReportGenerator dataset={dataset} />
                   </Suspense></ErrorBoundary>
                 </FeatureGate>
+              )}
+
+              {/* ─── History (no data required) ─── */}
+              {activeTab === "history" && (
+                <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
+                  <FeatureHistoryPanel />
+                </Suspense></ErrorBoundary>
               )}
 
               {/* ─── System Status (no data required) ─── */}
