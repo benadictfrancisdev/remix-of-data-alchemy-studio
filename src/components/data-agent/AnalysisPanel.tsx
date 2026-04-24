@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useFeatureHistory } from "@/hooks/useFeatureHistory";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -113,6 +114,15 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
   const [progress, setProgress] = useState(0);
   const [progressLabel, setProgressLabel] = useState("");
   const [analysis, setAnalysis] = useState<FullAnalysis | null>(null);
+
+  // Persist & restore last full statistical analysis
+  const history = useFeatureHistory("analyze", dataset.name);
+  useEffect(() => {
+    if (!analysis && history.latest?.output) {
+      setAnalysis(history.latest.output as FullAnalysis);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [history.latest?.id]);
 
   const normalizePct = (value?: number) => {
     if (value == null || Number.isNaN(value)) return 0;
