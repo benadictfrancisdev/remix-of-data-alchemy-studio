@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useFeatureHistory } from "@/hooks/useFeatureHistory";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -50,6 +51,23 @@ const HypothesisTestingPanel = ({ data, columns, columnTypes, datasetName }: Hyp
   const [groupColumn, setGroupColumn] = useState<string>("");
   const [valueColumn, setValueColumn] = useState<string>("");
   const [hypothesis, setHypothesis] = useState("");
+  const history = useFeatureHistory("hypothesis", datasetName);
+
+  // Restore last result on mount / dataset change
+  useEffect(() => {
+    if (!results && history.latest?.output) {
+      const saved = history.latest.output as TestResults;
+      if (saved?.results?.p_value !== undefined) setResults(saved);
+      const summary = history.latest.input_summary as Record<string, string> | undefined;
+      if (summary) {
+        if (summary.testType) setTestType(summary.testType);
+        if (summary.groupColumn) setGroupColumn(summary.groupColumn);
+        if (summary.valueColumn) setValueColumn(summary.valueColumn);
+        if (summary.hypothesis) setHypothesis(summary.hypothesis);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [history.latest?.id]);
 
   const numericCols = columns.filter(c => columnTypes[c] === "numeric");
   const categoricalCols = columns.filter(c => columnTypes[c] === "categorical");
@@ -107,6 +125,7 @@ const HypothesisTestingPanel = ({ data, columns, columnTypes, datasetName }: Hyp
       payload.interpretation = payload.interpretation || "Result computed. Review the statistics above for the full picture.";
 
       setResults(payload);
+      history.save(payload, { testType, groupColumn, valueColumn, hypothesis }).catch(() => {});
       toast.success("Hypothesis test complete!");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Test failed");

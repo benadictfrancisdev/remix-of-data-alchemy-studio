@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useFeatureHistory } from "@/hooks/useFeatureHistory";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
@@ -92,6 +93,20 @@ const StakeholderReport = ({ data, columns, datasetName }: StakeholderReportProp
   const [focusArea, setFocusArea] = useState("");
   const { user } = useAuth();
   const { exportToPdf } = usePdfExport();
+  const history = useFeatureHistory("stakeholder_report", datasetName);
+
+  // Restore last report on mount
+  useEffect(() => {
+    if (!report && history.latest?.output) {
+      const saved = history.latest.output as { report?: ReportData; enterprise?: UniversalEnvelope | null };
+      if (saved.report?.reportTitle) setReport(saved.report);
+      if (saved.enterprise) setEnterprise(saved.enterprise);
+      const summary = history.latest.input_summary as Record<string, string> | undefined;
+      if (summary?.audience) setAudience(summary.audience);
+      if (summary?.focusArea) setFocusArea(summary.focusArea);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [history.latest?.id]);
 
   const handleGenerate = async () => {
     if (!user) {
@@ -124,6 +139,7 @@ const StakeholderReport = ({ data, columns, datasetName }: StakeholderReportProp
       }
 
       setReport(reportPayload);
+      history.save({ report: reportPayload, enterprise: null }, { audience, focusArea }).catch(() => {});
       toast.success(result?.fallback ? "Report generated in fallback mode (AI returned partial data)" : "Stakeholder report generated!");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Report generation failed");
