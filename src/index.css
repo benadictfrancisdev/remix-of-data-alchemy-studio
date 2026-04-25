@@ -271,35 +271,69 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   h1, h2, h3, h4, h5, h6 {
     @apply font-semibold tracking-tight;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.022em;
   }
+
+  h1 { letter-spacing: -0.03em; }
+  h2 { letter-spacing: -0.025em; }
 
   code, pre {
     font-family: 'JetBrains Mono', monospace;
+    font-feature-settings: "ss01", "ss02";
+  }
+
+  /* Smoother scrollbars in dark mode */
+  .dark ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  .dark ::-webkit-scrollbar-track {
+    background: hsl(var(--background));
+  }
+  .dark ::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 8px;
+    border: 2px solid hsl(var(--background));
+  }
+  .dark ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--primary) / 0.3);
+  }
+
+  /* Selection */
+  ::selection {
+    background: hsl(var(--primary) / 0.25);
+    color: hsl(var(--foreground));
   }
 }
 
 @layer components {
   .linear-card {
-    @apply bg-card border border-border rounded-xl transition-all duration-200;
+    @apply bg-card border border-border rounded-xl transition-all duration-300;
     box-shadow: var(--shadow-card);
   }
   .linear-card:hover {
-    @apply border-primary/20;
-    box-shadow: var(--shadow-md);
+    @apply border-primary/25;
+    box-shadow: var(--shadow-md), 0 0 0 1px hsl(var(--primary) / 0.08);
+    transform: translateY(-1px);
   }
 
   .glass-card {
-    @apply bg-card/90 backdrop-blur-sm border border-border rounded-xl;
+    @apply backdrop-blur-xl border rounded-xl;
+    background: hsl(var(--glass-card-bg));
+    border-color: hsl(var(--glass-card-border));
     box-shadow: var(--shadow-card);
+  }
+  .glass-card:hover {
+    box-shadow: var(--glass-hover-shadow);
   }
 
   .gradient-text {
@@ -313,7 +347,7 @@
   .linear-sidebar-item:hover { @apply bg-secondary text-foreground; }
   .linear-sidebar-item.active {
     @apply bg-primary/10 text-primary;
-    box-shadow: inset 3px 0 0 hsl(var(--primary));
+    box-shadow: inset 3px 0 0 hsl(var(--primary)), 0 0 20px hsl(var(--primary) / 0.08);
   }
 
   .tableau-chart { @apply bg-card border border-border rounded-xl p-4; box-shadow: var(--shadow-sm); }
@@ -331,7 +365,7 @@
 
   .linear-input {
     @apply w-full px-3 py-2 text-sm bg-background border border-border rounded-xl transition-all duration-200;
-    @apply focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary;
+    @apply focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary;
   }
 
   .linear-tabs { @apply flex items-center gap-1 p-1 bg-secondary/50 rounded-xl; }
@@ -340,10 +374,33 @@
   .linear-tab.active { @apply bg-card text-foreground shadow-sm; }
 
   .stat-card {
-    @apply relative rounded-xl border border-border bg-card p-4 transition-all duration-200;
+    @apply relative rounded-xl border border-border bg-card p-4 transition-all duration-300;
     box-shadow: var(--shadow-sm);
   }
-  .stat-card:hover { @apply border-primary/20; box-shadow: var(--shadow-glow); }
+  .stat-card:hover {
+    @apply border-primary/25;
+    box-shadow: var(--shadow-glow);
+    transform: translateY(-1px);
+  }
+
+  /* Premium gradient surface — for hero panels & feature cards */
+  .premium-surface {
+    @apply relative overflow-hidden rounded-2xl border;
+    background: var(--gradient-card);
+    border-color: hsl(var(--border));
+    box-shadow: var(--shadow-card);
+  }
+  .premium-surface::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gradient-mesh);
+    pointer-events: none;
+    opacity: 0.6;
+  }
+  .premium-surface > * {
+    position: relative;
+  }
 
   .shadow-card { box-shadow: var(--shadow-card); }
   .shadow-button { box-shadow: var(--shadow-button); }
