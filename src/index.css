@@ -134,89 +134,91 @@
   }
 
   .dark {
-    /* Deep space navy — #0a0e1a */
-    --background: 222 38% 7%;
-    --foreground: 210 30% 92%;
+    /* Deep space navy — refined #080c18 with cooler undertones */
+    --background: 222 42% 6%;
+    --foreground: 210 35% 96%;
 
-    --card: 222 35% 10%;
-    --card-foreground: 210 30% 92%;
+    --card: 222 38% 9%;
+    --card-foreground: 210 35% 96%;
 
-    --popover: 222 35% 10%;
-    --popover-foreground: 210 30% 92%;
+    --popover: 222 40% 8%;
+    --popover-foreground: 210 35% 96%;
 
-    /* Cyan primary */
-    --primary: 190 95% 50%;
-    --primary-foreground: 222 38% 7%;
+    /* Cyan primary — slightly brighter for premium feel */
+    --primary: 188 98% 54%;
+    --primary-foreground: 222 42% 6%;
 
-    --secondary: 222 30% 13%;
-    --secondary-foreground: 210 30% 92%;
+    --secondary: 222 32% 12%;
+    --secondary-foreground: 210 35% 96%;
 
-    --muted: 222 25% 15%;
-    --muted-foreground: 215 15% 50%;
+    --muted: 222 28% 13%;
+    --muted-foreground: 215 20% 62%;
 
-    --accent: 30 95% 55%;
-    --accent-foreground: 222 38% 7%;
+    --accent: 28 96% 58%;
+    --accent-foreground: 222 42% 6%;
 
-    --cyan-acc: 190 95% 50%;
-    --blue-glow: 190 90% 55%;
+    --cyan-acc: 188 98% 54%;
+    --blue-glow: 192 95% 60%;
 
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 210 30% 92%;
+    --destructive: 0 78% 56%;
+    --destructive-foreground: 210 35% 96%;
 
-    --border: 222 20% 16%;
-    --input: 222 25% 15%;
-    --ring: 190 95% 50%;
+    --border: 222 22% 15%;
+    --input: 222 28% 13%;
+    --ring: 188 98% 54%;
 
-    /* Chart colors */
-    --chart-1: 190 95% 50%;
-    --chart-2: 210 80% 55%;
-    --chart-3: 275 60% 60%;
-    --chart-4: 30 90% 55%;
-    --chart-5: 160 70% 42%;
-    --chart-6: 340 55% 55%;
-    --chart-7: 150 70% 42%;
-    --chart-8: 230 80% 60%;
+    /* Chart colors — refined for premium contrast */
+    --chart-1: 188 98% 54%;
+    --chart-2: 210 85% 60%;
+    --chart-3: 275 70% 65%;
+    --chart-4: 28 96% 58%;
+    --chart-5: 158 75% 48%;
+    --chart-6: 340 70% 60%;
+    --chart-7: 148 75% 48%;
+    --chart-8: 232 85% 65%;
 
     /* Design tokens - dark */
-    --linear-border: 222 20% 18%;
-    --linear-hover: 222 25% 14%;
-    --linear-active: 190 95% 50%;
+    --linear-border: 222 22% 17%;
+    --linear-hover: 222 28% 14%;
+    --linear-active: 188 98% 54%;
 
     /* Status */
-    --success: 160 80% 38%;
-    --warning: 30 95% 55%;
-    --info: 190 95% 50%;
+    --success: 158 80% 44%;
+    --warning: 32 96% 58%;
+    --info: 188 98% 54%;
 
-    /* Dark gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(190 95% 50%) 0%, hsl(200 80% 40%) 100%);
-    --gradient-subtle: linear-gradient(180deg, hsl(222 38% 7%) 0%, hsl(222 35% 9%) 100%);
-    --gradient-glass: linear-gradient(135deg, hsl(222 35% 10% / 0.8) 0%, hsl(222 35% 8% / 0.6) 100%);
-    --gradient-hero: radial-gradient(ellipse at 50% 0%, hsl(190 95% 50% / 0.1) 0%, hsl(200 80% 40% / 0.05) 40%, transparent 70%);
-    --gradient-accent: linear-gradient(135deg, hsl(200 80% 40%) 0%, hsl(190 95% 50%) 100%);
+    /* Dark gradients — richer multi-stop */
+    --gradient-primary: linear-gradient(135deg, hsl(188 98% 54%) 0%, hsl(200 90% 48%) 50%, hsl(212 85% 42%) 100%);
+    --gradient-subtle: linear-gradient(180deg, hsl(222 42% 6%) 0%, hsl(222 38% 8%) 100%);
+    --gradient-glass: linear-gradient(135deg, hsl(222 38% 11% / 0.85) 0%, hsl(222 42% 7% / 0.65) 100%);
+    --gradient-hero: radial-gradient(ellipse at 50% 0%, hsl(188 98% 54% / 0.14) 0%, hsl(210 85% 45% / 0.06) 40%, transparent 72%);
+    --gradient-accent: linear-gradient(135deg, hsl(212 85% 42%) 0%, hsl(188 98% 54%) 100%);
+    --gradient-card: linear-gradient(180deg, hsl(222 36% 10%) 0%, hsl(222 40% 8%) 100%);
+    --gradient-mesh: radial-gradient(at 20% 30%, hsl(188 98% 54% / 0.08) 0px, transparent 50%), radial-gradient(at 80% 70%, hsl(210 85% 45% / 0.06) 0px, transparent 50%);
 
-    /* Dark shadows */
-    --shadow-xs: 0 1px 2px hsl(222 40% 3% / 0.4);
-    --shadow-sm: 0 1px 3px hsl(222 40% 3% / 0.5);
-    --shadow-md: 0 4px 6px -1px hsl(222 40% 3% / 0.6);
-    --shadow-lg: 0 10px 15px -3px hsl(222 40% 3% / 0.6);
-    --shadow-card: 0 2px 8px hsl(222 40% 3% / 0.4);
-    --shadow-button: 0 2px 8px hsl(190 95% 50% / 0.3);
-    --shadow-glow: 0 0 20px hsl(190 95% 50% / 0.25);
-    --shadow-glow-strong: 0 0 30px hsl(190 95% 50% / 0.35);
+    /* Dark shadows — refined depth */
+    --shadow-xs: 0 1px 2px hsl(222 50% 2% / 0.5);
+    --shadow-sm: 0 2px 4px hsl(222 50% 2% / 0.6);
+    --shadow-md: 0 4px 8px -1px hsl(222 50% 2% / 0.7);
+    --shadow-lg: 0 12px 24px -4px hsl(222 50% 2% / 0.7);
+    --shadow-card: 0 2px 12px hsl(222 50% 2% / 0.5), 0 1px 2px hsl(222 50% 2% / 0.3);
+    --shadow-button: 0 2px 12px hsl(188 98% 54% / 0.35), 0 0 0 1px hsl(188 98% 54% / 0.1);
+    --shadow-glow: 0 0 24px hsl(188 98% 54% / 0.3);
+    --shadow-glow-strong: 0 0 40px hsl(188 98% 54% / 0.45), 0 0 80px hsl(188 98% 54% / 0.15);
 
     /* Space background + planet system */
-    --space-bg-start: 222 41% 8%;
-    --space-bg-mid: 225 54% 9%;
-    --space-bg-end: 230 58% 7%;
-    --space-vignette: 222 44% 4%;
-    --space-star-primary: 210 34% 82%;
-    --space-star-blue: 202 56% 74%;
-    --space-nebula-cool: 224 78% 55%;
-    --space-nebula-warm: 34 65% 56%;
-    --space-wash-cool: 220 56% 60%;
-    --space-wash-soft: 198 44% 58%;
+    --space-bg-start: 222 44% 7%;
+    --space-bg-mid: 225 56% 8%;
+    --space-bg-end: 230 60% 6%;
+    --space-vignette: 222 48% 3%;
+    --space-star-primary: 210 36% 84%;
+    --space-star-blue: 202 58% 76%;
+    --space-nebula-cool: 224 80% 56%;
+    --space-nebula-warm: 34 68% 58%;
+    --space-wash-cool: 220 58% 62%;
+    --space-wash-soft: 198 46% 60%;
 
-    --planet-shadow: 222 42% 6%;
+    --planet-shadow: 222 46% 5%;
     --planet-highlight: 210 100% 96%;
     --planet-glow: 206 60% 62%;
 
@@ -240,24 +242,24 @@
     --planet-saturn-ring-edge: 44 35% 76%;
     --planet-saturn-ring-line: 40 33% 52%;
 
-    /* Glass tokens - dark */
-    --glass-bg: 222 35% 9% / 0.6;
-    --glass-border: 190 95% 50% / 0.12;
-    --glass-card-bg: 222 35% 10% / 0.7;
-    --glass-card-border: 190 95% 50% / 0.1;
-    --glass-nav-bg: 222 38% 7% / 0.85;
-    --glass-nav-border: 190 95% 50% / 0.08;
-    --glass-hover-shadow: 0 10px 40px hsl(190 95% 50% / 0.12);
-    --glass-section-overlay: hsl(222 35% 8% / 0.3);
+    /* Glass tokens - dark, refined */
+    --glass-bg: 222 38% 9% / 0.65;
+    --glass-border: 188 98% 54% / 0.14;
+    --glass-card-bg: 222 38% 10% / 0.75;
+    --glass-card-border: 188 98% 54% / 0.12;
+    --glass-nav-bg: 222 42% 6% / 0.88;
+    --glass-nav-border: 188 98% 54% / 0.1;
+    --glass-hover-shadow: 0 12px 48px hsl(188 98% 54% / 0.15), 0 2px 8px hsl(222 50% 2% / 0.5);
+    --glass-section-overlay: hsl(222 38% 8% / 0.35);
 
-    --sidebar-background: 222 38% 7%;
-    --sidebar-foreground: 210 30% 92%;
-    --sidebar-primary: 190 95% 50%;
-    --sidebar-primary-foreground: 222 38% 7%;
-    --sidebar-accent: 222 30% 13%;
-    --sidebar-accent-foreground: 210 30% 92%;
-    --sidebar-border: 222 20% 16%;
-    --sidebar-ring: 190 95% 50%;
+    --sidebar-background: 222 42% 6%;
+    --sidebar-foreground: 210 35% 96%;
+    --sidebar-primary: 188 98% 54%;
+    --sidebar-primary-foreground: 222 42% 6%;
+    --sidebar-accent: 222 32% 12%;
+    --sidebar-accent-foreground: 210 35% 96%;
+    --sidebar-border: 222 22% 15%;
+    --sidebar-ring: 188 98% 54%;
   }
 }
 
@@ -269,35 +271,69 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   h1, h2, h3, h4, h5, h6 {
     @apply font-semibold tracking-tight;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.022em;
   }
+
+  h1 { letter-spacing: -0.03em; }
+  h2 { letter-spacing: -0.025em; }
 
   code, pre {
     font-family: 'JetBrains Mono', monospace;
+    font-feature-settings: "ss01", "ss02";
+  }
+
+  /* Smoother scrollbars in dark mode */
+  .dark ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  .dark ::-webkit-scrollbar-track {
+    background: hsl(var(--background));
+  }
+  .dark ::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 8px;
+    border: 2px solid hsl(var(--background));
+  }
+  .dark ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--primary) / 0.3);
+  }
+
+  /* Selection */
+  ::selection {
+    background: hsl(var(--primary) / 0.25);
+    color: hsl(var(--foreground));
   }
 }
 
 @layer components {
   .linear-card {
-    @apply bg-card border border-border rounded-xl transition-all duration-200;
+    @apply bg-card border border-border rounded-xl transition-all duration-300;
     box-shadow: var(--shadow-card);
   }
   .linear-card:hover {
-    @apply border-primary/20;
-    box-shadow: var(--shadow-md);
+    @apply border-primary/25;
+    box-shadow: var(--shadow-md), 0 0 0 1px hsl(var(--primary) / 0.08);
+    transform: translateY(-1px);
   }
 
   .glass-card {
-    @apply bg-card/90 backdrop-blur-sm border border-border rounded-xl;
+    @apply backdrop-blur-xl border rounded-xl;
+    background: hsl(var(--glass-card-bg));
+    border-color: hsl(var(--glass-card-border));
     box-shadow: var(--shadow-card);
+  }
+  .glass-card:hover {
+    box-shadow: var(--glass-hover-shadow);
   }
 
   .gradient-text {
@@ -311,7 +347,7 @@
   .linear-sidebar-item:hover { @apply bg-secondary text-foreground; }
   .linear-sidebar-item.active {
     @apply bg-primary/10 text-primary;
-    box-shadow: inset 3px 0 0 hsl(var(--primary));
+    box-shadow: inset 3px 0 0 hsl(var(--primary)), 0 0 20px hsl(var(--primary) / 0.08);
   }
 
   .tableau-chart { @apply bg-card border border-border rounded-xl p-4; box-shadow: var(--shadow-sm); }
@@ -329,7 +365,7 @@
 
   .linear-input {
     @apply w-full px-3 py-2 text-sm bg-background border border-border rounded-xl transition-all duration-200;
-    @apply focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary;
+    @apply focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary;
   }
 
   .linear-tabs { @apply flex items-center gap-1 p-1 bg-secondary/50 rounded-xl; }
@@ -338,10 +374,33 @@
   .linear-tab.active { @apply bg-card text-foreground shadow-sm; }
 
   .stat-card {
-    @apply relative rounded-xl border border-border bg-card p-4 transition-all duration-200;
+    @apply relative rounded-xl border border-border bg-card p-4 transition-all duration-300;
     box-shadow: var(--shadow-sm);
   }
-  .stat-card:hover { @apply border-primary/20; box-shadow: var(--shadow-glow); }
+  .stat-card:hover {
+    @apply border-primary/25;
+    box-shadow: var(--shadow-glow);
+    transform: translateY(-1px);
+  }
+
+  /* Premium gradient surface — for hero panels & feature cards */
+  .premium-surface {
+    @apply relative overflow-hidden rounded-2xl border;
+    background: var(--gradient-card);
+    border-color: hsl(var(--border));
+    box-shadow: var(--shadow-card);
+  }
+  .premium-surface::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gradient-mesh);
+    pointer-events: none;
+    opacity: 0.6;
+  }
+  .premium-surface > * {
+    position: relative;
+  }
 
   .shadow-card { box-shadow: var(--shadow-card); }
   .shadow-button { box-shadow: var(--shadow-button); }
