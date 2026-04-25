@@ -46,15 +46,38 @@ function readLatestLocal(feature: string, datasetName?: string): FeatureHistoryE
 
 function writeLatestLocal(entry: FeatureHistoryEntry) {
   try {
-    localStorage.setItem(lsKey(entry.feature, entry.dataset_name || undefined), JSON.stringify(entry));
+    localStorage.setItem(
+      lsKey(entry.feature, entry.dataset_name || undefined),
+      JSON.stringify(entry),
+    );
   } catch {
     /* quota — ignore */
   }
 }
 
 /**
+ * All server access goes through the `feature-history` edge function which
+ * verifies the Firebase ID token and uses the service role to bypass RLS.
+ */
+async function callHistory<T = unknown>(
+  body: Record<string, unknown>,
+): Promise<{ ok: boolean; data: T | null; error?: string }> {
+  try {
+    const { data, error } = await supabase.functions.invoke("feature-history", { body });
+    if (error) return { ok: false, data: null, error: error.message };
+    if (data && typeof data === "object" && "success" in data) {
+      const res = data as { success: boolean; data?: T; error?: string };
+      return { ok: !!res.success, data: (res.data ?? null) as T | null, error: res.error };
+    }
+    return { ok: true, data: data as T };
+  } catch (err) {
+    return { ok: false, data: null, error: err instanceof Error ? err.message : "Network error" };
+  }
+}
+
+/**
  * Persist & restore AI feature outputs per (user, feature, dataset).
- * - Logged-in users: writes to Supabase `feature_history` + localStorage cache.
+ * - Logged-in users: edge function (service role) + localStorage cache.
  * - Anonymous/demo users: localStorage only.
  */
 export function useFeatureHistory(feature: FeatureKey | string, datasetName?: string) {
@@ -62,7 +85,6 @@ export function useFeatureHistory(feature: FeatureKey | string, datasetName?: st
   const [latest, setLatest] = useState<FeatureHistoryEntry | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Hydrate latest entry on mount / dataset change
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
@@ -74,27 +96,16 @@ export function useFeatureHistory(feature: FeatureKey | string, datasetName?: st
     // 2) Server fetch (authoritative)
     if (user?.id) {
       (async () => {
-        try {
-          let q = supabase
-            .from("feature_history")
-            .select("*")
-            .eq("user_id", user.id)
-            .eq("feature", feature)
-            .order("created_at", { ascending: false })
-            .limit(1);
-          if (datasetName) q = q.eq("dataset_name", datasetName);
-
-          const { data, error } = await q;
-          if (!cancelled && !error && data && data.length > 0) {
-            const entry = data[0] as unknown as FeatureHistoryEntry;
-            setLatest(entry);
-            writeLatestLocal(entry);
-          }
-        } catch {
-          /* ignore */
-        } finally {
-          if (!cancelled) setLoading(false);
+        const res = await callHistory<FeatureHistoryEntry | null>({
+          action: "latest",
+          feature,
+          dataset_name: datasetName,
+        });
+        if (!cancelled && res.ok && res.data) {
+          setLatest(res.data);
+          writeLatestLocal(res.data);
         }
+        if (!cancelled) setLoading(false);
       })();
     } else {
       setLoading(false);
@@ -120,36 +131,29 @@ export function useFeatureHistory(feature: FeatureKey | string, datasetName?: st
         updated_at: now,
       };
 
-      // Local first
+      // Local first (instant)
       writeLatestLocal(entry);
       setLatest(entry);
 
       // Server (best-effort)
       if (user?.id) {
-        try {
-          const { data, error } = await supabase
-            .from("feature_history")
-            .insert({
-              user_id: user.id,
-              feature,
-              dataset_name: datasetName || null,
-              input_summary: inputSummary as never,
-              output: output as never,
-            })
-            .select("*")
-            .single();
-          if (!error && data) {
-            const saved = data as unknown as FeatureHistoryEntry;
-            setLatest(saved);
-            writeLatestLocal(saved);
-          }
-        } catch {
-          /* ignore */
+        const res = await callHistory<FeatureHistoryEntry>({
+          action: "save",
+          feature,
+          dataset_name: datasetName,
+          input_summary: inputSummary,
+          output,
+        });
+        if (res.ok && res.data) {
+          setLatest(res.data);
+          writeLatestLocal(res.data);
+        } else if (res.error) {
+          console.warn("[useFeatureHistory] save failed:", res.error);
         }
       }
       return entry;
     },
-    [user?.id, feature, datasetName]
+    [user?.id, feature, datasetName],
   );
 
   const clear = useCallback(() => {
@@ -166,7 +170,6 @@ export function useFeatureHistory(feature: FeatureKey | string, datasetName?: st
 
 /**
  * List all history entries (across features) for the current user.
- * Used by the History sidebar panel.
  */
 export function useFeatureHistoryList() {
   const { user } = useAuth();
@@ -179,18 +182,9 @@ export function useFeatureHistoryList() {
       return;
     }
     setLoading(true);
-    try {
-      const { data, error } = await supabase
-        .from("feature_history")
-        .select("*")
-        .eq("user_id", user.id)
-        .order("pinned", { ascending: false })
-        .order("created_at", { ascending: false })
-        .limit(100);
-      if (!error && data) setEntries(data as unknown as FeatureHistoryEntry[]);
-    } finally {
-      setLoading(false);
-    }
+    const res = await callHistory<FeatureHistoryEntry[]>({ action: "list" });
+    if (res.ok && Array.isArray(res.data)) setEntries(res.data);
+    setLoading(false);
   }, [user?.id]);
 
   useEffect(() => {
@@ -199,18 +193,18 @@ export function useFeatureHistoryList() {
 
   const togglePin = useCallback(
     async (id: string, pinned: boolean) => {
-      await supabase.from("feature_history").update({ pinned }).eq("id", id);
+      await callHistory({ action: "pin", id, pinned });
       refresh();
     },
-    [refresh]
+    [refresh],
   );
 
   const remove = useCallback(
     async (id: string) => {
-      await supabase.from("feature_history").delete().eq("id", id);
+      await callHistory({ action: "delete", id });
       refresh();
     },
-    [refresh]
+    [refresh],
   );
 
   return { entries, loading, refresh, togglePin, remove };
