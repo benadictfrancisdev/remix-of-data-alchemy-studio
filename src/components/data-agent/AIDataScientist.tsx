@@ -110,6 +110,9 @@ const AIDataScientist = ({ data, columns, columnTypes, datasetName }: Props) => 
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [messages]);
+
+  // Scroll to bottom on new message
+  useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
