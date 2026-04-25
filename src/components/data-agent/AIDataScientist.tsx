@@ -8,6 +8,7 @@ import { Loader2, Send, Bot, User, Sparkles, Shield, Target, TrendingUp, BarChar
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
+import { useFeatureHistory } from "@/hooks/useFeatureHistory";
 
 interface Props {
   data: Record<string, unknown>[];
@@ -79,8 +80,36 @@ const AIDataScientist = ({ data, columns, columnTypes, datasetName }: Props) => 
   const [expandedSections, setExpandedSections] = useState<Record<string, Set<string>>>({});
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const history = useFeatureHistory("ai_scientist", datasetName);
+  const hydrated = useRef(false);
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // Restore conversation on mount
   useEffect(() => {
+    if (hydrated.current) return;
+    if (history.loading) return;
+    const saved = history.latest?.output as { messages?: Message[] } | undefined;
+    if (saved?.messages?.length) {
+      const restored = saved.messages.map(m => ({ ...m, timestamp: new Date(m.timestamp) }));
+      setMessages(restored);
+    }
+    hydrated.current = true;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [history.loading, history.latest?.id]);
+
+  // Debounced auto-save
+  useEffect(() => {
+    if (!hydrated.current) return;
+    if (messages.length === 0) return;
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => {
+      history.save({ messages }, { count: messages.length }).catch(() => {});
+    }, 1500);
+    return () => {
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [messages]);
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
