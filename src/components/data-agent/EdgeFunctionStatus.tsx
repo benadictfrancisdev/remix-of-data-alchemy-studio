@@ -190,7 +190,7 @@ const EdgeFunctionStatus = () => {
         <CardContent>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm">
             {[
-              { label: "Lovable AI key", ok: health?.environment.lovable_api_key },
+              { label: "SpaceForge AI key", ok: health?.environment.lovable_api_key },
               { label: "Supabase URL", ok: health?.environment.supabase_url },
               { label: "Service role key", ok: health?.environment.supabase_service_role },
             ].map(item => (
