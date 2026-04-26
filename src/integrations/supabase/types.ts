@@ -797,6 +797,110 @@ export type Database = {
           },
         ]
       }
+      live_connector_runs: {
+        Row: {
+          connector_id: string
+          created_at: string
+          duration_ms: number | null
+          error: string | null
+          id: string
+          row_count: number | null
+          status: string
+          triggered_by: string | null
+          user_id: string
+        }
+        Insert: {
+          connector_id: string
+          created_at?: string
+          duration_ms?: number | null
+          error?: string | null
+          id?: string
+          row_count?: number | null
+          status: string
+          triggered_by?: string | null
+          user_id: string
+        }
+        Update: {
+          connector_id?: string
+          created_at?: string
+          duration_ms?: number | null
+          error?: string | null
+          id?: string
+          row_count?: number | null
+          status?: string
+          triggered_by?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_connector_runs_connector_id_fkey"
+            columns: ["connector_id"]
+            isOneToOne: false
+            referencedRelation: "live_connectors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      live_connectors: {
+        Row: {
+          config: Json
+          created_at: string
+          dataset_id: string | null
+          encrypted_secrets: string | null
+          id: string
+          is_active: boolean
+          last_error: string | null
+          last_row_count: number | null
+          last_run_at: string | null
+          last_status: string
+          name: string
+          next_run_at: string | null
+          schedule: string
+          source_type: string
+          updated_at: string
+          user_id: string
+          webhook_token: string | null
+        }
+        Insert: {
+          config?: Json
+          created_at?: string
+          dataset_id?: string | null
+          encrypted_secrets?: string | null
+          id?: string
+          is_active?: boolean
+          last_error?: string | null
+          last_row_count?: number | null
+          last_run_at?: string | null
+          last_status?: string
+          name: string
+          next_run_at?: string | null
+          schedule?: string
+          source_type: string
+          updated_at?: string
+          user_id: string
+          webhook_token?: string | null
+        }
+        Update: {
+          config?: Json
+          created_at?: string
+          dataset_id?: string | null
+          encrypted_secrets?: string | null
+          id?: string
+          is_active?: boolean
+          last_error?: string | null
+          last_row_count?: number | null
+          last_run_at?: string | null
+          last_status?: string
+          name?: string
+          next_run_at?: string | null
+          schedule?: string
+          source_type?: string
+          updated_at?: string
+          user_id?: string
+          webhook_token?: string | null
+        }
+        Relationships: []
+      }
       payments: {
         Row: {
           amount_inr: number
@@ -1223,6 +1327,14 @@ export type Database = {
             }
             Returns: boolean
           }
+      get_connector_by_webhook_token: {
+        Args: { p_token: string }
+        Returns: {
+          id: string
+          name: string
+          user_id: string
+        }[]
+      }
       get_shared_dashboard: {
         Args: { p_token: string }
         Returns: {

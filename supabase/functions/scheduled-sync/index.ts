@@ -227,7 +227,30 @@ serve(async (req) => {
           results.push({ jobId: job.id, success: false, error: errMsg });
         }
       }
-      return new Response(JSON.stringify({ success: true, jobsProcessed: results.length, results }), {
+
+      // Fan-out: due live_connectors → live-connectors function
+      const { data: dueLive } = await supabase
+        .from('live_connectors').select('id,user_id').eq('is_active', true).neq('schedule', 'manual')
+        .lte('next_run_at', new Date().toISOString());
+      const liveResults: unknown[] = [];
+      for (const c of dueLive || []) {
+        try {
+          const r = await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/live-connectors`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`,
+            },
+            body: JSON.stringify({ action: 'sync', id: c.id, userId: c.user_id, triggered_by: 'schedule' }),
+          });
+          const j = await r.json();
+          liveResults.push({ id: c.id, ok: j.success, rows: j.rowCount, error: j.error });
+        } catch (e) {
+          liveResults.push({ id: c.id, ok: false, error: (e as Error).message });
+        }
+      }
+
+      return new Response(JSON.stringify({ success: true, jobsProcessed: results.length, results, liveConnectors: liveResults }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }

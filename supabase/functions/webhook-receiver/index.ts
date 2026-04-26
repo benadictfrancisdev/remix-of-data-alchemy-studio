@@ -60,12 +60,15 @@ serve(async (req) => {
 
     const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 
-    // Look up user from scheduled_jobs
+    // Look up user from scheduled_jobs OR live_connectors (new system)
     const { data: jobConfig } = await supabase
       .from('scheduled_jobs').select('user_id')
       .eq('connector_type', 'webhook').filter('connector_config->>webhookId', 'eq', webhookId).maybeSingle();
-
-    const userId = jobConfig?.user_id || null;
+    let userId: string | null = jobConfig?.user_id || null;
+    if (!userId) {
+      const { data: lc } = await supabase.rpc('get_connector_by_webhook_token', { p_token: webhookId });
+      if (Array.isArray(lc) && lc[0]) userId = lc[0].user_id;
+    }
 
     const { data, error } = await supabase
       .from('webhook_data')
