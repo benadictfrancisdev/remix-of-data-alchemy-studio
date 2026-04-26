@@ -565,7 +565,7 @@ const ConnectorFormDialog = ({ source, existing, onClose, onSaved }: {
           </div>
 
           {testResult && (
-            <div className={`p-2 rounded-md text-sm ${testResult.ok ? "bg-green-500/10 text-green-700 dark:text-green-400" : "bg-destructive/10 text-destructive"}`}>
+            <div className={`p-2 rounded-md text-sm ${testResult.ok ? "bg-primary/10 text-primary" : "bg-destructive/10 text-destructive"}`}>
               {testResult.ok ? `✓ Test successful — fetched ${testResult.rowCount} rows` : `✗ ${testResult.error}`}
             </div>
           )}
