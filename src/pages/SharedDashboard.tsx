@@ -1,0 +1,258 @@
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Loader2, Lock, ShieldCheck, AlertCircle, BarChart3, Clock } from "lucide-react";
+import Logo from "@/components/Logo";
+import DataBarChart from "@/components/data-agent/charts/DataBarChart";
+import DataLineChart from "@/components/data-agent/charts/DataLineChart";
+import DataPieChart from "@/components/data-agent/charts/DataPieChart";
+import DataAreaChart from "@/components/data-agent/charts/DataAreaChart";
+import DataScatterChart from "@/components/data-agent/charts/DataScatterChart";
+
+interface SharedSnapshot {
+  data?: Record<string, unknown>[];
+  columns?: string[];
+  tiles?: Array<{
+    id: string;
+    type: string;
+    title: string;
+    config?: Record<string, any>;
+    value?: number;
+    change?: number;
+    insight?: string;
+  }>;
+  insights?: string[];
+  summary?: string;
+}
+
+interface ShareMeta {
+  id: string;
+  title: string;
+  description?: string | null;
+  dataset_name?: string | null;
+  snapshot?: SharedSnapshot;
+  is_password_protected?: boolean;
+  expires_at?: string | null;
+  created_at?: string;
+}
+
+const PageShell = ({ children }: { children: React.ReactNode }) => (
+  <div className="min-h-screen bg-background text-foreground">
+    <header className="border-b border-border bg-background/80 backdrop-blur sticky top-0 z-20">
+      <div className="container mx-auto px-4 py-3 flex items-center justify-between">
+        <a href="/" className="flex items-center gap-2"><Logo /></a>
+        <Badge variant="outline" className="text-[10px]">Shared dashboard</Badge>
+      </div>
+    </header>
+    <main className="container mx-auto px-4 py-6 max-w-6xl">{children}</main>
+    <footer className="border-t border-border mt-12 py-4 text-center text-xs text-muted-foreground">
+      Powered by <a href="/" className="text-primary hover:underline">SpaceForge</a> — AI Decision Intelligence
+    </footer>
+  </div>
+);
+
+const formatNum = (v: number) => {
+  if (Math.abs(v) >= 1_000_000) return `${(v / 1_000_000).toFixed(1)}M`;
+  if (Math.abs(v) >= 1_000) return `${(v / 1_000).toFixed(1)}K`;
+  return v.toLocaleString(undefined, { maximumFractionDigits: 2 });
+};
+
+const renderTile = (tile: NonNullable<SharedSnapshot["tiles"]>[number], data: Record<string, unknown>[]) => {
+  const cfg = tile.config || {};
+  switch (tile.type) {
+    case "kpi": {
+      const v = Number(tile.value ?? cfg.value ?? 0);
+      const change = Number(tile.change ?? cfg.change ?? 0);
+      return (
+        <Card className="linear-card h-full">
+          <CardContent className="p-4">
+            <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{tile.title}</p>
+            <p className="text-2xl font-bold mt-1">{formatNum(v)}</p>
+            {change !== 0 && (
+              <Badge variant={change > 0 ? "default" : "destructive"} className="mt-2 text-[10px]">
+                {change > 0 ? "+" : ""}{change.toFixed(1)}%
+              </Badge>
+            )}
+            {tile.insight && <p className="text-[11px] text-muted-foreground mt-2 leading-snug">{tile.insight}</p>}
+          </CardContent>
+        </Card>
+      );
+    }
+    case "bar":
+      return <DataBarChart data={data} xKey={cfg.xKey} yKey={cfg.yKey} title={tile.title} />;
+    case "line":
+      return <DataLineChart data={data} xKey={cfg.xKey} yKeys={cfg.yKeys || [cfg.yKey]} title={tile.title} />;
+    case "pie":
+      return <DataPieChart data={data} nameKey={cfg.nameKey} valueKey={cfg.valueKey} title={tile.title} />;
+    case "area":
+      return <DataAreaChart data={data} xKey={cfg.xKey} yKeys={cfg.yKeys || [cfg.yKey]} title={tile.title} />;
+    case "scatter":
+      return <DataScatterChart data={data} xKey={cfg.xKey} yKey={cfg.yKey} title={tile.title} />;
+    default:
+      return (
+        <Card className="linear-card h-full">
+          <CardHeader className="pb-2"><CardTitle className="text-sm">{tile.title}</CardTitle></CardHeader>
+          <CardContent className="text-xs text-muted-foreground">{tile.insight || "—"}</CardContent>
+        </Card>
+      );
+  }
+};
+
+const SharedDashboard = () => {
+  const { token } = useParams<{ token: string }>();
+  const [loading, setLoading] = useState(true);
+  const [meta, setMeta] = useState<ShareMeta | null>(null);
+  const [needsPassword, setNeedsPassword] = useState(false);
+  const [password, setPassword] = useState("");
+  const [verifyError, setVerifyError] = useState<string | null>(null);
+  const [verifying, setVerifying] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!token) return;
+    (async () => {
+      setLoading(true);
+      const { data, error } = await supabase.functions.invoke("share-dashboard", {
+        body: { action: "get", token },
+      });
+      setLoading(false);
+
+      if (error) { setError(error.message); return; }
+      if (!data?.success) { setError(data?.error || "Share not found"); return; }
+
+      const meta = data.data as ShareMeta;
+      setMeta(meta);
+      if (meta.is_password_protected && !meta.snapshot) setNeedsPassword(true);
+    })();
+  }, [token]);
+
+  const handleVerify = async () => {
+    if (!token || !password) return;
+    setVerifying(true);
+    setVerifyError(null);
+    const { data, error } = await supabase.functions.invoke("share-dashboard", {
+      body: { action: "verify_password", token, password },
+    });
+    setVerifying(false);
+    if (error || !data?.success) {
+      setVerifyError(data?.error || error?.message || "Incorrect password");
+      return;
+    }
+    setMeta((prev) => ({ ...(prev || ({} as ShareMeta)), ...data.data }));
+    setNeedsPassword(false);
+  };
+
+  if (loading) {
+    return (
+      <PageShell>
+        <div className="flex items-center justify-center h-64 text-muted-foreground">
+          <Loader2 className="w-5 h-5 animate-spin mr-2" /> Loading shared dashboard…
+        </div>
+      </PageShell>
+    );
+  }
+
+  if (error) {
+    return (
+      <PageShell>
+        <Card className="linear-card max-w-md mx-auto mt-12">
+          <CardContent className="p-6 text-center">
+            <AlertCircle className="w-10 h-10 text-destructive mx-auto mb-3" />
+            <h2 className="text-lg font-semibold">Share unavailable</h2>
+            <p className="text-sm text-muted-foreground mt-1">{error}</p>
+            <Button asChild variant="outline" className="mt-4"><a href="/">Go home</a></Button>
+          </CardContent>
+        </Card>
+      </PageShell>
+    );
+  }
+
+  if (needsPassword) {
+    return (
+      <PageShell>
+        <Card className="linear-card max-w-md mx-auto mt-12">
+          <CardHeader className="text-center pb-2">
+            <div className="mx-auto w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-2">
+              <Lock className="w-6 h-6 text-primary" />
+            </div>
+            <CardTitle className="text-lg">Protected dashboard</CardTitle>
+            <p className="text-xs text-muted-foreground mt-1">
+              Enter the password shared by {meta?.title ? `“${meta.title}”` : "the owner"} to view.
+            </p>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="space-y-1.5">
+              <Label className="text-xs">Password</Label>
+              <Input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleVerify()}
+                autoFocus
+              />
+              {verifyError && <p className="text-[11px] text-destructive">{verifyError}</p>}
+            </div>
+            <Button onClick={handleVerify} disabled={verifying || !password} className="w-full">
+              {verifying ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Verifying…</> : <><ShieldCheck className="w-4 h-4 mr-2" /> Unlock</>}
+            </Button>
+          </CardContent>
+        </Card>
+      </PageShell>
+    );
+  }
+
+  const snap = meta?.snapshot || {};
+  const data = Array.isArray(snap.data) ? snap.data : [];
+  const tiles = Array.isArray(snap.tiles) ? snap.tiles : [];
+  const insights = Array.isArray(snap.insights) ? snap.insights : [];
+
+  return (
+    <PageShell>
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold tracking-tight">{meta?.title}</h1>
+        {meta?.description && <p className="text-sm text-muted-foreground mt-1">{meta.description}</p>}
+        <div className="flex items-center gap-3 mt-2 text-[11px] text-muted-foreground">
+          {meta?.dataset_name && <span>Dataset: <strong>{meta.dataset_name}</strong></span>}
+          {data.length > 0 && <span>· {data.length.toLocaleString()} rows</span>}
+          {meta?.expires_at && (
+            <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> Expires {new Date(meta.expires_at).toLocaleDateString()}</span>
+          )}
+        </div>
+      </div>
+
+      {insights.length > 0 && (
+        <Card className="linear-card mb-6">
+          <CardHeader className="pb-2"><CardTitle className="text-sm">Key insights</CardTitle></CardHeader>
+          <CardContent className="space-y-2">
+            {insights.slice(0, 6).map((ins, i) => (
+              <div key={i} className="flex items-start gap-2 p-2 rounded-md bg-primary/5">
+                <Badge variant="outline" className="text-[9px] mt-0.5">{i + 1}</Badge>
+                <p className="text-xs text-foreground leading-relaxed">{typeof ins === "string" ? ins : JSON.stringify(ins)}</p>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
+
+      {tiles.length > 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {tiles.map((t) => <div key={t.id}>{renderTile(t, data)}</div>)}
+        </div>
+      ) : (
+        <Card className="linear-card">
+          <CardContent className="p-12 text-center">
+            <BarChart3 className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
+            <p className="text-sm text-muted-foreground">No visualizations were included in this share.</p>
+          </CardContent>
+        </Card>
+      )}
+    </PageShell>
+  );
+};
+
+export default SharedDashboard;
