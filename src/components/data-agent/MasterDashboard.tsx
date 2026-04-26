@@ -14,6 +14,7 @@ import DataLineChart from "./charts/DataLineChart";
 import DataPieChart from "./charts/DataPieChart";
 import DataAreaChart from "./charts/DataAreaChart";
 import DataScatterChart from "./charts/DataScatterChart";
+import ShareDashboardButton from "@/components/sharing/ShareDashboardButton";
 
 interface MasterDashboardProps {
   data: Record<string, unknown>[];
@@ -290,6 +291,17 @@ const MasterDashboard = ({ data, columns, datasetName, pipelineResults }: Master
           </h2>
           <p className="text-xs text-muted-foreground mt-0.5">{datasetName} · {data.length} rows · {columns.length} columns</p>
         </div>
+        <ShareDashboardButton
+          title={`${datasetName} — Master Dashboard`}
+          datasetName={datasetName}
+          snapshot={{
+            data: data.slice(0, 500),
+            columns,
+            tiles: tiles.map(t => ({ id: t.id, type: t.type, title: t.title, config: t.config })),
+            insights: pipelineResults?.insights?.recommendations || [],
+            summary: pipelineResults?.summary,
+          }}
+        />
       </div>
 
       {/* KPI Row */}
