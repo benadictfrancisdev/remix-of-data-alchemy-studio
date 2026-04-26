@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, Lock, ShieldCheck, AlertCircle, BarChart3, Clock } from "lucide-react";
-import { Logo } from "@/components/Logo";
+import Logo from "@/components/Logo";
 import DataBarChart from "@/components/data-agent/charts/DataBarChart";
 import DataLineChart from "@/components/data-agent/charts/DataLineChart";
 import DataPieChart from "@/components/data-agent/charts/DataPieChart";

@@ -180,7 +180,7 @@ const ShareDashboardButton = ({
               <div className="flex items-center gap-2">
                 <Input value={shareUrl} readOnly className="text-xs font-mono" />
                 <Button size="icon" variant="outline" onClick={handleCopy}>
-                  {copied ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
+                  {copied ? <Check className="w-4 h-4 text-primary" /> : <Copy className="w-4 h-4" />}
                 </Button>
               </div>
               {usePassword && (
