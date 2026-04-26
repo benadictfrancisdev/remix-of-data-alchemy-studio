@@ -969,6 +969,60 @@ export type Database = {
         }
         Relationships: []
       }
+      shared_dashboards: {
+        Row: {
+          created_at: string
+          dataset_name: string | null
+          description: string | null
+          expires_at: string | null
+          id: string
+          is_active: boolean
+          is_password_protected: boolean
+          last_viewed_at: string | null
+          password_hash: string | null
+          share_token: string
+          snapshot: Json
+          title: string
+          updated_at: string
+          user_id: string
+          view_count: number
+        }
+        Insert: {
+          created_at?: string
+          dataset_name?: string | null
+          description?: string | null
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          is_password_protected?: boolean
+          last_viewed_at?: string | null
+          password_hash?: string | null
+          share_token: string
+          snapshot?: Json
+          title: string
+          updated_at?: string
+          user_id: string
+          view_count?: number
+        }
+        Update: {
+          created_at?: string
+          dataset_name?: string | null
+          description?: string | null
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          is_password_protected?: boolean
+          last_viewed_at?: string | null
+          password_hash?: string | null
+          share_token?: string
+          snapshot?: Json
+          title?: string
+          updated_at?: string
+          user_id?: string
+          view_count?: number
+        }
+        Relationships: []
+      }
       subscription_plans: {
         Row: {
           annual_price_usd: number
@@ -1169,6 +1223,19 @@ export type Database = {
             }
             Returns: boolean
           }
+      get_shared_dashboard: {
+        Args: { p_token: string }
+        Returns: {
+          created_at: string
+          dataset_name: string
+          description: string
+          expires_at: string
+          id: string
+          is_password_protected: boolean
+          snapshot: Json
+          title: string
+        }[]
+      }
       is_owner: { Args: { row_user_id: string }; Returns: boolean }
     }
     Enums: {
