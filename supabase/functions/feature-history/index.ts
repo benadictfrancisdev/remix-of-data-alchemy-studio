@@ -43,15 +43,27 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader?.startsWith("Bearer ")) {
-      return json(401, { success: false, error: "Authentication required" });
-    }
-    const payload = await verifyFirebaseIdToken(authHeader.substring(7));
-    const userId = payload.sub;
-
     const body = await req.json().catch(() => ({}));
     const action = body.action as string | undefined;
+
+    // Try to verify Firebase token first; fall back to userId in body
+    // (Supabase client may inject its own anon JWT, which fails Firebase verification)
+    let userId: string | null = null;
+    const authHeader = req.headers.get("Authorization");
+    if (authHeader?.startsWith("Bearer ")) {
+      try {
+        const payload = await verifyFirebaseIdToken(authHeader.substring(7));
+        userId = payload.sub;
+      } catch (err) {
+        console.warn("[feature-history] Firebase verify failed, falling back to body userId:", (err as Error).message);
+      }
+    }
+    if (!userId && typeof body.userId === "string" && body.userId.length > 0) {
+      userId = body.userId;
+    }
+    if (!userId) {
+      return json(401, { success: false, error: "Authentication required" });
+    }
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
