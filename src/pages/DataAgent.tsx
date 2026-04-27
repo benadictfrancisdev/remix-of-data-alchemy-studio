@@ -235,7 +235,7 @@ const DataAgent = () => {
               {/* ─── Live Connectors ─── */}
               {activeTab === "live_connectors" && (
                 <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
-                  <LiveConnectors onDatasetReady={(ds) => handleDataLoaded(ds)} />
+                  <LiveConnectors onDataLoaded={handleDataLoaded} />
                 </Suspense></ErrorBoundary>
               )}
 
