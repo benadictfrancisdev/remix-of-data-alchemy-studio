@@ -16,7 +16,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import {
   Upload, Table, BarChart3, MessageSquare, PieChart, Loader2,
   FileText, Activity, LayoutDashboard, Cpu, FlaskConical, Brain,
-  Search, Grid3X3, TrendingUp, FileBarChart, ServerCog, History,
+  Search, Grid3X3, TrendingUp, FileBarChart, ServerCog, History, Plug,
 } from "lucide-react";
 
 // ─── Lazy imports ───
@@ -36,6 +36,7 @@ const KPIComparisonCards = lazy(() => import("@/components/data-agent/KPICompari
 const StakeholderReport = lazy(() => import("@/components/data-agent/StakeholderReport"));
 const EdgeFunctionStatus = lazy(() => import("@/components/data-agent/EdgeFunctionStatus"));
 const FeatureHistoryPanel = lazy(() => import("@/components/data-agent/FeatureHistoryPanel"));
+const LiveConnectors = lazy(() => import("@/components/data-agent/LiveConnectors"));
 
 export interface DatasetState {
   id?: string;
@@ -52,6 +53,7 @@ const getNavGroups = () => [
     label: "DATA",
     items: [
       { value: "upload", label: "Upload", icon: Upload, tier: "free" as const },
+      { value: "live_connectors", label: "Live Connectors", icon: Plug, tier: "free" as const },
       { value: "preview", label: "Preview", icon: Table, requiresData: true, tier: "free" as const },
     ],
   },
@@ -89,6 +91,7 @@ const getNavGroups = () => [
 const getPageDescription = (tab: string) => {
   const descriptions: Record<string, string> = {
     upload: "Upload your data files (CSV, Excel, JSON) to get started",
+    live_connectors: "Connect Google Sheets, databases, Shopify, S3, REST APIs, and webhooks for live data sync",
     preview: "Preview, clean, and validate your dataset",
     autonomous_run: "AI runs full analysis pipeline — zero prompts needed",
     analyze: "Deep statistical analysis of your data",
@@ -228,6 +231,13 @@ const DataAgent = () => {
             <div key={activeTab} className="animate-fade-in tab-content-enter">
               {/* ─── Upload ─── */}
               {activeTab === "upload" && <DataUpload onDataLoaded={handleDataLoaded} />}
+
+              {/* ─── Live Connectors ─── */}
+              {activeTab === "live_connectors" && (
+                <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
+                  <LiveConnectors onDatasetReady={(ds) => handleDataLoaded(ds)} />
+                </Suspense></ErrorBoundary>
+              )}
 
               {/* ─── Preview ─── */}
               {activeTab === "preview" && dataset && (
