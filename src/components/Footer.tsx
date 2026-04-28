@@ -53,6 +53,55 @@ const Footer = () => {
   return (
     <footer className="relative z-10 py-16 border-t border-border bg-card/95 backdrop-blur-xl">
       <div className="container mx-auto px-6">
+        {/* Achievements Showcase */}
+        <div className="mb-14">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-6">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-400/20 to-amber-500/10 border border-yellow-400/30 flex items-center justify-center">
+                <Trophy className="w-5 h-5 text-yellow-400" />
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-foreground">Our Achievements</h3>
+                <p className="text-xs text-muted-foreground">Recognized by the global startup community</p>
+              </div>
+            </div>
+            <a
+              href="https://startupranked.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-yellow-500/15 to-amber-500/10 border border-yellow-400/40 hover:border-yellow-400/70 transition-colors"
+            >
+              <Crown className="w-4 h-4 text-yellow-400" />
+              <span className="text-sm font-bold text-foreground">All-Time #1 on StartupRanked</span>
+            </a>
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {[
+              { src: achievementLastWeek, title: "Last Week's Winner", subtitle: "#1 · 45 upvotes (Apr 20–26)", icon: Crown, accent: "from-yellow-400/20 to-amber-500/5 border-yellow-400/30" },
+              { src: achievementTopProducts, title: "Top Products", subtitle: "#1 Most upvoted of all time", icon: Star, accent: "from-violet-400/20 to-indigo-500/5 border-violet-400/30" },
+              { src: achievementTopLaunches, title: "Top Launches", subtitle: "#1 Most upvoted launch ever", icon: Trophy, accent: "from-cyan-400/20 to-blue-500/5 border-cyan-400/30" },
+            ].map((a) => (
+              <div
+                key={a.title}
+                className={`relative rounded-2xl border bg-gradient-to-br ${a.accent} p-3 backdrop-blur-sm hover:scale-[1.01] transition-transform`}
+              >
+                <div className="flex items-center gap-2 mb-2">
+                  <a.icon className="w-4 h-4 text-yellow-400" />
+                  <span className="text-xs font-bold uppercase tracking-wider text-foreground">{a.title}</span>
+                </div>
+                <img
+                  src={a.src}
+                  alt={`SpaceForge ${a.title} on StartupRanked`}
+                  className="w-full h-auto rounded-lg border border-border/50"
+                  loading="lazy"
+                />
+                <p className="text-xs text-muted-foreground mt-2">{a.subtitle}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
         <div className="grid md:grid-cols-5 gap-12 mb-12">
           <div className="md:col-span-1">
             <Logo size="md" className="mb-4" />
