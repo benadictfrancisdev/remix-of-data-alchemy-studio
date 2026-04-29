@@ -37,7 +37,7 @@ export const Scene5: React.FC = () => {
         borderRadius: 14,
         boxShadow: "0 0 40px rgba(34,211,238,0.4)",
         letterSpacing: 2,
-      }}>spaceforge.lovable.app</div>
+      }}>spaceforge.in</div>
     </AbsoluteFill>
   );
 };
