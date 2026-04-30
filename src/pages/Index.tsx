@@ -20,7 +20,7 @@ const Footer = lazy(() => import("@/components/Footer"));
 
 const Index = () => {
   return (
-    <div className="min-h-screen bg-background relative overflow-hidden">
+    <div className="min-h-screen bg-background relative overflow-x-hidden">
       <SpaceBackground />
       <Navbar />
       <main className="relative z-10">
