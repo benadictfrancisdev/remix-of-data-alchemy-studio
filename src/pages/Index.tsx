@@ -13,6 +13,8 @@ const WhySpaceForge = lazy(() => import("@/components/WhySpaceForge"));
 const PainPoints = lazy(() => import("@/components/PainPoints"));
 const HowItWorks = lazy(() => import("@/components/HowItWorks"));
 const Integrations = lazy(() => import("@/components/Integrations"));
+const IndianAdvantage = lazy(() => import("@/components/IndianAdvantage"));
+const IndustryTemplates = lazy(() => import("@/components/IndustryTemplates"));
 const CTASection = lazy(() => import("@/components/CTASection"));
 const Footer = lazy(() => import("@/components/Footer"));
 
@@ -26,6 +28,7 @@ const Index = () => {
         <Suspense fallback={null}>
           <DemoSection />
           <Features />
+          <IndustryTemplates />
           <ADASection />
           <ADAFutureSection />
           <SpaceBotSection />
@@ -34,6 +37,7 @@ const Index = () => {
           <PainPoints />
           <HowItWorks />
           <Integrations />
+          <IndianAdvantage />
           <CTASection />
         </Suspense>
       </main>

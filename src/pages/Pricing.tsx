@@ -433,75 +433,69 @@ const Pricing = () => {
             ))}
           </div>
 
-          {/* ── Credit Cost Per Feature ── */}
+          {/* ── What Does 1 Credit Get You? ── */}
           <div className="mb-20">
-            <h2 className="text-2xl font-bold text-foreground text-center mb-2">Credit Cost Per Feature</h2>
+            <h2 className="text-2xl font-bold text-foreground text-center mb-2">What Does 1 Credit Get You?</h2>
             <p className="text-muted-foreground text-center mb-8 max-w-2xl mx-auto">
-              Credits are consumed when you use AI features. Client-side features (Charts, SQL Forge, Live Stream) cost 0 credits.
+              No guesswork. Here's exactly what each action costs — so you always know what you're spending.
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-4xl mx-auto mb-10">
-              <div className="rounded-xl border border-border/30 p-4" style={{ background: "hsl(var(--glass-card-bg))" }}>
-                <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-1.5">
-                  <Zap className="w-4 h-4 text-green-500" /> Light (1–2 credits)
-                </h3>
-                <div className="space-y-1.5 text-xs text-muted-foreground">
-                  <p>• Chat messages — 1 cr</p>
-                  <p>• Statistics — 1 cr</p>
-                  <p>• NLP Query — 2 cr</p>
-                  <p>• Insight Engine — 2 cr</p>
-                  <p>• Smart Imputation — 2 cr</p>
-                  <p>• KPI Comparison — 2 cr</p>
-                  <p>• Calendar Table — 2 cr</p>
-                </div>
-              </div>
-              <div className="rounded-xl border border-border/30 p-4" style={{ background: "hsl(var(--glass-card-bg))" }}>
-                <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-1.5">
-                  <Zap className="w-4 h-4 text-yellow-500" /> Medium (3–4 credits)
-                </h3>
-                <div className="space-y-1.5 text-xs text-muted-foreground">
-                  <p>• Hypothesis Testing — 3 cr</p>
-                  <p>• Predict — 3 cr</p>
-                  <p>• Time Intelligence — 3 cr</p>
-                  <p>• Behavioral Segmentation — 3 cr</p>
-                  <p>• Narratives — 3 cr</p>
-                  <p>• Trust Layer — 3 cr</p>
-                  <p>• Dashboard AI — 3 cr</p>
-                  <p>• Business KPIs — 3 cr</p>
-                  <p>• Causal Model — 4 cr</p>
-                  <p>• Risk Engine — 4 cr</p>
-                  <p>• Strategic Actions — 4 cr</p>
-                  <p>• Stakeholder Report — 4 cr</p>
-                </div>
-              </div>
-              <div className="rounded-xl border border-border/30 p-4" style={{ background: "hsl(var(--glass-card-bg))" }}>
-                <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-1.5">
-                  <Zap className="w-4 h-4 text-red-500" /> Heavy (5–8 credits)
-                </h3>
-                <div className="space-y-1.5 text-xs text-muted-foreground">
-                  <p>• ML Workbench — 5 cr</p>
-                  <p>• Full Report — 5 cr</p>
-                  <p>• Scenario Simulation — 5 cr</p>
-                  <p>• Hyperparameter Tuning — 5 cr</p>
-                  <p>• Investor Report — 6 cr</p>
-                  <p>• Research Paper — 6 cr</p>
-                  <p>• Model Arena — 8 cr</p>
-                </div>
-              </div>
+
+            {/* Simple table */}
+            <div className="max-w-3xl mx-auto overflow-x-auto rounded-xl border border-border/50 mb-10" style={{ background: "hsl(var(--glass-card-bg))" }}>
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-border/50">
+                    <th className="text-left p-4 text-muted-foreground font-medium">What You Do</th>
+                    <th className="text-center p-4 text-muted-foreground font-medium">Credits Used</th>
+                    <th className="text-center p-4 text-muted-foreground font-medium">Free Plan Gets You</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/20">
+                  {[
+                    { action: "Upload & clean a dataset", cost: "0 (free!)", free: "Unlimited" },
+                    { action: "Ask SpaceBot a question", cost: "1 credit", free: "50 questions/mo" },
+                    { action: "Run a statistical analysis", cost: "1 credit", free: "50 analyses/mo" },
+                    { action: "Generate an insight report", cost: "2 credits", free: "25 reports/mo" },
+                    { action: "Predict future trends", cost: "3 credits", free: "16 forecasts/mo" },
+                    { action: "\"Why did X happen?\" root cause", cost: "4 credits", free: "12 queries/mo" },
+                    { action: "Full executive PDF report", cost: "5 credits", free: "10 reports/mo" },
+                    { action: "Set an automated ADA alert", cost: "5 credits/mo", free: "10 alerts/mo" },
+                    { action: "Build charts & dashboards", cost: "0 (free!)", free: "Unlimited" },
+                  ].map((row, i) => (
+                    <tr key={i}>
+                      <td className="p-4 text-foreground font-medium">{row.action}</td>
+                      <td className="p-4 text-center">
+                        <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold ${
+                          row.cost.includes("free") ? "bg-green-500/10 text-green-400" : "bg-primary/10 text-primary"
+                        }`}>
+                          <Zap className="w-3 h-3" /> {row.cost}
+                        </span>
+                      </td>
+                      <td className="p-4 text-center text-muted-foreground text-xs">{row.free}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
 
-            {/* Usage Examples */}
+            {/* Typical usage examples */}
             <div className="max-w-3xl mx-auto rounded-xl border border-border/30 p-6" style={{ background: "hsl(var(--glass-card-bg))" }}>
-              <h3 className="text-sm font-semibold text-foreground mb-4">Typical Monthly Usage Examples</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <h3 className="text-sm font-semibold text-foreground mb-4">💡 Real-World Usage Examples</h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div>
-                  <p className="text-xs font-medium text-blue-400 mb-2">Starter User — 5 datasets</p>
-                  <p className="text-xs text-muted-foreground">5 NLP queries + Statistics + Hypothesis + Predict + Dashboard + Report per dataset</p>
-                  <p className="text-sm font-bold text-foreground mt-1">≈ 130 credits/mo <span className="text-green-500 font-normal">(within 200)</span></p>
+                  <p className="text-xs font-medium text-muted-foreground mb-1">🆓 Free User</p>
+                  <p className="text-sm font-bold text-foreground">50 credits/mo</p>
+                  <p className="text-xs text-muted-foreground mt-1">Upload 3 datasets, ask 20 questions, get 5 insight reports, and 3 forecasts</p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-primary mb-2">Pro User — 10 datasets (full features)</p>
-                  <p className="text-xs text-muted-foreground">10 NLP + Stats + Hypothesis + Predict + ML + Risk + Dashboard + Reports per dataset</p>
-                  <p className="text-sm font-bold text-foreground mt-1">≈ 740 credits/mo <span className="text-green-500 font-normal">(within 800)</span></p>
+                  <p className="text-xs font-medium text-blue-400 mb-1">⚡ Starter User</p>
+                  <p className="text-sm font-bold text-foreground">200 credits/mo</p>
+                  <p className="text-xs text-muted-foreground mt-1">Analyze 5 datasets daily, full reports, forecasts, and automated alerts</p>
+                </div>
+                <div>
+                  <p className="text-xs font-medium text-primary mb-1">🚀 Pro User</p>
+                  <p className="text-sm font-bold text-foreground">800 credits/mo</p>
+                  <p className="text-xs text-muted-foreground mt-1">10+ datasets, full AI suite, risk engine, investor reports, scenario simulations</p>
                 </div>
               </div>
             </div>
