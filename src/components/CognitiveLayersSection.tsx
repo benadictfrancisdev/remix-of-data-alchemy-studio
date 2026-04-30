@@ -1,40 +1,40 @@
-import { FlaskConical, LineChart, Building2, Brain } from "lucide-react";
+import { LineChart, FlaskConical, Building2, Brain } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 
 const layers = [
   {
     icon: LineChart,
-    name: "Analyst",
+    name: "Business Owner",
     color: "text-cyan-400",
     bgColor: "bg-cyan-400/10",
     borderColor: "border-cyan-400/20",
     hoverBorder: "hover:border-cyan-400/40",
     shadowColor: "hover:shadow-cyan-400/10",
-    desc: "Built for business analysts and data teams. Get instant trend detection, anomaly alerts, KPI dashboards, and natural language queries on any dataset.",
-    features: ["Trend Detection", "KPI Dashboards", "Anomaly Alerts", "Natural Language Queries"],
+    desc: "Ask \"Why did revenue drop?\" and get the answer instantly. Spot trends, track KPIs, and get alerts — all in plain English.",
+    features: ["\"Why\" Engine (Root Cause)", "KPI Dashboards", "Anomaly Alerts", "Plain English Queries"],
   },
   {
     icon: FlaskConical,
-    name: "Scientist",
+    name: "Data Pro",
     color: "text-green-400",
     bgColor: "bg-green-400/10",
     borderColor: "border-green-400/20",
     hoverBorder: "hover:border-green-400/40",
     shadowColor: "hover:shadow-green-400/10",
-    desc: "Designed for researchers and data scientists. Run hypothesis tests, build ML models, engineer features, and generate reproducible research papers.",
-    features: ["Hypothesis Testing", "ML Model Arena", "Feature Engineering", "Research Paper Gen"],
+    desc: "Run experiments, test hypotheses, and build prediction models — without writing a single line of code.",
+    features: ["Hypothesis Testing", "Prediction Models", "Feature Engineering", "Research Reports"],
   },
   {
     icon: Building2,
-    name: "Organization",
+    name: "Founder / CEO",
     color: "text-yellow-400",
     bgColor: "bg-yellow-400/10",
     borderColor: "border-yellow-400/20",
     hoverBorder: "hover:border-yellow-400/40",
     shadowColor: "hover:shadow-yellow-400/10",
-    desc: "Purpose-built for founders and executives. Business health scores, investor reports, risk engines, scenario simulations, and strategic action plans.",
-    features: ["Business Health Score", "Investor Reports", "Risk Engine", "Scenario Simulation"],
+    desc: "Get a daily business health score, investor-ready reports, risk alerts, and \"What If\" simulations — all automated.",
+    features: ["Business Health Score", "Investor Reports", "Risk Alerts", "What-If Simulator"],
   },
 ];
 
@@ -46,15 +46,15 @@ const CognitiveLayersSection = () => {
         <div className="text-center mb-16">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-6">
             <Brain className="w-4 h-4 text-primary" />
-            <span className="text-sm font-medium text-primary">Cognitive Layers</span>
+            <span className="text-sm font-medium text-primary">Built For You</span>
           </div>
           <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
             One Platform,{" "}
-            <span className="text-primary">Three Perspectives</span>
+            <span className="text-primary">Your Perspective</span>
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            SpaceForge adapts to your role. Switch between Analyst, Scientist, and Organization layers — 
-            each with specialized tools, workflows, and AI behaviors tailored to how you think.
+            SpaceForge adapts to how you work. Whether you're a business owner asking "why did sales drop?" 
+            or a data pro building prediction models — you get exactly the tools you need.
           </p>
         </div>
 
@@ -72,7 +72,7 @@ const CognitiveLayersSection = () => {
                 </div>
                 <div>
                   <h3 className="text-xl font-bold text-foreground">{layer.name}</h3>
-                  <span className={`text-xs font-medium ${layer.color}`}>Cognitive Layer</span>
+                  <span className={`text-xs font-medium ${layer.color}`}>Mode</span>
                 </div>
               </div>
 
@@ -97,7 +97,7 @@ const CognitiveLayersSection = () => {
           <Link to="/cognitive">
             <Button size="lg" variant="outline" className="rounded-full px-8 border-primary/30 hover:bg-primary/10 text-foreground">
               <Brain className="w-5 h-5 mr-2 text-primary" />
-              Explore Cognitive Layers
+              Explore All Modes
             </Button>
           </Link>
         </div>

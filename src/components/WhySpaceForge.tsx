@@ -3,12 +3,12 @@ import { Activity, Layers, LayoutGrid, Database, Shield, Workflow, ArrowRight } 
 import { Link } from "react-router-dom";
 
 const modules = [
-  { icon: Activity, title: "Stream Analytics", description: "Process infinite event streams in real-time with sub-millisecond latency. Built on our proprietary plasma-core runtime.", color: "text-primary", bgColor: "bg-primary/10", link: "/data-agent" },
-  { icon: Layers, title: "AI Forecasting", description: "Autoregressive and transformer-based forecasting built directly into your pipeline. No separate ML infra needed.", color: "text-accent", bgColor: "bg-accent/10", link: "/data-agent" },
-  { icon: LayoutGrid, title: "Visual Dashboards", description: "Drag-and-drop dashboards that auto-wire to your streams. Share live views with stakeholders in one click.", color: "text-purple-400", bgColor: "bg-purple-400/10", link: "/data-agent" },
-  { icon: Database, title: "Data Lake", description: "Unified storage layer that scales infinitely. Query historical and live data with the same interface.", color: "text-primary", bgColor: "bg-primary/10", link: "/data-agent" },
-  { icon: Shield, title: "Governance", description: "Role-based access, audit trails, data lineage tracking. Enterprise-grade compliance built into every layer.", color: "text-accent", bgColor: "bg-accent/10", link: "/data-agent" },
-  { icon: Workflow, title: "Automation", description: "Build complex data workflows visually. Schedule, trigger, and chain operations with zero-code orchestration.", color: "text-purple-400", bgColor: "bg-purple-400/10", link: "/data-agent" },
+  { icon: Activity, title: "Real-Time Pulse", description: "See what's happening in your business right now. Get instant alerts when sales spike, costs creep up, or customers start leaving.", color: "text-primary", bgColor: "bg-primary/10", link: "/data-agent" },
+  { icon: Layers, title: "Future-Sight Forecasting", description: "Predict next month's revenue, inventory needs, and growth opportunities with 90%+ accuracy. No data science degree needed.", color: "text-accent", bgColor: "bg-accent/10", link: "/data-agent" },
+  { icon: LayoutGrid, title: "One-Click Dashboards", description: "Beautiful dashboards that build themselves from your data. Share live views with your team or investors in one click.", color: "text-purple-400", bgColor: "bg-purple-400/10", link: "/data-agent" },
+  { icon: Database, title: "All Your Data, One Place", description: "Connect every spreadsheet, database, and tool you use. Query everything — past and present — with the same simple interface.", color: "text-primary", bgColor: "bg-primary/10", link: "/data-agent" },
+  { icon: Shield, title: "Enterprise-Grade Trust", description: "Role-based access, audit trails, and data lineage tracking. Your data stays private — raw data never leaves your browser.", color: "text-accent", bgColor: "bg-accent/10", link: "/data-agent" },
+  { icon: Workflow, title: "Set It & Forget It", description: "Build automated workflows visually. Schedule reports, trigger alerts, and chain actions — zero code required.", color: "text-purple-400", bgColor: "bg-purple-400/10", link: "/data-agent" },
 ];
 
 const WhySpaceForge = () => {
@@ -19,18 +19,18 @@ const WhySpaceForge = () => {
         <div className="flex justify-center mb-6">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-border text-xs font-semibold tracking-[0.15em] uppercase text-muted-foreground">
             <div className="w-1.5 h-1.5 rounded-full bg-primary" />
-            What We Build
+            What You Get
           </div>
         </div>
 
         {/* Title */}
         <h2 className="text-3xl md:text-5xl lg:text-6xl font-extrabold text-center text-foreground mb-4 tracking-tight">
-          Core modules of{" "}
+          From raw data to{" "}
           <br className="hidden md:block" />
-          <span className="text-accent">the SpaceForge stack</span>
+          <span className="text-accent">real decisions</span>
         </h2>
         <p className="text-center text-muted-foreground max-w-2xl mx-auto mb-16">
-          Every tool engineered to perform under the most demanding data workloads on the planet.
+          Every tool designed so you spend less time in spreadsheets and more time growing your business.
         </p>
 
         {/* Module Cards */}
