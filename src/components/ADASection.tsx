@@ -3,12 +3,12 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 
 const features = [
-  { icon: Eye, title: "Always Watching", desc: "Monitors your data sources 24/7 for changes, anomalies, and emerging patterns." },
-  { icon: Zap, title: "Auto-Analysis", desc: "Runs statistical analysis, trend detection, and correlation mapping — automatically." },
-  { icon: Bell, title: "Proactive Alerts", desc: "Delivers insights and alerts before you even ask. No manual triggers needed." },
-  { icon: RefreshCw, title: "Set It & Forget It", desc: "Configure once, and ADA works forever — continuously learning from your data." },
-  { icon: Shield, title: "Trust Layer", desc: "Every insight comes with confidence scores and explainability so you can trust the results." },
-  { icon: Brain, title: "Contextual Memory", desc: "Remembers past analyses and business context to deliver increasingly relevant insights." },
+  { icon: Eye, title: "Always Watching", desc: "Monitors your data 24/7 for changes, anomalies, and emerging patterns — so you don't have to." },
+  { icon: Zap, title: "Instant Analysis", desc: "Runs trend detection, anomaly spotting, and pattern recognition automatically. You just get the answers." },
+  { icon: Bell, title: "Proactive Alerts", desc: "Pings you on WhatsApp, Email, or Slack the moment something needs your attention. No manual checking." },
+  { icon: RefreshCw, title: "Set It & Forget It", desc: "Configure once, and your Virtual Analyst works forever — continuously learning from your data." },
+  { icon: Shield, title: "Trust Score on Every Insight", desc: "Every finding shows a confidence score (e.g. 98%) so you know exactly how reliable it is." },
+  { icon: Brain, title: "Remembers Your Business", desc: "Learns your past analyses and business context to deliver increasingly relevant, personalized insights." },
 ];
 
 const ADASection = () => {
@@ -28,12 +28,12 @@ const ADASection = () => {
             <span className="text-sm font-medium text-primary">The Heart of SpaceForge</span>
           </div>
           <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
-            Autonomous Data Agent{" "}
-            <span className="text-primary">(ADA)</span>
+            Your 24/7{" "}
+            <span className="text-primary">Virtual Analyst</span>
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            An AI agent that watches your data sources, detects changes, runs analysis automatically, 
-            and delivers insights — no human trigger needed. Set it once, it works forever.
+            ADA watches your data while you sleep and pings you the moment something needs your attention. 
+            No dashboards to check, no reports to build — just decisions delivered to you.
           </p>
         </div>
 
@@ -57,9 +57,9 @@ const ADASection = () => {
         <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/5 to-transparent p-8 md:p-12">
           <div className="flex flex-col md:flex-row items-center justify-between gap-8">
             <div className="flex-1 text-center md:text-left">
-              <h3 className="text-2xl font-bold text-foreground mb-3">How ADA Works</h3>
+              <h3 className="text-2xl font-bold text-foreground mb-3">How It Works</h3>
               <div className="flex flex-wrap gap-3 justify-center md:justify-start">
-                {["Connect Data", "ADA Monitors", "Auto-Analyzes", "Delivers Insights"].map((step, i) => (
+                {["Connect Data", "ADA Monitors", "Finds Insights", "Alerts You"].map((step, i) => (
                   <div key={i} className="flex items-center gap-2">
                     <span className="w-7 h-7 rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center">
                       {i + 1}
@@ -73,7 +73,7 @@ const ADASection = () => {
             <Link to="/data-agent">
               <Button size="lg" className="rounded-full px-8 bg-primary hover:bg-primary/90 text-primary-foreground">
                 <Brain className="w-5 h-5 mr-2" />
-                Try ADA Now
+                Try It Free
               </Button>
             </Link>
           </div>
