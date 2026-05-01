@@ -17,6 +17,7 @@ import {
   Upload, Table, BarChart3, MessageSquare, PieChart, Loader2,
   FileText, Activity, LayoutDashboard, Cpu, FlaskConical, Brain,
   Search, Grid3X3, TrendingUp, FileBarChart, ServerCog, History, Plug,
+  Users, Package, TrendingDown, Target,
 } from "lucide-react";
 
 // ─── Lazy imports ───
@@ -37,6 +38,7 @@ const StakeholderReport = lazy(() => import("@/components/data-agent/Stakeholder
 const EdgeFunctionStatus = lazy(() => import("@/components/data-agent/EdgeFunctionStatus"));
 const FeatureHistoryPanel = lazy(() => import("@/components/data-agent/FeatureHistoryPanel"));
 const LiveConnectors = lazy(() => import("@/components/data-agent/LiveConnectors"));
+const IndianBusinessIntelModule = lazy(() => import("@/components/data-agent/IndianBusinessIntelModule"));
 
 export interface DatasetState {
   id?: string;
