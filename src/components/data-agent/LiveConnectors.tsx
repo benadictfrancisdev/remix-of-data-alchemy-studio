@@ -15,6 +15,7 @@ import {
   Database, Cloud, Webhook, FileSpreadsheet, Box, Globe,
   ShoppingBag, Plus, Trash2, RefreshCw, Play, Copy,
   CheckCircle2, XCircle, Loader2, Eye, EyeOff, History, Download,
+  Calculator, BookOpen, Store, Briefcase,
 } from "lucide-react";
 import type { DatasetState } from "@/pages/DataAgent";
 
@@ -55,6 +56,85 @@ interface SourceDef {
 }
 
 const SOURCES: SourceDef[] = [
+  // ─── Indian accounting software (one-click feel) ───
+  {
+    id: "tally", label: "Tally — One-click Sync", icon: Calculator,
+    description: "Sync Sales, Purchase, Ledger & GST from Tally Prime / ERP 9 via the Tally XML Gateway",
+    fields: [
+      { key: "gatewayUrl", label: "Tally Gateway URL", kind: "text", placeholder: "http://localhost:9000",
+        helpText: "In Tally: F1 → Configure → Connectivity → enable ODBC/Gateway on a port (default 9000). For remote access expose via tunnel (ngrok/cloudflared)." },
+      { key: "company", label: "Company name", kind: "text", placeholder: "ABC Traders Pvt Ltd", optional: true },
+      { key: "report", label: "Data to fetch", kind: "select", options: [
+        { value: "sales", label: "Sales Vouchers" },
+        { value: "purchase", label: "Purchase Vouchers" },
+        { value: "ledger", label: "Ledger Balances" },
+        { value: "gst", label: "GST Summary" },
+        { value: "stock", label: "Stock Items" },
+      ] },
+      { key: "fromDate", label: "From date", kind: "text", placeholder: "20240401", optional: true, helpText: "YYYYMMDD format" },
+      { key: "toDate", label: "To date", kind: "text", placeholder: "20250331", optional: true },
+    ],
+  },
+  {
+    id: "zoho_books", label: "Zoho Books — Auto-import", icon: BookOpen,
+    description: "Pull Invoices, Customers, Expenses & Items via Zoho Books REST API (OAuth 2.0 refresh token)",
+    fields: [
+      { key: "organizationId", label: "Organization ID", kind: "text", placeholder: "60012345678",
+        helpText: "Zoho Books → Settings → Organization Profile → Organization ID" },
+      { key: "region", label: "Data center", kind: "select", options: [
+        { value: "in", label: "India (.in)" }, { value: "com", label: "Global (.com)" },
+        { value: "eu", label: "Europe (.eu)" }, { value: "com.au", label: "Australia (.com.au)" },
+      ] },
+      { key: "resource", label: "Sync", kind: "select", options: [
+        { value: "invoices", label: "Invoices" }, { value: "customers", label: "Customers" },
+        { value: "expenses", label: "Expenses" }, { value: "items", label: "Items" },
+        { value: "bills", label: "Bills" }, { value: "estimates", label: "Estimates" },
+      ] },
+      { key: "clientId", label: "OAuth Client ID", kind: "password", secret: true,
+        helpText: "Create a Self Client at api-console.zoho.com" },
+      { key: "clientSecret", label: "OAuth Client Secret", kind: "password", secret: true },
+      { key: "refreshToken", label: "Refresh Token", kind: "password", secret: true,
+        helpText: "Generated once via the OAuth consent flow with scope ZohoBooks.fullaccess.READ" },
+    ],
+  },
+  {
+    id: "vyapar", label: "Vyapar — Direct Connect", icon: Store,
+    description: "Auto-sync Vyapar exports from a Google Drive / public URL — no manual import",
+    fields: [
+      { key: "exportUrl", label: "Export file URL", kind: "text",
+        placeholder: "https://drive.google.com/uc?id=FILE_ID&export=download",
+        helpText: "In Vyapar → Backup/Export to CSV → upload to Google Drive (Anyone with link → Viewer) and paste the direct-download URL here" },
+      { key: "format", label: "File format", kind: "select", options: [
+        { value: "csv", label: "CSV" }, { value: "xlsx", label: "Excel (XLSX)" },
+        { value: "json", label: "JSON" },
+      ] },
+      { key: "dataType", label: "Data type", kind: "select", options: [
+        { value: "sales", label: "Sales / Invoices" }, { value: "purchase", label: "Purchase Bills" },
+        { value: "parties", label: "Parties (Customers + Vendors)" }, { value: "items", label: "Items / Stock" },
+        { value: "expenses", label: "Expenses" },
+      ] },
+    ],
+  },
+  {
+    id: "busy", label: "Busy — Seamless Sync", icon: Briefcase,
+    description: "Connect to BUSY accounting via the BUSY Web API or a published CSV/JSON export",
+    fields: [
+      { key: "endpoint", label: "Busy endpoint URL", kind: "text",
+        placeholder: "http://your-busy-server:8080/api/export",
+        helpText: "Either the Busy Web API URL (Busy 21+ → Administration → Web Service) or a hosted CSV/JSON export of the data" },
+      { key: "companyCode", label: "Company code", kind: "text", placeholder: "ABC2425", optional: true },
+      { key: "format", label: "Response format", kind: "select", options: [
+        { value: "json", label: "JSON" }, { value: "csv", label: "CSV" }, { value: "xml", label: "XML" },
+      ] },
+      { key: "dataType", label: "Data type", kind: "select", options: [
+        { value: "sales", label: "Sales" }, { value: "purchase", label: "Purchase" },
+        { value: "ledger", label: "Ledger / Accounts" }, { value: "stock", label: "Stock" },
+        { value: "gst", label: "GST Summary" },
+      ] },
+      { key: "apiKey", label: "API key / token", kind: "password", secret: true, optional: true,
+        helpText: "Leave blank for unauthenticated public exports" },
+    ],
+  },
   {
     id: "google_sheets", label: "Google Sheets", icon: FileSpreadsheet,
     description: "Public or shared spreadsheet (link must allow viewing)",

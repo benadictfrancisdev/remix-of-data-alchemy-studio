@@ -273,6 +273,189 @@ async function fetchWebhook(connectorId: string, supabase: ReturnType<typeof cre
   return { rows, columns: rows.length ? Object.keys(rows[0]) : [] };
 }
 
+// ─── Indian accounting connectors ───
+
+// TALLY — POST a TDL XML request to the Tally HTTP/XML Gateway and parse the response
+async function fetchTally(cfg: Record<string, string>): Promise<Fetched> {
+  const url = (cfg.gatewayUrl || "").trim();
+  if (!url) throw new Error("Tally Gateway URL is required (e.g. http://localhost:9000)");
+  const report = (cfg.report || "sales").toLowerCase();
+  const REPORT_MAP: Record<string, string> = {
+    sales: "Sales Register",
+    purchase: "Purchase Register",
+    ledger: "Trial Balance",
+    gst: "GST Computation",
+    stock: "Stock Summary",
+  };
+  const reportName = REPORT_MAP[report] || "Sales Register";
+  const fromDate = (cfg.fromDate || "").trim();
+  const toDate = (cfg.toDate || "").trim();
+  const company = (cfg.company || "").trim();
+
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<ENVELOPE>
+  <HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Data</TYPE><ID>${reportName}</ID></HEADER>
+  <BODY><DESC><STATICVARIABLES>
+    <SVEXPORTFORMAT>$$SysName:JSON</SVEXPORTFORMAT>
+    ${company ? `<SVCURRENTCOMPANY>${company}</SVCURRENTCOMPANY>` : ""}
+    ${fromDate ? `<SVFROMDATE TYPE="Date">${fromDate}</SVFROMDATE>` : ""}
+    ${toDate ? `<SVTODATE TYPE="Date">${toDate}</SVTODATE>` : ""}
+  </STATICVARIABLES></DESC></BODY>
+</ENVELOPE>`;
+
+  let res: Response;
+  try {
+    res = await fetch(url, { method: "POST", headers: { "Content-Type": "text/xml" }, body: xml });
+  } catch (e) {
+    throw new Error(`Cannot reach Tally at ${url}. Make sure Tally is running and the Gateway/ODBC port is enabled (F1 → Configure → Connectivity). For remote sync, expose via tunnel (ngrok/cloudflared). [${(e as Error).message}]`);
+  }
+  if (!res.ok) throw new Error(`Tally returned ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  const text = await res.text();
+
+  // Tally returns JSON when SVEXPORTFORMAT=JSON; fall back to XML row extraction
+  let rows: Record<string, unknown>[] = [];
+  try {
+    const parsed = JSON.parse(text);
+    const candidates = ["VOUCHER", "LEDGER", "STOCKITEM", "DSPACCNAME", "DATA"];
+    let arr: unknown = parsed;
+    for (const k of candidates) {
+      const found = getAtPath(parsed, k);
+      if (Array.isArray(found)) { arr = found; break; }
+    }
+    if (Array.isArray(arr)) rows = arr as Record<string, unknown>[];
+    else if (arr && typeof arr === "object") rows = [arr as Record<string, unknown>];
+  } catch {
+    // crude XML → rows fallback
+    const matches = text.match(/<VOUCHER[\s\S]*?<\/VOUCHER>/g) || text.match(/<TALLYMESSAGE[\s\S]*?<\/TALLYMESSAGE>/g) || [];
+    rows = matches.map((m, i) => {
+      const row: Record<string, unknown> = { _index: i };
+      for (const tag of m.matchAll(/<([A-Z_]+)>([^<]+)<\/\1>/g)) {
+        row[tag[1]] = tag[2];
+      }
+      return row;
+    });
+  }
+  if (!rows.length) throw new Error(`Tally returned no rows for "${reportName}". Check the company is open and the date range has data.`);
+  return { rows, columns: Object.keys(rows[0]) };
+}
+
+// ZOHO BOOKS — refresh access_token then call the resource API
+async function fetchZohoBooks(cfg: Record<string, string>, secrets: Record<string, string>): Promise<Fetched> {
+  if (!cfg.organizationId) throw new Error("Zoho Books Organization ID is required");
+  if (!secrets.clientId || !secrets.clientSecret || !secrets.refreshToken) {
+    throw new Error("Zoho OAuth credentials missing — provide Client ID, Secret and Refresh Token");
+  }
+  const region = (cfg.region || "in").trim();
+  const accountsHost = `https://accounts.zoho.${region}`;
+  const apiHost = `https://www.zohoapis.${region}`;
+
+  // 1. Refresh access token
+  const tokenRes = await fetch(`${accountsHost}/oauth/v2/token`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      refresh_token: secrets.refreshToken,
+      client_id: secrets.clientId,
+      client_secret: secrets.clientSecret,
+      grant_type: "refresh_token",
+    }),
+  });
+  if (!tokenRes.ok) {
+    const t = await tokenRes.text();
+    throw new Error(`Zoho token refresh failed (${tokenRes.status}): ${t.slice(0, 200)}. The refresh token may be revoked — generate a new one.`);
+  }
+  const { access_token } = await tokenRes.json();
+  if (!access_token) throw new Error("Zoho did not return an access_token. Check client credentials and scope (ZohoBooks.fullaccess.READ).");
+
+  // 2. Fetch resource
+  const resource = (cfg.resource || "invoices").toLowerCase();
+  const url = `${apiHost}/books/v3/${resource}?organization_id=${encodeURIComponent(cfg.organizationId)}&per_page=200`;
+  const r = await fetch(url, { headers: { Authorization: `Zoho-oauthtoken ${access_token}` } });
+  if (!r.ok) throw new Error(`Zoho Books ${resource} failed (${r.status}): ${(await r.text()).slice(0, 200)}`);
+  const data = await r.json();
+  const rows = (data[resource] || []) as Record<string, unknown>[];
+  if (!rows.length) throw new Error(`Zoho Books returned 0 ${resource}. Check the organization has data.`);
+  return { rows, columns: Object.keys(rows[0]) };
+}
+
+// VYAPAR — auto-fetch CSV / XLSX / JSON from a hosted URL (Drive, S3, etc.)
+async function fetchVyapar(cfg: Record<string, string>): Promise<Fetched> {
+  const url = (cfg.exportUrl || "").trim();
+  if (!url) throw new Error("Vyapar export URL is required (Google Drive direct-download link or any public CSV/XLSX/JSON URL)");
+  const format = (cfg.format || "csv").toLowerCase();
+
+  let res: Response;
+  try {
+    res = await fetch(url, { redirect: "follow" });
+  } catch (e) {
+    throw new Error(`Cannot fetch Vyapar export from URL. ${(e as Error).message}`);
+  }
+  if (!res.ok) throw new Error(`Vyapar export URL returned ${res.status}. Make sure the file is publicly accessible (Google Drive: "Anyone with link → Viewer").`);
+
+  let rows: Record<string, unknown>[] = [];
+  if (format === "csv") {
+    rows = parseCSV(await res.text(), true);
+  } else if (format === "json") {
+    const parsed = JSON.parse(await res.text());
+    rows = Array.isArray(parsed) ? parsed : [parsed];
+  } else if (format === "xlsx") {
+    throw new Error("XLSX parsing isn't supported in the edge runtime — please re-export from Vyapar as CSV (Backup → Export → CSV).");
+  } else {
+    throw new Error(`Unsupported Vyapar format: ${format}`);
+  }
+  if (!rows.length) throw new Error("Vyapar export contained 0 rows. Check the file is not empty.");
+  return { rows, columns: Object.keys(rows[0]) };
+}
+
+// BUSY — call the Busy Web API or hosted export (JSON / CSV / XML)
+async function fetchBusy(cfg: Record<string, string>, secrets: Record<string, string>): Promise<Fetched> {
+  const endpoint = (cfg.endpoint || "").trim();
+  if (!endpoint) throw new Error("Busy endpoint URL is required");
+  const format = (cfg.format || "json").toLowerCase();
+  const headers: Record<string, string> = { "Accept": "*/*" };
+  if (secrets.apiKey) headers["Authorization"] = `Bearer ${secrets.apiKey}`;
+
+  const sep = endpoint.includes("?") ? "&" : "?";
+  const params: string[] = [];
+  if (cfg.companyCode) params.push(`company=${encodeURIComponent(cfg.companyCode)}`);
+  if (cfg.dataType) params.push(`type=${encodeURIComponent(cfg.dataType)}`);
+  const url = params.length ? `${endpoint}${sep}${params.join("&")}` : endpoint;
+
+  let res: Response;
+  try {
+    res = await fetch(url, { headers });
+  } catch (e) {
+    throw new Error(`Cannot reach Busy at ${endpoint}. If using on-prem Busy, expose the Web Service via tunnel (ngrok/cloudflared) and use that public URL. [${(e as Error).message}]`);
+  }
+  if (!res.ok) throw new Error(`Busy returned ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  const text = await res.text();
+
+  let rows: Record<string, unknown>[] = [];
+  if (format === "csv") {
+    rows = parseCSV(text, true);
+  } else if (format === "xml") {
+    const matches = text.match(/<(?:Voucher|Record|Row|Item)[\s\S]*?<\/(?:Voucher|Record|Row|Item)>/g) || [];
+    rows = matches.map((m, i) => {
+      const row: Record<string, unknown> = { _index: i };
+      for (const tag of m.matchAll(/<([A-Za-z_][\w]*)>([^<]+)<\/\1>/g)) row[tag[1]] = tag[2];
+      return row;
+    });
+  } else {
+    const parsed = JSON.parse(text);
+    let arr: unknown = parsed;
+    if (!Array.isArray(arr)) {
+      for (const k of ["data", "records", "result", "rows", "items"]) {
+        const v = (parsed as Record<string, unknown>)[k];
+        if (Array.isArray(v)) { arr = v; break; }
+      }
+    }
+    if (Array.isArray(arr)) rows = arr as Record<string, unknown>[];
+    else if (arr && typeof arr === "object") rows = [arr as Record<string, unknown>];
+  }
+  if (!rows.length) throw new Error("Busy returned 0 rows. Check the company code, data type and that the endpoint is exporting data.");
+  return { rows, columns: Object.keys(rows[0]) };
+}
+
 // ─── Dispatcher ───
 async function runFetch(
   source: string,
@@ -288,10 +471,14 @@ async function runFetch(
     case "airtable": return fetchAirtable(config, secrets);
     case "shopify": return fetchShopify(config, secrets);
     case "aws_s3": return fetchS3(config, secrets);
-    case "aws_rds": return fetchPostgres(config, secrets); // RDS = Postgres-flavoured
+    case "aws_rds": return fetchPostgres(config, secrets);
     case "aws_redshift": return fetchRedshift(config, secrets);
     case "rest_api": return fetchRestApi(config, secrets);
     case "webhook": return fetchWebhook(connectorId, supabase);
+    case "tally": return fetchTally(config);
+    case "zoho_books": return fetchZohoBooks(config, secrets);
+    case "vyapar": return fetchVyapar(config);
+    case "busy": return fetchBusy(config, secrets);
     default: throw new Error(`Unsupported source type: ${source}`);
   }
 }
