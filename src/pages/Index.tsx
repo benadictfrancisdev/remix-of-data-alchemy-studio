@@ -17,6 +17,11 @@ const IndianAdvantage = lazy(() => import("@/components/IndianAdvantage"));
 const IndustryTemplates = lazy(() => import("@/components/IndustryTemplates"));
 const CTASection = lazy(() => import("@/components/CTASection"));
 const Footer = lazy(() => import("@/components/Footer"));
+const SocialProofBanner = lazy(() => import("@/components/SocialProofBanner"));
+const EmailCapture = lazy(() => import("@/components/EmailCapture"));
+const ReferralProgram = lazy(() => import("@/components/ReferralProgram"));
+const LiveUserCount = lazy(() => import("@/components/LiveUserCount"));
+const ExitIntentPopup = lazy(() => import("@/components/ExitIntentPopup"));
 
 const Index = () => {
   return (
@@ -26,9 +31,11 @@ const Index = () => {
       <main className="relative z-10">
         <Hero />
         <Suspense fallback={null}>
+          <SocialProofBanner />
           <DemoSection />
           <Features />
           <IndustryTemplates />
+          <EmailCapture />
           <ADASection />
           <ADAFutureSection />
           <SpaceBotSection />
@@ -38,11 +45,14 @@ const Index = () => {
           <HowItWorks />
           <Integrations />
           <IndianAdvantage />
+          <ReferralProgram />
           <CTASection />
         </Suspense>
       </main>
       <Suspense fallback={null}>
         <Footer />
+        <LiveUserCount />
+        <ExitIntentPopup />
       </Suspense>
     </div>
   );
