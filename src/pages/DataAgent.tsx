@@ -17,6 +17,7 @@ import {
   Upload, Table, BarChart3, MessageSquare, PieChart, Loader2,
   FileText, Activity, LayoutDashboard, Cpu, FlaskConical, Brain,
   Search, Grid3X3, TrendingUp, FileBarChart, ServerCog, History, Plug,
+  Users, Package, TrendingDown, Target,
 } from "lucide-react";
 
 // ─── Lazy imports ───
@@ -37,6 +38,7 @@ const StakeholderReport = lazy(() => import("@/components/data-agent/Stakeholder
 const EdgeFunctionStatus = lazy(() => import("@/components/data-agent/EdgeFunctionStatus"));
 const FeatureHistoryPanel = lazy(() => import("@/components/data-agent/FeatureHistoryPanel"));
 const LiveConnectors = lazy(() => import("@/components/data-agent/LiveConnectors"));
+const IndianBusinessIntelModule = lazy(() => import("@/components/data-agent/IndianBusinessIntelModule"));
 
 export interface DatasetState {
   id?: string;
@@ -67,6 +69,16 @@ const getNavGroups = () => [
       { value: "ai_scientist", label: "AI Scientist", icon: Brain, requiresData: true, tier: "free" as const },
       { value: "hypothesis", label: "Hypothesis", icon: FlaskConical, requiresData: true, tier: "free" as const },
       { value: "nlp_engine", label: "NLP Engine", icon: Search, requiresData: true, tier: "free" as const },
+    ],
+  },
+  {
+    label: "INDIAN INTEL",
+    items: [
+      { value: "ibi_churn", label: "Churn Predictor", icon: Users, requiresData: true, tier: "free" as const },
+      { value: "ibi_inventory", label: "Inventory Optimizer", icon: Package, requiresData: true, tier: "free" as const },
+      { value: "ibi_revenue", label: "Revenue Drop", icon: TrendingDown, requiresData: true, tier: "free" as const },
+      { value: "ibi_segments", label: "Segmentation", icon: Target, requiresData: true, tier: "free" as const },
+      { value: "ibi_sales", label: "Sales Performance", icon: BarChart3, requiresData: true, tier: "free" as const },
     ],
   },
   {
@@ -108,6 +120,11 @@ const getPageDescription = (tab: string) => {
     report: "Generate and export full analysis reports",
     history: "All your past AI runs — pinned, searchable, and per-account",
     system_status: "Live health checks and diagnostics for the AI edge function",
+    ibi_churn: "Identify high-risk customers and the reasons they may leave",
+    ibi_inventory: "AI-powered restock recommendations from your sales + stock data",
+    ibi_revenue: "Diagnose revenue drops by region, product, and customer segment",
+    ibi_segments: "Group customers into actionable segments — high value, at risk, frequent",
+    ibi_sales: "Compare sales reps, regions, and products with AI recommendations",
   };
   return descriptions[tab] || "";
 };
@@ -378,6 +395,31 @@ const DataAgent = () => {
                   <EdgeFunctionStatus />
                 </Suspense></ErrorBoundary>
               )}
+
+              {/* ─── Indian Business Intelligence Modules ─── */}
+              {activeTab.startsWith("ibi_") && dataset && (() => {
+                const moduleMap: Record<string, "churn" | "inventory" | "revenue_drop" | "segmentation" | "sales_performance"> = {
+                  ibi_churn: "churn",
+                  ibi_inventory: "inventory",
+                  ibi_revenue: "revenue_drop",
+                  ibi_segments: "segmentation",
+                  ibi_sales: "sales_performance",
+                };
+                const mod = moduleMap[activeTab];
+                if (!mod) return null;
+                return (
+                  <FeatureGate feature={`Indian Intel: ${mod}`} creditCost={1} requiredPlan="free">
+                    <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
+                      <IndianBusinessIntelModule
+                        module={mod}
+                        data={dataProps.data}
+                        columns={dataProps.columns}
+                        datasetName={dataProps.datasetName}
+                      />
+                    </Suspense></ErrorBoundary>
+                  </FeatureGate>
+                );
+              })()}
             </div>
           </ResponsiveContainer>
         </main>
