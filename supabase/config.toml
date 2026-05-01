@@ -41,3 +41,6 @@ verify_jwt = false
 
 [functions.share-dashboard]
 verify_jwt = false
+
+[functions.indian-business-intel]
+verify_jwt = false
