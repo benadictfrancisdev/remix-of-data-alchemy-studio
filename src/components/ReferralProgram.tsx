@@ -11,7 +11,7 @@ const ReferralProgram = () => {
   const [copied, setCopied] = useState(false);
 
   // Generate a simple referral link using user id or a fallback
-  const referralCode = user?.uid?.slice(0, 8) || "SPACEFORGE";
+  const referralCode = user?.id?.slice(0, 8) || "SPACEFORGE";
   const referralLink = `https://spaceforge.in/auth?ref=${referralCode}`;
 
   const handleCopy = useCallback(async () => {
