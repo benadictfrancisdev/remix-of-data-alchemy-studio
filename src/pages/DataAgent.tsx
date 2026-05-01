@@ -72,6 +72,16 @@ const getNavGroups = () => [
     ],
   },
   {
+    label: "INDIAN INTEL",
+    items: [
+      { value: "ibi_churn", label: "Churn Predictor", icon: Users, requiresData: true, tier: "free" as const },
+      { value: "ibi_inventory", label: "Inventory Optimizer", icon: Package, requiresData: true, tier: "free" as const },
+      { value: "ibi_revenue", label: "Revenue Drop", icon: TrendingDown, requiresData: true, tier: "free" as const },
+      { value: "ibi_segments", label: "Segmentation", icon: Target, requiresData: true, tier: "free" as const },
+      { value: "ibi_sales", label: "Sales Performance", icon: BarChart3, requiresData: true, tier: "free" as const },
+    ],
+  },
+  {
     label: "VISUALIZE",
     items: [
       { value: "master_dashboard", label: "Dashboard", icon: LayoutDashboard, requiresData: true, tier: "free" as const },
