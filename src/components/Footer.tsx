@@ -12,10 +12,10 @@ const Footer = () => {
   const [donateOpen, setDonateOpen] = useState(false);
 
   const solutions = [
+    { label: "Use Cases", href: "/use-cases" },
+    { label: "Compare", href: "/compare" },
     { label: "Founders & CEOs", href: "/pricing" },
-    { label: "Enterprises", href: "/pricing" },
     { label: "Data Teams", href: "/data-agent" },
-    { label: "Business Analysts", href: "/data-agent" },
   ];
 
   const resources = [
