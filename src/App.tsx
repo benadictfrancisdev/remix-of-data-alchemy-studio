@@ -10,6 +10,7 @@ import { OnboardingOverlay } from "@/components/onboarding";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { lazy, Suspense } from "react";
 import { Loader2 } from "lucide-react";
+import { usePageTracking } from "@/hooks/usePageTracking";
 
 // Lazy load all pages for code splitting
 const SpaceBotWidget  = lazy(() => import("@/components/SpaceBotWidget"));
@@ -47,12 +48,15 @@ const queryClient = new QueryClient({
   },
 });
 
+const PageTracker = () => { usePageTracking(); return null; };
+
 const App = () => (
   <ErrorBoundary name="App">
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         {/* BrowserRouter MUST wrap everything that uses useNavigate/useLocation */}
         <BrowserRouter>
+          <PageTracker />
           <AuthProvider>
             <OnboardingProvider>
               <TooltipProvider>
