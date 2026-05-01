@@ -135,7 +135,7 @@ const SOURCES: SourceDef[] = [
         helpText: "Leave blank for unauthenticated public exports" },
     ],
   },
-
+  {
     id: "google_sheets", label: "Google Sheets", icon: FileSpreadsheet,
     description: "Public or shared spreadsheet (link must allow viewing)",
     fields: [
