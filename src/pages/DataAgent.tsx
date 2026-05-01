@@ -395,6 +395,31 @@ const DataAgent = () => {
                   <EdgeFunctionStatus />
                 </Suspense></ErrorBoundary>
               )}
+
+              {/* ─── Indian Business Intelligence Modules ─── */}
+              {activeTab.startsWith("ibi_") && dataset && (() => {
+                const moduleMap: Record<string, "churn" | "inventory" | "revenue_drop" | "segmentation" | "sales_performance"> = {
+                  ibi_churn: "churn",
+                  ibi_inventory: "inventory",
+                  ibi_revenue: "revenue_drop",
+                  ibi_segments: "segmentation",
+                  ibi_sales: "sales_performance",
+                };
+                const mod = moduleMap[activeTab];
+                if (!mod) return null;
+                return (
+                  <FeatureGate feature={`Indian Intel: ${mod}`} creditCost={1} requiredPlan="free">
+                    <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
+                      <IndianBusinessIntelModule
+                        module={mod}
+                        data={dataProps.data}
+                        columns={dataProps.columns}
+                        datasetName={dataProps.datasetName}
+                      />
+                    </Suspense></ErrorBoundary>
+                  </FeatureGate>
+                );
+              })()}
             </div>
           </ResponsiveContainer>
         </main>
