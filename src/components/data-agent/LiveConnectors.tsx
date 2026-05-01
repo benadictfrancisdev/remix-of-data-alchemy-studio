@@ -15,6 +15,7 @@ import {
   Database, Cloud, Webhook, FileSpreadsheet, Box, Globe,
   ShoppingBag, Plus, Trash2, RefreshCw, Play, Copy,
   CheckCircle2, XCircle, Loader2, Eye, EyeOff, History, Download,
+  Calculator, BookOpen, Store, Briefcase,
 } from "lucide-react";
 import type { DatasetState } from "@/pages/DataAgent";
 
