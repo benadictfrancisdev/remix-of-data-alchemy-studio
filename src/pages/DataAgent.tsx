@@ -120,6 +120,11 @@ const getPageDescription = (tab: string) => {
     report: "Generate and export full analysis reports",
     history: "All your past AI runs — pinned, searchable, and per-account",
     system_status: "Live health checks and diagnostics for the AI edge function",
+    ibi_churn: "Identify high-risk customers and the reasons they may leave",
+    ibi_inventory: "AI-powered restock recommendations from your sales + stock data",
+    ibi_revenue: "Diagnose revenue drops by region, product, and customer segment",
+    ibi_segments: "Group customers into actionable segments — high value, at risk, frequent",
+    ibi_sales: "Compare sales reps, regions, and products with AI recommendations",
   };
   return descriptions[tab] || "";
 };
