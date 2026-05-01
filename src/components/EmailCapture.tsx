@@ -17,8 +17,8 @@ const EmailCapture = () => {
 
     setLoading(true);
     try {
-      // Store in waitlist table
-      const { error } = await supabase.from("waitlist").insert({ email });
+      // Store in waitlist table - use any cast since types may not be regenerated yet
+      const { error } = await (supabase as any).from("waitlist").insert({ email });
       if (error && error.code !== "23505") throw error; // ignore duplicates
       setSubmitted(true);
       toast({ title: "You're on the list! 🚀", description: "We'll send you early access updates." });
