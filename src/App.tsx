@@ -25,6 +25,8 @@ const Terms           = lazy(() => import("./pages/Terms"));
 const Docs            = lazy(() => import("./pages/Docs"));
 const NotFound        = lazy(() => import("./pages/NotFound"));
 const SharedDashboard = lazy(() => import("./pages/SharedDashboard"));
+const UseCases        = lazy(() => import("./pages/UseCases"));
+const Compare         = lazy(() => import("./pages/Compare"));
 
 const PageLoader = () => (
   <div className="min-h-screen flex items-center justify-center bg-background">
@@ -77,6 +79,8 @@ const App = () => (
                     <Route path="/terms"           element={<ErrorBoundary name="Terms"><Terms /></ErrorBoundary>} />
                     <Route path="/docs"            element={<ErrorBoundary name="Docs"><Docs /></ErrorBoundary>} />
                     <Route path="/shared/:token"   element={<ErrorBoundary name="SharedDashboard"><SharedDashboard /></ErrorBoundary>} />
+                    <Route path="/use-cases"       element={<ErrorBoundary name="UseCases"><UseCases /></ErrorBoundary>} />
+                    <Route path="/compare"         element={<ErrorBoundary name="Compare"><Compare /></ErrorBoundary>} />
                     <Route path="*"               element={<ErrorBoundary name="NotFound"><NotFound /></ErrorBoundary>} />
                   </Routes>
                 </Suspense>
