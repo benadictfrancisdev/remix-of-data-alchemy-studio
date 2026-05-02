@@ -11,6 +11,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { lazy, Suspense } from "react";
 import { Loader2 } from "lucide-react";
 import { usePageTracking } from "@/hooks/usePageTracking";
+import { SpeedInsights } from "@vercel/speed-insights/react";
 
 // Lazy load all pages for code splitting
 const SpaceBotWidget  = lazy(() => import("@/components/SpaceBotWidget"));
@@ -88,6 +89,7 @@ const App = () => (
                     <Route path="*"               element={<ErrorBoundary name="NotFound"><NotFound /></ErrorBoundary>} />
                   </Routes>
                 </Suspense>
+                <SpeedInsights />
               </TooltipProvider>
             </OnboardingProvider>
           </AuthProvider>
