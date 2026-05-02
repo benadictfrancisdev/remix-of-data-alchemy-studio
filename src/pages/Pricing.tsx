@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import SpaceBackground from "@/components/SpaceBackground";
+import SEO from "@/components/SEO";
 import { useRazorpay } from "@/hooks/useRazorpay";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -302,6 +303,10 @@ const Pricing = () => {
 
   return (
     <div className="min-h-screen relative bg-background">
+      <SEO
+        title="Pricing — SpaceForge AI | Free, Standard & Pro Plans for AI Analytics"
+        description="Transparent pricing for SpaceForge AI. Start free with 50 credits/month. Standard ₹999 and Pro ₹2999 plans unlock advanced AI analytics, forecasting, anomaly detection and CEO Mode."
+      />
       <SpaceBackground />
       <Navbar />
       <div className="relative z-10 pt-28 pb-20 px-4">

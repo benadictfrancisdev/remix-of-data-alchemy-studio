@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import SpaceBackground from "@/components/SpaceBackground";
+import SEO from "@/components/SEO";
 
 const ADASection = lazy(() => import("@/components/ADASection"));
 const ADAFutureSection = lazy(() => import("@/components/ADAFutureSection"));
@@ -26,6 +27,10 @@ const ExitIntentPopup = lazy(() => import("@/components/ExitIntentPopup"));
 const Index = () => {
   return (
     <div className="min-h-screen bg-background relative overflow-hidden">
+      <SEO
+        title="SpaceForge AI — Turn Raw Data into Business Decisions in Seconds"
+        description="AI-powered data analytics platform. Upload CSV, Excel or connect databases — get instant insights, predictive forecasts, anomaly detection and executive reports. No coding required."
+      />
       <SpaceBackground />
       <Navbar />
       <main className="relative z-10">

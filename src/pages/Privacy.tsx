@@ -1,9 +1,14 @@
 import Navbar from "@/components/Navbar";
 import SpaceBackground from "@/components/SpaceBackground";
 import Footer from "@/components/Footer";
+import SEO from "@/components/SEO";
 
 const Privacy = () => (
   <div className="min-h-screen bg-background relative">
+    <SEO
+      title="Privacy Policy — SpaceForge AI"
+      description="How SpaceForge AI collects, processes, and protects your data. Client-side privacy pipeline, AES-256 encryption, and full transparency on data retention."
+    />
     <SpaceBackground />
     <Navbar />
     <main className="relative z-10 pt-24 pb-16">

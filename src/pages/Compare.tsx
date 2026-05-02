@@ -1,5 +1,6 @@
 import { memo } from "react";
 import Navbar from "@/components/Navbar";
+import SEO from "@/components/SEO";
 import { lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -33,6 +34,10 @@ const StatusIcon = ({ status }: { status: Status }) => {
 const Compare = () => {
   return (
     <div className="min-h-screen bg-background">
+      <SEO
+        title="SpaceForge AI vs Tableau, Power BI & Akkio — Feature Comparison"
+        description="Side-by-side comparison: SpaceForge AI vs Tableau, Power BI and Akkio. See why teams choose AI-powered decisions over traditional BI dashboards. Free tier, no-code, instant insights."
+      />
       <Navbar />
       <main className="pt-24 pb-16">
         {/* Hero */}

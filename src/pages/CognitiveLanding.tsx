@@ -5,6 +5,7 @@ import { useTheme } from "@/hooks/useTheme";
 import { Button } from "@/components/ui/button";
 import SpaceBackground from "@/components/SpaceBackground";
 import Navbar from "@/components/Navbar";
+import SEO from "@/components/SEO";
 import { cn } from "@/lib/utils";
 
 type CognitiveMode = "analyst" | "scientist" | "founder" | "organization";
@@ -70,6 +71,10 @@ const CognitiveLanding = () => {
 
   return (
     <div className="min-h-screen relative bg-background">
+      <SEO
+        title="Cognitive Modes — Analyst, Scientist, Founder & Organization | SpaceForge AI"
+        description="Choose your cognitive lens on SpaceForge AI. Analyst, Scientist, Founder, or Organization mode — tailored AI analytics dashboards for every decision-making style."
+      />
       <SpaceBackground />
       <Navbar />
       <div className="relative z-10 pt-28 pb-20 px-4">
