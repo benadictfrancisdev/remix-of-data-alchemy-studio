@@ -44,3 +44,6 @@ verify_jwt = false
 
 [functions.indian-business-intel]
 verify_jwt = false
+
+[functions.sync-profile]
+verify_jwt = false
