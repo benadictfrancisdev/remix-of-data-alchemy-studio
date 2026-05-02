@@ -211,7 +211,7 @@ const UnifiedResultsView = ({ results, onNavigate }: Props) => {
           { tab: "predict", label: "Forecast", icon: TrendingUp },
           { tab: "analyze", label: "Statistics", icon: BarChart3 },
         ].map(({ tab, label, icon: Icon }) => (
-          <Button key={tab} variant="outline" size="sm" className="text-xs" onClick={() => onNavigate(tab)}>
+          <Button key={`${tab}-${label}`} variant="outline" size="sm" className="text-xs" onClick={() => onNavigate(tab)}>
             <Icon className="w-3 h-3 mr-1" /> {label}
           </Button>
         ))}
