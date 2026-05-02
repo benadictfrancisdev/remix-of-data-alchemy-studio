@@ -70,6 +70,10 @@ const CognitiveLanding = () => {
 
   return (
     <div className="min-h-screen relative bg-background">
+      <SEO
+        title="Cognitive Modes — Analyst, Scientist, Founder & Organization | SpaceForge AI"
+        description="Choose your cognitive lens on SpaceForge AI. Analyst, Scientist, Founder, or Organization mode — tailored AI analytics dashboards for every decision-making style."
+      />
       <SpaceBackground />
       <Navbar />
       <div className="relative z-10 pt-28 pb-20 px-4">

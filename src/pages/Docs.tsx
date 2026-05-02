@@ -48,6 +48,10 @@ const Docs = () => {
 
   return (
     <div className="min-h-screen bg-background relative overflow-hidden">
+      <SEO
+        title="Documentation — SpaceForge AI Developer Guide & API Reference"
+        description="Official SpaceForge AI documentation: getting started, installation, API reference, data upload, AI analysis, and tutorials for the AI-powered analytics platform."
+      />
       <SpaceBackground />
       <Navbar />
       <main className="relative z-10 pt-20">

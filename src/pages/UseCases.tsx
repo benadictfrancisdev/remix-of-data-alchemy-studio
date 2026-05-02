@@ -101,6 +101,10 @@ const useCases = [
 const UseCases = () => {
   return (
     <div className="min-h-screen bg-background">
+      <SEO
+        title="Use Cases — AI Analytics for E-Commerce, SaaS, Manufacturing & More | SpaceForge AI"
+        description="Discover how SpaceForge AI delivers industry-specific analytics — revenue forecasting, churn prediction, anomaly detection and demand planning across E-Commerce, SaaS, Manufacturing, Healthcare, Finance and Education."
+      />
       <Navbar />
       <main className="pt-24 pb-16">
         {/* Hero */}

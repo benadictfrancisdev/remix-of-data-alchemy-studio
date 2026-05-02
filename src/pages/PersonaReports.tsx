@@ -41,6 +41,10 @@ export default function PersonaReports() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <SEO
+        title="Persona Reports — Tailored AI Analytics for Analysts, Scientists & Founders | SpaceForge AI"
+        description="Explore SpaceForge AI's persona-based analytics reports designed for Analysts, Scientists, Founders and Organizations. See structure, capabilities and comparisons at a glance."
+      />
       {/* Header */}
       <header className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-6 py-5 flex items-end justify-between">
