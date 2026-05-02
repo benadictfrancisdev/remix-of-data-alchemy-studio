@@ -43,19 +43,25 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // Sync the Firebase user to public.profiles via an edge function. We can't
+  // upsert directly from the client because RLS on `profiles` is keyed to
+  // Supabase auth.uid() (UUID) while users authenticate via Firebase (text UID),
+  // so any direct write returns 403. The edge function uses the service role
+  // after verifying the Firebase ID token.
+  const syncProfile = (uid: string, email: string | null, displayName: string | null) => {
+    supabase.functions
+      .invoke("sync-profile", { body: { userId: uid, email, displayName } })
+      .then(() => {}, () => {}); // fire-and-forget — never block UI
+  };
+
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (fbUser) => {
       const mapped = mapFirebaseUser(fbUser);
       setUser(mapped);
       setLoading(false);
 
-      // Sync email to profiles on every auth state change (ensures admin lookup works)
-      if (fbUser?.uid && fbUser.email) {
-        supabase.from("profiles").upsert({
-          id: fbUser.uid,
-          display_name: fbUser.displayName || null,
-          email: fbUser.email.toLowerCase(),
-        }).then(() => {}, () => {}); // fire-and-forget
+      if (fbUser?.uid) {
+        syncProfile(fbUser.uid, fbUser.email, fbUser.displayName);
       }
     });
     return () => unsubscribe();
@@ -67,16 +73,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       if (displayName) {
         await updateProfile(credential.user, { displayName });
       }
-      // Sync to profiles table (include email for admin identification)
-      try {
-        await supabase.from("profiles").upsert({
-          id: credential.user.uid,
-          display_name: displayName || null,
-          email: email.toLowerCase(),
-        });
-      } catch {
-        // Non-critical — don't block signup
-      }
+      syncProfile(credential.user.uid, email, displayName ?? null);
       return { error: null };
     } catch (err: any) {
       return { error: err as Error };
@@ -96,20 +93,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     try {
       const provider = new GoogleAuthProvider();
       const credential = await signInWithPopup(auth, provider);
-      try {
-        await supabase.from("profiles").upsert({
-          id: credential.user.uid,
-          display_name: credential.user.displayName || null,
-          email: credential.user.email?.toLowerCase() || null,
-        });
-      } catch {
-        // Non-critical
-      }
+      syncProfile(
+        credential.user.uid,
+        credential.user.email ?? null,
+        credential.user.displayName ?? null,
+      );
       return { error: null };
     } catch (err: any) {
       return { error: err as Error };
     }
   };
+
 
   const signOut = async () => {
     await firebaseSignOut(auth);
