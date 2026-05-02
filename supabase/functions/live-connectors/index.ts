@@ -62,24 +62,52 @@ async function decryptJson<T = Record<string, unknown>>(enc: string, keyStr: str
 }
 
 // ─── CSV / JSON helpers ───
+// Robust RFC-4180-ish CSV parser: handles quoted fields, escaped quotes (""),
+// embedded commas and newlines inside quotes. Critical for Vyapar/Busy CSV
+// exports where party names, addresses, GST narrations contain commas.
 function parseCSV(text: string, hasHeaders = true): Record<string, unknown>[] {
-  const lines = text.trim().split(/\r?\n/);
-  if (!lines.length) return [];
-  const headers = hasHeaders
-    ? lines[0].split(",").map((h) => h.trim().replace(/^"|"$/g, ""))
-    : lines[0].split(",").map((_, i) => `column_${i + 1}`);
-  const out: Record<string, unknown>[] = [];
-  for (let i = hasHeaders ? 1 : 0; i < lines.length; i++) {
-    const vals = lines[i].split(",").map((v) => v.trim().replace(/^"|"$/g, ""));
-    const row: Record<string, unknown> = {};
-    headers.forEach((h, idx) => {
-      const v = vals[idx] ?? "";
-      const n = parseFloat(v);
-      row[h] = !isNaN(n) && v !== "" ? n : v;
-    });
-    out.push(row);
+  const parseRow = (line: string): string[] => {
+    const fields: string[] = [];
+    let cur = ""; let inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (c === '"') {
+        if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+        else inQ = !inQ;
+      } else if (c === "," && !inQ) {
+        fields.push(cur.trim()); cur = "";
+      } else cur += c;
+    }
+    fields.push(cur.trim());
+    return fields;
+  };
+  // Split into logical rows respecting quotes (so newlines inside quoted fields don't break rows)
+  const rows: string[] = [];
+  let cur = ""; let inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === '"') { inQ = !inQ; cur += c; }
+    else if ((c === "\n" || c === "\r") && !inQ) {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      if (cur.trim()) rows.push(cur);
+      cur = "";
+    } else cur += c;
   }
-  return out;
+  if (cur.trim()) rows.push(cur);
+  if (rows.length < (hasHeaders ? 2 : 1)) return [];
+  const headers = hasHeaders
+    ? parseRow(rows[0])
+    : rows[0].split(",").map((_, i) => `column_${i + 1}`);
+  return rows.slice(hasHeaders ? 1 : 0).map((row) => {
+    const vals = parseRow(row);
+    const obj: Record<string, unknown> = {};
+    headers.forEach((h, i) => {
+      const v = vals[i] ?? "";
+      const n = Number(v);
+      obj[h] = v !== "" && !isNaN(n) ? n : v;
+    });
+    return obj;
+  }).filter((r) => Object.values(r).some((v) => v !== ""));
 }
 function getAtPath(obj: unknown, path: string): unknown {
   if (!path) return obj;
