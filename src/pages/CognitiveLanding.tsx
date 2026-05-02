@@ -5,6 +5,7 @@ import { useTheme } from "@/hooks/useTheme";
 import { Button } from "@/components/ui/button";
 import SpaceBackground from "@/components/SpaceBackground";
 import Navbar from "@/components/Navbar";
+import SEO from "@/components/SEO";
 import { cn } from "@/lib/utils";
 
 type CognitiveMode = "analyst" | "scientist" | "founder" | "organization";

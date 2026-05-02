@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SpaceBackground from "@/components/SpaceBackground";
+import SEO from "@/components/SEO";
 import { Book, Code2, Rocket, Terminal, Database, Zap, ChevronRight, Search, Copy, Check, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

@@ -1,5 +1,6 @@
 import { memo } from "react";
 import Navbar from "@/components/Navbar";
+import SEO from "@/components/SEO";
 import { lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
