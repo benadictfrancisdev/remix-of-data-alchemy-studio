@@ -132,7 +132,7 @@ const UnifiedResultsView = ({ results, onNavigate }: Props) => {
               <CardTitle className="text-base flex items-center gap-2">
                 <BookOpen className="w-4 h-4 text-primary" /> Executive Briefing
               </CardTitle>
-              <Button variant="ghost" size="sm" className="text-xs" onClick={() => onNavigate("auto_narrative")}>
+              <Button variant="ghost" size="sm" className="text-xs" onClick={() => onNavigate("report")}>
                 Full Report <ArrowRight className="w-3 h-3 ml-1" />
               </Button>
             </div>
@@ -154,7 +154,7 @@ const UnifiedResultsView = ({ results, onNavigate }: Props) => {
                 <CardTitle className="text-base flex items-center gap-2">
                   <Eye className="w-4 h-4 text-primary" /> Anomalies ({anomalyCount})
                 </CardTitle>
-                <Button variant="ghost" size="sm" className="text-xs" onClick={() => onNavigate("anomaly_watch")}>
+                <Button variant="ghost" size="sm" className="text-xs" onClick={() => onNavigate("analyze")}>
                   View All <ArrowRight className="w-3 h-3 ml-1" />
                 </Button>
               </div>
@@ -181,7 +181,7 @@ const UnifiedResultsView = ({ results, onNavigate }: Props) => {
                 <CardTitle className="text-base flex items-center gap-2">
                   <Target className="w-4 h-4 text-primary" /> Recommendations ({decisions.length})
                 </CardTitle>
-                <Button variant="ghost" size="sm" className="text-xs" onClick={() => onNavigate("decision_intel")}>
+                <Button variant="ghost" size="sm" className="text-xs" onClick={() => onNavigate("master_dashboard")}>
                   View All <ArrowRight className="w-3 h-3 ml-1" />
                 </Button>
               </div>
@@ -205,13 +205,13 @@ const UnifiedResultsView = ({ results, onNavigate }: Props) => {
       {/* Drill-down buttons */}
       <div className="flex flex-wrap gap-2">
         {[
-          { tab: "auto_narrative", label: "Full Narrative", icon: BookOpen },
-          { tab: "anomaly_watch", label: "Anomaly Watch", icon: Eye },
-          { tab: "decision_intel", label: "Decisions", icon: Target },
-          { tab: "automl_forecast", label: "Forecast", icon: TrendingUp },
+          { tab: "report", label: "Full Narrative", icon: BookOpen },
+          { tab: "analyze", label: "Anomaly Watch", icon: Eye },
+          { tab: "master_dashboard", label: "Decisions", icon: Target },
+          { tab: "predict", label: "Forecast", icon: TrendingUp },
           { tab: "analyze", label: "Statistics", icon: BarChart3 },
         ].map(({ tab, label, icon: Icon }) => (
-          <Button key={tab} variant="outline" size="sm" className="text-xs" onClick={() => onNavigate(tab)}>
+          <Button key={`${tab}-${label}`} variant="outline" size="sm" className="text-xs" onClick={() => onNavigate(tab)}>
             <Icon className="w-3 h-3 mr-1" /> {label}
           </Button>
         ))}
