@@ -1,9 +1,14 @@
 import Navbar from "@/components/Navbar";
 import SpaceBackground from "@/components/SpaceBackground";
 import Footer from "@/components/Footer";
+import SEO from "@/components/SEO";
 
 const About = () => (
   <div className="min-h-screen bg-background relative">
+    <SEO
+      title="About SpaceForge AI — Our Mission to Democratize Data Intelligence"
+      description="SpaceForge AI is an AI-powered analytics platform built to make advanced data intelligence accessible, instant, and actionable for every team — from startups to enterprises."
+    />
     <SpaceBackground />
     <Navbar />
     <main className="relative z-10 pt-24 pb-16">

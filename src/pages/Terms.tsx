@@ -1,9 +1,14 @@
 import Navbar from "@/components/Navbar";
 import SpaceBackground from "@/components/SpaceBackground";
 import Footer from "@/components/Footer";
+import SEO from "@/components/SEO";
 
 const Terms = () => (
   <div className="min-h-screen bg-background relative">
+    <SEO
+      title="Terms of Service — SpaceForge AI"
+      description="Terms of Service for SpaceForge AI, the AI-powered data analytics platform. Acceptance, user responsibilities, and service description."
+    />
     <SpaceBackground />
     <Navbar />
     <main className="relative z-10 pt-24 pb-16">
