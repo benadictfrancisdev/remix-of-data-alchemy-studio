@@ -181,7 +181,7 @@ const UnifiedResultsView = ({ results, onNavigate }: Props) => {
                 <CardTitle className="text-base flex items-center gap-2">
                   <Target className="w-4 h-4 text-primary" /> Recommendations ({decisions.length})
                 </CardTitle>
-                <Button variant="ghost" size="sm" className="text-xs" onClick={() => onNavigate("master_dashboard")}>
+                <Button variant="ghost" size="sm" className="text-xs" onClick={() => onNavigate("decision_intel")}>
                   View All <ArrowRight className="w-3 h-3 ml-1" />
                 </Button>
               </div>
