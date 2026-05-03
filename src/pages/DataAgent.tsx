@@ -39,6 +39,10 @@ const EdgeFunctionStatus = lazy(() => import("@/components/data-agent/EdgeFuncti
 const FeatureHistoryPanel = lazy(() => import("@/components/data-agent/FeatureHistoryPanel"));
 const LiveConnectors = lazy(() => import("@/components/data-agent/LiveConnectors"));
 const IndianBusinessIntelModule = lazy(() => import("@/components/data-agent/IndianBusinessIntelModule"));
+const AutoNarrativeEngine = lazy(() => import("@/components/data-agent/AutoNarrativeEngine"));
+const ProactiveAnomalyWatch = lazy(() => import("@/components/data-agent/ProactiveAnomalyWatch"));
+const DecisionIntelligence = lazy(() => import("@/components/data-agent/DecisionIntelligence"));
+const ForecastChatbot = lazy(() => import("@/components/data-agent/ForecastChatbot"));
 
 export interface DatasetState {
   id?: string;
