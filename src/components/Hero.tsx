@@ -38,7 +38,7 @@ export default function Hero() {
   }, []);
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center pt-20 pb-10 overflow-hidden">
+    <section className="relative min-h-[calc(100vh-4rem)] flex items-center justify-center pt-24 sm:pt-20 pb-12 overflow-hidden">
 
       {/* Radial hero glow — positioned behind content */}
       <div
@@ -48,20 +48,20 @@ export default function Hero() {
         }}
       />
 
-      <div className="container mx-auto px-6 relative z-10">
-        <div className="grid lg:grid-cols-2 gap-14 items-center max-w-6xl mx-auto">
+      <div className="container mx-auto px-4 sm:px-6 relative z-10">
+        <div className="grid lg:grid-cols-2 gap-8 lg:gap-14 items-center max-w-6xl mx-auto">
 
           {/* ── Left: Copy ─────────────────────────────── */}
           <div className="text-left">
 
             {/* Badge */}
-            <div className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.22em] uppercase text-cyan-400 mb-5 animate-fade-in bg-cyan-500/8 border border-cyan-500/25 rounded-full px-4 py-1.5 star-pulse">
+            <div className="inline-flex items-center gap-2 text-[10px] sm:text-xs font-bold tracking-[0.18em] sm:tracking-[0.22em] uppercase text-cyan-400 mb-4 sm:mb-5 animate-fade-in bg-cyan-500/8 border border-cyan-500/25 rounded-full px-3 sm:px-4 py-1.5 star-pulse">
               <Brain className="w-3.5 h-3.5" />
-              AI Decision Intelligence Engine
+              AI Decision Intelligence
             </div>
 
             {/* Headline */}
-            <h1 className="text-4xl md:text-5xl lg:text-[3.5rem] font-black text-foreground mb-6 animate-slide-up leading-[1.05] tracking-tight">
+            <h1 className="text-[2rem] sm:text-4xl md:text-5xl lg:text-[3.5rem] font-black text-foreground mb-5 sm:mb-6 animate-slide-up leading-[1.05] tracking-tight">
               Upload your data.{" "}
               <span
                 style={{
