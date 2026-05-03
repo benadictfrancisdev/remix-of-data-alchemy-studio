@@ -154,7 +154,7 @@ const UnifiedResultsView = ({ results, onNavigate }: Props) => {
                 <CardTitle className="text-base flex items-center gap-2">
                   <Eye className="w-4 h-4 text-primary" /> Anomalies ({anomalyCount})
                 </CardTitle>
-                <Button variant="ghost" size="sm" className="text-xs" onClick={() => onNavigate("analyze")}>
+                <Button variant="ghost" size="sm" className="text-xs" onClick={() => onNavigate("anomaly_watch")}>
                   View All <ArrowRight className="w-3 h-3 ml-1" />
                 </Button>
               </div>
