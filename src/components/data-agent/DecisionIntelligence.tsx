@@ -256,7 +256,7 @@ const DecisionIntelligence = ({ data, columns, columnTypes, datasetName, autoRun
                       <p className="text-xs text-muted-foreground">{d.action_template}</p>
                     </div>
 
-                    {d.evidence.length > 0 && (
+                    {Array.isArray(d.evidence) && d.evidence.length > 0 && (
                       <div className="flex flex-wrap gap-1">
                         {d.evidence.map((e, j) => (
                           <span key={j} className="text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded-full">{e}</span>
