@@ -340,6 +340,47 @@ const DataAgent = () => {
                 </FeatureGate>
               )}
 
+              {/* ─── Full Narrative ─── */}
+              {activeTab === "narrative_full" && dataset && (
+                <FeatureGate feature="Full Narrative" creditCost={1} requiredPlan="free">
+                  <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
+                    <AutoNarrativeEngine {...dataProps} />
+                  </Suspense></ErrorBoundary>
+                </FeatureGate>
+              )}
+
+              {/* ─── Anomaly Watch ─── */}
+              {activeTab === "anomaly_watch" && dataset && (
+                <FeatureGate feature="Anomaly Watch" creditCost={1} requiredPlan="free">
+                  <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
+                    <ProactiveAnomalyWatch {...dataProps} />
+                  </Suspense></ErrorBoundary>
+                </FeatureGate>
+              )}
+
+              {/* ─── Decision Intelligence ─── */}
+              {activeTab === "decision_intel" && dataset && (
+                <FeatureGate feature="Decisions" creditCost={1} requiredPlan="free">
+                  <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
+                    <DecisionIntelligence {...dataProps} />
+                  </Suspense></ErrorBoundary>
+                </FeatureGate>
+              )}
+
+              {/* ─── Forecast Chatbot ─── */}
+              {activeTab === "forecast_chat" && dataset && (
+                <FeatureGate feature="Forecast" creditCost={1} requiredPlan="free">
+                  <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
+                    <ForecastChatbot
+                      forecastResult={pipelineResults?.predictiveModel || null}
+                      datasetName={dataProps.datasetName}
+                      targetColumn={dataProps.columns[0] || ""}
+                      columns={dataProps.columns}
+                    />
+                  </Suspense></ErrorBoundary>
+                </FeatureGate>
+              )}
+
               {/* ─── Dashboard ─── */}
               {activeTab === "master_dashboard" && dataset && (
                 <FeatureGate feature="Dashboard" creditCost={0} requiredPlan="free">
