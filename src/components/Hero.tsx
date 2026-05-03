@@ -82,10 +82,10 @@ export default function Hero() {
             </p>
 
             {/* CTA Buttons */}
-            <div className="flex flex-col sm:flex-row items-start gap-3 mb-8 animate-slide-up" style={{ animationDelay: "0.2s" }}>
-              <Link to="/data-agent">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-start gap-3 mb-8 animate-slide-up" style={{ animationDelay: "0.2s" }}>
+              <Link to="/data-agent" className="w-full sm:w-auto">
                 <Button
-                  className="rounded-full px-8 py-3.5 gap-2 text-sm font-black tracking-widest uppercase shadow-lg shadow-cyan-500/20 transition-all duration-300 hover:scale-105 hover:shadow-cyan-500/40"
+                  className="w-full sm:w-auto rounded-full px-6 sm:px-8 py-3.5 min-h-[48px] gap-2 text-sm font-black tracking-widest uppercase shadow-lg shadow-cyan-500/20 transition-all duration-300 hover:scale-[1.02] hover:shadow-cyan-500/40"
                   style={{
                     background: "linear-gradient(135deg, #0ea5e9, #2563eb)",
                     color: "#fff",
@@ -97,31 +97,31 @@ export default function Hero() {
               </Link>
               <Button
                 variant="outline"
-                className="rounded-full px-8 py-3.5 gap-2 border-border text-muted-foreground hover:bg-muted hover:border-primary/40 text-sm font-bold tracking-widest uppercase transition-all duration-300"
+                className="w-full sm:w-auto rounded-full px-6 sm:px-8 py-3.5 min-h-[48px] gap-2 border-border text-muted-foreground hover:bg-muted hover:border-primary/40 text-sm font-bold tracking-widest uppercase transition-all duration-300"
                 onClick={() => setDemoOpen(true)}
               >
-                <Play className="w-4 h-4" /> Try Demo Dataset
+                <Play className="w-4 h-4" /> Try Demo
               </Button>
             </div>
 
             {/* 3-step flow */}
-            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground animate-slide-up mb-10" style={{ animationDelay: "0.25s" }}>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:text-xs text-muted-foreground animate-slide-up mb-8 sm:mb-10" style={{ animationDelay: "0.25s" }}>
               <span className="font-bold text-foreground">Upload</span>
               <span className="text-muted-foreground/50">→</span>
               <span className="font-bold text-foreground">AI Analysis</span>
               <span className="text-muted-foreground/50">→</span>
               <span className="font-bold text-primary">Instant Decisions</span>
-              <span className="ml-2 text-muted-foreground/50 flex items-center gap-1">
-                · 10 seconds
+              <span className="ml-1 text-muted-foreground/50 flex items-center gap-1">
+                · 10s
                 <span className={`inline-block w-1.5 h-3.5 bg-primary rounded-sm ml-1 transition-opacity ${typing ? "opacity-100" : "opacity-0"}`} />
               </span>
             </div>
 
             {/* Stats row */}
-            <div className="grid grid-cols-4 gap-3 animate-fade-in" style={{ animationDelay: "0.5s" }}>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 animate-fade-in" style={{ animationDelay: "0.5s" }}>
               {stats.map(s => (
                 <div key={s.label} className="text-center px-2 py-2.5 rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm">
-                  <div className="text-lg font-black text-primary">{s.value}</div>
+                  <div className="text-base sm:text-lg font-black text-primary">{s.value}</div>
                   <div className="text-[10px] text-muted-foreground font-medium leading-tight mt-0.5">{s.label}</div>
                 </div>
               ))}
