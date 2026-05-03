@@ -39,6 +39,10 @@ const EdgeFunctionStatus = lazy(() => import("@/components/data-agent/EdgeFuncti
 const FeatureHistoryPanel = lazy(() => import("@/components/data-agent/FeatureHistoryPanel"));
 const LiveConnectors = lazy(() => import("@/components/data-agent/LiveConnectors"));
 const IndianBusinessIntelModule = lazy(() => import("@/components/data-agent/IndianBusinessIntelModule"));
+const AutoNarrativeEngine = lazy(() => import("@/components/data-agent/AutoNarrativeEngine"));
+const ProactiveAnomalyWatch = lazy(() => import("@/components/data-agent/ProactiveAnomalyWatch"));
+const DecisionIntelligence = lazy(() => import("@/components/data-agent/DecisionIntelligence"));
+const ForecastChatbot = lazy(() => import("@/components/data-agent/ForecastChatbot"));
 
 export interface DatasetState {
   id?: string;
@@ -69,6 +73,10 @@ const getNavGroups = () => [
       { value: "ai_scientist", label: "AI Scientist", icon: Brain, requiresData: true, tier: "free" as const },
       { value: "hypothesis", label: "Hypothesis", icon: FlaskConical, requiresData: true, tier: "free" as const },
       { value: "nlp_engine", label: "NLP Engine", icon: Search, requiresData: true, tier: "free" as const },
+      { value: "narrative_full", label: "Full Narrative", icon: FileText, requiresData: true, tier: "free" as const },
+      { value: "anomaly_watch", label: "Anomaly Watch", icon: Activity, requiresData: true, tier: "free" as const },
+      { value: "decision_intel", label: "Decisions", icon: Target, requiresData: true, tier: "free" as const },
+      { value: "forecast_chat", label: "Forecast", icon: TrendingUp, requiresData: true, tier: "free" as const },
     ],
   },
   {
@@ -112,6 +120,10 @@ const getPageDescription = (tab: string) => {
     ai_scientist: "Conversational AI agent for advanced data science tasks",
     hypothesis: "Statistical hypothesis testing — t-test, correlation, p-values",
     nlp_engine: "Ask questions in natural language, get structured answers",
+    narrative_full: "Executive narrative briefing with full what/why/where/when analysis",
+    anomaly_watch: "Continuous anomaly monitoring across all numeric columns",
+    decision_intel: "Prioritised actions with reasoning, ROI estimates, and risks",
+    forecast_chat: "Conversational forecasting — ask about trends, peaks, and risks",
     master_dashboard: "Unified dashboard with KPIs, charts, and recommendations",
     power_bi: "Drag-and-drop dashboard builder with AI tiles",
     kpi_cards: "Auto-detected KPI comparison cards from your dataset",
@@ -324,6 +336,47 @@ const DataAgent = () => {
                 <FeatureGate feature="NLP Engine" creditCost={1} requiredPlan="free">
                   <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
                     <NaturalLanguageEngine {...dataProps} />
+                  </Suspense></ErrorBoundary>
+                </FeatureGate>
+              )}
+
+              {/* ─── Full Narrative ─── */}
+              {activeTab === "narrative_full" && dataset && (
+                <FeatureGate feature="Full Narrative" creditCost={1} requiredPlan="free">
+                  <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
+                    <AutoNarrativeEngine {...dataProps} />
+                  </Suspense></ErrorBoundary>
+                </FeatureGate>
+              )}
+
+              {/* ─── Anomaly Watch ─── */}
+              {activeTab === "anomaly_watch" && dataset && (
+                <FeatureGate feature="Anomaly Watch" creditCost={1} requiredPlan="free">
+                  <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
+                    <ProactiveAnomalyWatch {...dataProps} />
+                  </Suspense></ErrorBoundary>
+                </FeatureGate>
+              )}
+
+              {/* ─── Decision Intelligence ─── */}
+              {activeTab === "decision_intel" && dataset && (
+                <FeatureGate feature="Decisions" creditCost={1} requiredPlan="free">
+                  <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
+                    <DecisionIntelligence {...dataProps} />
+                  </Suspense></ErrorBoundary>
+                </FeatureGate>
+              )}
+
+              {/* ─── Forecast Chatbot ─── */}
+              {activeTab === "forecast_chat" && dataset && (
+                <FeatureGate feature="Forecast" creditCost={1} requiredPlan="free">
+                  <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
+                    <ForecastChatbot
+                      forecastResult={pipelineResults?.predictiveModel || null}
+                      datasetName={dataProps.datasetName}
+                      targetColumn={dataProps.columns[0] || ""}
+                      columns={dataProps.columns}
+                    />
                   </Suspense></ErrorBoundary>
                 </FeatureGate>
               )}

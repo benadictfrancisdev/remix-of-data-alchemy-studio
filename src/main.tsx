@@ -4,19 +4,39 @@ import "./index.css";
 // Patch supabase.functions.invoke to auto-inject Firebase auth
 import "./lib/patchSupabaseFunctions";
 
-// Auto-reload on stale chunk errors after deployment
-window.addEventListener("vite:preloadError", () => {
-  window.location.reload();
-});
-
-// Catch dynamic import failures (stale cached chunks)
-window.addEventListener("error", (e) => {
-  if (
-    e.message?.includes("Failed to fetch dynamically imported module") ||
-    e.message?.includes("Importing a module script failed")
-  ) {
+// Auto-reload on stale chunk errors after deployment.
+// Use sessionStorage to avoid infinite reload loops if the chunk really is missing.
+const RELOAD_KEY = "__chunk_reload_attempt";
+const tryReload = () => {
+  try {
+    const attempts = Number(sessionStorage.getItem(RELOAD_KEY) || "0");
+    if (attempts >= 2) return; // give up after 2 attempts
+    sessionStorage.setItem(RELOAD_KEY, String(attempts + 1));
+    window.location.reload();
+  } catch {
     window.location.reload();
   }
+};
+// Clear counter on successful full load
+window.addEventListener("load", () => {
+  setTimeout(() => {
+    try { sessionStorage.removeItem(RELOAD_KEY); } catch {}
+  }, 4000);
+});
+
+const isChunkErr = (msg?: string) =>
+  !!msg && (
+    msg.includes("Failed to fetch dynamically imported module") ||
+    msg.includes("Importing a module script failed") ||
+    msg.includes("error loading dynamically imported module") ||
+    msg.includes("ChunkLoadError")
+  );
+
+window.addEventListener("vite:preloadError", () => tryReload());
+window.addEventListener("error", (e) => { if (isChunkErr(e.message)) tryReload(); });
+window.addEventListener("unhandledrejection", (e) => {
+  const msg = (e.reason?.message || String(e.reason || "")) as string;
+  if (isChunkErr(msg)) tryReload();
 });
 
 const rootElement = document.getElementById("root");
