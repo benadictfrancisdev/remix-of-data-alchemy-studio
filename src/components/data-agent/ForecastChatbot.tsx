@@ -66,7 +66,7 @@ Columns: ${columns.join(", ")}`
           query: question,
           datasetName,
           columns,
-          data: [], // no raw data needed — uses forecast context
+          data: data.slice(0, 100), // sample for context
           additionalContext: context,
           chatHistory: chatHistory.map(m => ({ role: m.role, content: m.content })),
         },
