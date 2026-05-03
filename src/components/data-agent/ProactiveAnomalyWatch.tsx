@@ -81,12 +81,21 @@ const ProactiveAnomalyWatch = ({ data, columns, datasetName, columnTypes }: Proa
         },
       });
       if (error) throw error;
-      if (res?.error) throw new Error(typeof res.error === "string" ? res.error : "AI service error");
-      if (res?.error) throw new Error(res.error);
-      setResult(res.result);
+      if (res?.error && !res?.result && !res?.anomalies) throw new Error(typeof res.error === "string" ? res.error : "AI service error");
+      // Edge may return either { result: {...} } OR flat { total_anomalies, anomalies, ... }
+      const payload: any = res?.result || (res?.data && (res.data.anomalies || res.data.total_anomalies !== undefined) ? res.data : res);
+      const safe: WatchResult = {
+        total_anomalies: typeof payload?.total_anomalies === "number" ? payload.total_anomalies : (payload?.anomalies?.length || 0),
+        severity_breakdown: payload?.severity_breakdown || { critical: 0, high: 0, medium: 0, low: 0 },
+        anomalies: Array.isArray(payload?.anomalies) ? payload.anomalies : [],
+        overall_assessment: payload?.overall_assessment || "Anomaly scan complete.",
+        data_drift_detected: !!payload?.data_drift_detected,
+        drift_description: payload?.drift_description || "",
+      };
+      setResult(safe);
       const env = (res as any)?.enterprise;
       if (isUniversalEnvelope(env)) { setEnterprise(env); recordFinding(datasetName, "anomaly_watch", env); } else { setEnterprise(null); }
-      toast.success(`Scan complete: ${res.result?.total_anomalies || 0} anomalies detected`);
+      toast.success(`Scan complete: ${safe.total_anomalies} anomalies detected`);
     } catch (e: any) {
       toast.error(e.message || "Failed to scan for anomalies");
     } finally {
