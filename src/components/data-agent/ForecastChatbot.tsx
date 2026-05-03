@@ -13,10 +13,11 @@ interface Message {
 }
 
 interface ForecastChatbotProps {
-  forecastResult: Record<string, unknown> | null;
+  forecastResult?: Record<string, unknown> | null;
   datasetName: string;
   targetColumn: string;
   columns: string[];
+  data?: Record<string, unknown>[];
 }
 
 const SUGGESTED_QUESTIONS = [
@@ -26,11 +27,11 @@ const SUGGESTED_QUESTIONS = [
   "How confident is this forecast?",
 ];
 
-const ForecastChatbot = ({ forecastResult, datasetName, targetColumn, columns }: ForecastChatbotProps) => {
+const ForecastChatbot = ({ forecastResult, datasetName, targetColumn, columns, data = [] }: ForecastChatbotProps) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(true);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
