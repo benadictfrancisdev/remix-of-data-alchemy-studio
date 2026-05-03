@@ -376,6 +376,7 @@ const DataAgent = () => {
                       datasetName={dataProps.datasetName}
                       targetColumn={dataProps.columns[0] || ""}
                       columns={dataProps.columns}
+                      data={dataProps.data}
                     />
                   </Suspense></ErrorBoundary>
                 </FeatureGate>
