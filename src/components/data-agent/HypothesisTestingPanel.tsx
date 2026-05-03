@@ -106,8 +106,12 @@ const HypothesisTestingPanel = ({ data, columns, columnTypes, datasetName }: Hyp
         ? (result.data as TestResults)
         : (result as TestResults);
 
-      // Defensive: ensure required nested shape exists
-      if (!payload || !payload.results || typeof payload.results.p_value !== "number") {
+      // Defensive: coerce p_value to number if returned as string
+      if (payload?.results && typeof (payload.results as any).p_value === "string") {
+        const n = parseFloat((payload.results as any).p_value);
+        if (!isNaN(n)) (payload.results as any).p_value = n;
+      }
+      if (!payload || !payload.results || typeof payload.results.p_value !== "number" || isNaN(payload.results.p_value)) {
         throw new Error("AI returned an incomplete result. Please try again or pick a different test.");
       }
       // Fill safe defaults for optional nested objects so the UI never crashes

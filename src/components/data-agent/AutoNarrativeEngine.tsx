@@ -55,9 +55,21 @@ const AutoNarrativeEngine = ({ data, columns, datasetName, columnTypes }: AutoNa
         },
       });
       if (error) throw error;
-      if (res?.error) throw new Error(typeof res.error === "string" ? res.error : "AI service error");
-      if (res?.error) throw new Error(res.error);
-      setResult(res);
+      if (res?.error && !res?.executive_briefing && !res?.data) throw new Error(typeof res.error === "string" ? res.error : "AI service error");
+      const payload: any = (res?.data && typeof res.data === "object" && (res.data.executive_briefing || res.data.what_happened)) ? res.data : res;
+      const safe: NarrativeResult = {
+        executive_briefing: payload?.executive_briefing || payload?.summary || "No executive briefing generated. Try regenerating.",
+        technical_deep_dive: payload?.technical_deep_dive,
+        what_happened: payload?.what_happened || "—",
+        why_it_happened: payload?.why_it_happened || "—",
+        where_it_happened: payload?.where_it_happened || "—",
+        when_it_changed: payload?.when_it_changed || "—",
+        what_is_at_risk: payload?.what_is_at_risk || "—",
+        anomaly_chain: Array.isArray(payload?.anomaly_chain) ? payload.anomaly_chain : [],
+        key_metrics: Array.isArray(payload?.key_metrics) ? payload.key_metrics : [],
+        story_sections: Array.isArray(payload?.story_sections) ? payload.story_sections : [],
+      };
+      setResult(safe);
       toast.success("Executive briefing generated");
     } catch (e: any) {
       toast.error(e.message || "Failed to generate narrative");

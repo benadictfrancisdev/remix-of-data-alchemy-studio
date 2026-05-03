@@ -85,15 +85,30 @@ const DecisionIntelligence = ({ data, columns, columnTypes, datasetName, autoRun
       });
       if (error) throw error;
       if (res?.error) throw new Error(typeof res.error === "string" ? res.error : "AI service error");
-      setResult(res);
-      if (res?.enterprise && isUniversalEnvelope(res.enterprise)) {
-        recordFinding(datasetName, "decision_intelligence", res.enterprise);
+
+      // Normalize: AI may wrap in { data: {...} } envelope or omit fields
+      const payload = (res?.data && typeof res.data === "object" && Array.isArray((res.data as any).decisions))
+        ? res.data
+        : res;
+      const safe: DecisionResult = {
+        decisions: Array.isArray(payload?.decisions) ? payload.decisions : [],
+        summary: payload?.summary || "No summary available.",
+        data_quality_note: payload?.data_quality_note || "",
+        enterprise: payload?.enterprise,
+      };
+      if (safe.decisions.length === 0) {
+        toast.error("AI returned no decisions. Please try again.");
+        return;
       }
-      if (res?.decisions) {
+      setResult(safe);
+      if (safe.enterprise && isUniversalEnvelope(safe.enterprise)) {
+        recordFinding(datasetName, "decision_intelligence", safe.enterprise);
+      }
+      if (safe.decisions.length > 0) {
         await saveMemory({
           contextType: "decision_intelligence",
           title: `Decision analysis for ${datasetName}`,
-          content: { decisionsCount: res.decisions.length, topDecision: res.decisions[0]?.recommendation },
+          content: { decisionsCount: safe.decisions.length, topDecision: safe.decisions[0]?.recommendation },
           tags: ["decisions", "actions"],
           importance: "high",
         });
@@ -241,7 +256,7 @@ const DecisionIntelligence = ({ data, columns, columnTypes, datasetName, autoRun
                       <p className="text-xs text-muted-foreground">{d.action_template}</p>
                     </div>
 
-                    {d.evidence.length > 0 && (
+                    {Array.isArray(d.evidence) && d.evidence.length > 0 && (
                       <div className="flex flex-wrap gap-1">
                         {d.evidence.map((e, j) => (
                           <span key={j} className="text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded-full">{e}</span>
