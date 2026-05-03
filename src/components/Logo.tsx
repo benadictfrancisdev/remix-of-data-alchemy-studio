@@ -17,16 +17,16 @@ const Logo = ({ className, size = "md", showText = true, iconOnly = false }: Log
   };
 
   const textSizes = {
-    sm: "text-base",
-    md: "text-lg",
-    lg: "text-2xl",
-    xl: "text-3xl",
+    sm: "text-[15px]",
+    md: "text-[18px]",
+    lg: "text-[22px]",
+    xl: "text-[28px]",
   };
 
   const s = iconSizes[size];
 
   return (
-    <div className={cn("flex items-center gap-2.5", className)}>
+    <div className={cn("flex items-center gap-2", className)}>
       {/* Official Logo Image */}
       <img
         src={logoImage}
@@ -37,16 +37,22 @@ const Logo = ({ className, size = "md", showText = true, iconOnly = false }: Log
         style={{ width: s, height: s }}
       />
 
-      {/* Bold display wordmark */}
+      {/* Refined wordmark — Space Grotesk, two-tone weight */}
       {showText && !iconOnly && (
         <span
           className={cn(
             textSizes[size],
-            "font-extrabold tracking-tight bg-gradient-to-r from-blue-500 via-indigo-500 to-cyan-400 bg-clip-text text-transparent leading-none"
+            "leading-none flex items-baseline tracking-tight text-foreground"
           )}
-          style={{ fontFamily: "'Poppins', 'Inter', system-ui, sans-serif", letterSpacing: "-0.02em" }}
+          style={{
+            fontFamily: "'Space Grotesk', 'Inter', system-ui, sans-serif",
+            letterSpacing: "-0.025em",
+          }}
         >
-          SpaceForge
+          <span className="font-medium">Space</span>
+          <span className="font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
+            Forge
+          </span>
         </span>
       )}
     </div>
