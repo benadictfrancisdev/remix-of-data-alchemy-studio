@@ -42,7 +42,6 @@ const IndianBusinessIntelModule = lazy(() => import("@/components/data-agent/Ind
 const AutoNarrativeEngine = lazy(() => import("@/components/data-agent/AutoNarrativeEngine"));
 const ProactiveAnomalyWatch = lazy(() => import("@/components/data-agent/ProactiveAnomalyWatch"));
 const DecisionIntelligence = lazy(() => import("@/components/data-agent/DecisionIntelligence"));
-const ForecastChatbot = lazy(() => import("@/components/data-agent/ForecastChatbot"));
 
 export interface DatasetState {
   id?: string;
