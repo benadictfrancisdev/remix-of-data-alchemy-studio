@@ -205,10 +205,10 @@ const UnifiedResultsView = ({ results, onNavigate }: Props) => {
       {/* Drill-down buttons */}
       <div className="flex flex-wrap gap-2">
         {[
-          { tab: "report", label: "Full Narrative", icon: BookOpen },
-          { tab: "analyze", label: "Anomaly Watch", icon: Eye },
-          { tab: "master_dashboard", label: "Decisions", icon: Target },
-          { tab: "predict", label: "Forecast", icon: TrendingUp },
+          { tab: "narrative_full", label: "Full Narrative", icon: BookOpen },
+          { tab: "anomaly_watch", label: "Anomaly Watch", icon: Eye },
+          { tab: "decision_intel", label: "Decisions", icon: Target },
+          { tab: "forecast_chat", label: "Forecast", icon: TrendingUp },
           { tab: "analyze", label: "Statistics", icon: BarChart3 },
         ].map(({ tab, label, icon: Icon }) => (
           <Button key={`${tab}-${label}`} variant="outline" size="sm" className="text-xs" onClick={() => onNavigate(tab)}>
