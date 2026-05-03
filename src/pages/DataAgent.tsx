@@ -73,6 +73,10 @@ const getNavGroups = () => [
       { value: "ai_scientist", label: "AI Scientist", icon: Brain, requiresData: true, tier: "free" as const },
       { value: "hypothesis", label: "Hypothesis", icon: FlaskConical, requiresData: true, tier: "free" as const },
       { value: "nlp_engine", label: "NLP Engine", icon: Search, requiresData: true, tier: "free" as const },
+      { value: "narrative_full", label: "Full Narrative", icon: FileText, requiresData: true, tier: "free" as const },
+      { value: "anomaly_watch", label: "Anomaly Watch", icon: Activity, requiresData: true, tier: "free" as const },
+      { value: "decision_intel", label: "Decisions", icon: Target, requiresData: true, tier: "free" as const },
+      { value: "forecast_chat", label: "Forecast", icon: TrendingUp, requiresData: true, tier: "free" as const },
     ],
   },
   {
