@@ -128,24 +128,35 @@ const Navbar = () => {
         </div>
 
         {isMenuOpen && (
-          <div className="md:hidden mt-4 pb-4 pt-4 animate-fade-in border-t border-border">
-            <div className="flex flex-col gap-4">
-              <a href="/#features" className="text-muted-foreground hover:text-foreground transition-colors">Features</a>
-              <a href="/#how-it-works" className="text-muted-foreground hover:text-foreground transition-colors">How it Works</a>
-              <a href="/#integrations" className="text-muted-foreground hover:text-foreground transition-colors">Integrations</a>
-              <Link to="/pricing" className="text-muted-foreground hover:text-foreground transition-colors">Pricing</Link>
-              <Link to="/data-agent" className="text-muted-foreground hover:text-foreground transition-colors">Data Agent</Link>
-              <div className="flex gap-4 pt-4 items-center">
+          <div className="md:hidden mt-3 pb-4 pt-3 animate-fade-in border-t border-border">
+            <div className="flex flex-col gap-1">
+              {[
+                { href: "/#features", label: "Features" },
+                { href: "/#how-it-works", label: "How it Works" },
+                { href: "/#integrations", label: "Integrations" },
+              ].map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  className="px-3 py-3 min-h-[44px] flex items-center text-sm text-foreground/90 hover:bg-secondary rounded-lg transition-colors"
+                >
+                  {item.label}
+                </a>
+              ))}
+              <Link to="/pricing" className="px-3 py-3 min-h-[44px] flex items-center text-sm text-foreground/90 hover:bg-secondary rounded-lg transition-colors">Pricing</Link>
+              <Link to="/docs" className="px-3 py-3 min-h-[44px] flex items-center text-sm text-foreground/90 hover:bg-secondary rounded-lg transition-colors">Docs</Link>
+              <Link to="/data-agent" className="px-3 py-3 min-h-[44px] flex items-center text-sm font-semibold text-primary hover:bg-primary/5 rounded-lg transition-colors">Analyze Data</Link>
+              <div className="flex gap-2 pt-3 mt-2 border-t border-border items-center">
                 <ThemeToggle showLabel />
                 {user ? (
-                  <Button variant="ghost" size="sm" className="flex-1" onClick={handleSignOut}>Sign Out</Button>
+                  <Button variant="ghost" size="sm" className="flex-1 min-h-[44px]" onClick={handleSignOut}>Sign Out</Button>
                 ) : (
                   <>
                     <Link to="/auth" className="flex-1">
-                      <Button variant="outline" size="sm" className="w-full rounded-full">Login</Button>
+                      <Button variant="outline" size="sm" className="w-full rounded-full min-h-[44px]">Login</Button>
                     </Link>
                     <Link to="/auth" className="flex-1">
-                      <Button size="sm" className="w-full rounded-full bg-primary text-primary-foreground">Sign Up</Button>
+                      <Button size="sm" className="w-full rounded-full min-h-[44px] bg-primary text-primary-foreground">Sign Up</Button>
                     </Link>
                   </>
                 )}
