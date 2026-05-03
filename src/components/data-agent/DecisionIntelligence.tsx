@@ -108,7 +108,7 @@ const DecisionIntelligence = ({ data, columns, columnTypes, datasetName, autoRun
         await saveMemory({
           contextType: "decision_intelligence",
           title: `Decision analysis for ${datasetName}`,
-          content: { decisionsCount: res.decisions.length, topDecision: res.decisions[0]?.recommendation },
+          content: { decisionsCount: safe.decisions.length, topDecision: safe.decisions[0]?.recommendation },
           tags: ["decisions", "actions"],
           importance: "high",
         });
