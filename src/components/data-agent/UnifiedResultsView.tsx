@@ -132,7 +132,7 @@ const UnifiedResultsView = ({ results, onNavigate }: Props) => {
               <CardTitle className="text-base flex items-center gap-2">
                 <BookOpen className="w-4 h-4 text-primary" /> Executive Briefing
               </CardTitle>
-              <Button variant="ghost" size="sm" className="text-xs" onClick={() => onNavigate("report")}>
+              <Button variant="ghost" size="sm" className="text-xs" onClick={() => onNavigate("narrative_full")}>
                 Full Report <ArrowRight className="w-3 h-3 ml-1" />
               </Button>
             </div>
