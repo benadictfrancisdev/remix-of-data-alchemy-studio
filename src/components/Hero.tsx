@@ -38,7 +38,7 @@ export default function Hero() {
   }, []);
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center pt-20 pb-10 overflow-hidden">
+    <section className="relative min-h-[calc(100vh-4rem)] flex items-center justify-center pt-24 sm:pt-20 pb-12 overflow-hidden">
 
       {/* Radial hero glow — positioned behind content */}
       <div
@@ -48,20 +48,20 @@ export default function Hero() {
         }}
       />
 
-      <div className="container mx-auto px-6 relative z-10">
-        <div className="grid lg:grid-cols-2 gap-14 items-center max-w-6xl mx-auto">
+      <div className="container mx-auto px-4 sm:px-6 relative z-10">
+        <div className="grid lg:grid-cols-2 gap-8 lg:gap-14 items-center max-w-6xl mx-auto">
 
           {/* ── Left: Copy ─────────────────────────────── */}
           <div className="text-left">
 
             {/* Badge */}
-            <div className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.22em] uppercase text-cyan-400 mb-5 animate-fade-in bg-cyan-500/8 border border-cyan-500/25 rounded-full px-4 py-1.5 star-pulse">
+            <div className="inline-flex items-center gap-2 text-[10px] sm:text-xs font-bold tracking-[0.18em] sm:tracking-[0.22em] uppercase text-cyan-400 mb-4 sm:mb-5 animate-fade-in bg-cyan-500/8 border border-cyan-500/25 rounded-full px-3 sm:px-4 py-1.5 star-pulse">
               <Brain className="w-3.5 h-3.5" />
-              AI Decision Intelligence Engine
+              AI Decision Intelligence
             </div>
 
             {/* Headline */}
-            <h1 className="text-4xl md:text-5xl lg:text-[3.5rem] font-black text-foreground mb-6 animate-slide-up leading-[1.05] tracking-tight">
+            <h1 className="text-[2rem] sm:text-4xl md:text-5xl lg:text-[3.5rem] font-black text-foreground mb-5 sm:mb-6 animate-slide-up leading-[1.05] tracking-tight">
               Upload your data.{" "}
               <span
                 style={{
@@ -82,10 +82,10 @@ export default function Hero() {
             </p>
 
             {/* CTA Buttons */}
-            <div className="flex flex-col sm:flex-row items-start gap-3 mb-8 animate-slide-up" style={{ animationDelay: "0.2s" }}>
-              <Link to="/data-agent">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-start gap-3 mb-8 animate-slide-up" style={{ animationDelay: "0.2s" }}>
+              <Link to="/data-agent" className="w-full sm:w-auto">
                 <Button
-                  className="rounded-full px-8 py-3.5 gap-2 text-sm font-black tracking-widest uppercase shadow-lg shadow-cyan-500/20 transition-all duration-300 hover:scale-105 hover:shadow-cyan-500/40"
+                  className="w-full sm:w-auto rounded-full px-6 sm:px-8 py-3.5 min-h-[48px] gap-2 text-sm font-black tracking-widest uppercase shadow-lg shadow-cyan-500/20 transition-all duration-300 hover:scale-[1.02] hover:shadow-cyan-500/40"
                   style={{
                     background: "linear-gradient(135deg, #0ea5e9, #2563eb)",
                     color: "#fff",
@@ -97,31 +97,31 @@ export default function Hero() {
               </Link>
               <Button
                 variant="outline"
-                className="rounded-full px-8 py-3.5 gap-2 border-border text-muted-foreground hover:bg-muted hover:border-primary/40 text-sm font-bold tracking-widest uppercase transition-all duration-300"
+                className="w-full sm:w-auto rounded-full px-6 sm:px-8 py-3.5 min-h-[48px] gap-2 border-border text-muted-foreground hover:bg-muted hover:border-primary/40 text-sm font-bold tracking-widest uppercase transition-all duration-300"
                 onClick={() => setDemoOpen(true)}
               >
-                <Play className="w-4 h-4" /> Try Demo Dataset
+                <Play className="w-4 h-4" /> Try Demo
               </Button>
             </div>
 
             {/* 3-step flow */}
-            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground animate-slide-up mb-10" style={{ animationDelay: "0.25s" }}>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:text-xs text-muted-foreground animate-slide-up mb-8 sm:mb-10" style={{ animationDelay: "0.25s" }}>
               <span className="font-bold text-foreground">Upload</span>
               <span className="text-muted-foreground/50">→</span>
               <span className="font-bold text-foreground">AI Analysis</span>
               <span className="text-muted-foreground/50">→</span>
               <span className="font-bold text-primary">Instant Decisions</span>
-              <span className="ml-2 text-muted-foreground/50 flex items-center gap-1">
-                · 10 seconds
+              <span className="ml-1 text-muted-foreground/50 flex items-center gap-1">
+                · 10s
                 <span className={`inline-block w-1.5 h-3.5 bg-primary rounded-sm ml-1 transition-opacity ${typing ? "opacity-100" : "opacity-0"}`} />
               </span>
             </div>
 
             {/* Stats row */}
-            <div className="grid grid-cols-4 gap-3 animate-fade-in" style={{ animationDelay: "0.5s" }}>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 animate-fade-in" style={{ animationDelay: "0.5s" }}>
               {stats.map(s => (
                 <div key={s.label} className="text-center px-2 py-2.5 rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm">
-                  <div className="text-lg font-black text-primary">{s.value}</div>
+                  <div className="text-base sm:text-lg font-black text-primary">{s.value}</div>
                   <div className="text-[10px] text-muted-foreground font-medium leading-tight mt-0.5">{s.label}</div>
                 </div>
               ))}
@@ -138,7 +138,7 @@ export default function Hero() {
               />
 
               <div
-                className="relative rounded-2xl p-6 border bg-card/90 dark:bg-[rgba(10,15,35,0.85)] border-border/30 dark:border-[rgba(99,102,241,0.3)] backdrop-blur-xl shadow-lg dark:shadow-[0_0_0_1px_rgba(56,189,248,0.1),0_24px_64px_rgba(0,0,0,0.5)]"
+                className="relative rounded-2xl p-4 sm:p-6 border bg-card/90 dark:bg-[rgba(10,15,35,0.85)] border-border/30 dark:border-[rgba(99,102,241,0.3)] backdrop-blur-xl shadow-lg dark:shadow-[0_0_0_1px_rgba(56,189,248,0.1),0_24px_64px_rgba(0,0,0,0.5)]"
               >
                 {/* Header */}
                 <div className="flex items-center justify-between mb-5">
