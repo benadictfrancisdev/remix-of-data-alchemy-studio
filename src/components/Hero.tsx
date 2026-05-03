@@ -138,7 +138,7 @@ export default function Hero() {
               />
 
               <div
-                className="relative rounded-2xl p-6 border bg-card/90 dark:bg-[rgba(10,15,35,0.85)] border-border/30 dark:border-[rgba(99,102,241,0.3)] backdrop-blur-xl shadow-lg dark:shadow-[0_0_0_1px_rgba(56,189,248,0.1),0_24px_64px_rgba(0,0,0,0.5)]"
+                className="relative rounded-2xl p-4 sm:p-6 border bg-card/90 dark:bg-[rgba(10,15,35,0.85)] border-border/30 dark:border-[rgba(99,102,241,0.3)] backdrop-blur-xl shadow-lg dark:shadow-[0_0_0_1px_rgba(56,189,248,0.1),0_24px_64px_rgba(0,0,0,0.5)]"
               >
                 {/* Header */}
                 <div className="flex items-center justify-between mb-5">
