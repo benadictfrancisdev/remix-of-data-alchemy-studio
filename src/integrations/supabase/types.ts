@@ -1435,25 +1435,15 @@ export type Database = {
         Args: { _dash: string; _uid: string }
         Returns: boolean
       }
-      check_rate_limit:
-        | {
-            Args: {
-              p_endpoint: string
-              p_max_requests?: number
-              p_user_id: string
-              p_window_minutes?: number
-            }
-            Returns: boolean
-          }
-        | {
-            Args: {
-              p_endpoint: string
-              p_max_requests?: number
-              p_user_id: string
-              p_window_minutes?: number
-            }
-            Returns: boolean
-          }
+      check_rate_limit: {
+        Args: {
+          p_endpoint: string
+          p_max_requests?: number
+          p_user_id: string
+          p_window_minutes?: number
+        }
+        Returns: boolean
+      }
       get_connector_by_webhook_token: {
         Args: { p_token: string }
         Returns: {
