@@ -23,9 +23,10 @@ function isAdmin(email?: string | null): boolean {
 // Lite  = everything else (fastest, cheapest — most actions live here now)
 
 function getModel(action: string): string {
-  // Tier 1: Pro — ONLY heavy multi-step reasoning
+  // Tier 1: Pro — heavy multi-step reasoning + long structured narratives
   const proActions = new Set([
     "generate-report", "prediction", "automl_forecast",
+    "auto_narrative", // long structured story needs Pro tokens
   ]);
 
   // Tier 2: Flash — moderate complexity
@@ -33,6 +34,7 @@ function getModel(action: string): string {
     "forecast", "correlations", "hypothesis_testing",
     "clustering", "anomaly", "stakeholder_report",
     "causal_analysis", "decision_intelligence",
+    "proactive_anomaly_watch",
   ]);
 
   // Tier 3: Flash-Lite — everything else (cheapest, fastest)
@@ -83,7 +85,17 @@ function getCacheTTL(action: string): number {
 
 // ─── Max output tokens per tier (cap wasted output) ───
 function getMaxTokens(action: string): number {
-  const model = getModel(normalizeAction(action));
+  const model = getModel(action);
+  // Actions that need much larger outputs (multi-paragraph stories, full test reports)
+  const xlActions = new Set([
+    "auto_narrative", "generate-report", "stakeholder_report",
+    "hypothesis_testing", "decision_intelligence", "auto_report_narrative",
+  ]);
+  if (xlActions.has(action)) {
+    if (model === "google/gemini-2.5-flash-lite") return 4096;
+    if (model === "google/gemini-2.5-flash") return 6144;
+    return 8192;
+  }
   if (model === "google/gemini-2.5-flash-lite") return 1024;
   if (model === "google/gemini-2.5-flash") return 2048;
   return 4096; // Pro
