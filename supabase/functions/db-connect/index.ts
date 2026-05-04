@@ -107,7 +107,8 @@ function validateSqlQuery(sql: string): { valid: boolean; reason?: string } {
 async function executePostgresQuery(
   connection: DatabaseConnection,
   sql: string,
-  encryptionKey: string
+  encryptionKey: string,
+  params: unknown[] = []
 ): Promise<{ results: Record<string, unknown>[]; rowCount: number }> {
   const password = await decryptPassword(connection.encrypted_password, encryptionKey);
   const client = new PostgresClient({
@@ -121,7 +122,9 @@ async function executePostgresQuery(
   try {
     await client.connect();
     console.log('[DB-Connect] PostgreSQL connected successfully');
-    const result = await client.queryObject<Record<string, unknown>>(sql);
+    const result = params.length > 0
+      ? await client.queryObject<Record<string, unknown>>({ text: sql, args: params })
+      : await client.queryObject<Record<string, unknown>>(sql);
     return { results: result.rows, rowCount: result.rowCount || 0 };
   } finally {
     await client.end();
@@ -531,12 +534,7 @@ serve(async (req) => {
       }
     }
 
-    // Fallback: accept userId from body during migration
-    if (!userId && body.userId) {
-      console.warn('[AUTH] Using unverified userId from body');
-      userId = body.userId;
-    }
-
+    // Reject unverified userId from body — Authorization header is required
     if (!userId) {
       return new Response(
         JSON.stringify({ error: 'Authentication required' }),
@@ -627,9 +625,9 @@ serve(async (req) => {
           let columns: { name: unknown; type: unknown; nullable?: boolean; default?: unknown }[] = [];
 
           if (connection.db_type === 'postgresql') {
-            // Use parameterized-style approach: safeTableName is already sanitized to alphanumeric+underscore only
-            const sql = `SELECT column_name, data_type, is_nullable, column_default FROM information_schema.columns WHERE table_name = '${safeTableName}' AND table_schema = 'public' ORDER BY ordinal_position`;
-            const result = await executePostgresQuery(connection as DatabaseConnection, sql, encryptionKey);
+            // Parameterized query — table name passed as $1, no string interpolation
+            const sql = `SELECT column_name, data_type, is_nullable, column_default FROM information_schema.columns WHERE table_name = $1 AND table_schema = 'public' ORDER BY ordinal_position`;
+            const result = await executePostgresQuery(connection as DatabaseConnection, sql, encryptionKey, [safeTableName]);
             columns = result.results.map(col => ({ name: col.column_name, type: col.data_type, nullable: col.is_nullable === 'YES', default: col.column_default }));
           } else if (connection.db_type === 'mysql') {
             const result = await executeMySQLQuery(connection as DatabaseConnection, `DESCRIBE \`${safeTableName}\``, encryptionKey);
