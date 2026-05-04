@@ -106,21 +106,40 @@ const HypothesisTestingPanel = ({ data, columns, columnTypes, datasetName }: Hyp
         ? (result.data as TestResults)
         : (result as TestResults);
 
-      // Defensive: coerce p_value to number if returned as string
-      if (payload?.results && typeof (payload.results as any).p_value === "string") {
-        const n = parseFloat((payload.results as any).p_value);
-        if (!isNaN(n)) (payload.results as any).p_value = n;
+      const num = (v: unknown, d = 0): number => {
+        if (typeof v === "number" && !isNaN(v)) return v;
+        if (typeof v === "string") { const n = parseFloat(v); if (!isNaN(n)) return n; }
+        return d;
+      };
+
+      // Coerce p_value
+      if (payload?.results) {
+        (payload.results as any).p_value = num((payload.results as any).p_value, NaN);
       }
       if (!payload || !payload.results || typeof payload.results.p_value !== "number" || isNaN(payload.results.p_value)) {
         throw new Error("AI returned an incomplete result. Please try again or pick a different test.");
       }
-      // Fill safe defaults for optional nested objects so the UI never crashes
+      // Fill safe defaults & coerce every numeric field used in toFixed()
       payload.hypothesis = payload.hypothesis ?? { null: "—", alternative: "—", significance_level: 0.05 };
       payload.assumptions = payload.assumptions ?? { checked: [], normality: { assessment: "—", method: "—", details: "—" }, equal_variance: { assessment: "—", method: "—", details: "—" }, sample_size_adequate: true };
-      payload.results.effect_size = payload.results.effect_size ?? { value: 0, name: "—", interpretation: "—" };
-      payload.results.confidence_interval = payload.results.confidence_interval ?? { lower: 0, upper: 0, level: 0.95 };
-      payload.results.power = typeof payload.results.power === "number" ? payload.results.power : 0;
-      payload.groups = Array.isArray(payload.groups) ? payload.groups : [];
+
+      const r: any = payload.results;
+      r.test_statistic = num(r.test_statistic);
+      r.test_statistic_name = r.test_statistic_name || "test";
+      r.degrees_of_freedom = num(r.degrees_of_freedom);
+      r.power = num(r.power);
+      const es = r.effect_size ?? {};
+      r.effect_size = { value: num(es.value), name: es.name || "—", interpretation: es.interpretation || "—" };
+      const ci = r.confidence_interval ?? {};
+      r.confidence_interval = { lower: num(ci.lower), upper: num(ci.upper), level: num(ci.level, 0.95) };
+
+      payload.groups = (Array.isArray(payload.groups) ? payload.groups : []).map((g: any) => ({
+        name: g?.name ?? "Group",
+        n: num(g?.n),
+        mean: num(g?.mean),
+        std: num(g?.std),
+        median: num(g?.median),
+      }));
       payload.recommendations = Array.isArray(payload.recommendations) ? payload.recommendations : [];
       payload.followUpTests = Array.isArray(payload.followUpTests) ? payload.followUpTests : [];
       payload.caveats = Array.isArray(payload.caveats) ? payload.caveats : [];

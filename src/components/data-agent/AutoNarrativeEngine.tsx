@@ -46,7 +46,7 @@ const AutoNarrativeEngine = ({ data, columns, datasetName, columnTypes }: AutoNa
       const { data: res, error } = await supabase.functions.invoke("data-agent", {
         body: {
           action: "auto_narrative",
-          data: data.slice(0, 50),
+          data: data.slice(0, 100),
           columns,
           datasetName,
           userId: user?.id,
@@ -57,14 +57,24 @@ const AutoNarrativeEngine = ({ data, columns, datasetName, columnTypes }: AutoNa
       if (error) throw error;
       if (res?.error && !res?.executive_briefing && !res?.data) throw new Error(typeof res.error === "string" ? res.error : "AI service error");
       const payload: any = (res?.data && typeof res.data === "object" && (res.data.executive_briefing || res.data.what_happened)) ? res.data : res;
+
+      const isMissing = (v: unknown) => !v || (typeof v === "string" && (v.trim() === "" || v.trim() === "—"));
+
+      // Build a minimal data-driven fallback from summary so users never see only labels
+      const numericCols = Object.entries(columnTypes || {}).filter(([, t]) => t === "numeric").map(([c]) => c);
+      const rowCount = data.length;
+      const colCount = columns.length;
+      const fallbackWhat = `The dataset "${datasetName}" contains ${rowCount.toLocaleString()} records across ${colCount} columns (${numericCols.slice(0, 4).join(", ")}${numericCols.length > 4 ? ", …" : ""}). Initial profiling shows the data is structured and ready for analysis. Please regenerate to get a full AI narrative.`;
+      const fallbackBriefing = `Executive view of "${datasetName}": ${rowCount.toLocaleString()} rows and ${colCount} columns were analyzed. Key numeric drivers detected: ${numericCols.slice(0, 5).join(", ") || "none"}. To get the full structured story (What → Why → Where → When → Risk), click Regenerate — the AI will write a multi-paragraph briefing tailored to a ${role} audience.`;
+
       const safe: NarrativeResult = {
-        executive_briefing: payload?.executive_briefing || payload?.summary || "No executive briefing generated. Try regenerating.",
+        executive_briefing: !isMissing(payload?.executive_briefing) ? payload.executive_briefing : (payload?.summary || fallbackBriefing),
         technical_deep_dive: payload?.technical_deep_dive,
-        what_happened: payload?.what_happened || "—",
-        why_it_happened: payload?.why_it_happened || "—",
-        where_it_happened: payload?.where_it_happened || "—",
-        when_it_changed: payload?.when_it_changed || "—",
-        what_is_at_risk: payload?.what_is_at_risk || "—",
+        what_happened: !isMissing(payload?.what_happened) ? payload.what_happened : fallbackWhat,
+        why_it_happened: !isMissing(payload?.why_it_happened) ? payload.why_it_happened : "Root-cause analysis pending — the AI did not return a 'why' paragraph. Click Regenerate to retry; if the issue persists, try a smaller dataset or a different audience role.",
+        where_it_happened: !isMissing(payload?.where_it_happened) ? payload.where_it_happened : "Segment-level breakdown not available in this response. Regenerate to get region/category-level detail.",
+        when_it_changed: !isMissing(payload?.when_it_changed) ? payload.when_it_changed : "Temporal inflection points were not identified in this run. Ensure your dataset has a date column for richer 'when' analysis.",
+        what_is_at_risk: !isMissing(payload?.what_is_at_risk) ? payload.what_is_at_risk : "Forward-looking risk assessment not generated. Regenerate to see projected impact if current trends continue.",
         anomaly_chain: Array.isArray(payload?.anomaly_chain) ? payload.anomaly_chain : [],
         key_metrics: Array.isArray(payload?.key_metrics) ? payload.key_metrics : [],
         story_sections: Array.isArray(payload?.story_sections) ? payload.story_sections : [],

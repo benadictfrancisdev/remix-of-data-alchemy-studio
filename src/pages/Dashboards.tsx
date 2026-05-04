@@ -21,9 +21,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import * as Papa from "papaparse";
-import { toPng } from "html-to-image";
+import { toPng, toJpeg } from "html-to-image";
 import jsPDF from "jspdf";
-import html2canvas from "html2canvas";
+
 
 import DashboardCanvas from "@/components/data-agent/powerbi/builder/DashboardCanvas";
 import FormatPanel from "@/components/data-agent/powerbi/builder/FormatPanel";
@@ -267,9 +267,12 @@ const Dashboards = () => {
 
   const exportPDF = async () => {
     if (!canvasRef.current) return;
-    const canvas = await html2canvas(canvasRef.current, { backgroundColor: "#0a0e1a", scale: 2 });
-    const pdf = new jsPDF({ orientation: "landscape", unit: "px", format: [canvas.width, canvas.height] });
-    pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, canvas.width, canvas.height);
+    const node = canvasRef.current;
+    const w = node.scrollWidth;
+    const h = node.scrollHeight;
+    const dataUrl = await toJpeg(node, { backgroundColor: "#0a0e1a", quality: 0.95, pixelRatio: 2 });
+    const pdf = new jsPDF({ orientation: "landscape", unit: "px", format: [w, h] });
+    pdf.addImage(dataUrl, "JPEG", 0, 0, w, h);
     pdf.save(`${dashName}.pdf`);
   };
 
