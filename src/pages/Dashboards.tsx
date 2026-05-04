@@ -340,10 +340,7 @@ const Dashboards = () => {
 
   return (
     <div className="h-screen flex flex-col bg-background text-foreground">
-      <Helmet>
-        <title>Dashboard Builder · SpaceForge</title>
-        <meta name="description" content="Build interactive Power BI–style dashboards with drag-and-drop charts, filters, and AI suggestions." />
-      </Helmet>
+      <SEO title="Dashboard Builder · SpaceForge" description="Build interactive Power BI–style dashboards with drag-and-drop charts, filters, and AI suggestions." />
 
       {/* Top toolbar */}
       <header className="border-b bg-card/40 backdrop-blur sticky top-0 z-20">
