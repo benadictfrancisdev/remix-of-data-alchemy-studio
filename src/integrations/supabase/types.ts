@@ -472,6 +472,83 @@ export type Database = {
         }
         Relationships: []
       }
+      dashboard_collaborators: {
+        Row: {
+          created_at: string
+          dashboard_id: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          dashboard_id: string
+          role: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          dashboard_id?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dashboard_collaborators_dashboard_id_fkey"
+            columns: ["dashboard_id"]
+            isOneToOne: false
+            referencedRelation: "dashboards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      dashboards: {
+        Row: {
+          calculated_fields: Json
+          created_at: string
+          dataset_id: string | null
+          description: string | null
+          filters: Json
+          id: string
+          is_template: boolean
+          layout: Json
+          name: string
+          theme: Json
+          tiles: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          calculated_fields?: Json
+          created_at?: string
+          dataset_id?: string | null
+          description?: string | null
+          filters?: Json
+          id?: string
+          is_template?: boolean
+          layout?: Json
+          name: string
+          theme?: Json
+          tiles?: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          calculated_fields?: Json
+          created_at?: string
+          dataset_id?: string | null
+          description?: string | null
+          filters?: Json
+          id?: string
+          is_template?: boolean
+          layout?: Json
+          name?: string
+          theme?: Json
+          tiles?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       data_chats: {
         Row: {
           content: string
@@ -1196,6 +1273,27 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_session_state: {
         Row: {
           id: string
@@ -1329,6 +1427,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_access_dashboard: {
+        Args: { _dash: string; _uid: string }
+        Returns: boolean
+      }
+      can_edit_dashboard: {
+        Args: { _dash: string; _uid: string }
+        Returns: boolean
+      }
       check_rate_limit:
         | {
             Args: {
@@ -1369,10 +1475,14 @@ export type Database = {
           title: string
         }[]
       }
+      has_role: {
+        Args: { _role: Database["public"]["Enums"]["app_role"]; _uid: string }
+        Returns: boolean
+      }
       is_owner: { Args: { row_user_id: string }; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1499,6 +1609,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+    },
   },
 } as const
