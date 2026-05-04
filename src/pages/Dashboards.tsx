@@ -23,7 +23,7 @@ import { useNavigate } from "react-router-dom";
 import * as Papa from "papaparse";
 import { toPng, toJpeg } from "html-to-image";
 import jsPDF from "jspdf";
-import html2canvas from "html2canvas";
+
 
 import DashboardCanvas from "@/components/data-agent/powerbi/builder/DashboardCanvas";
 import FormatPanel from "@/components/data-agent/powerbi/builder/FormatPanel";
