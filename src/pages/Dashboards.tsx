@@ -308,11 +308,11 @@ const Dashboards = () => {
     } catch {
       // Fallback: insert directly
       const token = Math.random().toString(36).slice(2, 14);
-      const { error } = await supabase.from("shared_dashboards").insert({
+      const { error } = await (supabase.from("shared_dashboards") as unknown as { insert: (p: unknown) => Promise<{ error: Error | null }> }).insert({
         user_id: user!.id,
         title: dashName,
         share_token: token,
-        snapshot: doc as unknown as Record<string, unknown>,
+        snapshot: doc,
         dataset_name: activeDataset?.name,
       });
       if (error) { toast.error("Share failed"); return; }
