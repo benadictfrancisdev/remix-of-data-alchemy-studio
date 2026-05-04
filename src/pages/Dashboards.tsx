@@ -210,11 +210,12 @@ const Dashboards = () => {
         theme: doc.theme as unknown as Record<string, unknown>,
         calculated_fields: doc.calculatedFields as unknown as Record<string, unknown>[],
       };
+      const client = supabase as unknown as { from: (t: string) => { update: (p: unknown) => { eq: (k: string, v: string) => Promise<{ error: Error | null }> }; insert: (p: unknown) => { select: (s: string) => { single: () => Promise<{ data: { id: string }; error: Error | null }> } } } };
       if (doc.id) {
-        const { error } = await supabase.from("dashboards").update(payload).eq("id", doc.id);
+        const { error } = await client.from("dashboards").update(payload).eq("id", doc.id);
         if (error) throw error;
       } else {
-        const { data, error } = await supabase.from("dashboards").insert(payload).select("id").single();
+        const { data, error } = await client.from("dashboards").insert(payload).select("id").single();
         if (error) throw error;
         setDoc(d => ({ ...d, id: data.id }));
       }
