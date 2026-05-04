@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { Responsive, WidthProvider } from "react-grid-layout";
 type Layout = { i: string; x: number; y: number; w: number; h: number };
 import "react-grid-layout/css/styles.css";
-import "react-resizable/css/styles.css";
+
 import { Card } from "@/components/ui/card";
 import { GripVertical, X } from "lucide-react";
 import TileRenderer from "./TileRenderer";
