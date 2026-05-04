@@ -1,6 +1,5 @@
 import { useMemo } from "react";
-// @ts-expect-error - react-grid-layout types are incomplete
-import { Responsive, WidthProvider } from "react-grid-layout";
+import { Responsive, WidthProvider } from "react-grid-layout/legacy";
 type Layout = { i: string; x: number; y: number; w: number; h: number };
 import "react-grid-layout/css/styles.css";
 
