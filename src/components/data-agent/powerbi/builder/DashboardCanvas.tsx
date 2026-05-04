@@ -1,8 +1,7 @@
 import { useMemo } from "react";
 // @ts-expect-error - react-grid-layout types are incomplete
-import RGL, { Responsive, WidthProvider } from "react-grid-layout";
+import { Responsive, WidthProvider } from "react-grid-layout";
 type Layout = { i: string; x: number; y: number; w: number; h: number };
-void RGL;
 import "react-grid-layout/css/styles.css";
 import "react-resizable/css/styles.css";
 import { Card } from "@/components/ui/card";
