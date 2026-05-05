@@ -133,15 +133,43 @@ const categories = [
   { id: "score",    label: "Forge Score" },
 ];
 
+interface ConnectedData {
+  datasetName: string;
+  rowCount: number;
+  columnCount: number;
+  columns: string[];
+}
+
 const DecisionFeed = () => {
   const [active, setActive] = useState("all");
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [connectedData, setConnectedData] = useState<ConnectedData | null>(null);
 
-  const filtered = active === "all" ? sampleDecisions : sampleDecisions.filter(d => d.category === active);
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem("spacebot-data-context");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed?.datasetName && typeof parsed.rowCount === "number") {
+          setConnectedData(parsed);
+        }
+      }
+    } catch { /* ignore */ }
+  }, []);
+
+  const isConnected = !!connectedData;
+  const decisions = isConnected ? sampleDecisions : sampleDecisions;
+  const filtered = active === "all" ? decisions : decisions.filter(d => d.category === active);
 
   const handleAct = (d: Decision) => {
+    if (!isConnected) {
+      toast.info("Connect your data to enable real actions", {
+        description: "These are example decisions. Upload a CSV or connect Tally/Zoho to see your own.",
+      });
+      return;
+    }
     toast.success(`Action queued: ${d.actionLabel}`, {
-      description: "Connect your live data to send real reminders & alerts.",
+      description: "We'll trigger this against your live data.",
     });
   };
 
