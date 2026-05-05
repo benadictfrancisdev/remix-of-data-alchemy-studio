@@ -268,8 +268,8 @@ const HypothesisTestingPanel = ({ data, columns, columnTypes, datasetName }: Hyp
                 {results.decision === "reject" ? "Statistically Significant Result" : "No Significant Difference Found"}
               </p>
               <p className="text-sm text-muted-foreground">
-                {results.testSelected} | p-value: <span className={pValueColor}>{results.results.p_value.toFixed(4)}</span> | 
-                Effect size: {results.results.effect_size.interpretation} ({results.results.effect_size.name} = {results.results.effect_size.value.toFixed(3)})
+                {results.testSelected} | p-value: <span className={pValueColor}>{fx(results.results?.p_value, 4)}</span> | 
+                Effect size: {results.results?.effect_size?.interpretation ?? "—"} ({results.results?.effect_size?.name ?? "—"} = {fx(results.results?.effect_size?.value, 3)})
               </p>
             </div>
           </div>
