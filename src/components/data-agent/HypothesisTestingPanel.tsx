@@ -298,10 +298,10 @@ const HypothesisTestingPanel = ({ data, columns, columnTypes, datasetName }: Hyp
         <CardContent>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {[
-              { label: results.results.test_statistic_name + "-statistic", value: results.results.test_statistic.toFixed(3) },
-              { label: "p-value", value: results.results.p_value.toFixed(4) },
-              { label: "Degrees of Freedom", value: results.results.degrees_of_freedom },
-              { label: "Statistical Power", value: (results.results.power * 100).toFixed(1) + "%" },
+              { label: (results.results?.test_statistic_name ?? "test") + "-statistic", value: fx(results.results?.test_statistic, 3) },
+              { label: "p-value", value: fx(results.results?.p_value, 4) },
+              { label: "Degrees of Freedom", value: fx(results.results?.degrees_of_freedom, 0) },
+              { label: "Statistical Power", value: Number.isFinite(Number(results.results?.power)) ? (Number(results.results?.power) * 100).toFixed(1) + "%" : "—" },
             ].map((s, i) => (
               <div key={i} className="p-3 bg-muted/20 rounded-lg text-center">
                 <p className="text-xs text-muted-foreground">{s.label}</p>
@@ -309,9 +309,9 @@ const HypothesisTestingPanel = ({ data, columns, columnTypes, datasetName }: Hyp
               </div>
             ))}
           </div>
-          {results.results.confidence_interval && (
+          {results.results?.confidence_interval && (
             <p className="text-sm text-muted-foreground mt-3">
-              {(results.results.confidence_interval.level * 100)}% CI: [{results.results.confidence_interval.lower.toFixed(3)}, {results.results.confidence_interval.upper.toFixed(3)}]
+              {Number.isFinite(Number(results.results.confidence_interval.level)) ? (Number(results.results.confidence_interval.level) * 100) : 95}% CI: [{fx(results.results.confidence_interval.lower, 3)}, {fx(results.results.confidence_interval.upper, 3)}]
             </p>
           )}
         </CardContent>
