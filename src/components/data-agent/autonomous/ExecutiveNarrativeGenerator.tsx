@@ -68,12 +68,45 @@ const ExecutiveNarrativeGenerator = ({ data, columns, datasetName }: ExecutiveNa
       if (error) throw error;
       if (result?.error) throw new Error(typeof result.error === "string" ? result.error : "AI service error");
 
+      const toText = (v: unknown): string => {
+        if (v == null) return "";
+        if (typeof v === "string") return v;
+        if (typeof v === "number" || typeof v === "boolean") return String(v);
+        if (Array.isArray(v)) return v.map(toText).filter(Boolean).join(" — ");
+        if (typeof v === "object") {
+          const o = v as Record<string, unknown>;
+          // Prefer common content keys
+          const main = o.action ?? o.text ?? o.title ?? o.description ?? o.takeaway ?? o.summary;
+          const meta: string[] = [];
+          if (o.expected_outcome) meta.push(`Outcome: ${toText(o.expected_outcome)}`);
+          if (o.kpi_to_track) meta.push(`KPI: ${toText(o.kpi_to_track)}`);
+          if (o.effort) meta.push(`Effort: ${toText(o.effort)}`);
+          if (o.priority) meta.push(`Priority: ${toText(o.priority)}`);
+          if (main) return meta.length ? `${toText(main)} (${meta.join(" • ")})` : toText(main);
+          return Object.entries(o).map(([k, val]) => `${k}: ${toText(val)}`).join(" • ");
+        }
+        return String(v);
+      };
+      const normalizeSection = (s: unknown): NarrativeSection => {
+        if (s && typeof s === "object") {
+          const o = s as Record<string, unknown>;
+          const priority = (o.priority === "high" || o.priority === "medium" || o.priority === "low")
+            ? o.priority : "medium";
+          return {
+            heading: toText(o.heading ?? o.title ?? "Section"),
+            content: toText(o.content ?? o.body ?? o.text ?? o),
+            priority: priority as "high" | "medium" | "low",
+          };
+        }
+        return { heading: "Section", content: toText(s), priority: "medium" };
+      };
+
       const n: Narrative = {
-        title: result?.title || `${datasetName} - Executive Brief`,
-        executive_summary: result?.executive_summary || "",
-        sections: result?.sections || [],
-        key_takeaways: result?.key_takeaways || [],
-        action_items: result?.action_items || [],
+        title: toText(result?.title) || `${datasetName} - Executive Brief`,
+        executive_summary: toText(result?.executive_summary),
+        sections: Array.isArray(result?.sections) ? result.sections.map(normalizeSection) : [],
+        key_takeaways: Array.isArray(result?.key_takeaways) ? result.key_takeaways.map(toText).filter(Boolean) : [],
+        action_items: Array.isArray(result?.action_items) ? result.action_items.map(toText).filter(Boolean) : [],
         generated_at: new Date().toISOString(),
         audience,
       };
