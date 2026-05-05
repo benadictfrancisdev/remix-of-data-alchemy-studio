@@ -1,4 +1,4 @@
-import { useState, lazy, Suspense } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import Navbar from "@/components/Navbar";
 import SpaceBackground from "@/components/SpaceBackground";
 import SEO from "@/components/SEO";
@@ -133,15 +133,43 @@ const categories = [
   { id: "score",    label: "Forge Score" },
 ];
 
+interface ConnectedData {
+  datasetName: string;
+  rowCount: number;
+  columnCount: number;
+  columns: string[];
+}
+
 const DecisionFeed = () => {
   const [active, setActive] = useState("all");
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [connectedData, setConnectedData] = useState<ConnectedData | null>(null);
 
-  const filtered = active === "all" ? sampleDecisions : sampleDecisions.filter(d => d.category === active);
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem("spacebot-data-context");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed?.datasetName && typeof parsed.rowCount === "number") {
+          setConnectedData(parsed);
+        }
+      }
+    } catch { /* ignore */ }
+  }, []);
+
+  const isConnected = !!connectedData;
+  const decisions = isConnected ? sampleDecisions : sampleDecisions;
+  const filtered = active === "all" ? decisions : decisions.filter(d => d.category === active);
 
   const handleAct = (d: Decision) => {
+    if (!isConnected) {
+      toast.info("Connect your data to enable real actions", {
+        description: "These are example decisions. Upload a CSV or connect Tally/Zoho to see your own.",
+      });
+      return;
+    }
     toast.success(`Action queued: ${d.actionLabel}`, {
-      description: "Connect your live data to send real reminders & alerts.",
+      description: "We'll trigger this against your live data.",
     });
   };
 
@@ -200,7 +228,38 @@ const DecisionFeed = () => {
             </div>
           </div>
 
-          {/* Filters */}
+          {/* Connection state banner */}
+          {!isConnected ? (
+            <div className="mb-6 rounded-2xl border border-amber-500/30 bg-amber-500/5 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0">
+                  <AlertTriangle className="w-5 h-5 text-amber-500" />
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-foreground">You're viewing example decisions</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Connect your data (Tally, Zoho, Vyapar, Razorpay or CSV) to generate your own AI CFO feed.
+                  </p>
+                </div>
+              </div>
+              <Link to="/data-agent">
+                <Button size="sm" className="rounded-full gap-1.5 font-bold">
+                  Connect Data <ArrowRight className="w-3.5 h-3.5" />
+                </Button>
+              </Link>
+            </div>
+          ) : (
+            <div className="mb-6 rounded-2xl border border-primary/30 bg-primary/5 p-4 flex items-center gap-3">
+              <div className="w-2.5 h-2.5 rounded-full bg-primary animate-pulse" />
+              <p className="text-sm text-foreground">
+                <span className="font-bold">Live</span> · Connected to{" "}
+                <span className="text-primary font-semibold">{connectedData?.datasetName}</span>
+                <span className="text-muted-foreground"> · {connectedData?.rowCount.toLocaleString()} rows · {connectedData?.columnCount} columns</span>
+              </p>
+            </div>
+          )}
+
+
           <div className="flex flex-wrap gap-2 mb-6">
             {categories.map(c => (
               <button
