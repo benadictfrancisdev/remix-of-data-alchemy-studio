@@ -248,7 +248,12 @@ const HypothesisTestingPanel = ({ data, columns, columnTypes, datasetName }: Hyp
     );
   }
 
-  const pValueColor = results.results.p_value < 0.05 ? "text-green-400" : "text-yellow-400";
+  const fx = (v: unknown, d = 2): string => {
+    const n = typeof v === "number" ? v : typeof v === "string" ? parseFloat(v) : NaN;
+    return Number.isFinite(n) ? n.toFixed(d) : "—";
+  };
+  const pValNum = Number(results.results?.p_value);
+  const pValueColor = Number.isFinite(pValNum) && pValNum < 0.05 ? "text-green-400" : "text-yellow-400";
   const decisionIcon = results.decision === "reject" ? <CheckCircle className="w-5 h-5 text-green-400" /> : <XCircle className="w-5 h-5 text-yellow-400" />;
 
   return (
@@ -263,8 +268,8 @@ const HypothesisTestingPanel = ({ data, columns, columnTypes, datasetName }: Hyp
                 {results.decision === "reject" ? "Statistically Significant Result" : "No Significant Difference Found"}
               </p>
               <p className="text-sm text-muted-foreground">
-                {results.testSelected} | p-value: <span className={pValueColor}>{results.results.p_value.toFixed(4)}</span> | 
-                Effect size: {results.results.effect_size.interpretation} ({results.results.effect_size.name} = {results.results.effect_size.value.toFixed(3)})
+                {results.testSelected} | p-value: <span className={pValueColor}>{fx(results.results?.p_value, 4)}</span> | 
+                Effect size: {results.results?.effect_size?.interpretation ?? "—"} ({results.results?.effect_size?.name ?? "—"} = {fx(results.results?.effect_size?.value, 3)})
               </p>
             </div>
           </div>
@@ -293,10 +298,10 @@ const HypothesisTestingPanel = ({ data, columns, columnTypes, datasetName }: Hyp
         <CardContent>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {[
-              { label: results.results.test_statistic_name + "-statistic", value: results.results.test_statistic.toFixed(3) },
-              { label: "p-value", value: results.results.p_value.toFixed(4) },
-              { label: "Degrees of Freedom", value: results.results.degrees_of_freedom },
-              { label: "Statistical Power", value: (results.results.power * 100).toFixed(1) + "%" },
+              { label: (results.results?.test_statistic_name ?? "test") + "-statistic", value: fx(results.results?.test_statistic, 3) },
+              { label: "p-value", value: fx(results.results?.p_value, 4) },
+              { label: "Degrees of Freedom", value: fx(results.results?.degrees_of_freedom, 0) },
+              { label: "Statistical Power", value: Number.isFinite(Number(results.results?.power)) ? (Number(results.results?.power) * 100).toFixed(1) + "%" : "—" },
             ].map((s, i) => (
               <div key={i} className="p-3 bg-muted/20 rounded-lg text-center">
                 <p className="text-xs text-muted-foreground">{s.label}</p>
@@ -304,9 +309,9 @@ const HypothesisTestingPanel = ({ data, columns, columnTypes, datasetName }: Hyp
               </div>
             ))}
           </div>
-          {results.results.confidence_interval && (
+          {results.results?.confidence_interval && (
             <p className="text-sm text-muted-foreground mt-3">
-              {(results.results.confidence_interval.level * 100)}% CI: [{results.results.confidence_interval.lower.toFixed(3)}, {results.results.confidence_interval.upper.toFixed(3)}]
+              {Number.isFinite(Number(results.results.confidence_interval.level)) ? (Number(results.results.confidence_interval.level) * 100) : 95}% CI: [{fx(results.results.confidence_interval.lower, 3)}, {fx(results.results.confidence_interval.upper, 3)}]
             </p>
           )}
         </CardContent>
@@ -322,9 +327,9 @@ const HypothesisTestingPanel = ({ data, columns, columnTypes, datasetName }: Hyp
                 <div key={i} className="p-3 bg-muted/20 rounded-lg">
                   <p className="font-medium mb-2">{g.name} <span className="text-xs text-muted-foreground">(n={g.n})</span></p>
                   <div className="grid grid-cols-3 gap-2 text-xs">
-                    <div><span className="text-muted-foreground">Mean:</span> {g.mean.toFixed(2)}</div>
-                    <div><span className="text-muted-foreground">Median:</span> {g.median.toFixed(2)}</div>
-                    <div><span className="text-muted-foreground">Std:</span> {g.std.toFixed(2)}</div>
+                    <div><span className="text-muted-foreground">Mean:</span> {fx(g.mean, 2)}</div>
+                    <div><span className="text-muted-foreground">Median:</span> {fx(g.median, 2)}</div>
+                    <div><span className="text-muted-foreground">Std:</span> {fx(g.std, 2)}</div>
                   </div>
                 </div>
               ))}
