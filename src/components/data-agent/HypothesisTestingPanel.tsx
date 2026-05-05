@@ -248,7 +248,12 @@ const HypothesisTestingPanel = ({ data, columns, columnTypes, datasetName }: Hyp
     );
   }
 
-  const pValueColor = results.results.p_value < 0.05 ? "text-green-400" : "text-yellow-400";
+  const fx = (v: unknown, d = 2): string => {
+    const n = typeof v === "number" ? v : typeof v === "string" ? parseFloat(v) : NaN;
+    return Number.isFinite(n) ? n.toFixed(d) : "—";
+  };
+  const pValNum = Number(results.results?.p_value);
+  const pValueColor = Number.isFinite(pValNum) && pValNum < 0.05 ? "text-green-400" : "text-yellow-400";
   const decisionIcon = results.decision === "reject" ? <CheckCircle className="w-5 h-5 text-green-400" /> : <XCircle className="w-5 h-5 text-yellow-400" />;
 
   return (
