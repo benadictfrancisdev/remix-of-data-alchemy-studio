@@ -29,6 +29,7 @@ const SharedDashboard = lazy(() => import("./pages/SharedDashboard"));
 const UseCases        = lazy(() => import("./pages/UseCases"));
 const Compare         = lazy(() => import("./pages/Compare"));
 const Dashboards      = lazy(() => import("./pages/Dashboards"));
+const DecisionFeed    = lazy(() => import("./pages/DecisionFeed"));
 
 const PageLoader = () => (
   <div className="min-h-screen flex items-center justify-center bg-background">
@@ -87,6 +88,7 @@ const App = () => (
                     <Route path="/use-cases"       element={<ErrorBoundary name="UseCases"><UseCases /></ErrorBoundary>} />
                     <Route path="/compare"         element={<ErrorBoundary name="Compare"><Compare /></ErrorBoundary>} />
                     <Route path="/dashboards"      element={<ErrorBoundary name="Dashboards"><Dashboards /></ErrorBoundary>} />
+                    <Route path="/decisions"       element={<ErrorBoundary name="DecisionFeed"><DecisionFeed /></ErrorBoundary>} />
                     <Route path="*"               element={<ErrorBoundary name="NotFound"><NotFound /></ErrorBoundary>} />
                   </Routes>
                 </Suspense>

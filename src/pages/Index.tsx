@@ -28,8 +28,8 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background relative overflow-hidden">
       <SEO
-        title="SpaceForge AI — Turn Raw Data into Business Decisions in Seconds"
-        description="AI-powered data analytics platform. Upload CSV, Excel or connect databases — get instant insights, predictive forecasts, anomaly detection and executive reports. No coding required."
+        title="AI CFO for Indian SMBs | SpaceForge — Predict Cashflow, Reduce Risk, Increase Profit"
+        description="SpaceForge is an AI-powered CFO for Indian businesses. Predict cash flow, detect revenue risks, track unpaid invoices, and make smarter financial decisions automatically."
       />
       <SpaceBackground />
       <Navbar />
