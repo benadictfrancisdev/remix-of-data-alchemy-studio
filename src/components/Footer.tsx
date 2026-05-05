@@ -106,7 +106,7 @@ const Footer = () => {
           <div className="md:col-span-1">
             <Logo size="md" className="mb-4" />
             <p className="text-sm text-muted-foreground leading-relaxed mb-4">
-              AI Decision Intelligence Engine. SpaceForge turns data into decisions instantly.
+              Your AI CFO for Indian SMBs. Predict cash flow, reduce risk, increase profit — automatically.
             </p>
             <div className="flex items-center gap-2">
               <a href="https://www.linkedin.com/in/benadict-francis-david-5959a7313" target="_blank" rel="noopener noreferrer"

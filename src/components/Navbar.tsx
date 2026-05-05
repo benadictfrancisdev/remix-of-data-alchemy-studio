@@ -59,7 +59,10 @@ const Navbar = () => {
             <Link to="/docs" className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-200">
               Docs
             </Link>
-            <Link to="/data-agent" className="text-sm font-semibold text-primary hover:text-primary/80 transition-colors duration-200">
+            <Link to="/decisions" className="text-sm font-semibold text-primary hover:text-primary/80 transition-colors duration-200">
+              Decision Feed
+            </Link>
+            <Link to="/data-agent" className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-200">
               Analyze Data
             </Link>
           </div>
@@ -145,7 +148,8 @@ const Navbar = () => {
               ))}
               <Link to="/pricing" className="px-3 py-3 min-h-[44px] flex items-center text-sm text-foreground/90 hover:bg-secondary rounded-lg transition-colors">Pricing</Link>
               <Link to="/docs" className="px-3 py-3 min-h-[44px] flex items-center text-sm text-foreground/90 hover:bg-secondary rounded-lg transition-colors">Docs</Link>
-              <Link to="/data-agent" className="px-3 py-3 min-h-[44px] flex items-center text-sm font-semibold text-primary hover:bg-primary/5 rounded-lg transition-colors">Analyze Data</Link>
+              <Link to="/decisions" className="px-3 py-3 min-h-[44px] flex items-center text-sm font-semibold text-primary hover:bg-primary/5 rounded-lg transition-colors">Decision Feed</Link>
+              <Link to="/data-agent" className="px-3 py-3 min-h-[44px] flex items-center text-sm text-foreground/90 hover:bg-secondary rounded-lg transition-colors">Analyze Data</Link>
               <div className="flex gap-2 pt-3 mt-2 border-t border-border items-center">
                 <ThemeToggle showLabel />
                 {user ? (
