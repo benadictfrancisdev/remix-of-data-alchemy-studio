@@ -327,9 +327,9 @@ const HypothesisTestingPanel = ({ data, columns, columnTypes, datasetName }: Hyp
                 <div key={i} className="p-3 bg-muted/20 rounded-lg">
                   <p className="font-medium mb-2">{g.name} <span className="text-xs text-muted-foreground">(n={g.n})</span></p>
                   <div className="grid grid-cols-3 gap-2 text-xs">
-                    <div><span className="text-muted-foreground">Mean:</span> {g.mean.toFixed(2)}</div>
-                    <div><span className="text-muted-foreground">Median:</span> {g.median.toFixed(2)}</div>
-                    <div><span className="text-muted-foreground">Std:</span> {g.std.toFixed(2)}</div>
+                    <div><span className="text-muted-foreground">Mean:</span> {fx(g.mean, 2)}</div>
+                    <div><span className="text-muted-foreground">Median:</span> {fx(g.median, 2)}</div>
+                    <div><span className="text-muted-foreground">Std:</span> {fx(g.std, 2)}</div>
                   </div>
                 </div>
               ))}
