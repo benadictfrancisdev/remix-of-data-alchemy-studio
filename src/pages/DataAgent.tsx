@@ -172,7 +172,16 @@ const DataAgent = () => {
         columns: data.columns.slice(0, 20),
         sampleRow: data.rawData[0] ?? {},
       }));
-    } catch { /* ignore */ }
+      // Persist a working sample of the dataset for the Decision Feed (cross-page)
+      const sample = data.rawData.slice(0, 5000);
+      sessionStorage.setItem("spaceforge-decision-dataset", JSON.stringify({
+        datasetName: data.name,
+        columns: data.columns,
+        rowCount: data.rawData.length,
+        sampledRowCount: sample.length,
+        rows: sample,
+      }));
+    } catch { /* sessionStorage quota — fall back silently */ }
   };
 
   const handlePipelineComplete = useCallback((results: any) => {
