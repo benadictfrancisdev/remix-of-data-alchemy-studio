@@ -5,6 +5,7 @@
  */
 
 import { computeDatasetProfile, type DatasetProfile, type NumericColumnStats, type CategoricalColumnStats } from "@/lib/statisticsEngine";
+import { profileDataset, classifyDomain as classifyByProfiles, type NormalizedDataset } from "@/lib/schemaNormalizer";
 
 export type DecisionSeverity = "critical" | "high" | "medium" | "low";
 export type DecisionCategory =
