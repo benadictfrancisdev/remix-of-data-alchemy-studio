@@ -2,11 +2,8 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import DonateModal from "./DonateModal";
 import Logo from "./Logo";
-import { Linkedin, Instagram, Github, Trophy, Crown, Star } from "lucide-react";
+import { Linkedin, Instagram, Github, Trophy, Crown, Star, ArrowUpRight } from "lucide-react";
 import startupRankedBadge from "@/assets/startupranked-badge.png";
-import achievementLastWeek from "@/assets/achievement-last-week-winner.png";
-import achievementTopProducts from "@/assets/achievement-top-products.png";
-import achievementTopLaunches from "@/assets/achievement-top-launches.png";
 
 const Footer = () => {
   const [donateOpen, setDonateOpen] = useState(false);
