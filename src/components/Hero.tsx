@@ -103,11 +103,11 @@ export default function Hero() {
           <div className="animate-slide-up" style={{ animationDelay: "0.3s" }}>
             <div className="relative">
               <div
-                className="absolute -inset-3 rounded-3xl opacity-30 blur-2xl pointer-events-none"
-                style={{ background: "radial-gradient(ellipse, hsl(42 78% 58%) 0%, hsl(36 70% 45%) 60%, transparent 100%)" }}
+                className="absolute -inset-4 rounded-3xl opacity-40 blur-3xl pointer-events-none"
+                style={{ background: "radial-gradient(ellipse, hsl(var(--primary) / 0.08) 0%, transparent 70%)" }}
               />
 
-              <div className="relative rounded-2xl p-4 sm:p-6 border bg-card/90 border-primary/20 backdrop-blur-xl shadow-2xl">
+              <div className="relative rounded-2xl p-4 sm:p-6 border border-border bg-card shadow-lg">
                 <div className="flex items-center justify-between mb-5">
                   <div className="flex items-center gap-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-primary live-pulse" />
