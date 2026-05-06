@@ -37,28 +37,21 @@ export default function Hero() {
     <section className="relative min-h-[calc(100vh-4rem)] flex items-center justify-center pt-24 sm:pt-20 pb-12 overflow-hidden">
       <div
         className="absolute inset-0 pointer-events-none z-0"
-        style={{ background: "radial-gradient(ellipse 70% 55% at 50% 45%, hsl(42 78% 58% / 0.08) 0%, transparent 70%)" }}
+        style={{ background: "var(--gradient-hero)" }}
       />
 
       <div className="container mx-auto px-4 sm:px-6 relative z-10">
         <div className="grid lg:grid-cols-2 gap-8 lg:gap-14 items-center max-w-6xl mx-auto">
 
           <div className="text-left">
-            <div className="inline-flex items-center gap-2 text-[10px] sm:text-xs font-bold tracking-[0.18em] sm:tracking-[0.22em] uppercase text-primary mb-4 sm:mb-5 animate-fade-in bg-primary/10 border border-primary/30 rounded-full px-3 sm:px-4 py-1.5">
+            <div className="inline-flex items-center gap-2 text-[10px] sm:text-xs font-medium tracking-[0.18em] sm:tracking-[0.22em] uppercase text-muted-foreground mb-5 sm:mb-6 animate-fade-in border border-border rounded-full px-3 sm:px-4 py-1.5">
               <Brain className="w-3.5 h-3.5" />
               AI CFO · Built for Indian SMBs
             </div>
 
-            <h1 className="text-[2rem] sm:text-4xl md:text-5xl lg:text-[3.5rem] font-black text-foreground mb-5 sm:mb-6 animate-slide-up leading-[1.05] tracking-tight">
+            <h1 className="text-[2.25rem] sm:text-5xl md:text-6xl lg:text-[4rem] font-semibold text-foreground mb-6 sm:mb-7 animate-slide-up leading-[1.02] tracking-[-0.035em]">
               Your AI CFO for{" "}
-              <span
-                style={{
-                  background: "linear-gradient(135deg, hsl(48 90% 70%) 0%, hsl(42 78% 58%) 50%, hsl(36 70% 45%) 100%)",
-                  WebkitBackgroundClip: "text",
-                  WebkitTextFillColor: "transparent",
-                  backgroundClip: "text",
-                }}
-              >
+              <span className="text-foreground/60 italic font-light">
                 smarter business<br />decisions.
               </span>
             </h1>
