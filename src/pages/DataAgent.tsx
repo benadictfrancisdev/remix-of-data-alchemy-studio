@@ -4,6 +4,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { useIsMobile } from "@/hooks/use-mobile";
 import Navbar from "@/components/Navbar";
 import DataUpload from "@/components/data-agent/DataUpload";
+import CognitiveModeSelector, { CognitiveMode } from "@/components/data-agent/CognitiveModeSelector";
+import RoleOnboardingModal from "@/components/data-agent/RoleOnboardingModal";
 import DataPreview from "@/components/data-agent/DataPreview";
 import AutoInsightGenerator from "@/components/data-agent/AutoInsightGenerator";
 import FeatureGate from "@/components/data-agent/FeatureGate";
