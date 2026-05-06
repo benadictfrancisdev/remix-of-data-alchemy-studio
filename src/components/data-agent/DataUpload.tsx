@@ -183,16 +183,95 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
     }
   };
 
+  // ── Multi-file: parse each, normalize schema, merge into one dataset ──
+  const processMultipleFiles = async (files: File[]) => {
+    if (!user) { toast.error("Please sign in to upload data"); return; }
+    setIsLoading(true);
+    setProgress({ rowsParsed: 0, phase: "parsing", percent: 5 });
+    try {
+      const parsed: NormalizedDataset[] = [];
+      let totalSize = 0;
+      for (let i = 0; i < files.length; i++) {
+        const f = files[i];
+        totalSize += f.size;
+        const fn = f.name.toLowerCase();
+        let rows: Record<string, unknown>[] = [];
+        let cols: string[] = [];
+        if (fn.endsWith(".csv")) {
+          const r = await parseCSVStreaming(f, (p) =>
+            setProgress({ ...p, percent: Math.min(80, ((i + p.percent / 100) / files.length) * 80) })
+          );
+          rows = r.sampledData; cols = r.columns;
+        } else if (fn.endsWith(".xlsx") || fn.endsWith(".xls")) {
+          const x = await parseExcelAllSheets(f);
+          rows = x.rows; cols = x.columns;
+        } else if (fn.endsWith(".json")) {
+          const data = parseJSON(await f.text());
+          rows = data; cols = data.length ? Object.keys(data[0]) : [];
+        } else {
+          toast.warning(`Skipping unsupported: ${f.name}`);
+          continue;
+        }
+        if (rows.length === 0) continue;
+        parsed.push(profileDataset(rows, cols, f.name));
+      }
+      if (parsed.length === 0) throw new Error("No usable rows found in selected files");
+
+      const merged = mergeDatasets(parsed);
+      const datasetName = parsed.length === 1
+        ? files[0].name.replace(/\.(csv|json|xlsx|xls)$/i, "")
+        : `Merged · ${parsed.length} files`;
+
+      // Sample for save
+      const sample = merged.rows.length > 2000
+        ? Array.from({ length: 2000 }, (_, i) =>
+            merged.rows[Math.floor((i / 2000) * merged.rows.length)])
+        : merged.rows;
+
+      setProgress({ rowsParsed: merged.rows.length, phase: "saving", percent: 90 });
+      const saved = await saveDataset({
+        name: datasetName,
+        original_filename: files.map(f => f.name).join(" + "),
+        raw_data: JSON.parse(JSON.stringify(sample)),
+        columns: JSON.parse(JSON.stringify(merged.columns)),
+        row_count: merged.rows.length,
+        column_count: merged.columns.length,
+        file_size: totalSize,
+        status: "uploaded",
+      });
+      setProgress({ rowsParsed: merged.rows.length, phase: "done", percent: 100 });
+      onDataLoaded({
+        id: saved.id,
+        name: datasetName,
+        rawData: sample,
+        columns: merged.columns,
+        status: "uploaded",
+      });
+      toast.success(
+        `Loaded ${merged.rows.length.toLocaleString()} rows from ${files.length} file${files.length > 1 ? "s" : ""}`,
+        { description: `Domain detected: ${merged.domain}` }
+      );
+    } catch (e) {
+      console.error(e);
+      toast.error(e instanceof Error ? e.message : "Failed to process files");
+    } finally {
+      setIsLoading(false);
+      setTimeout(() => setProgress(null), 2000);
+    }
+  };
+
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     setIsDragging(false);
-    const file = e.dataTransfer.files[0];
-    if (file) processFile(file);
+    const files = Array.from(e.dataTransfer.files);
+    if (files.length > 1) processMultipleFiles(files);
+    else if (files[0]) processFile(files[0]);
   }, [user]);
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) processFile(file);
+    const files = Array.from(e.target.files || []);
+    if (files.length > 1) processMultipleFiles(files);
+    else if (files[0]) processFile(files[0]);
   };
 
   const handleLoadSampleData = async (sampleId: string) => {
