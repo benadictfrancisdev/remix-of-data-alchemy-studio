@@ -6,254 +6,250 @@
 
 @layer base {
   :root {
-    /* Light mode — Crisp professional blue */
-    --background: 220 25% 97%;
-    --foreground: 222 35% 10%;
+    /* Light — refined paper-white, monochrome graphite */
+    --background: 30 12% 98%;
+    --foreground: 220 12% 12%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222 35% 10%;
+    --card-foreground: 220 12% 12%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222 35% 10%;
+    --popover-foreground: 220 12% 12%;
 
-    --primary: 210 100% 50%;
-    --primary-foreground: 0 0% 100%;
+    /* Single restrained accent: deep graphite */
+    --primary: 220 14% 18%;
+    --primary-foreground: 30 14% 98%;
 
-    --secondary: 220 14% 93%;
-    --secondary-foreground: 222 35% 10%;
+    --secondary: 30 8% 94%;
+    --secondary-foreground: 220 12% 12%;
 
-    --muted: 220 10% 91%;
-    --muted-foreground: 215 15% 42%;
+    --muted: 30 8% 94%;
+    --muted-foreground: 220 8% 42%;
 
-    --accent: 30 92% 52%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 36 30% 70%;
+    --accent-foreground: 220 14% 12%;
 
-    --cyan-acc: 190 90% 38%;
-    --blue-glow: 210 90% 55%;
+    --cyan-acc: 220 14% 22%;
+    --blue-glow: 220 12% 28%;
 
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 0 0% 100%;
+    --destructive: 358 62% 48%;
+    --destructive-foreground: 30 14% 98%;
 
-    --border: 220 15% 88%;
-    --input: 220 15% 88%;
-    --ring: 210 100% 50%;
+    --border: 30 8% 88%;
+    --input: 30 8% 90%;
+    --ring: 220 14% 18%;
 
-    --radius: 0.75rem;
+    --radius: 0.875rem;
 
-    /* Glass tokens - light */
-    --glass-bg: 0 0% 100% / 0.85;
-    --glass-border: 220 20% 12% / 0.08;
-    --glass-card-bg: 0 0% 100% / 0.95;
-    --glass-card-border: 220 20% 12% / 0.06;
-    --glass-nav-bg: 220 25% 97% / 0.92;
-    --glass-nav-border: 220 20% 12% / 0.06;
-    --glass-hover-shadow: 0 10px 40px hsl(220 20% 12% / 0.08);
-    --glass-section-overlay: hsl(220 25% 97% / 0.3);
+    /* Glass tokens — light, near-flat */
+    --glass-bg: 0 0% 100% / 0.78;
+    --glass-border: 220 10% 14% / 0.06;
+    --glass-card-bg: 0 0% 100% / 0.92;
+    --glass-card-border: 220 10% 14% / 0.05;
+    --glass-nav-bg: 30 12% 98% / 0.85;
+    --glass-nav-border: 220 10% 14% / 0.05;
+    --glass-hover-shadow: 0 12px 36px hsl(220 14% 12% / 0.06);
+    --glass-section-overlay: hsl(30 12% 98% / 0.4);
 
-    /* Chart colors */
-    --chart-1: 210 100% 50%;
-    --chart-2: 190 80% 45%;
-    --chart-3: 260 60% 55%;
-    --chart-4: 30 90% 50%;
-    --chart-5: 160 70% 40%;
-    --chart-6: 340 65% 50%;
-    --chart-7: 150 70% 38%;
-    --chart-8: 230 70% 55%;
+    /* Charts — quiet monochrome with one warm accent */
+    --chart-1: 220 14% 22%;
+    --chart-2: 220 8% 42%;
+    --chart-3: 220 6% 60%;
+    --chart-4: 36 30% 60%;
+    --chart-5: 220 10% 32%;
+    --chart-6: 36 22% 70%;
+    --chart-7: 220 6% 70%;
+    --chart-8: 36 18% 80%;
 
-    /* Design tokens */
-    --linear-border: 220 15% 85%;
-    --linear-hover: 220 15% 94%;
-    --linear-active: 210 100% 50%;
+    --linear-border: 30 8% 88%;
+    --linear-hover: 30 8% 94%;
+    --linear-active: 220 14% 18%;
 
-    /* Status colors */
-    --success: 155 75% 32%;
-    --warning: 38 85% 48%;
-    --info: 210 100% 50%;
+    --success: 152 42% 38%;
+    --warning: 32 70% 48%;
+    --info: 220 14% 22%;
 
-    /* Gradients - light */
-    --gradient-primary: linear-gradient(135deg, hsl(210 100% 50%) 0%, hsl(190 80% 45%) 100%);
-    --gradient-subtle: linear-gradient(180deg, hsl(220 25% 97%) 0%, hsl(220 20% 95%) 100%);
-    --gradient-glass: linear-gradient(135deg, hsl(0 0% 100% / 0.95) 0%, hsl(220 15% 96% / 0.8) 100%);
-    --gradient-hero: radial-gradient(ellipse at 50% 0%, hsl(210 100% 50% / 0.06) 0%, hsl(190 80% 45% / 0.03) 40%, transparent 70%);
-    --gradient-accent: linear-gradient(135deg, hsl(190 80% 45%) 0%, hsl(210 100% 50%) 100%);
+    --gradient-primary: linear-gradient(180deg, hsl(220 14% 18%) 0%, hsl(220 14% 12%) 100%);
+    --gradient-subtle: linear-gradient(180deg, hsl(30 12% 98%) 0%, hsl(30 8% 96%) 100%);
+    --gradient-glass: linear-gradient(180deg, hsl(0 0% 100% / 0.95) 0%, hsl(30 8% 96% / 0.85) 100%);
+    --gradient-hero: radial-gradient(ellipse at 50% 0%, hsl(220 14% 18% / 0.04) 0%, transparent 60%);
+    --gradient-accent: linear-gradient(180deg, hsl(36 30% 70%) 0%, hsl(36 22% 60%) 100%);
 
-    /* Shadows - light */
-    --shadow-xs: 0 1px 2px hsl(220 20% 12% / 0.04);
-    --shadow-sm: 0 1px 3px hsl(220 20% 12% / 0.06);
-    --shadow-md: 0 4px 6px -1px hsl(220 20% 12% / 0.08);
-    --shadow-lg: 0 10px 15px -3px hsl(220 20% 12% / 0.08);
-    --shadow-card: 0 1px 3px hsl(220 20% 12% / 0.05);
-    --shadow-button: 0 2px 8px hsl(210 100% 50% / 0.15);
-    --shadow-glow: 0 0 20px hsl(210 100% 50% / 0.12);
-    --shadow-glow-strong: 0 0 30px hsl(210 100% 50% / 0.2);
+    --shadow-xs: 0 1px 2px hsl(220 14% 12% / 0.04);
+    --shadow-sm: 0 1px 3px hsl(220 14% 12% / 0.05);
+    --shadow-md: 0 4px 12px -2px hsl(220 14% 12% / 0.06);
+    --shadow-lg: 0 12px 32px -8px hsl(220 14% 12% / 0.08);
+    --shadow-card: 0 1px 2px hsl(220 14% 12% / 0.04), 0 1px 1px hsl(220 14% 12% / 0.02);
+    --shadow-button: 0 1px 2px hsl(220 14% 12% / 0.08);
+    --shadow-glow: 0 0 0 1px hsl(220 14% 12% / 0.05);
+    --shadow-glow-strong: 0 8px 24px -8px hsl(220 14% 12% / 0.12);
 
-    /* Space background + planet system */
-    --space-bg-start: 210 40% 98%;
-    --space-bg-mid: 222 68% 95%;
-    --space-bg-end: 224 52% 95%;
-    --space-vignette: 218 35% 90%;
-    --space-star-primary: 214 26% 72%;
-    --space-star-blue: 205 35% 68%;
-    --space-nebula-cool: 214 55% 58%;
-    --space-nebula-warm: 35 28% 58%;
-    --space-wash-cool: 220 55% 68%;
-    --space-wash-soft: 198 40% 70%;
+    --space-bg-start: 30 12% 98%;
+    --space-bg-mid: 30 10% 96%;
+    --space-bg-end: 30 8% 95%;
+    --space-vignette: 30 8% 90%;
+    --space-star-primary: 220 8% 70%;
+    --space-star-blue: 220 8% 75%;
+    --space-nebula-cool: 220 14% 60%;
+    --space-nebula-warm: 36 24% 70%;
+    --space-wash-cool: 220 12% 70%;
+    --space-wash-soft: 30 14% 78%;
 
-    --planet-shadow: 222 24% 18%;
+    --planet-shadow: 220 14% 18%;
     --planet-highlight: 0 0% 100%;
-    --planet-glow: 206 56% 68%;
+    --planet-glow: 36 30% 70%;
 
-    --planet-earth-light: 205 42% 66%;
-    --planet-earth-mid: 200 36% 52%;
-    --planet-earth-dark: 206 32% 35%;
-    --planet-earth-land: 160 24% 44%;
+    --planet-earth-light: 220 12% 70%;
+    --planet-earth-mid: 220 10% 50%;
+    --planet-earth-dark: 220 14% 30%;
+    --planet-earth-land: 160 12% 42%;
     --planet-earth-cloud: 0 0% 98%;
 
-    --planet-mars-light: 20 36% 56%;
-    --planet-mars-mid: 18 38% 45%;
-    --planet-mars-dark: 14 35% 31%;
-    --planet-mars-detail: 18 32% 27%;
-    --planet-mars-speckle: 24 26% 48%;
+    --planet-mars-light: 22 28% 56%;
+    --planet-mars-mid: 18 30% 42%;
+    --planet-mars-dark: 14 28% 28%;
+    --planet-mars-detail: 14 24% 22%;
+    --planet-mars-speckle: 22 22% 46%;
 
-    --planet-saturn-light: 40 36% 70%;
-    --planet-saturn-mid: 38 30% 58%;
-    --planet-saturn-dark: 34 26% 43%;
-    --planet-saturn-band: 36 22% 48%;
-    --planet-saturn-ring-core: 40 34% 66%;
-    --planet-saturn-ring-edge: 44 20% 78%;
-    --planet-saturn-ring-line: 38 24% 52%;
+    --planet-saturn-light: 36 28% 70%;
+    --planet-saturn-mid: 34 22% 56%;
+    --planet-saturn-dark: 30 18% 38%;
+    --planet-saturn-band: 32 18% 46%;
+    --planet-saturn-ring-core: 36 26% 66%;
+    --planet-saturn-ring-edge: 38 18% 78%;
+    --planet-saturn-ring-line: 32 20% 50%;
 
     --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 222 35% 10%;
-    --sidebar-primary: 210 100% 50%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 14% 93%;
-    --sidebar-accent-foreground: 222 35% 10%;
-    --sidebar-border: 220 15% 88%;
-    --sidebar-ring: 210 100% 50%;
+    --sidebar-foreground: 220 12% 12%;
+    --sidebar-primary: 220 14% 18%;
+    --sidebar-primary-foreground: 30 14% 98%;
+    --sidebar-accent: 30 8% 94%;
+    --sidebar-accent-foreground: 220 12% 12%;
+    --sidebar-border: 30 8% 88%;
+    --sidebar-ring: 220 14% 18%;
   }
 
   .dark {
-    /* Premium obsidian black with subtle warm undertone */
-    --background: 40 8% 5%;
-    --foreground: 42 35% 94%;
+    /* Dark — premium graphite obsidian, warm-white accent */
+    --background: 220 10% 6%;
+    --foreground: 30 14% 95%;
 
-    --card: 40 10% 8%;
-    --card-foreground: 42 35% 94%;
+    --card: 220 10% 9%;
+    --card-foreground: 30 14% 95%;
 
-    --popover: 40 12% 7%;
-    --popover-foreground: 42 35% 94%;
+    --popover: 220 10% 9%;
+    --popover-foreground: 30 14% 95%;
 
-    /* Champagne gold primary */
-    --primary: 42 78% 58%;
-    --primary-foreground: 40 12% 6%;
+    /* Restrained warm-white as the only accent */
+    --primary: 36 22% 88%;
+    --primary-foreground: 220 14% 8%;
 
-    --secondary: 40 8% 12%;
-    --secondary-foreground: 42 35% 94%;
+    --secondary: 220 8% 13%;
+    --secondary-foreground: 30 14% 95%;
 
-    --muted: 40 6% 13%;
-    --muted-foreground: 42 12% 65%;
+    --muted: 220 8% 12%;
+    --muted-foreground: 220 6% 62%;
 
-    --accent: 38 85% 62%;
-    --accent-foreground: 40 12% 6%;
+    --accent: 36 18% 78%;
+    --accent-foreground: 220 14% 8%;
 
-    --cyan-acc: 42 78% 58%;
-    --blue-glow: 38 85% 62%;
+    --cyan-acc: 36 22% 88%;
+    --blue-glow: 36 18% 78%;
 
-    --destructive: 0 72% 56%;
-    --destructive-foreground: 42 35% 94%;
+    --destructive: 358 56% 52%;
+    --destructive-foreground: 30 14% 95%;
 
-    --border: 40 12% 16%;
-    --input: 40 8% 13%;
-    --ring: 42 78% 58%;
+    --border: 220 8% 16%;
+    --input: 220 8% 14%;
+    --ring: 36 22% 88%;
 
-    /* Chart colors — gold-anchored premium palette */
-    --chart-1: 42 78% 58%;
-    --chart-2: 38 85% 62%;
-    --chart-3: 32 55% 50%;
-    --chart-4: 48 70% 65%;
-    --chart-5: 24 60% 52%;
-    --chart-6: 50 45% 70%;
-    --chart-7: 36 40% 55%;
-    --chart-8: 28 50% 48%;
+    /* Charts — quiet warm-grey palette */
+    --chart-1: 36 22% 88%;
+    --chart-2: 36 14% 70%;
+    --chart-3: 220 6% 62%;
+    --chart-4: 36 12% 55%;
+    --chart-5: 220 6% 45%;
+    --chart-6: 36 8% 38%;
+    --chart-7: 220 4% 30%;
+    --chart-8: 36 6% 22%;
 
-    --linear-border: 40 12% 18%;
-    --linear-hover: 40 8% 14%;
-    --linear-active: 42 78% 58%;
+    --linear-border: 220 8% 18%;
+    --linear-hover: 220 8% 14%;
+    --linear-active: 36 22% 88%;
 
-    --success: 152 60% 48%;
-    --warning: 38 85% 58%;
-    --info: 42 78% 58%;
+    --success: 152 40% 52%;
+    --warning: 32 60% 60%;
+    --info: 36 22% 88%;
 
-    --gradient-primary: linear-gradient(135deg, hsl(48 85% 68%) 0%, hsl(42 78% 58%) 50%, hsl(36 70% 45%) 100%);
-    --gradient-subtle: linear-gradient(180deg, hsl(40 8% 5%) 0%, hsl(40 10% 8%) 100%);
-    --gradient-glass: linear-gradient(135deg, hsl(40 10% 11% / 0.85) 0%, hsl(40 8% 6% / 0.65) 100%);
-    --gradient-hero: radial-gradient(ellipse at 50% 0%, hsl(42 78% 58% / 0.16) 0%, hsl(38 70% 45% / 0.06) 40%, transparent 72%);
-    --gradient-accent: linear-gradient(135deg, hsl(36 70% 45%) 0%, hsl(48 85% 68%) 100%);
-    --gradient-card: linear-gradient(180deg, hsl(40 10% 9%) 0%, hsl(40 12% 7%) 100%);
-    --gradient-mesh: radial-gradient(at 20% 30%, hsl(42 78% 58% / 0.09) 0px, transparent 50%), radial-gradient(at 80% 70%, hsl(36 70% 45% / 0.06) 0px, transparent 50%);
+    --gradient-primary: linear-gradient(180deg, hsl(36 22% 92%) 0%, hsl(36 18% 80%) 100%);
+    --gradient-subtle: linear-gradient(180deg, hsl(220 10% 6%) 0%, hsl(220 10% 8%) 100%);
+    --gradient-glass: linear-gradient(180deg, hsl(220 10% 11% / 0.78) 0%, hsl(220 10% 7% / 0.6) 100%);
+    --gradient-hero: radial-gradient(ellipse at 50% 0%, hsl(36 22% 88% / 0.05) 0%, transparent 60%);
+    --gradient-accent: linear-gradient(180deg, hsl(36 18% 78%) 0%, hsl(36 14% 65%) 100%);
+    --gradient-card: linear-gradient(180deg, hsl(220 10% 10%) 0%, hsl(220 10% 8%) 100%);
+    --gradient-mesh: radial-gradient(at 20% 30%, hsl(36 22% 88% / 0.04) 0px, transparent 50%), radial-gradient(at 80% 70%, hsl(36 14% 70% / 0.03) 0px, transparent 50%);
 
-    --shadow-xs: 0 1px 2px hsl(40 20% 1% / 0.55);
-    --shadow-sm: 0 2px 4px hsl(40 20% 1% / 0.65);
-    --shadow-md: 0 4px 8px -1px hsl(40 20% 1% / 0.7);
-    --shadow-lg: 0 12px 24px -4px hsl(40 20% 1% / 0.75);
-    --shadow-card: 0 2px 12px hsl(40 20% 1% / 0.55), 0 1px 2px hsl(40 20% 1% / 0.3);
-    --shadow-button: 0 2px 14px hsl(42 78% 58% / 0.38), 0 0 0 1px hsl(42 78% 58% / 0.12);
-    --shadow-glow: 0 0 24px hsl(42 78% 58% / 0.32);
-    --shadow-glow-strong: 0 0 40px hsl(42 78% 58% / 0.5), 0 0 80px hsl(42 78% 58% / 0.18);
+    --shadow-xs: 0 1px 2px hsl(220 20% 1% / 0.5);
+    --shadow-sm: 0 2px 4px hsl(220 20% 1% / 0.55);
+    --shadow-md: 0 4px 12px -2px hsl(220 20% 1% / 0.6);
+    --shadow-lg: 0 16px 40px -10px hsl(220 20% 1% / 0.65);
+    --shadow-card: 0 1px 2px hsl(220 20% 1% / 0.5), 0 0 0 1px hsl(220 8% 18% / 0.6);
+    --shadow-button: 0 1px 2px hsl(220 20% 1% / 0.6);
+    --shadow-glow: 0 0 0 1px hsl(36 22% 88% / 0.08);
+    --shadow-glow-strong: 0 12px 36px -12px hsl(36 22% 88% / 0.16);
 
-    --space-bg-start: 40 12% 6%;
-    --space-bg-mid: 38 14% 7%;
-    --space-bg-end: 36 16% 5%;
-    --space-vignette: 40 20% 2%;
-    --space-star-primary: 42 35% 88%;
-    --space-star-blue: 44 50% 78%;
-    --space-nebula-cool: 38 60% 45%;
-    --space-nebula-warm: 42 78% 58%;
-    --space-wash-cool: 40 50% 55%;
-    --space-wash-soft: 44 45% 60%;
+    --space-bg-start: 220 10% 6%;
+    --space-bg-mid: 220 10% 8%;
+    --space-bg-end: 220 10% 5%;
+    --space-vignette: 220 14% 3%;
+    --space-star-primary: 36 22% 88%;
+    --space-star-blue: 36 14% 78%;
+    --space-nebula-cool: 220 8% 30%;
+    --space-nebula-warm: 36 18% 50%;
+    --space-wash-cool: 220 8% 40%;
+    --space-wash-soft: 36 14% 55%;
 
-    --planet-shadow: 40 30% 4%;
-    --planet-highlight: 42 60% 96%;
-    --planet-glow: 42 78% 58%;
+    --planet-shadow: 220 14% 3%;
+    --planet-highlight: 36 22% 95%;
+    --planet-glow: 36 22% 88%;
 
-    --planet-earth-light: 44 55% 65%;
-    --planet-earth-mid: 40 48% 46%;
-    --planet-earth-dark: 36 42% 28%;
-    --planet-earth-land: 38 35% 42%;
-    --planet-earth-cloud: 42 25% 92%;
+    --planet-earth-light: 36 18% 70%;
+    --planet-earth-mid: 36 14% 50%;
+    --planet-earth-dark: 220 8% 28%;
+    --planet-earth-land: 36 12% 42%;
+    --planet-earth-cloud: 36 18% 92%;
 
-    --planet-mars-light: 24 60% 58%;
-    --planet-mars-mid: 18 55% 44%;
-    --planet-mars-dark: 14 50% 28%;
-    --planet-mars-detail: 12 42% 22%;
-    --planet-mars-speckle: 20 38% 42%;
+    --planet-mars-light: 22 28% 52%;
+    --planet-mars-mid: 18 26% 38%;
+    --planet-mars-dark: 14 24% 24%;
+    --planet-mars-detail: 14 20% 18%;
+    --planet-mars-speckle: 22 18% 38%;
 
-    --planet-saturn-light: 44 62% 68%;
-    --planet-saturn-mid: 40 55% 54%;
-    --planet-saturn-dark: 34 42% 32%;
-    --planet-saturn-band: 38 38% 44%;
-    --planet-saturn-ring-core: 44 55% 66%;
-    --planet-saturn-ring-edge: 46 42% 76%;
-    --planet-saturn-ring-line: 40 38% 50%;
+    --planet-saturn-light: 36 22% 72%;
+    --planet-saturn-mid: 36 16% 56%;
+    --planet-saturn-dark: 30 14% 32%;
+    --planet-saturn-band: 32 14% 44%;
+    --planet-saturn-ring-core: 36 18% 68%;
+    --planet-saturn-ring-edge: 36 14% 80%;
+    --planet-saturn-ring-line: 32 14% 50%;
 
-    --glass-bg: 40 10% 9% / 0.7;
-    --glass-border: 42 78% 58% / 0.16;
-    --glass-card-bg: 40 10% 10% / 0.78;
-    --glass-card-border: 42 78% 58% / 0.14;
-    --glass-nav-bg: 40 12% 5% / 0.9;
-    --glass-nav-border: 42 78% 58% / 0.12;
-    --glass-hover-shadow: 0 12px 48px hsl(42 78% 58% / 0.18), 0 2px 8px hsl(40 20% 1% / 0.55);
-    --glass-section-overlay: hsl(40 10% 7% / 0.4);
+    --glass-bg: 220 10% 9% / 0.7;
+    --glass-border: 36 22% 88% / 0.08;
+    --glass-card-bg: 220 10% 10% / 0.78;
+    --glass-card-border: 36 22% 88% / 0.07;
+    --glass-nav-bg: 220 10% 6% / 0.85;
+    --glass-nav-border: 36 22% 88% / 0.06;
+    --glass-hover-shadow: 0 16px 40px hsl(220 20% 1% / 0.55), 0 0 0 1px hsl(36 22% 88% / 0.06);
+    --glass-section-overlay: hsl(220 10% 7% / 0.4);
 
-    --sidebar-background: 40 12% 5%;
-    --sidebar-foreground: 42 35% 94%;
-    --sidebar-primary: 42 78% 58%;
-    --sidebar-primary-foreground: 40 12% 6%;
-    --sidebar-accent: 40 8% 12%;
-    --sidebar-accent-foreground: 42 35% 94%;
-    --sidebar-border: 40 12% 16%;
-    --sidebar-ring: 42 78% 58%;
+    --sidebar-background: 220 10% 6%;
+    --sidebar-foreground: 30 14% 95%;
+    --sidebar-primary: 36 22% 88%;
+    --sidebar-primary-foreground: 220 14% 8%;
+    --sidebar-accent: 220 8% 12%;
+    --sidebar-accent-foreground: 30 14% 95%;
+    --sidebar-border: 220 8% 16%;
+    --sidebar-ring: 36 22% 88%;
   }
 }
 
