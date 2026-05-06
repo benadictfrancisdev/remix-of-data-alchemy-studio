@@ -79,61 +79,46 @@ export default function Hero() {
           </div>
 
           <div className="animate-slide-up" style={{ animationDelay: "0.3s" }}>
-            <div className="relative">
-              <div
-                className="absolute -inset-4 rounded-3xl opacity-40 blur-3xl pointer-events-none"
-                style={{ background: "radial-gradient(ellipse, hsl(var(--primary) / 0.08) 0%, transparent 70%)" }}
-              />
-
-              <div className="relative rounded-2xl p-4 sm:p-6 border border-border bg-card shadow-lg">
-                <div className="flex items-center justify-between mb-5">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-primary live-pulse" />
-                    <span className="text-[11px] font-bold tracking-[0.18em] uppercase text-muted-foreground">
-                      Decision Feed — Live
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1.5 text-[10px] text-primary font-bold bg-primary/10 border border-primary/30 rounded-full px-2.5 py-1">
-                    <Activity className="w-3 h-3" /> CFO Active
-                  </div>
-                </div>
-
-                <div className="space-y-2.5">
-                  {decisions.map((d, i) => (
-                    <div
-                      key={i}
-                      className={`flex items-center gap-3 px-3.5 py-3 rounded-xl border transition-all duration-500 ${
-                        i <= visibleIdx ? `opacity-100 translate-x-0 ${d.bg} ${d.border}` : "opacity-0 translate-x-4"
-                      }`}
-                      style={{ transitionDelay: `${i * 60}ms` }}
-                    >
-                      <div className={`w-8 h-8 rounded-lg ${d.bg} border ${d.border} flex items-center justify-center shrink-0`}>
-                        <d.icon className={`w-4 h-4 ${d.color}`} />
-                      </div>
-                      <p className="text-sm font-medium text-foreground">{d.text}</p>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="mt-5 pt-4 border-t border-border/50 flex items-center justify-between">
-                  <span className="text-[10px] font-bold tracking-widest uppercase text-muted-foreground flex items-center gap-1.5">
-                    <Sparkles className="w-3 h-3 text-primary/70" />
-                    4 decisions · updated just now
+            <div className="relative rounded-2xl border border-border bg-card overflow-hidden">
+              <div className="flex items-center justify-between px-5 py-3.5 border-b border-border/70">
+                <div className="flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-primary live-pulse" />
+                  <span className="text-[10px] font-medium tracking-[0.22em] uppercase text-muted-foreground">
+                    Decision Feed
                   </span>
-                  <Link
-                    to="/decisions"
-                    className="text-xs font-bold text-primary hover:text-primary/80 transition-colors flex items-center gap-1"
-                  >
-                    Open Decision Feed <ArrowRight className="w-3 h-3" />
-                  </Link>
                 </div>
+                <span className="text-[10px] tracking-wider uppercase text-muted-foreground/70">Today</span>
               </div>
-            </div>
 
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-3 text-[11px] text-muted-foreground font-medium">
-              {["🔒 Privacy-first","⚡ No spreadsheets","🇮🇳 Tally · Zoho · Vyapar","🆓 Free to start"].map(b => (
-                <span key={b} className="px-3 py-1.5 rounded-full bg-muted/60 border border-border/40">{b}</span>
-              ))}
+              <ol className="divide-y divide-border/60">
+                {decisions.map((d, i) => (
+                  <li
+                    key={i}
+                    className={`flex gap-4 px-5 py-4 transition-all duration-500 ${
+                      i <= visibleIdx ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"
+                    }`}
+                    style={{ transitionDelay: `${i * 80}ms` }}
+                  >
+                    <span className="text-[10px] tracking-widest text-muted-foreground/60 mt-1 tabular-nums w-6">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[13px] leading-relaxed text-foreground">{d.text}</p>
+                    </div>
+                    <d.icon className="w-3.5 h-3.5 text-muted-foreground/60 mt-1 shrink-0" />
+                  </li>
+                ))}
+              </ol>
+
+              <Link
+                to="/decisions"
+                className="flex items-center justify-between px-5 py-3.5 border-t border-border/70 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors group"
+              >
+                <span className="tracking-wide">4 decisions · updated just now</span>
+                <span className="inline-flex items-center gap-1 text-foreground">
+                  Open feed <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </Link>
             </div>
           </div>
         </div>
