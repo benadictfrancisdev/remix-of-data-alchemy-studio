@@ -267,13 +267,18 @@ const DataAgent = () => {
           )}
         >
           <ResponsiveContainer maxWidth="xl" className="py-4 sm:py-6">
-            <div className="mb-4 sm:mb-6">
-              <h1 className="text-lg sm:text-xl font-semibold text-foreground tracking-tight">
-                {navGroups.flatMap(g => g.items).find(t => t.value === activeTab)?.label || "Data Agent"}
-              </h1>
-              <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-                {getPageDescription(activeTab)}
-              </p>
+            <div className="mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+              <div>
+                <h1 className="text-lg sm:text-xl font-semibold text-foreground tracking-tight">
+                  {navGroups.flatMap(g => g.items).find(t => t.value === activeTab)?.label || "Data Agent"}
+                </h1>
+                <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+                  {getPageDescription(activeTab)}
+                </p>
+              </div>
+              <div className="w-full sm:w-[320px] shrink-0">
+                <CognitiveModeSelector mode={cognitiveMode} onModeChange={setCognitiveMode} layout="horizontal" />
+              </div>
             </div>
 
             <div key={activeTab} className="animate-fade-in tab-content-enter">
