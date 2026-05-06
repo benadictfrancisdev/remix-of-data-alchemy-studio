@@ -33,12 +33,26 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
     return Array.isArray(parsed) ? parsed : [parsed];
   };
 
-  const parseExcel = async (file: File): Promise<Record<string, unknown>[]> => {
+  const parseExcelAllSheets = async (file: File): Promise<{ rows: Record<string, unknown>[]; columns: string[]; sheetNames: string[] }> => {
     const buffer = await file.arrayBuffer();
     const workbook = XLSX.read(buffer, { type: 'array' });
-    const firstSheetName = workbook.SheetNames[0];
-    const worksheet = workbook.Sheets[firstSheetName];
-    return XLSX.utils.sheet_to_json(worksheet) as Record<string, unknown>[];
+    const allRows: Record<string, unknown>[] = [];
+    const colSet = new Set<string>();
+    for (const name of workbook.SheetNames) {
+      const ws = workbook.Sheets[name];
+      const sheetRows = XLSX.utils.sheet_to_json(ws) as Record<string, unknown>[];
+      for (const r of sheetRows) {
+        Object.keys(r).forEach(k => colSet.add(k));
+        allRows.push({ ...r, __sheet: name });
+      }
+    }
+    if (workbook.SheetNames.length > 1) colSet.add("__sheet");
+    return { rows: allRows, columns: Array.from(colSet), sheetNames: workbook.SheetNames };
+  };
+
+  const parseExcel = async (file: File): Promise<Record<string, unknown>[]> => {
+    const { rows } = await parseExcelAllSheets(file);
+    return rows;
   };
 
   const MAX_FILE_SIZE_MB = 500;
