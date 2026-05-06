@@ -34,31 +34,24 @@ export default function Hero() {
   }, []);
 
   return (
-    <section className="relative min-h-[calc(100vh-4rem)] flex items-center justify-center pt-24 sm:pt-20 pb-12 overflow-hidden">
-      <div
-        className="absolute inset-0 pointer-events-none z-0"
-        style={{ background: "var(--gradient-hero)" }}
-      />
-
+    <section className="relative min-h-[calc(100vh-4rem)] flex items-center justify-center pt-28 sm:pt-24 pb-16 overflow-hidden">
       <div className="container mx-auto px-4 sm:px-6 relative z-10">
-        <div className="grid lg:grid-cols-2 gap-8 lg:gap-14 items-center max-w-6xl mx-auto">
+        <div className="grid lg:grid-cols-[1.05fr_1fr] gap-10 lg:gap-20 items-center max-w-6xl mx-auto">
 
           <div className="text-left">
-            <div className="inline-flex items-center gap-2 text-[10px] sm:text-xs font-medium tracking-[0.18em] sm:tracking-[0.22em] uppercase text-muted-foreground mb-5 sm:mb-6 animate-fade-in border border-border rounded-full px-3 sm:px-4 py-1.5">
-              <Brain className="w-3.5 h-3.5" />
-              AI CFO · Built for Indian SMBs
+            <div className="inline-flex items-center gap-2 text-[10px] sm:text-[11px] font-medium tracking-[0.24em] uppercase text-muted-foreground mb-7 animate-fade-in">
+              <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+              Decision Operating System · Indian SMBs
             </div>
 
-            <h1 className="text-[2.25rem] sm:text-5xl md:text-6xl lg:text-[4rem] font-semibold text-foreground mb-6 sm:mb-7 animate-slide-up leading-[1.02] tracking-[-0.035em]">
-              Your AI CFO for{" "}
-              <span className="text-foreground/60 italic font-light">
-                smarter business<br />decisions.
-              </span>
+            <h1 className="text-[2.5rem] sm:text-6xl md:text-7xl lg:text-[5rem] font-medium text-foreground mb-8 animate-slide-up leading-[0.98] tracking-[-0.045em]">
+              The AI CFO that
+              <br />
+              <span className="italic font-light text-foreground/55">decides with you.</span>
             </h1>
 
-            <p className="text-base md:text-lg text-muted-foreground mb-8 animate-slide-up leading-relaxed max-w-lg" style={{ animationDelay: "0.1s" }}>
-              Know your cash flow, risks and profit — <span className="text-foreground font-semibold">before they happen.</span>{" "}
-              Built for businesses on Tally, Zoho Books, Vyapar and Razorpay.
+            <p className="text-lg md:text-xl text-muted-foreground mb-10 animate-slide-up leading-[1.55] max-w-xl font-light" style={{ animationDelay: "0.1s" }}>
+              See cash flow, profit and risk <span className="text-foreground">before they happen</span> — with the next action attached to every insight.
             </p>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-start gap-3 mb-8 animate-slide-up" style={{ animationDelay: "0.2s" }}>
