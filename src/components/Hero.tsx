@@ -11,12 +11,6 @@ const decisions = [
   { icon: Clock,         text: "Vendor expense up 23% vs last quarter — anomaly in logistics category.",        color: "text-rose-400",   bg: "bg-rose-500/10",   border: "border-rose-500/20" },
 ];
 
-const stats = [
-  { value: "47d",   label: "Cash runway alert" },
-  { value: "₹10L+", label: "Avg leakage caught" },
-  { value: "Tally", label: "Zoho • Vyapar" },
-  { value: "Free",  label: "To start" },
-];
 
 export default function Hero() {
   const [demoOpen, setDemoOpen]     = useState(false);
