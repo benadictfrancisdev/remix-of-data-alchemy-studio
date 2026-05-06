@@ -521,7 +521,7 @@ export function generateDecisions(
   else if (domain === "sports") decisions = sportsDecisions(profile, workingData);
 
   // Always merge generic insights so feed is never empty / dataset-specific
-  const generic = genericDecisions(profile, data);
+  const generic = genericDecisions(profile, workingData);
   const seen = new Set(decisions.map(d => d.category + d.problem));
   for (const g of generic) {
     if (!seen.has(g.category + g.problem)) decisions.push(g);
