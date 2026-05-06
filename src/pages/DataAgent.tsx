@@ -152,6 +152,13 @@ const DataAgent = () => {
   const [activeTab, setActiveTab] = useState("upload");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [pipelineResults, setPipelineResults] = useState<any>(null);
+  const [cognitiveMode, setCognitiveMode] = useState<CognitiveMode>(() => {
+    if (typeof window === "undefined") return "analyst";
+    return (localStorage.getItem("spaceforge-cognitive-mode") as CognitiveMode) || "analyst";
+  });
+  useEffect(() => {
+    try { localStorage.setItem("spaceforge-cognitive-mode", cognitiveMode); } catch {}
+  }, [cognitiveMode]);
   const rollback = useRollback();
 
   useEffect(() => {
