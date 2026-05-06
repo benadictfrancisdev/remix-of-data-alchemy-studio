@@ -4,6 +4,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { useIsMobile } from "@/hooks/use-mobile";
 import Navbar from "@/components/Navbar";
 import DataUpload from "@/components/data-agent/DataUpload";
+import CognitiveModeSelector, { CognitiveMode } from "@/components/data-agent/CognitiveModeSelector";
+import RoleOnboardingModal from "@/components/data-agent/RoleOnboardingModal";
 import DataPreview from "@/components/data-agent/DataPreview";
 import AutoInsightGenerator from "@/components/data-agent/AutoInsightGenerator";
 import FeatureGate from "@/components/data-agent/FeatureGate";
@@ -150,6 +152,13 @@ const DataAgent = () => {
   const [activeTab, setActiveTab] = useState("upload");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [pipelineResults, setPipelineResults] = useState<any>(null);
+  const [cognitiveMode, setCognitiveMode] = useState<CognitiveMode>(() => {
+    if (typeof window === "undefined") return "analyst";
+    return (localStorage.getItem("spaceforge-cognitive-mode") as CognitiveMode) || "analyst";
+  });
+  useEffect(() => {
+    try { localStorage.setItem("spaceforge-cognitive-mode", cognitiveMode); } catch {}
+  }, [cognitiveMode]);
   const rollback = useRollback();
 
   useEffect(() => {
@@ -232,6 +241,7 @@ const DataAgent = () => {
 
   return (
     <div className="h-screen flex flex-col bg-background overflow-hidden">
+      <RoleOnboardingModal />
       <Navbar />
       
       <div className="flex-1 flex min-h-0 pt-16">
@@ -257,13 +267,18 @@ const DataAgent = () => {
           )}
         >
           <ResponsiveContainer maxWidth="xl" className="py-4 sm:py-6">
-            <div className="mb-4 sm:mb-6">
-              <h1 className="text-lg sm:text-xl font-semibold text-foreground tracking-tight">
-                {navGroups.flatMap(g => g.items).find(t => t.value === activeTab)?.label || "Data Agent"}
-              </h1>
-              <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-                {getPageDescription(activeTab)}
-              </p>
+            <div className="mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+              <div>
+                <h1 className="text-lg sm:text-xl font-semibold text-foreground tracking-tight">
+                  {navGroups.flatMap(g => g.items).find(t => t.value === activeTab)?.label || "Data Agent"}
+                </h1>
+                <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+                  {getPageDescription(activeTab)}
+                </p>
+              </div>
+              <div className="w-full sm:w-[320px] shrink-0">
+                <CognitiveModeSelector mode={cognitiveMode} onModeChange={setCognitiveMode} layout="horizontal" />
+              </div>
             </div>
 
             <div key={activeTab} className="animate-fade-in tab-content-enter">

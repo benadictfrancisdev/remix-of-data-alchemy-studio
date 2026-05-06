@@ -35,17 +35,17 @@ export default function Hero() {
           <div className="text-left">
             <div className="inline-flex items-center gap-2 text-[10px] sm:text-[11px] font-medium tracking-[0.24em] uppercase text-muted-foreground mb-7 animate-fade-in">
               <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-              Decision Operating System · Indian SMBs
+              AI Decision Intelligence Platform
             </div>
 
             <h1 className="text-[2.5rem] sm:text-6xl md:text-7xl lg:text-[5rem] font-medium text-foreground mb-8 animate-slide-up leading-[0.98] tracking-[-0.045em]">
-              The AI CFO that
+              Where data
               <br />
-              <span className="italic font-light text-foreground/55">decides with you.</span>
+              <span className="italic font-light text-foreground/55">becomes decisions.</span>
             </h1>
 
             <p className="text-lg md:text-xl text-muted-foreground mb-10 animate-slide-up leading-[1.55] max-w-xl font-light" style={{ animationDelay: "0.1s" }}>
-              See cash flow, profit and risk <span className="text-foreground">before they happen</span> — with the next action attached to every insight.
+              Turn any dataset into <span className="text-foreground">predictions, insights and the next action</span> — built for analysts, trusted by decision makers.
             </p>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-10 animate-slide-up" style={{ animationDelay: "0.2s" }}>
