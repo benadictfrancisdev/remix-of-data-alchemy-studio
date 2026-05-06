@@ -2,89 +2,129 @@ import { memo } from "react";
 import { ArrowRight, Wallet, TrendingUp, Users, AlertTriangle, Activity, Bell } from "lucide-react";
 import { Link } from "react-router-dom";
 
-const features = [
-  {
-    icon: Wallet,
-    label: "CASH FLOW PREDICTION",
-    title: "Know your runway",
-    highlight: "before the crunch",
-    description: "Continuously projects cash position 30/60/90 days out. Get alerted the moment your runway turns risky — not after.",
-    cta: { text: "See Your Runway", href: "/decisions" },
-  },
+const primary = {
+  icon: Wallet,
+  label: "Cash · Live",
+  title: "Know your runway before the crunch.",
+  description:
+    "SpaceForge projects your cash position 30, 60, and 90 days out — continuously. The moment your runway turns risky, you'll know which receivables to chase first and the exact rupee value at stake.",
+  cta: { text: "See your runway", href: "/decisions" },
+};
+
+const secondary = [
   {
     icon: TrendingUp,
-    label: "PROFIT FORECASTING",
-    title: "Forecast revenue & profit",
-    highlight: "with confidence bands",
-    description: "AI models trained on your Tally / Zoho / Vyapar data predict next month's revenue and profit — and flag the exact cause of any drift.",
+    label: "Forecast",
+    title: "Revenue & profit, predicted.",
+    description: "Models trained on your books predict next month's numbers — and flag the cause of any drift.",
   },
   {
     icon: Users,
-    label: "CHURN RISK",
-    title: "Spot at-risk customers",
-    highlight: "before they leave",
-    description: "Scores every customer for late-payment and churn risk. Tells you which 10 to call this week to protect ₹X lakh of revenue.",
+    label: "Risk",
+    title: "Customers about to leave.",
+    description: "Every customer scored for late-payment and churn risk. The 10 to call this week, ranked by ₹ at stake.",
   },
   {
     icon: AlertTriangle,
-    label: "EXPENSE ANOMALIES",
-    title: "Catch expense leaks",
-    highlight: "the day they happen",
-    description: "Detects vendor overcharges, duplicate payments and category drift across your books — before they compound.",
+    label: "Anomaly",
+    title: "Expense leaks, the day they start.",
+    description: "Vendor overcharges, duplicate payments, and category drift caught before they compound.",
   },
   {
     icon: Activity,
-    label: "FORGE SCORE",
-    title: "Business health score",
-    highlight: "0–100, updated daily",
-    description: "A single Forge Score tracks the health of your business — cash, profit, customers, expenses — with the top 3 actions to improve it.",
+    label: "Score",
+    title: "One number for business health.",
+    description: "Forge Score: 0–100, refreshed daily, with the top three actions to move it.",
   },
   {
     icon: Bell,
-    label: "ACT NOW",
-    title: "Send reminders, adjust pricing",
-    highlight: "in one click",
-    description: "Don't just see the insight — act on it. Trigger payment reminders, pricing nudges and expense controls directly from the feed.",
+    label: "Act",
+    title: "Insight to action, in one click.",
+    description: "Trigger payment reminders, pricing nudges, and expense controls without leaving the feed.",
   },
 ];
 
 const Features = () => {
   return (
-    <section id="features" className="py-24 relative">
+    <section id="features" className="py-28 md:py-36 relative">
       <div className="container mx-auto px-6 relative z-10 max-w-6xl">
-        <div className="text-center mb-14">
-          <span className="inline-block px-4 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-bold tracking-widest uppercase mb-4">
-            Decisions, not dashboards
-          </span>
-          <h2 className="text-3xl md:text-5xl font-bold text-foreground">
-            Six things your AI CFO does <span className="text-primary">every single day</span>
+        <div className="max-w-2xl mb-20">
+          <p className="text-[10px] font-medium tracking-[0.24em] uppercase text-muted-foreground mb-5">
+            What it does
+          </p>
+          <h2 className="text-4xl md:text-6xl font-medium text-foreground tracking-[-0.035em] leading-[1.02]">
+            Six decisions, every day.
+            <br />
+            <span className="italic font-light text-foreground/55">No dashboards required.</span>
           </h2>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {features.map((f) => (
-            <div
-              key={f.label}
-              className="rounded-2xl bg-card border border-border p-7 hover:border-primary/40 transition-all group"
-            >
-              <div className="flex items-center gap-2 mb-4">
-                <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
-                  <f.icon className="w-4.5 h-4.5 text-primary" />
-                </div>
-                <span className="text-[10px] font-semibold tracking-[0.15em] uppercase text-muted-foreground">{f.label}</span>
+        {/* Signature asymmetric grid */}
+        <div className="grid lg:grid-cols-12 gap-px bg-border rounded-2xl overflow-hidden border border-border">
+          {/* Hero card spans 2 rows */}
+          <article className="lg:col-span-7 lg:row-span-2 bg-card p-10 md:p-12 flex flex-col justify-between min-h-[420px]">
+            <div>
+              <div className="flex items-center gap-2 mb-8">
+                <primary.icon className="w-4 h-4 text-foreground/70" />
+                <span className="text-[10px] font-medium tracking-[0.22em] uppercase text-muted-foreground">
+                  {primary.label}
+                </span>
               </div>
-              <h3 className="text-xl font-bold text-foreground leading-tight">{f.title}</h3>
-              <p className="text-xl font-bold text-primary leading-tight">{f.highlight}</p>
-              <p className="text-sm text-muted-foreground mt-3 leading-relaxed">{f.description}</p>
-              {f.cta && (
-                <Link
-                  to={f.cta.href}
-                  className="inline-flex items-center gap-2 mt-5 text-xs font-bold text-primary uppercase tracking-wider hover:gap-3 transition-all"
-                >
-                  {f.cta.text} <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              )}
+              <h3 className="text-3xl md:text-4xl font-medium text-foreground tracking-[-0.025em] leading-[1.1] mb-5 max-w-md">
+                {primary.title}
+              </h3>
+              <p className="text-base text-muted-foreground leading-[1.65] max-w-md font-light">
+                {primary.description}
+              </p>
             </div>
+            <Link
+              to={primary.cta.href}
+              className="inline-flex items-center gap-2 mt-8 text-sm font-medium text-foreground hover:gap-3 transition-all"
+            >
+              {primary.cta.text} <ArrowRight className="w-4 h-4" />
+            </Link>
+          </article>
+
+          {/* First two secondary fill the right column (2 rows) */}
+          {secondary.slice(0, 2).map((f) => (
+            <article
+              key={f.label}
+              className="lg:col-span-5 bg-card p-8 md:p-9 flex flex-col gap-3 hover:bg-muted/30 transition-colors"
+            >
+              <div className="flex items-center gap-2 mb-2">
+                <f.icon className="w-3.5 h-3.5 text-foreground/60" />
+                <span className="text-[10px] font-medium tracking-[0.22em] uppercase text-muted-foreground">
+                  {f.label}
+                </span>
+              </div>
+              <h4 className="text-lg md:text-xl font-medium text-foreground tracking-[-0.015em] leading-snug">
+                {f.title}
+              </h4>
+              <p className="text-sm text-muted-foreground leading-[1.6] font-light">
+                {f.description}
+              </p>
+            </article>
+          ))}
+
+          {/* Bottom row: 3 cards across full 12 cols */}
+          {secondary.slice(2).map((f) => (
+            <article
+              key={f.label}
+              className="lg:col-span-4 bg-card p-8 md:p-9 flex flex-col gap-3 hover:bg-muted/30 transition-colors"
+            >
+              <div className="flex items-center gap-2 mb-2">
+                <f.icon className="w-3.5 h-3.5 text-foreground/60" />
+                <span className="text-[10px] font-medium tracking-[0.22em] uppercase text-muted-foreground">
+                  {f.label}
+                </span>
+              </div>
+              <h4 className="text-lg md:text-xl font-medium text-foreground tracking-[-0.015em] leading-snug">
+                {f.title}
+              </h4>
+              <p className="text-sm text-muted-foreground leading-[1.6] font-light">
+                {f.description}
+              </p>
+            </article>
           ))}
         </div>
       </div>

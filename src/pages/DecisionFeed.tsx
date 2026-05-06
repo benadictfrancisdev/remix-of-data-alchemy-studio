@@ -149,17 +149,18 @@ const DecisionFeed = () => {
 
       <main className="relative z-10 pt-24 pb-16">
         <div className="container mx-auto px-6 max-w-5xl">
-          <div className="mb-8">
-            <div className="inline-flex items-center gap-2 text-[10px] sm:text-xs font-bold tracking-[0.22em] uppercase text-primary mb-4 bg-primary/10 border border-primary/30 rounded-full px-4 py-1.5">
-              <Sparkles className="w-3.5 h-3.5" />
-              Decision Feed · {isConnected ? `${result.domain.toUpperCase()} mode` : "Demo"}
+          <div className="mb-12">
+            <div className="inline-flex items-center gap-2 text-[10px] font-medium tracking-[0.24em] uppercase text-muted-foreground mb-6">
+              <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+              Decision Feed · {isConnected ? `${result.domain} mode` : "Demo"}
             </div>
-            <h1 className="text-3xl md:text-5xl font-black text-foreground tracking-tight mb-3">
-              Your AI CFO is watching.<br />
-              <span className="text-primary">Here's what to do today.</span>
+            <h1 className="text-4xl md:text-6xl font-medium text-foreground tracking-[-0.04em] leading-[1.02] mb-5">
+              Today's decisions,
+              <br />
+              <span className="italic font-light text-foreground/55">ranked by impact.</span>
             </h1>
-            <p className="text-base text-muted-foreground max-w-2xl">
-              Every card is a real decision: <span className="text-foreground font-semibold">Problem → Business Impact → Recommended Action</span> — generated from your uploaded dataset.
+            <p className="text-base md:text-lg text-muted-foreground max-w-xl leading-[1.6] font-light">
+              Every card: <span className="text-foreground">Problem → Impact → Action</span>. Generated from your data, refreshed continuously.
             </p>
           </div>
 
