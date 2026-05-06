@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Play, AlertTriangle, TrendingDown, Wallet, Clock, Brain, Sparkles, Activity } from "lucide-react";
+import { ArrowRight, Play, AlertTriangle, TrendingDown, Wallet, Clock } from "lucide-react";
 import { Link } from "react-router-dom";
 import DemoModal from "./DemoModal";
 
