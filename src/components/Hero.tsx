@@ -54,42 +54,27 @@ export default function Hero() {
               See cash flow, profit and risk <span className="text-foreground">before they happen</span> — with the next action attached to every insight.
             </p>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-start gap-3 mb-8 animate-slide-up" style={{ animationDelay: "0.2s" }}>
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-10 animate-slide-up" style={{ animationDelay: "0.2s" }}>
               <Link to="/decisions" className="w-full sm:w-auto">
                 <Button
-                  className="w-full sm:w-auto rounded-full px-6 sm:px-8 py-3.5 min-h-[48px] gap-2 text-sm font-black tracking-widest uppercase shadow-lg shadow-primary/25 transition-all duration-300 hover:scale-[1.02] hover:shadow-primary/40 bg-primary text-primary-foreground hover:bg-primary/90 border-0"
+                  className="w-full sm:w-auto rounded-full px-7 py-3.5 min-h-[48px] gap-2 text-sm font-medium tracking-wide bg-primary text-primary-foreground hover:bg-primary/90 transition-all border-0"
                 >
-                  See Your Business Future <ArrowRight className="w-4 h-4" />
+                  See your decisions <ArrowRight className="w-4 h-4" />
                 </Button>
               </Link>
-              <Button
-                variant="outline"
-                className="w-full sm:w-auto rounded-full px-6 sm:px-8 py-3.5 min-h-[48px] gap-2 border-border text-muted-foreground hover:bg-muted hover:border-primary/40 text-sm font-bold tracking-widest uppercase transition-all duration-300"
+              <button
+                className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors inline-flex items-center gap-2 px-2"
                 onClick={() => setDemoOpen(true)}
               >
-                <Play className="w-4 h-4" /> Watch 2-min Demo
-              </Button>
+                <Play className="w-3.5 h-3.5" /> Watch 2-min demo
+              </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:text-xs text-muted-foreground animate-slide-up mb-8 sm:mb-10" style={{ animationDelay: "0.25s" }}>
-              <span className="font-bold text-foreground">Connect</span>
-              <span className="text-muted-foreground/50">→</span>
-              <span className="font-bold text-foreground">Predict</span>
-              <span className="text-muted-foreground/50">→</span>
-              <span className="font-bold text-primary">Act</span>
-              <span className="ml-1 text-muted-foreground/50 flex items-center gap-1">
-                · Real-time
-                <span className={`inline-block w-1.5 h-3.5 bg-primary rounded-sm ml-1 transition-opacity ${typing ? "opacity-100" : "opacity-0"}`} />
-              </span>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 animate-fade-in" style={{ animationDelay: "0.5s" }}>
-              {stats.map(s => (
-                <div key={s.label} className="text-center px-2 py-2.5 rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm">
-                  <div className="text-base sm:text-lg font-black text-primary">{s.value}</div>
-                  <div className="text-[10px] text-muted-foreground font-medium leading-tight mt-0.5">{s.label}</div>
-                </div>
-              ))}
+            <div className="flex items-center gap-6 text-[11px] text-muted-foreground/80 font-medium tracking-wide animate-fade-in" style={{ animationDelay: "0.4s" }}>
+              <span>Tally</span><span className="opacity-30">·</span>
+              <span>Zoho Books</span><span className="opacity-30">·</span>
+              <span>Vyapar</span><span className="opacity-30">·</span>
+              <span>Razorpay</span>
             </div>
           </div>
 
