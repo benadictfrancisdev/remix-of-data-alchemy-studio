@@ -59,10 +59,10 @@ const Features = () => {
           </h2>
         </div>
 
-        {/* Signature asymmetric grid: hero card + 5 supporting */}
+        {/* Signature asymmetric grid */}
         <div className="grid lg:grid-cols-12 gap-px bg-border rounded-2xl overflow-hidden border border-border">
-          {/* Hero card */}
-          <article className="lg:col-span-7 lg:row-span-2 bg-card p-10 md:p-12 flex flex-col justify-between min-h-[360px] group">
+          {/* Hero card spans 2 rows */}
+          <article className="lg:col-span-7 lg:row-span-2 bg-card p-10 md:p-12 flex flex-col justify-between min-h-[420px]">
             <div>
               <div className="flex items-center gap-2 mb-8">
                 <primary.icon className="w-4 h-4 text-foreground/70" />
@@ -85,11 +85,32 @@ const Features = () => {
             </Link>
           </article>
 
-          {/* Secondary cards */}
-          {secondary.map((f) => (
+          {/* First two secondary fill the right column (2 rows) */}
+          {secondary.slice(0, 2).map((f) => (
             <article
               key={f.label}
-              className="lg:col-span-5 bg-card p-8 md:p-9 flex flex-col gap-3 group hover:bg-muted/30 transition-colors"
+              className="lg:col-span-5 bg-card p-8 md:p-9 flex flex-col gap-3 hover:bg-muted/30 transition-colors"
+            >
+              <div className="flex items-center gap-2 mb-2">
+                <f.icon className="w-3.5 h-3.5 text-foreground/60" />
+                <span className="text-[10px] font-medium tracking-[0.22em] uppercase text-muted-foreground">
+                  {f.label}
+                </span>
+              </div>
+              <h4 className="text-lg md:text-xl font-medium text-foreground tracking-[-0.015em] leading-snug">
+                {f.title}
+              </h4>
+              <p className="text-sm text-muted-foreground leading-[1.6] font-light">
+                {f.description}
+              </p>
+            </article>
+          ))}
+
+          {/* Bottom row: 3 cards across full 12 cols */}
+          {secondary.slice(2).map((f) => (
+            <article
+              key={f.label}
+              className="lg:col-span-4 bg-card p-8 md:p-9 flex flex-col gap-3 hover:bg-muted/30 transition-colors"
             >
               <div className="flex items-center gap-2 mb-2">
                 <f.icon className="w-3.5 h-3.5 text-foreground/60" />
