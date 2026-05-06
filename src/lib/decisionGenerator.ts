@@ -505,13 +505,20 @@ export function generateDecisions(
   columns: string[],
   columnTypes?: Record<string, string>,
 ): DecisionFeedResult {
-  const profile = computeDatasetProfile(data, columns, columnTypes);
-  const domain = classifyDomain(columns);
+  // Normalize schema (alias headers, coerce numeric strings, infer roles)
+  const normalized = profileDataset(data, columns, "uploaded");
+  const workingData = normalized.rows;
+  const workingCols = normalized.columns;
+  const profile = computeDatasetProfile(workingData, workingCols, columnTypes);
+  // Prefer role-based classification; fall back to keyword scan
+  const domain = classifyByProfiles(normalized.profiles) !== "general"
+    ? classifyByProfiles(normalized.profiles)
+    : classifyDomain(workingCols);
 
   let decisions: GeneratedDecision[] = [];
-  if (domain === "finance") decisions = financeDecisions(profile, data);
-  else if (domain === "sales" || domain === "ecommerce") decisions = salesDecisions(profile, data);
-  else if (domain === "sports") decisions = sportsDecisions(profile, data);
+  if (domain === "finance") decisions = financeDecisions(profile, workingData);
+  else if (domain === "sales" || domain === "ecommerce") decisions = salesDecisions(profile, workingData);
+  else if (domain === "sports") decisions = sportsDecisions(profile, workingData);
 
   // Always merge generic insights so feed is never empty / dataset-specific
   const generic = genericDecisions(profile, data);
