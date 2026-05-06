@@ -388,7 +388,7 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
 
           <div className="flex items-center gap-2 text-xs sm:text-sm text-muted-foreground">
             <FileSpreadsheet className="w-4 h-4" />
-            <span>Supports CSV, Excel, and JSON — up to 500 MB / 500K+ rows</span>
+            <span>Drop one or many · CSV, Excel (all sheets), JSON · auto-merged</span>
           </div>
         </div>
       </div>
