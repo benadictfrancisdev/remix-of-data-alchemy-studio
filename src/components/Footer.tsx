@@ -2,11 +2,8 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import DonateModal from "./DonateModal";
 import Logo from "./Logo";
-import { Linkedin, Instagram, Github, Trophy, Crown, Star } from "lucide-react";
+import { Linkedin, Instagram, Github, Trophy, Crown, Star, ArrowUpRight } from "lucide-react";
 import startupRankedBadge from "@/assets/startupranked-badge.png";
-import achievementLastWeek from "@/assets/achievement-last-week-winner.png";
-import achievementTopProducts from "@/assets/achievement-top-products.png";
-import achievementTopLaunches from "@/assets/achievement-top-launches.png";
 
 const Footer = () => {
   const [donateOpen, setDonateOpen] = useState(false);
@@ -53,50 +50,49 @@ const Footer = () => {
   return (
     <footer className="relative z-10 py-16 border-t border-border bg-card/95 backdrop-blur-xl">
       <div className="container mx-auto px-6">
-        {/* Achievements Showcase */}
-        <div className="mb-14">
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-6">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-400/20 to-amber-500/10 border border-yellow-400/30 flex items-center justify-center">
-                <Trophy className="w-5 h-5 text-yellow-400" />
-              </div>
-              <div>
-                <h3 className="text-lg font-bold text-foreground">Our Achievements</h3>
-                <p className="text-xs text-muted-foreground">Recognized by the global startup community</p>
-              </div>
+        {/* Achievements — Editorial / Elite */}
+        <div className="mb-16 pb-14 border-b border-border">
+          <div className="flex items-end justify-between mb-10 gap-6 flex-wrap">
+            <div>
+              <p className="text-[10px] font-medium tracking-[0.28em] uppercase text-muted-foreground mb-3">
+                Recognition
+              </p>
+              <h3 className="text-2xl md:text-3xl font-medium text-foreground tracking-[-0.02em] leading-tight">
+                Ranked <span className="italic font-light text-foreground/55">#1 of all time</span>
+                <br className="hidden sm:block" /> by the global startup community.
+              </h3>
             </div>
             <a
               href="https://startupranked.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-yellow-500/15 to-amber-500/10 border border-yellow-400/40 hover:border-yellow-400/70 transition-colors"
+              className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors group"
             >
-              <Crown className="w-4 h-4 text-yellow-400" />
-              <span className="text-sm font-bold text-foreground">All-Time #1 on StartupRanked</span>
+              View on StartupRanked
+              <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </a>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-border border-y border-border">
             {[
-              { src: achievementLastWeek, title: "Last Week's Winner", subtitle: "#1 · 45 upvotes (Apr 20–26)", icon: Crown, accent: "from-yellow-400/20 to-amber-500/5 border-yellow-400/30" },
-              { src: achievementTopProducts, title: "Top Products", subtitle: "#1 Most upvoted of all time", icon: Star, accent: "from-violet-400/20 to-indigo-500/5 border-violet-400/30" },
-              { src: achievementTopLaunches, title: "Top Launches", subtitle: "#1 Most upvoted launch ever", icon: Trophy, accent: "from-cyan-400/20 to-blue-500/5 border-cyan-400/30" },
+              { rank: "01", icon: Crown,  label: "Last Week's Winner",   metric: "45 upvotes",   detail: "Apr 20 – Apr 26, 2026" },
+              { rank: "02", icon: Star,   label: "Top Products of All Time", metric: "#1 ranked", detail: "Most upvoted product, ever" },
+              { rank: "03", icon: Trophy, label: "Top Launches of All Time", metric: "#1 launch",  detail: "Most upvoted launch, ever" },
             ].map((a) => (
-              <div
-                key={a.title}
-                className={`relative rounded-2xl border bg-gradient-to-br ${a.accent} p-3 backdrop-blur-sm hover:scale-[1.01] transition-transform`}
-              >
-                <div className="flex items-center gap-2 mb-2">
-                  <a.icon className="w-4 h-4 text-yellow-400" />
-                  <span className="text-xs font-bold uppercase tracking-wider text-foreground">{a.title}</span>
+              <div key={a.rank} className="px-6 py-8 group hover:bg-muted/20 transition-colors">
+                <div className="flex items-start justify-between mb-6">
+                  <span className="text-[10px] tracking-[0.24em] text-muted-foreground/60 tabular-nums">{a.rank}</span>
+                  <a.icon className="w-3.5 h-3.5 text-foreground/40 group-hover:text-foreground/70 transition-colors" />
                 </div>
-                <img
-                  src={a.src}
-                  alt={`SpaceForge ${a.title} on StartupRanked`}
-                  className="w-full h-auto rounded-lg border border-border/50"
-                  loading="lazy"
-                />
-                <p className="text-xs text-muted-foreground mt-2">{a.subtitle}</p>
+                <p className="text-[10px] font-medium tracking-[0.22em] uppercase text-muted-foreground mb-3">
+                  {a.label}
+                </p>
+                <p className="text-2xl md:text-3xl font-medium text-foreground tracking-[-0.02em] mb-2">
+                  {a.metric}
+                </p>
+                <p className="text-xs text-muted-foreground/80 font-light leading-relaxed">
+                  {a.detail}
+                </p>
               </div>
             ))}
           </div>
