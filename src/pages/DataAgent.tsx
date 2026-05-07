@@ -276,9 +276,6 @@ const DataAgent = () => {
                   {getPageDescription(activeTab)}
                 </p>
               </div>
-              <div className="w-full sm:w-[320px] shrink-0">
-                <CognitiveModeSelector mode={cognitiveMode} onModeChange={setCognitiveMode} layout="horizontal" />
-              </div>
             </div>
 
             <div key={activeTab} className="animate-fade-in tab-content-enter">

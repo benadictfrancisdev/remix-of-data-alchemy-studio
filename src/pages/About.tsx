@@ -24,18 +24,20 @@ const About = () => (
           To democratize data intelligence by making advanced analytics accessible, instant, and actionable 
           for every team, regardless of technical expertise.
         </p>
-        <h2 className="text-2xl font-bold text-foreground mb-4">The Team</h2>
+        <h2 className="text-2xl font-bold text-foreground mb-4">Founder</h2>
         <p className="text-muted-foreground leading-relaxed mb-6">
-          Founded by data engineers and AI researchers, SpaceForge combines deep expertise in distributed 
-          systems, machine learning, and user experience design to deliver a platform that's both powerful 
-          and intuitive.
+          SpaceForge was founded and developed by <span className="text-foreground font-semibold">Benadict Francis.D</span> —
+          combining expertise in distributed systems, machine learning, and product design to deliver a
+          platform that's both powerful and intuitive.
         </p>
         <h2 className="text-2xl font-bold text-foreground mb-4">Contact</h2>
         <p className="text-muted-foreground leading-relaxed">
-          Reach out to us at{" "}
+          Reach out at{" "}
           <a href="mailto:hello@spaceforge.in" className="text-primary hover:underline">hello@spaceforge.in</a>
           {" "}or connect on{" "}
-          <a href="https://www.linkedin.com/in/benadict-francis-david-5959a7313" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">LinkedIn</a>.
+          <a href="https://www.linkedin.com/in/benadict-francis-david-5959a7313" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">LinkedIn</a>
+          {" "}and{" "}
+          <a href="https://github.com/benadictfrancisdev" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">GitHub</a>.
         </p>
       </div>
     </main>
