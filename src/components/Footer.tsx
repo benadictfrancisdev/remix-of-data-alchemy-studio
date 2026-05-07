@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import DonateModal from "./DonateModal";
 import Logo from "./Logo";
-import { Linkedin, Instagram, Github, Trophy, Crown, Star, ArrowUpRight } from "lucide-react";
+import { Linkedin, Github, Trophy, Crown, Star, ArrowUpRight } from "lucide-react";
 import startupRankedBadge from "@/assets/startupranked-badge.png";
 
 const Footer = () => {
@@ -109,11 +109,7 @@ const Footer = () => {
                 className="w-9 h-9 rounded-lg bg-secondary flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors">
                 <Linkedin className="w-4 h-4" />
               </a>
-              <a href="https://www.instagram.com/spaceforge.in?igsh=MTY2aHNkamdmZXRmbg==" target="_blank" rel="noopener noreferrer"
-                className="w-9 h-9 rounded-lg bg-secondary flex items-center justify-center text-muted-foreground hover:text-pink-500 hover:bg-pink-500/10 transition-colors">
-                <Instagram className="w-4 h-4" />
-              </a>
-              <a href="https://github.com/benadictfrancisdev/Semgenius/tree/main" target="_blank" rel="noopener noreferrer"
+              <a href="https://github.com/benadictfrancisdev" target="_blank" rel="noopener noreferrer"
                 className="w-9 h-9 rounded-lg bg-secondary flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-foreground/10 transition-colors">
                 <Github className="w-4 h-4" />
               </a>
