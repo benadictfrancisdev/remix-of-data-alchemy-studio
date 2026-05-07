@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import DonateModal from "./DonateModal";
 import Logo from "./Logo";
-import { Linkedin, Instagram, Github, Trophy, Crown, Star, ArrowUpRight } from "lucide-react";
+import { Linkedin, Github, Trophy, Crown, Star, ArrowUpRight } from "lucide-react";
 import startupRankedBadge from "@/assets/startupranked-badge.png";
 
 const Footer = () => {
