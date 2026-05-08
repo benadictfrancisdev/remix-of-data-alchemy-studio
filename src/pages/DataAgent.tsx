@@ -167,6 +167,35 @@ const DataAgent = () => {
     if (!loading && !user) navigate("/auth");
   }, [user, loading, navigate, searchParams]);
 
+  // Rehydrate dataset from sessionStorage when returning from another page
+  // (e.g. Decision Feed → back to Data Agent). Keeps uploaded data alive
+  // across route changes without re-uploading.
+  useEffect(() => {
+    if (dataset) return;
+    try {
+      const raw = sessionStorage.getItem("spaceforge-decision-dataset");
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as {
+        datasetName: string;
+        columns: string[];
+        rowCount: number;
+        sampledRowCount: number;
+        rows: Record<string, unknown>[];
+      };
+      if (parsed?.rows?.length && Array.isArray(parsed.columns)) {
+        setDataset({
+          name: parsed.datasetName,
+          columns: parsed.columns,
+          rawData: parsed.rows,
+          status: "uploaded",
+        });
+        // Land on preview so the user immediately sees their data is back
+        setActiveTab((t) => (t === "upload" ? "preview" : t));
+      }
+    } catch { /* ignore corrupt cache */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleDataLoaded = (data: DatasetState) => {
     if (dataset) {
       rollback.createSnapshot(`Before loading ${data.name}`, "dataset", dataset, "Auto-saved before new dataset load");
