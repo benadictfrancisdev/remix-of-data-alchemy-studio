@@ -19,8 +19,17 @@ import {
   Upload, Table, BarChart3, MessageSquare, PieChart, Loader2,
   FileText, Activity, LayoutDashboard, Cpu, FlaskConical, Brain,
   Search, Grid3X3, TrendingUp, FileBarChart, ServerCog, History, Plug,
-  Users, Package, TrendingDown, Target,
+  Users, Package, TrendingDown, Target, Trash2, Database,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
+import { toast } from "sonner";
+import {
+  listDatasets, saveDataset as libSaveDataset, setActiveDataset as libSetActive,
+  removeDataset as libRemoveDataset, getActiveDataset, type StoredDataset,
+} from "@/lib/datasetLibrary";
 
 // ─── Lazy imports ───
 const AnalysisPanel = lazy(() => import("@/components/data-agent/AnalysisPanel"));
