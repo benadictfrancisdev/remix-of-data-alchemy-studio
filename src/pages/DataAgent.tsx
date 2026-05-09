@@ -346,6 +346,48 @@ const DataAgent = () => {
                   {getPageDescription(activeTab)}
                 </p>
               </div>
+
+              {(library.length > 0 || dataset) && (
+                <div className="flex items-center gap-2 shrink-0">
+                  <Database className="w-4 h-4 text-muted-foreground" />
+                  <Select
+                    value={dataset?.id ?? ""}
+                    onValueChange={handleSwitchDataset}
+                  >
+                    <SelectTrigger className="h-9 min-w-[180px] max-w-[260px] text-xs">
+                      <SelectValue placeholder="Select dataset" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {library.map((d) => (
+                        <SelectItem key={d.id} value={d.id} className="text-xs">
+                          {d.name} <span className="text-muted-foreground ml-1">· {d.sampledRowCount.toLocaleString()} rows</span>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setActiveTab("upload")}
+                    className="h-9 text-xs"
+                  >
+                    <Upload className="w-3.5 h-3.5 mr-1.5" />
+                    Add
+                  </Button>
+                  {dataset && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleClearDataset}
+                      className="h-9 text-xs text-muted-foreground hover:text-destructive"
+                      title="Remove current dataset"
+                    >
+                      <Trash2 className="w-3.5 h-3.5 mr-1.5" />
+                      Clear
+                    </Button>
+                  )}
+                </div>
+              )}
             </div>
 
             <div key={activeTab} className="animate-fade-in tab-content-enter">
