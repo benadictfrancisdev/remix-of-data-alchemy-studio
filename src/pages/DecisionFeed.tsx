@@ -87,7 +87,9 @@ const DecisionFeed = () => {
 
   useEffect(() => {
     try {
-      const raw = sessionStorage.getItem("spaceforge-decision-dataset");
+      const raw =
+        localStorage.getItem("spaceforge-decision-dataset") ||
+        sessionStorage.getItem("spaceforge-decision-dataset");
       if (raw) {
         const parsed = JSON.parse(raw) as StoredDataset;
         if (parsed?.rows?.length) setStored(parsed);
