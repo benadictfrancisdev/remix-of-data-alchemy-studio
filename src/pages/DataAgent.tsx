@@ -158,6 +158,7 @@ const DataAgent = () => {
   const isMobile = useIsMobile();
   const [searchParams] = useSearchParams();
   const [dataset, setDataset] = useState<DatasetState | null>(null);
+  const [library, setLibrary] = useState<StoredDataset[]>([]);
   const [activeTab, setActiveTab] = useState("upload");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [pipelineResults, setPipelineResults] = useState<any>(null);
@@ -176,32 +177,24 @@ const DataAgent = () => {
     if (!loading && !user) navigate("/auth");
   }, [user, loading, navigate, searchParams]);
 
-  // Rehydrate dataset from sessionStorage when returning from another page
-  // (e.g. Decision Feed → back to Data Agent). Keeps uploaded data alive
-  // across route changes without re-uploading.
+  const refreshLibrary = useCallback(() => setLibrary(listDatasets()), []);
+
+  // Rehydrate active dataset from the persistent dataset library on mount.
+  // Survives page refreshes and tab switches (localStorage-backed).
   useEffect(() => {
+    refreshLibrary();
     if (dataset) return;
-    try {
-      const raw = sessionStorage.getItem("spaceforge-decision-dataset");
-      if (!raw) return;
-      const parsed = JSON.parse(raw) as {
-        datasetName: string;
-        columns: string[];
-        rowCount: number;
-        sampledRowCount: number;
-        rows: Record<string, unknown>[];
-      };
-      if (parsed?.rows?.length && Array.isArray(parsed.columns)) {
-        setDataset({
-          name: parsed.datasetName,
-          columns: parsed.columns,
-          rawData: parsed.rows,
-          status: "uploaded",
-        });
-        // Land on preview so the user immediately sees their data is back
-        setActiveTab((t) => (t === "upload" ? "preview" : t));
-      }
-    } catch { /* ignore corrupt cache */ }
+    const active = getActiveDataset();
+    if (active?.rows?.length && Array.isArray(active.columns)) {
+      setDataset({
+        id: active.id,
+        name: active.name,
+        columns: active.columns,
+        rawData: active.rows,
+        status: "uploaded",
+      });
+      setActiveTab((t) => (t === "upload" ? "preview" : t));
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -209,8 +202,15 @@ const DataAgent = () => {
     if (dataset) {
       rollback.createSnapshot(`Before loading ${data.name}`, "dataset", dataset, "Auto-saved before new dataset load");
     }
-    setDataset(data);
+    const saved = libSaveDataset({
+      id: data.id,
+      name: data.name,
+      columns: data.columns,
+      rows: data.rawData,
+    });
+    setDataset({ ...data, id: saved.id });
     setActiveTab("autonomous_run");
+    refreshLibrary();
     try {
       sessionStorage.setItem("spacebot-data-context", JSON.stringify({
         datasetName: data.name,
@@ -219,16 +219,48 @@ const DataAgent = () => {
         columns: data.columns.slice(0, 20),
         sampleRow: data.rawData[0] ?? {},
       }));
-      // Persist a working sample of the dataset for the Decision Feed (cross-page)
-      const sample = data.rawData.slice(0, 5000);
-      sessionStorage.setItem("spaceforge-decision-dataset", JSON.stringify({
-        datasetName: data.name,
-        columns: data.columns,
-        rowCount: data.rawData.length,
-        sampledRowCount: sample.length,
-        rows: sample,
-      }));
-    } catch { /* sessionStorage quota — fall back silently */ }
+    } catch { /* ignore quota */ }
+  };
+
+  const handleSwitchDataset = (id: string) => {
+    if (!id || id === dataset?.id) return;
+    libSetActive(id);
+    const next = listDatasets().find(d => d.id === id);
+    if (next) {
+      setDataset({
+        id: next.id,
+        name: next.name,
+        columns: next.columns,
+        rawData: next.rows,
+        status: "uploaded",
+      });
+      setPipelineResults(null);
+      setActiveTab("preview");
+      toast.success(`Switched to ${next.name}`);
+    }
+  };
+
+  const handleClearDataset = () => {
+    if (!dataset) return;
+    const removed = dataset.name;
+    const fallback = dataset.id ? libRemoveDataset(dataset.id) : null;
+    refreshLibrary();
+    setPipelineResults(null);
+    if (fallback) {
+      setDataset({
+        id: fallback.id,
+        name: fallback.name,
+        columns: fallback.columns,
+        rawData: fallback.rows,
+        status: "uploaded",
+      });
+      setActiveTab("preview");
+      toast.success(`Removed ${removed}`, { description: `Switched to ${fallback.name}` });
+    } else {
+      setDataset(null);
+      setActiveTab("upload");
+      toast.success(`Removed ${removed}`);
+    }
   };
 
   const handlePipelineComplete = useCallback((results: any) => {
