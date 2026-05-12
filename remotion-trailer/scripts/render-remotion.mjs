@@ -17,12 +17,12 @@ const browser = await openBrowser("chrome", {
 });
 
 const composition = await selectComposition({
-  serveUrl: bundled, id: "main", puppeteerInstance: browser,
+  serveUrl: bundled, id: "showcase", puppeteerInstance: browser,
 });
 
 await renderMedia({
   composition, serveUrl: bundled, codec: "h264",
-  outputLocation: "/mnt/documents/spaceforge-trailer.mp4",
+  outputLocation: "/mnt/documents/spaceforge-showcase.mp4",
   puppeteerInstance: browser, muted: true, concurrency: 1,
 });
 
