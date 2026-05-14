@@ -356,7 +356,7 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
       >
         <input
           type="file"
-          accept=".csv,.json,.xlsx,.xls"
+          accept=".csv,.json,.xlsx,.xls,.pdf"
           multiple
           onChange={handleFileSelect}
           className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
