@@ -81,17 +81,13 @@ export const parsePdfFile = async (
   for (let p = 1; p <= pageCount; p++) {
     const page = await pdf.getPage(p);
     const content = await page.getTextContent();
-    const items: TextItem[] = content.items
-      .filter((it: unknown): it is { str: string; transform: number[]; width: number } => {
-        return !!it && typeof (it as { str?: unknown }).str === "string";
+    const items: TextItem[] = (content.items as unknown[])
+      .map(raw => {
+        const it = raw as { str?: unknown; transform?: number[]; width?: number };
+        if (typeof it.str !== "string" || !Array.isArray(it.transform)) return null;
+        return { str: it.str, x: it.transform[4], y: it.transform[5], w: it.width ?? 0 };
       })
-      .map(it => ({
-        str: it.str,
-        x: it.transform[4],
-        y: it.transform[5],
-        w: it.width ?? 0,
-      }))
-      .filter(it => it.str.trim().length > 0);
+      .filter((it): it is TextItem => !!it && it.str.trim().length > 0);
 
     const lines = groupIntoLines(items);
     for (const line of lines) {
