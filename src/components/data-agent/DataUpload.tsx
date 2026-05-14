@@ -10,6 +10,7 @@ import type { DatasetState } from "@/pages/DataAgent";
 import { parseCSVStreaming, type ParseProgress } from "@/lib/streamingParser";
 import { invokeEdgeFunction } from "@/lib/edgeFunctions";
 import { profileDataset, mergeDatasets, type NormalizedDataset } from "@/lib/schemaNormalizer";
+import { parsePdfFile } from "@/lib/pdfParser";
 import * as XLSX from "xlsx";
 
 interface DataUploadProps {
