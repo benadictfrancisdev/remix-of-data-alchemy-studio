@@ -58,7 +58,28 @@ const AutoNarrativeEngine = ({ data, columns, datasetName, columnTypes }: AutoNa
       if (res?.error && !res?.executive_briefing && !res?.data) throw new Error(typeof res.error === "string" ? res.error : "AI service error");
       const payload: any = (res?.data && typeof res.data === "object" && (res.data.executive_briefing || res.data.what_happened)) ? res.data : res;
 
-      const isMissing = (v: unknown) => !v || (typeof v === "string" && (v.trim() === "" || v.trim() === "—"));
+      const toText = (v: unknown): string => {
+        if (v == null) return "";
+        if (typeof v === "string") return v;
+        if (typeof v === "number" || typeof v === "boolean") return String(v);
+        if (Array.isArray(v)) return v.map(toText).filter(Boolean).join("\n• ");
+        if (typeof v === "object") {
+          const o = v as Record<string, unknown>;
+          const main = o.action ?? o.text ?? o.content ?? o.description ?? o.summary ?? o.title ?? o.finding;
+          const meta: string[] = [];
+          if (o.expected_outcome) meta.push(`Outcome: ${toText(o.expected_outcome)}`);
+          if (o.kpi_to_track) meta.push(`KPI: ${toText(o.kpi_to_track)}`);
+          if (o.effort) meta.push(`Effort: ${toText(o.effort)}`);
+          if (o.priority) meta.push(`Priority: ${toText(o.priority)}`);
+          if (main != null) return meta.length ? `${toText(main)} (${meta.join(" • ")})` : toText(main);
+          return Object.entries(o).map(([k, val]) => `${k}: ${toText(val)}`).join(" • ");
+        }
+        return String(v);
+      };
+      const isMissing = (v: unknown) => {
+        const s = toText(v).trim();
+        return !s || s === "—";
+      };
 
       // Build a minimal data-driven fallback from summary so users never see only labels
       const numericCols = Object.entries(columnTypes || {}).filter(([, t]) => t === "numeric").map(([c]) => c);
@@ -68,16 +89,36 @@ const AutoNarrativeEngine = ({ data, columns, datasetName, columnTypes }: AutoNa
       const fallbackBriefing = `Executive view of "${datasetName}": ${rowCount.toLocaleString()} rows and ${colCount} columns were analyzed. Key numeric drivers detected: ${numericCols.slice(0, 5).join(", ") || "none"}. To get the full structured story (What → Why → Where → When → Risk), click Regenerate — the AI will write a multi-paragraph briefing tailored to a ${role} audience.`;
 
       const safe: NarrativeResult = {
-        executive_briefing: !isMissing(payload?.executive_briefing) ? payload.executive_briefing : (payload?.summary || fallbackBriefing),
-        technical_deep_dive: payload?.technical_deep_dive,
-        what_happened: !isMissing(payload?.what_happened) ? payload.what_happened : fallbackWhat,
-        why_it_happened: !isMissing(payload?.why_it_happened) ? payload.why_it_happened : "Root-cause analysis pending — the AI did not return a 'why' paragraph. Click Regenerate to retry; if the issue persists, try a smaller dataset or a different audience role.",
-        where_it_happened: !isMissing(payload?.where_it_happened) ? payload.where_it_happened : "Segment-level breakdown not available in this response. Regenerate to get region/category-level detail.",
-        when_it_changed: !isMissing(payload?.when_it_changed) ? payload.when_it_changed : "Temporal inflection points were not identified in this run. Ensure your dataset has a date column for richer 'when' analysis.",
-        what_is_at_risk: !isMissing(payload?.what_is_at_risk) ? payload.what_is_at_risk : "Forward-looking risk assessment not generated. Regenerate to see projected impact if current trends continue.",
-        anomaly_chain: Array.isArray(payload?.anomaly_chain) ? payload.anomaly_chain : [],
-        key_metrics: Array.isArray(payload?.key_metrics) ? payload.key_metrics : [],
-        story_sections: Array.isArray(payload?.story_sections) ? payload.story_sections : [],
+        executive_briefing: !isMissing(payload?.executive_briefing) ? toText(payload.executive_briefing) : (toText(payload?.summary) || fallbackBriefing),
+        technical_deep_dive: payload?.technical_deep_dive ? toText(payload.technical_deep_dive) : undefined,
+        what_happened: !isMissing(payload?.what_happened) ? toText(payload.what_happened) : fallbackWhat,
+        why_it_happened: !isMissing(payload?.why_it_happened) ? toText(payload.why_it_happened) : "Root-cause analysis pending — the AI did not return a 'why' paragraph. Click Regenerate to retry; if the issue persists, try a smaller dataset or a different audience role.",
+        where_it_happened: !isMissing(payload?.where_it_happened) ? toText(payload.where_it_happened) : "Segment-level breakdown not available in this response. Regenerate to get region/category-level detail.",
+        when_it_changed: !isMissing(payload?.when_it_changed) ? toText(payload.when_it_changed) : "Temporal inflection points were not identified in this run. Ensure your dataset has a date column for richer 'when' analysis.",
+        what_is_at_risk: !isMissing(payload?.what_is_at_risk) ? toText(payload.what_is_at_risk) : "Forward-looking risk assessment not generated. Regenerate to see projected impact if current trends continue.",
+        anomaly_chain: Array.isArray(payload?.anomaly_chain)
+          ? payload.anomaly_chain.map((a: any) => ({
+              anomaly: toText(a?.anomaly ?? a),
+              root_cause: toText(a?.root_cause),
+              segment: toText(a?.segment),
+              recommendation: toText(a?.recommendation ?? a?.action),
+            }))
+          : [],
+        key_metrics: Array.isArray(payload?.key_metrics)
+          ? payload.key_metrics.map((m: any) => ({
+              name: toText(m?.name),
+              value: toText(m?.value),
+              change: toText(m?.change),
+              direction: (m?.direction === "up" || m?.direction === "down" || m?.direction === "stable") ? m.direction : "stable",
+            }))
+          : [],
+        story_sections: Array.isArray(payload?.story_sections)
+          ? payload.story_sections.map((s: any) => ({
+              heading: toText(s?.heading ?? s?.title ?? "Section"),
+              content: toText(s?.content ?? s?.body ?? s),
+              priority: (s?.priority === "high" || s?.priority === "medium" || s?.priority === "low") ? s.priority : "medium",
+            }))
+          : [],
       };
       setResult(safe);
       toast.success("Executive briefing generated");
