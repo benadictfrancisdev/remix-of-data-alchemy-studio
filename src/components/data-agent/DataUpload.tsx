@@ -10,6 +10,7 @@ import type { DatasetState } from "@/pages/DataAgent";
 import { parseCSVStreaming, type ParseProgress } from "@/lib/streamingParser";
 import { invokeEdgeFunction } from "@/lib/edgeFunctions";
 import { profileDataset, mergeDatasets, type NormalizedDataset } from "@/lib/schemaNormalizer";
+import { parsePdfFile } from "@/lib/pdfParser";
 import * as XLSX from "xlsx";
 
 interface DataUploadProps {
@@ -140,8 +141,16 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
         } else {
           data = fullData;
         }
+      } else if (fileName.endsWith('.pdf')) {
+        setProgress({ rowsParsed: 0, phase: "parsing", percent: 10 });
+        const result = await parsePdfFile(file, (pct) =>
+          setProgress({ rowsParsed: 0, phase: "parsing", percent: Math.min(85, pct) })
+        );
+        data = result.rows.length > 2000 ? result.rows.slice(0, 2000) : result.rows;
+        columns = result.columns;
+        totalRows = result.totalRows;
       } else {
-        throw new Error("Unsupported file format. Please upload CSV, Excel, or JSON files.");
+        throw new Error("Unsupported file format. Please upload CSV, Excel, JSON, or PDF files.");
       }
 
       if (totalRows === 0) {
@@ -208,6 +217,9 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
         } else if (fn.endsWith(".json")) {
           const data = parseJSON(await f.text());
           rows = data; cols = data.length ? Object.keys(data[0]) : [];
+        } else if (fn.endsWith(".pdf")) {
+          const r = await parsePdfFile(f);
+          rows = r.rows; cols = r.columns;
         } else {
           toast.warning(`Skipping unsupported: ${f.name}`);
           continue;
@@ -344,7 +356,7 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
       >
         <input
           type="file"
-          accept=".csv,.json,.xlsx,.xls"
+          accept=".csv,.json,.xlsx,.xls,.pdf"
           multiple
           onChange={handleFileSelect}
           className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
@@ -388,7 +400,7 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
 
           <div className="flex items-center gap-2 text-xs sm:text-sm text-muted-foreground">
             <FileSpreadsheet className="w-4 h-4" />
-            <span>Drop one or many · CSV, Excel (all sheets), JSON · auto-merged</span>
+            <span>Drop one or many · CSV, Excel (all sheets), JSON, PDF · auto-merged</span>
           </div>
         </div>
       </div>
