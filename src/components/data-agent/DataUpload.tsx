@@ -400,7 +400,7 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
 
           <div className="flex items-center gap-2 text-xs sm:text-sm text-muted-foreground">
             <FileSpreadsheet className="w-4 h-4" />
-            <span>Drop one or many · CSV, Excel (all sheets), JSON · auto-merged</span>
+            <span>Drop one or many · CSV, Excel (all sheets), JSON, PDF · auto-merged</span>
           </div>
         </div>
       </div>
