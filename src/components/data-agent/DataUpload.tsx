@@ -217,6 +217,9 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
         } else if (fn.endsWith(".json")) {
           const data = parseJSON(await f.text());
           rows = data; cols = data.length ? Object.keys(data[0]) : [];
+        } else if (fn.endsWith(".pdf")) {
+          const r = await parsePdfFile(f);
+          rows = r.rows; cols = r.columns;
         } else {
           toast.warning(`Skipping unsupported: ${f.name}`);
           continue;
