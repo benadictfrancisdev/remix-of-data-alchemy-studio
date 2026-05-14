@@ -58,7 +58,28 @@ const AutoNarrativeEngine = ({ data, columns, datasetName, columnTypes }: AutoNa
       if (res?.error && !res?.executive_briefing && !res?.data) throw new Error(typeof res.error === "string" ? res.error : "AI service error");
       const payload: any = (res?.data && typeof res.data === "object" && (res.data.executive_briefing || res.data.what_happened)) ? res.data : res;
 
-      const isMissing = (v: unknown) => !v || (typeof v === "string" && (v.trim() === "" || v.trim() === "—"));
+      const toText = (v: unknown): string => {
+        if (v == null) return "";
+        if (typeof v === "string") return v;
+        if (typeof v === "number" || typeof v === "boolean") return String(v);
+        if (Array.isArray(v)) return v.map(toText).filter(Boolean).join("\n• ");
+        if (typeof v === "object") {
+          const o = v as Record<string, unknown>;
+          const main = o.action ?? o.text ?? o.content ?? o.description ?? o.summary ?? o.title ?? o.finding;
+          const meta: string[] = [];
+          if (o.expected_outcome) meta.push(`Outcome: ${toText(o.expected_outcome)}`);
+          if (o.kpi_to_track) meta.push(`KPI: ${toText(o.kpi_to_track)}`);
+          if (o.effort) meta.push(`Effort: ${toText(o.effort)}`);
+          if (o.priority) meta.push(`Priority: ${toText(o.priority)}`);
+          if (main != null) return meta.length ? `${toText(main)} (${meta.join(" • ")})` : toText(main);
+          return Object.entries(o).map(([k, val]) => `${k}: ${toText(val)}`).join(" • ");
+        }
+        return String(v);
+      };
+      const isMissing = (v: unknown) => {
+        const s = toText(v).trim();
+        return !s || s === "—";
+      };
 
       // Build a minimal data-driven fallback from summary so users never see only labels
       const numericCols = Object.entries(columnTypes || {}).filter(([, t]) => t === "numeric").map(([c]) => c);
