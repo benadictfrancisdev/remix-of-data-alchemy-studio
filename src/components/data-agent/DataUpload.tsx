@@ -141,8 +141,16 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
         } else {
           data = fullData;
         }
+      } else if (fileName.endsWith('.pdf')) {
+        setProgress({ rowsParsed: 0, phase: "parsing", percent: 10 });
+        const result = await parsePdfFile(file, (pct) =>
+          setProgress({ rowsParsed: 0, phase: "parsing", percent: Math.min(85, pct) })
+        );
+        data = result.rows.length > 2000 ? result.rows.slice(0, 2000) : result.rows;
+        columns = result.columns;
+        totalRows = result.totalRows;
       } else {
-        throw new Error("Unsupported file format. Please upload CSV, Excel, or JSON files.");
+        throw new Error("Unsupported file format. Please upload CSV, Excel, JSON, or PDF files.");
       }
 
       if (totalRows === 0) {
