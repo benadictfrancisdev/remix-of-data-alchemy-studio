@@ -16,9 +16,9 @@
     --popover: 0 0% 100%;
     --popover-foreground: 220 12% 12%;
 
-    /* Single restrained accent: deep graphite */
-    --primary: 220 14% 18%;
-    --primary-foreground: 30 14% 98%;
+    /* Linear-style violet accent over near-white */
+    --primary: 234 56% 60%;
+    --primary-foreground: 0 0% 100%;
 
     --secondary: 30 8% 94%;
     --secondary-foreground: 220 12% 12%;
