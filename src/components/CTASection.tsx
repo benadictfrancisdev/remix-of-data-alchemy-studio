@@ -8,20 +8,20 @@ const CTASection = () => {
     <section className="py-32 md:py-40 relative border-t border-border">
       <div className="container mx-auto px-6 max-w-4xl text-center">
         <p className="text-[10px] font-medium tracking-[0.24em] uppercase text-muted-foreground mb-6">
-          Understand · Predict · Decide · Act
+          Upload · Analyze · Decide
         </p>
         <h2 className="text-4xl md:text-6xl lg:text-7xl font-medium text-foreground tracking-[-0.04em] leading-[1.02] mb-8">
-          Not just analytics.
+          Your next dashboard
           <br />
-          <span className="italic font-light text-foreground/55">Decision intelligence.</span>
+          <span className="italic font-light text-foreground/55">is one upload away.</span>
         </h2>
         <p className="text-lg text-muted-foreground max-w-xl mx-auto leading-[1.6] font-light mb-10">
-          Upload any dataset. SpaceForge predicts outcomes, surfaces risks, and tells you the next action — automatically.
+          Drop in a spreadsheet. SpaceForge builds the dashboard, writes the report and tells you what to do next — in under a minute.
         </p>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-          <Link to="/decisions">
+          <Link to="/data-agent">
             <Button className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90 px-7 py-3.5 min-h-[48px] gap-2 text-sm font-medium">
-              See your decisions <ArrowRight className="w-4 h-4" />
+              Try with sample data <ArrowRight className="w-4 h-4" />
             </Button>
           </Link>
           <Link to="/pricing" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">

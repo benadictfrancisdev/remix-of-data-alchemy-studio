@@ -1,6 +1,6 @@
 import { memo } from "react";
 
-const integrations = ["Tally Prime", "Zoho Books", "Vyapar", "Razorpay", "Excel", "CSV", "Google Sheets", "Webhooks", "REST API", "Postgres"];
+const integrations = ["Excel", "CSV", "Google Sheets", "PDF", "JSON", "Tally Prime", "Zoho Books", "Vyapar", "Razorpay", "Webhooks"];
 
 const Integrations = () => {
   return (
@@ -9,12 +9,12 @@ const Integrations = () => {
         <div className="grid md:grid-cols-12 gap-10 items-start">
           <div className="md:col-span-4">
             <p className="text-[10px] font-medium tracking-[0.24em] uppercase text-muted-foreground mb-4">
-              Connects with
+              Works with what you have
             </p>
             <h2 className="text-2xl md:text-3xl font-medium text-foreground tracking-[-0.02em] leading-tight">
-              Plugs into the books
+              Drop in any file
               <br />
-              <span className="italic font-light text-foreground/55">you already keep.</span>
+              <span className="italic font-light text-foreground/55">your business already uses.</span>
             </h2>
           </div>
           <div className="md:col-span-8 grid grid-cols-2 sm:grid-cols-5 gap-px bg-border border border-border rounded-xl overflow-hidden">

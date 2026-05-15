@@ -1,24 +1,24 @@
 import { memo } from "react";
-import { Wallet, TrendingDown, Users } from "lucide-react";
+import { FileSpreadsheet, Clock, HelpCircle } from "lucide-react";
 
 const items = [
   {
     n: "01",
-    icon: Wallet,
-    pain: "You only learn about a cash crunch after it hits.",
-    fix: "SpaceForge projects runway weeks early and ranks the receivables to chase first.",
+    icon: FileSpreadsheet,
+    pain: "Your numbers live in five different spreadsheets.",
+    fix: "Upload any file — Excel, CSV, JSON or PDF — and SpaceForge unifies it into one clean dashboard you can actually read.",
   },
   {
     n: "02",
-    icon: TrendingDown,
-    pain: "Revenue dips arrive without warning, every quarter.",
-    fix: "Forge Score detects drift, isolates the segment causing it, and recommends the action.",
+    icon: Clock,
+    pain: "Building a monthly report eats half your week.",
+    fix: "Get a board-ready PDF, PowerPoint and live link in under a minute. Refresh next month with one click.",
   },
   {
     n: "03",
-    icon: Users,
-    pain: "Forty charts. Zero clarity on what to do tomorrow.",
-    fix: "Every insight is a Problem → Impact → Action card with the rupee value attached.",
+    icon: HelpCircle,
+    pain: "Charts everywhere — and still no idea what to do.",
+    fix: "Every dashboard comes with plain-English insights and recommendations: what changed, why it changed and what to fix this week.",
   },
 ];
 
@@ -28,12 +28,12 @@ const PainPoints = () => {
       <div className="container mx-auto px-6 max-w-5xl">
         <div className="max-w-2xl mb-20">
           <p className="text-[10px] font-medium tracking-[0.24em] uppercase text-muted-foreground mb-5">
-            Why it exists
+            Why teams switch
           </p>
           <h2 className="text-4xl md:text-6xl font-medium text-foreground tracking-[-0.035em] leading-[1.02]">
-            Most businesses learn the truth
+            Spreadsheets show data.
             <br />
-            <span className="italic font-light text-foreground/55">a quarter too late.</span>
+            <span className="italic font-light text-foreground/55">SpaceForge shows decisions.</span>
           </h2>
         </div>
 
