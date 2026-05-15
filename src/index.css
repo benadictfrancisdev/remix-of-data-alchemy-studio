@@ -140,9 +140,9 @@
     --popover: 220 10% 9%;
     --popover-foreground: 30 14% 95%;
 
-    /* Restrained warm-white as the only accent */
-    --primary: 36 22% 88%;
-    --primary-foreground: 220 14% 8%;
+    /* Linear-style violet accent over near-black */
+    --primary: 234 60% 68%;
+    --primary-foreground: 240 10% 6%;
 
     --secondary: 220 8% 13%;
     --secondary-foreground: 30 14% 95%;
