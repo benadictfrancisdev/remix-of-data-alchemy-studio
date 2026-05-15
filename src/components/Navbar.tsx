@@ -59,11 +59,11 @@ const Navbar = () => {
             <Link to="/docs" className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-200">
               Docs
             </Link>
-            <Link to="/decisions" className="text-sm font-semibold text-primary hover:text-primary/80 transition-colors duration-200">
-              Decision Feed
+            <Link to="/data-agent" className="text-sm font-semibold text-primary hover:text-primary/80 transition-colors duration-200">
+              Try It Free
             </Link>
-            <Link to="/data-agent" className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-200">
-              Analyze Data
+            <Link to="/decisions" className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-200">
+              Decision Feed
             </Link>
           </div>
 
