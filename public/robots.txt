@@ -13,4 +13,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://www.spaceforge.in/sitemap.xml
+Sitemap: https://spaceforge.lovable.app/sitemap.xml
