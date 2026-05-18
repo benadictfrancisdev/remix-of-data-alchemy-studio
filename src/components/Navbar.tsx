@@ -59,15 +59,17 @@ const Navbar = () => {
             <Link to="/docs" className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-200">
               Docs
             </Link>
-            <Link to="/data-agent" className="text-sm font-semibold text-primary hover:text-primary/80 transition-colors duration-200">
-              Try It Free
-            </Link>
             <Link to="/decisions" className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-200">
               Decision Feed
             </Link>
           </div>
 
           <div className="hidden md:flex items-center gap-3">
+            <Link to="/data-agent">
+              <Button size="sm" className="rounded-full px-5 gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90">
+                Analyze Data <ArrowUpRight className="w-3.5 h-3.5" />
+              </Button>
+            </Link>
             <Popover>
               <PopoverTrigger asChild>
                 <Button variant="ghost" size="icon" className="rounded-full hover:bg-primary/10" aria-label="System Health">
