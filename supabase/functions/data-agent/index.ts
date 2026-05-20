@@ -3321,6 +3321,11 @@ serve(async (req) => {
       }, { onConflict: "cache_key" }).then(() => {
         console.log(`[CACHE STORE] action=${action} key=${cacheKey!.slice(0, 12)}... ttl=${ttlHours}h`);
       });
+      // Best-effort cleanup of expired rows (1% sample rate to avoid hot path overhead)
+      if (Math.random() < 0.01) {
+        supabase.from("ai_response_cache").delete().lt("expires_at", new Date().toISOString())
+          .then(({ error }) => { if (error) console.warn("[CACHE GC] failed:", error.message); });
+      }
     }
 
     console.log(`[COST] action=${action} model=${usedModel} tier=${tier} credits=${actualCreditCost} latency=${totalMs}ms`);
