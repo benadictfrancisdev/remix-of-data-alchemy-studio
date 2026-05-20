@@ -22,6 +22,7 @@ import {
   Users, Package, TrendingDown, Target, Trash2, Database,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
@@ -409,14 +410,28 @@ const DataAgent = () => {
                 </>
               )}
 
-              {/* ─── Auto-Analyze Pipeline ─── */}
+              {/* ─── Auto-Analyze Pipeline (DISABLED to reduce AI/cloud cost) ─── */}
               {activeTab === "autonomous_run" && dataset && (
-                <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
-                  <div className="space-y-4">
-                    <AutonomousPipeline {...dataProps} onComplete={handlePipelineComplete} autoStart={true} />
-                    {pipelineResults && <UnifiedResultsView results={pipelineResults} onNavigate={setActiveTab} />}
-                  </div>
-                </Suspense></ErrorBoundary>
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Brain className="w-5 h-5 text-muted-foreground" />
+                      Auto-Analyze Pipeline — Disabled
+                    </CardTitle>
+                    <CardDescription>
+                      Running every AI agent on each dataset load was consuming most of your credits. The pipeline is turned off.
+                      Run individual modules on demand instead — Statistics, Charts, Forecast, and Chat are all available from the sidebar.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex flex-wrap gap-2">
+                      <Button size="sm" variant="outline" onClick={() => setActiveTab("analyze")}>Open Statistics</Button>
+                      <Button size="sm" variant="outline" onClick={() => setActiveTab("visualize")}>Charts</Button>
+                      <Button size="sm" variant="outline" onClick={() => setActiveTab("predict")}>Forecast</Button>
+                      <Button size="sm" variant="outline" onClick={() => setActiveTab("chat")}>Chat with Data</Button>
+                    </div>
+                  </CardContent>
+                </Card>
               )}
 
               {/* ─── Statistics ─── */}

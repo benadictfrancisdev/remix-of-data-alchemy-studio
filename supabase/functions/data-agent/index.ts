@@ -2886,8 +2886,30 @@ serve(async (req) => {
       });
     }
 
+    // ─── Auto-Analyze Pipeline DISABLED to reduce AI/cloud cost ───
+    // These 5 actions used to fire automatically on every dataset load and accounted
+    // for ~90% of AI credit burn. They're now hard-blocked at the edge so nothing
+    // (including stale clients) can trigger them. Run individual modules on demand instead.
+    const DISABLED_AUTO_PIPELINE_ACTIONS = new Set([
+      "auto_profile",
+      "proactive_anomaly_watch",
+      "auto_narrative",
+      "decision_intelligence",
+      "insight_prioritisation",
+      "trend_intelligence_auto",
+    ]);
+    if (DISABLED_AUTO_PIPELINE_ACTIONS.has(requestedAction) || DISABLED_AUTO_PIPELINE_ACTIONS.has(action)) {
+      console.warn("[AUTO-PIPELINE] Blocked disabled action:", requestedAction);
+      return jsonResponse({
+        success: false,
+        disabled: true,
+        error: "The Auto-Analyze Pipeline has been turned off to reduce credit usage. Please run individual modules (Statistics, Charts, Forecast, Chat) on demand.",
+        action: requestedAction,
+      }, 200);
+    }
 
     console.log("ACTION:", requestedAction);
+
     console.log("PAYLOAD:", JSON.stringify({
       ...body,
       data: Array.isArray(body.data) ? { rows: body.data.length } : body.data,
