@@ -76,18 +76,6 @@ serve(async (req) => {
         if (!feature || output === undefined) {
           return json(400, { success: false, error: "feature and output required" });
         }
-        // Latest-only: delete prior entries for this (user, feature, dataset) so
-        // the table stays small. Pinned rows are preserved.
-        let delQ = supabase
-          .from("feature_history")
-          .delete()
-          .eq("user_id", userId)
-          .eq("feature", feature)
-          .eq("pinned", false);
-        delQ = dataset_name ? delQ.eq("dataset_name", dataset_name) : delQ.is("dataset_name", null);
-        const { error: delErr } = await delQ;
-        if (delErr) console.warn("[feature-history] prune failed:", delErr.message);
-
         const { data, error } = await supabase
           .from("feature_history")
           .insert({

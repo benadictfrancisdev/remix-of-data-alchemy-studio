@@ -82,12 +82,10 @@ serve(async (req) => {
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // COST OPTIMIZATION: do NOT persist raw_data to the cloud.
-    // Raw rows live in the browser (localStorage dataset library) — we only
-    // store lightweight metadata here so the dataset can be listed/restored.
     const payload = {
       name: body.name,
       original_filename: body.original_filename,
+      raw_data: body.raw_data,
       columns: body.columns,
       row_count: body.row_count,
       column_count: body.column_count,
