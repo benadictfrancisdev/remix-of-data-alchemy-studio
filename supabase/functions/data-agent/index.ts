@@ -69,17 +69,28 @@ async function generateCacheKey(action: string, userId: string, datasetName: str
   return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
 }
 
-// Actions that should be cached (deterministic outputs for same input)
+// Actions that should be cached (deterministic-enough outputs for same input).
+// Expanded coverage: any action whose result is fully determined by the dataset
+// snapshot + parameters is a cache candidate. Cuts repeat-call cost dramatically.
 const CACHEABLE_ACTIONS = new Set([
+  // existing
   "eda", "correlations", "validate", "clean", "insights",
   "auto_profile", "kpi_intelligence", "smart_imputation",
   "behavioral_segmentation", "time_intelligence",
+  // newly cached — stateless analytical actions
+  "anomaly", "clustering", "forecast", "automl_forecast",
+  "hypothesis_testing", "causal_analysis",
+  "trend_intelligence_auto", "kpi_cards",
+  "stakeholder_report", "generate-report", "auto_narrative",
+  "decision_intelligence", "insight_prioritisation",
+  "proactive_anomaly_watch", "auto_report_narrative",
 ]);
 
 // Cache TTL by action type (hours)
 function getCacheTTL(action: string): number {
   if (["eda", "validate", "clean"].includes(action)) return 48;
-  if (["correlations", "auto_profile"].includes(action)) return 24;
+  if (["correlations", "auto_profile", "kpi_cards", "kpi_intelligence"].includes(action)) return 24;
+  if (["generate-report", "stakeholder_report", "auto_narrative", "auto_report_narrative"].includes(action)) return 24;
   return 12; // default
 }
 
