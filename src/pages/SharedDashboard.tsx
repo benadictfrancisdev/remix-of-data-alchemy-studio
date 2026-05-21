@@ -1,18 +1,19 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Lock, ShieldCheck, AlertCircle, BarChart3, Clock } from "lucide-react";
+import { Loader2, Lock, ShieldCheck, AlertCircle, BarChart3, Clock, ArrowRight, Eye } from "lucide-react";
 import Logo from "@/components/Logo";
 import DataBarChart from "@/components/data-agent/charts/DataBarChart";
 import DataLineChart from "@/components/data-agent/charts/DataLineChart";
 import DataPieChart from "@/components/data-agent/charts/DataPieChart";
 import DataAreaChart from "@/components/data-agent/charts/DataAreaChart";
 import DataScatterChart from "@/components/data-agent/charts/DataScatterChart";
+import { ViralShareActions, ViralConversionCTA } from "@/components/sharing/ViralShareActions";
 
 interface SharedSnapshot {
   data?: Record<string, unknown>[];
