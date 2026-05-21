@@ -244,14 +244,21 @@ const SharedDashboard = () => {
   const tiles = Array.isArray(snap.tiles) ? snap.tiles : [];
   const insights = Array.isArray(snap.insights) ? snap.insights : [];
 
+  const headline = insights[0] && typeof insights[0] === "string" ? insights[0] : undefined;
+
   return (
     <PageShell>
-      <div className="mb-6">
+      <ViralConversionCTA variant="top" />
+
+      <div>
         <h1 className="text-2xl font-bold tracking-tight">{meta?.title}</h1>
         {meta?.description && <p className="text-sm text-muted-foreground mt-1">{meta.description}</p>}
-        <div className="flex items-center gap-3 mt-2 text-[11px] text-muted-foreground">
+        <div className="flex items-center gap-3 mt-2 text-[11px] text-muted-foreground flex-wrap">
           {meta?.dataset_name && <span>Dataset: <strong>{meta.dataset_name}</strong></span>}
           {data.length > 0 && <span>· {data.length.toLocaleString()} rows</span>}
+          {typeof meta?.view_count === "number" && meta.view_count > 0 && (
+            <span className="flex items-center gap-1"><Eye className="w-3 h-3" /> {meta.view_count.toLocaleString()} views</span>
+          )}
           {meta?.expires_at && (
             <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> Expires {new Date(meta.expires_at).toLocaleDateString()}</span>
           )}
@@ -259,7 +266,7 @@ const SharedDashboard = () => {
       </div>
 
       {insights.length > 0 && (
-        <Card className="linear-card mb-6">
+        <Card className="linear-card">
           <CardHeader className="pb-2"><CardTitle className="text-sm">Key insights</CardTitle></CardHeader>
           <CardContent className="space-y-2">
             {insights.slice(0, 6).map((ins, i) => (
@@ -284,6 +291,9 @@ const SharedDashboard = () => {
           </CardContent>
         </Card>
       )}
+
+      <ViralShareActions title={meta?.title || "Dashboard"} headline={headline} viewCount={meta?.view_count} />
+      <ViralConversionCTA variant="bottom" />
     </PageShell>
   );
 };
