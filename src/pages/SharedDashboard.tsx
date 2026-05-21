@@ -1,18 +1,19 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Lock, ShieldCheck, AlertCircle, BarChart3, Clock } from "lucide-react";
+import { Loader2, Lock, ShieldCheck, AlertCircle, BarChart3, Clock, ArrowRight, Eye } from "lucide-react";
 import Logo from "@/components/Logo";
 import DataBarChart from "@/components/data-agent/charts/DataBarChart";
 import DataLineChart from "@/components/data-agent/charts/DataLineChart";
 import DataPieChart from "@/components/data-agent/charts/DataPieChart";
 import DataAreaChart from "@/components/data-agent/charts/DataAreaChart";
 import DataScatterChart from "@/components/data-agent/charts/DataScatterChart";
+import { ViralShareActions, ViralConversionCTA } from "@/components/sharing/ViralShareActions";
 
 interface SharedSnapshot {
   data?: Record<string, unknown>[];
@@ -39,19 +40,32 @@ interface ShareMeta {
   is_password_protected?: boolean;
   expires_at?: string | null;
   created_at?: string;
+  view_count?: number;
 }
 
 const PageShell = ({ children }: { children: React.ReactNode }) => (
   <div className="min-h-screen bg-background text-foreground">
     <header className="border-b border-border bg-background/80 backdrop-blur sticky top-0 z-20">
-      <div className="container mx-auto px-4 py-3 flex items-center justify-between">
+      <div className="container mx-auto px-4 py-3 flex items-center justify-between gap-3">
         <a href="/" className="flex items-center gap-2"><Logo /></a>
-        <Badge variant="outline" className="text-[10px]">Shared dashboard</Badge>
+        <div className="flex items-center gap-2">
+          <Badge variant="outline" className="text-[10px] hidden sm:inline-flex">Shared dashboard</Badge>
+          <Button asChild size="sm" className="h-8">
+            <Link to="/data-agent">
+              Try free <ArrowRight className="w-3.5 h-3.5 ml-1" />
+            </Link>
+          </Button>
+        </div>
       </div>
     </header>
-    <main className="container mx-auto px-4 py-6 max-w-6xl">{children}</main>
-    <footer className="border-t border-border mt-12 py-4 text-center text-xs text-muted-foreground">
-      Powered by <a href="/" className="text-primary hover:underline">SpaceForge</a> — AI Decision Intelligence
+    <main className="container mx-auto px-4 py-6 max-w-6xl space-y-6">{children}</main>
+    <footer className="border-t border-border mt-12 py-6">
+      <div className="container mx-auto px-4 max-w-6xl flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
+        <span>Powered by <a href="/" className="text-primary hover:underline">SpaceForge</a> — AI Business Reporting Assistant</span>
+        <Link to="/data-agent" className="hover:text-primary transition-colors">
+          Make your own free dashboard →
+        </Link>
+      </div>
     </footer>
   </div>
 );
@@ -128,6 +142,25 @@ const SharedDashboard = () => {
       const meta = data.data as ShareMeta;
       setMeta(meta);
       if (meta.is_password_protected && !meta.snapshot) setNeedsPassword(true);
+
+      // Per-page SEO + social meta so re-shared links preview cleanly
+      try {
+        const desc = meta.description || `AI-generated business dashboard${meta.dataset_name ? ` for ${meta.dataset_name}` : ""} — powered by SpaceForge.`;
+        document.title = `${meta.title} · SpaceForge`;
+        const set = (sel: string, attr: string, key: string, val: string) => {
+          let el = document.head.querySelector<HTMLMetaElement>(sel);
+          if (!el) { el = document.createElement("meta"); el.setAttribute(attr, key); document.head.appendChild(el); }
+          el.setAttribute("content", val);
+        };
+        set('meta[name="description"]', "name", "description", desc);
+        set('meta[property="og:title"]', "property", "og:title", meta.title);
+        set('meta[property="og:description"]', "property", "og:description", desc);
+        set('meta[property="og:type"]', "property", "og:type", "article");
+        set('meta[property="og:url"]', "property", "og:url", window.location.href);
+        set('meta[name="twitter:card"]', "name", "twitter:card", "summary_large_image");
+        set('meta[name="twitter:title"]', "name", "twitter:title", meta.title);
+        set('meta[name="twitter:description"]', "name", "twitter:description", desc);
+      } catch { /* head mutation best-effort */ }
     })();
   }, [token]);
 
@@ -211,14 +244,21 @@ const SharedDashboard = () => {
   const tiles = Array.isArray(snap.tiles) ? snap.tiles : [];
   const insights = Array.isArray(snap.insights) ? snap.insights : [];
 
+  const headline = insights[0] && typeof insights[0] === "string" ? insights[0] : undefined;
+
   return (
     <PageShell>
-      <div className="mb-6">
+      <ViralConversionCTA variant="top" />
+
+      <div>
         <h1 className="text-2xl font-bold tracking-tight">{meta?.title}</h1>
         {meta?.description && <p className="text-sm text-muted-foreground mt-1">{meta.description}</p>}
-        <div className="flex items-center gap-3 mt-2 text-[11px] text-muted-foreground">
+        <div className="flex items-center gap-3 mt-2 text-[11px] text-muted-foreground flex-wrap">
           {meta?.dataset_name && <span>Dataset: <strong>{meta.dataset_name}</strong></span>}
           {data.length > 0 && <span>· {data.length.toLocaleString()} rows</span>}
+          {typeof meta?.view_count === "number" && meta.view_count > 0 && (
+            <span className="flex items-center gap-1"><Eye className="w-3 h-3" /> {meta.view_count.toLocaleString()} views</span>
+          )}
           {meta?.expires_at && (
             <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> Expires {new Date(meta.expires_at).toLocaleDateString()}</span>
           )}
@@ -226,7 +266,7 @@ const SharedDashboard = () => {
       </div>
 
       {insights.length > 0 && (
-        <Card className="linear-card mb-6">
+        <Card className="linear-card">
           <CardHeader className="pb-2"><CardTitle className="text-sm">Key insights</CardTitle></CardHeader>
           <CardContent className="space-y-2">
             {insights.slice(0, 6).map((ins, i) => (
@@ -251,6 +291,9 @@ const SharedDashboard = () => {
           </CardContent>
         </Card>
       )}
+
+      <ViralShareActions title={meta?.title || "Dashboard"} headline={headline} viewCount={meta?.view_count} />
+      <ViralConversionCTA variant="bottom" />
     </PageShell>
   );
 };
