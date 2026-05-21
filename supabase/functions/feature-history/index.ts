@@ -76,14 +76,38 @@ serve(async (req) => {
         if (!feature || output === undefined) {
           return json(400, { success: false, error: "feature and output required" });
         }
+        // Latest-only: delete any prior snapshot for (user, feature, dataset) then insert fresh.
+        // Preserves `pinned` flag if the previous entry was pinned.
+        const dsName = dataset_name ?? null;
+        let prevPinned = false;
+        {
+          let q = supabase
+            .from("feature_history")
+            .select("pinned")
+            .eq("user_id", userId)
+            .eq("feature", feature);
+          q = dsName === null ? q.is("dataset_name", null) : q.eq("dataset_name", dsName);
+          const { data: prev } = await q.limit(1);
+          prevPinned = !!prev?.[0]?.pinned;
+        }
+        {
+          let del = supabase
+            .from("feature_history")
+            .delete()
+            .eq("user_id", userId)
+            .eq("feature", feature);
+          del = dsName === null ? del.is("dataset_name", null) : del.eq("dataset_name", dsName);
+          await del;
+        }
         const { data, error } = await supabase
           .from("feature_history")
           .insert({
             user_id: userId,
             feature,
-            dataset_name: dataset_name ?? null,
+            dataset_name: dsName,
             input_summary: input_summary ?? {},
             output,
+            pinned: prevPinned,
           })
           .select("*")
           .single();
