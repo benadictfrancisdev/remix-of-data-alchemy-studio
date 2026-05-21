@@ -142,6 +142,25 @@ const SharedDashboard = () => {
       const meta = data.data as ShareMeta;
       setMeta(meta);
       if (meta.is_password_protected && !meta.snapshot) setNeedsPassword(true);
+
+      // Per-page SEO + social meta so re-shared links preview cleanly
+      try {
+        const desc = meta.description || `AI-generated business dashboard${meta.dataset_name ? ` for ${meta.dataset_name}` : ""} — powered by SpaceForge.`;
+        document.title = `${meta.title} · SpaceForge`;
+        const set = (sel: string, attr: string, key: string, val: string) => {
+          let el = document.head.querySelector<HTMLMetaElement>(sel);
+          if (!el) { el = document.createElement("meta"); el.setAttribute(attr, key); document.head.appendChild(el); }
+          el.setAttribute("content", val);
+        };
+        set('meta[name="description"]', "name", "description", desc);
+        set('meta[property="og:title"]', "property", "og:title", meta.title);
+        set('meta[property="og:description"]', "property", "og:description", desc);
+        set('meta[property="og:type"]', "property", "og:type", "article");
+        set('meta[property="og:url"]', "property", "og:url", window.location.href);
+        set('meta[name="twitter:card"]', "name", "twitter:card", "summary_large_image");
+        set('meta[name="twitter:title"]', "name", "twitter:title", meta.title);
+        set('meta[name="twitter:description"]', "name", "twitter:description", desc);
+      } catch { /* head mutation best-effort */ }
     })();
   }, [token]);
 
