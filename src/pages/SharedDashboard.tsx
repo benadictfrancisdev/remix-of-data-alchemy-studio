@@ -40,19 +40,32 @@ interface ShareMeta {
   is_password_protected?: boolean;
   expires_at?: string | null;
   created_at?: string;
+  view_count?: number;
 }
 
 const PageShell = ({ children }: { children: React.ReactNode }) => (
   <div className="min-h-screen bg-background text-foreground">
     <header className="border-b border-border bg-background/80 backdrop-blur sticky top-0 z-20">
-      <div className="container mx-auto px-4 py-3 flex items-center justify-between">
+      <div className="container mx-auto px-4 py-3 flex items-center justify-between gap-3">
         <a href="/" className="flex items-center gap-2"><Logo /></a>
-        <Badge variant="outline" className="text-[10px]">Shared dashboard</Badge>
+        <div className="flex items-center gap-2">
+          <Badge variant="outline" className="text-[10px] hidden sm:inline-flex">Shared dashboard</Badge>
+          <Button asChild size="sm" className="h-8">
+            <Link to="/data-agent">
+              Try free <ArrowRight className="w-3.5 h-3.5 ml-1" />
+            </Link>
+          </Button>
+        </div>
       </div>
     </header>
-    <main className="container mx-auto px-4 py-6 max-w-6xl">{children}</main>
-    <footer className="border-t border-border mt-12 py-4 text-center text-xs text-muted-foreground">
-      Powered by <a href="/" className="text-primary hover:underline">SpaceForge</a> — AI Decision Intelligence
+    <main className="container mx-auto px-4 py-6 max-w-6xl space-y-6">{children}</main>
+    <footer className="border-t border-border mt-12 py-6">
+      <div className="container mx-auto px-4 max-w-6xl flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
+        <span>Powered by <a href="/" className="text-primary hover:underline">SpaceForge</a> — AI Business Reporting Assistant</span>
+        <Link to="/data-agent" className="hover:text-primary transition-colors">
+          Make your own free dashboard →
+        </Link>
+      </div>
     </footer>
   </div>
 );
