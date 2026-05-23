@@ -78,7 +78,6 @@ const getNavGroups = () => [
   {
     label: "ANALYZE",
     items: [
-      { value: "autonomous_run", label: "Auto-Analyze", icon: Cpu, requiresData: true, tier: "free" as const },
       { value: "analyze", label: "Statistics", icon: BarChart3, requiresData: true, tier: "free" as const },
       { value: "chat", label: "Chat with Data", icon: MessageSquare, requiresData: true, tier: "free" as const },
       { value: "predict", label: "Predict", icon: Activity, requiresData: true, tier: "free" as const },
@@ -125,7 +124,6 @@ const getPageDescription = (tab: string) => {
     upload: "Upload your data files (CSV, Excel, JSON) to get started",
     live_connectors: "Connect Google Sheets, databases, Shopify, S3, REST APIs, and webhooks for live data sync",
     preview: "Preview, clean, and validate your dataset",
-    autonomous_run: "AI runs full analysis pipeline — zero prompts needed",
     analyze: "Deep statistical analysis of your data",
     chat: "Ask questions about your data in plain English",
     predict: "Generate predictions using AI-powered analysis",
@@ -210,7 +208,7 @@ const DataAgent = () => {
       rows: data.rawData,
     });
     setDataset({ ...data, id: saved.id });
-    setActiveTab("autonomous_run");
+    setActiveTab("preview");
     refreshLibrary();
     try {
       sessionStorage.setItem("spacebot-data-context", JSON.stringify({
@@ -410,29 +408,7 @@ const DataAgent = () => {
                 </>
               )}
 
-              {/* ─── Auto-Analyze Pipeline (DISABLED to reduce AI/cloud cost) ─── */}
-              {activeTab === "autonomous_run" && dataset && (
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <Brain className="w-5 h-5 text-muted-foreground" />
-                      Auto-Analyze Pipeline — Disabled
-                    </CardTitle>
-                    <CardDescription>
-                      Running every AI agent on each dataset load was consuming most of your credits. The pipeline is turned off.
-                      Run individual modules on demand instead — Statistics, Charts, Forecast, and Chat are all available from the sidebar.
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="flex flex-wrap gap-2">
-                      <Button size="sm" variant="outline" onClick={() => setActiveTab("analyze")}>Open Statistics</Button>
-                      <Button size="sm" variant="outline" onClick={() => setActiveTab("visualize")}>Charts</Button>
-                      <Button size="sm" variant="outline" onClick={() => setActiveTab("predict")}>Forecast</Button>
-                      <Button size="sm" variant="outline" onClick={() => setActiveTab("chat")}>Chat with Data</Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
+              {/* Auto-Analyze Pipeline was removed to reduce AI/cloud cost. */}
 
               {/* ─── Statistics ─── */}
               {activeTab === "analyze" && dataset && (

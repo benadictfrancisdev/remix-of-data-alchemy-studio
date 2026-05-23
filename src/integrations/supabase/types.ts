@@ -1150,6 +1150,33 @@ export type Database = {
         }
         Relationships: []
       }
+      share_view_log: {
+        Row: {
+          id: string
+          ip_hash: string
+          is_bot: boolean
+          share_id: string
+          ua_hash: string | null
+          viewed_at: string
+        }
+        Insert: {
+          id?: string
+          ip_hash: string
+          is_bot?: boolean
+          share_id: string
+          ua_hash?: string | null
+          viewed_at?: string
+        }
+        Update: {
+          id?: string
+          ip_hash?: string
+          is_bot?: boolean
+          share_id?: string
+          ua_hash?: string | null
+          viewed_at?: string
+        }
+        Relationships: []
+      }
       shared_dashboards: {
         Row: {
           created_at: string

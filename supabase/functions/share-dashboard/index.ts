@@ -1,5 +1,5 @@
 // SpaceForge — Shareable Dashboards edge function
-// Handles: create | get | verify_password | revoke | list
+// Handles: create | get | verify_password | revoke | list | leaderboard
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
 const corsHeaders = {
@@ -19,6 +19,13 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const admin = createClient(SUPABASE_URL, SERVICE_KEY);
 
+// Dedupe window: don't double-count same IP within 30 minutes.
+const DEDUPE_WINDOW_MIN = 30;
+// Per-IP hard limit (per share) inside the window — blocks naive amplification.
+const PER_IP_WINDOW_MAX = 3;
+
+const BOT_UA = /(bot|spider|crawler|crawling|slurp|bingpreview|facebookexternalhit|whatsapp|telegrambot|twitterbot|linkedinbot|discordbot|slackbot|preview|monitor|pingdom|uptimerobot|headlesschrome|phantomjs|puppeteer|playwright|curl|wget|python-requests|axios|node-fetch|go-http-client|httpclient|ruby|java\/)/i;
+
 async function sha256(text: string): Promise<string> {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
   return Array.from(new Uint8Array(buf))
@@ -29,6 +36,68 @@ async function sha256(text: string): Promise<string> {
 function makeToken(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(18));
   return Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function extractClientIp(req: Request): string {
+  const xff = req.headers.get("x-forwarded-for") || "";
+  const first = xff.split(",")[0]?.trim();
+  return (
+    first ||
+    req.headers.get("cf-connecting-ip") ||
+    req.headers.get("x-real-ip") ||
+    "unknown"
+  );
+}
+
+/**
+ * Returns true if the view counted (not a bot, not already counted recently
+ * by the same IP, under the per-IP cap). Logs every attempt.
+ */
+async function maybeIncrementViewCount(
+  req: Request,
+  share: { id: string; view_count: number | null },
+): Promise<boolean> {
+  try {
+    const ua = req.headers.get("user-agent") || "";
+    const isBot = !ua || BOT_UA.test(ua);
+    const ip = extractClientIp(req);
+    const ipHash = await sha256(`v1:${ip}`);
+    const uaHash = ua ? (await sha256(ua)).slice(0, 32) : null;
+
+    // Always log the attempt (bot or not) for audit.
+    admin
+      .from("share_view_log")
+      .insert({ share_id: share.id, ip_hash: ipHash, ua_hash: uaHash, is_bot: isBot })
+      .then(() => {});
+
+    if (isBot) return false;
+
+    const since = new Date(Date.now() - DEDUPE_WINDOW_MIN * 60 * 1000).toISOString();
+    const { count } = await admin
+      .from("share_view_log")
+      .select("id", { count: "exact", head: true })
+      .eq("share_id", share.id)
+      .eq("ip_hash", ipHash)
+      .eq("is_bot", false)
+      .gte("viewed_at", since);
+
+    // Already counted by this IP in the window, or over per-IP cap.
+    if ((count ?? 0) > PER_IP_WINDOW_MAX) return false;
+    if ((count ?? 0) >= 1) return false; // dedupe: one count per IP per window
+
+    admin
+      .from("shared_dashboards")
+      .update({
+        view_count: (share.view_count ?? 0) + 1,
+        last_viewed_at: new Date().toISOString(),
+      })
+      .eq("id", share.id)
+      .then(() => {});
+    return true;
+  } catch (err) {
+    console.warn("[share-dashboard] view-count guard failed:", err);
+    return false;
+  }
 }
 
 async function getUserIdFromAuth(req: Request): Promise<string | null> {
@@ -51,6 +120,23 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json().catch(() => ({}));
     const action = String(body.action || "");
+
+    // ---------- PUBLIC: leaderboard ----------
+    if (action === "leaderboard") {
+      const limit = Math.min(Math.max(Number(body.limit) || 20, 1), 50);
+      const { data, error } = await admin
+        .from("shared_dashboards")
+        .select("share_token, title, description, dataset_name, view_count, created_at, last_viewed_at")
+        .eq("is_active", true)
+        .eq("is_password_protected", false)
+        .or("expires_at.is.null,expires_at.gt." + new Date().toISOString())
+        .gt("view_count", 0)
+        .order("view_count", { ascending: false })
+        .order("last_viewed_at", { ascending: false, nullsFirst: false })
+        .limit(limit);
+      if (error) return json({ success: false, error: error.message }, 500);
+      return json({ success: true, data: data ?? [] });
+    }
 
     // ---------- PUBLIC: get share by token ----------
     if (action === "get") {
@@ -80,12 +166,8 @@ Deno.serve(async (req) => {
         });
       }
 
-      // increment view counter (best-effort)
-      admin
-        .from("shared_dashboards")
-        .update({ view_count: (row as any).view_count ? (row as any).view_count + 1 : 1, last_viewed_at: new Date().toISOString() })
-        .eq("id", row.id)
-        .then(() => {});
+      // Bot-aware, IP-deduped view increment
+      await maybeIncrementViewCount(req, { id: row.id, view_count: (row as any).view_count ?? 0 });
 
       return json({ success: true, data: row });
     }
@@ -110,11 +192,7 @@ Deno.serve(async (req) => {
       const hash = await sha256(password);
       if (hash !== row.password_hash) return json({ success: false, error: "Incorrect password" }, 401);
 
-      admin
-        .from("shared_dashboards")
-        .update({ view_count: (row.view_count || 0) + 1, last_viewed_at: new Date().toISOString() })
-        .eq("id", row.id)
-        .then(() => {});
+      await maybeIncrementViewCount(req, { id: row.id, view_count: row.view_count ?? 0 });
 
       const { password_hash, is_active, ...safe } = row as any;
       return json({ success: true, data: safe });
