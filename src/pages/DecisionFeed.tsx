@@ -144,7 +144,7 @@ const DecisionFeed = () => {
   return (
     <div className="min-h-screen bg-background relative">
       <SEO
-        title="Decision Feed — Your AI CFO in Action | SpaceForge"
+        title="Decision Feed — AI Analyst Copilot in Action | SpaceForge"
         description="Live Problem → Impact → Action feed for your business. Cash flow, revenue, anomalies, and recommended actions — generated from your own data."
       />
       <SpaceBackground />

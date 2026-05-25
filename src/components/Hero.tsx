@@ -30,17 +30,15 @@ export default function Hero() {
           <div className="text-left">
             <div className="inline-flex items-center gap-2 text-[10px] sm:text-[11px] font-medium tracking-[0.24em] uppercase text-muted-foreground mb-7 animate-fade-in">
               <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-              AI Business Reporting Assistant
+              AI Analyst Copilot
             </div>
 
-            <h1 className="text-[2.5rem] sm:text-6xl md:text-7xl lg:text-[5rem] font-medium text-foreground mb-8 animate-slide-up leading-[0.98] tracking-[-0.045em]">
-              Turn spreadsheets
-              <br />
-              <span className="italic font-light text-foreground/55">into business insights.</span>
+            <h1 className="text-[2.5rem] sm:text-6xl md:text-7xl lg:text-[5.25rem] font-medium text-foreground mb-8 animate-slide-up leading-[0.98] tracking-[-0.045em]">
+              Ask. Analyze. Share.
             </h1>
 
             <p className="text-lg md:text-xl text-muted-foreground mb-10 animate-slide-up leading-[1.55] max-w-xl font-light" style={{ animationDelay: "0.1s" }}>
-              Upload an Excel or CSV file and get <span className="text-foreground">executive dashboards, trends and recommendations</span> in under a minute. Built for founders and small teams — no analyst required.
+              Your AI copilot for <span className="text-foreground">dashboards, reports, and insights</span>. Upload data, get executive analytics, and share securely with your team — no analyst required.
             </p>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-10 animate-slide-up" style={{ animationDelay: "0.2s" }}>
@@ -64,7 +62,7 @@ export default function Hero() {
               <span className="opacity-30">·</span>
               <span>Excel · CSV · PDF · JSON</span>
               <span className="opacity-30">·</span>
-              <span>No credit card</span>
+              <span>Shareable links</span>
             </div>
           </div>
 
