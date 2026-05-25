@@ -18,6 +18,7 @@ import {
   type DecisionSeverity,
   type DecisionCategory,
 } from "@/lib/decisionGenerator";
+import { ShareLinkButton } from "@/components/sharing/ShareLinkButton";
 
 const Footer = lazy(() => import("@/components/Footer"));
 
@@ -183,14 +184,19 @@ const DecisionFeed = () => {
                 </p>
               </div>
             </div>
-            <div className="flex gap-2">
-              <Button variant="outline" size="sm" className="gap-1.5" onClick={() => toast.info("WhatsApp alerts coming soon")}>
+            <div className="flex gap-2 flex-wrap">
+              <ShareLinkButton
+                title={`SpaceForge Decision Feed — Forge Score ${result.forgeScore}`}
+                text={`My business Forge Score is ${result.forgeScore} (${result.scoreLabel}). ${result.decisions.length} decisions ranked by impact.`}
+                label="Share feed"
+              />
+              <Button variant="outline" size="sm" className="gap-1.5 rounded-full" onClick={() => toast.info("WhatsApp alerts coming soon")}>
                 <MessageSquare className="w-3.5 h-3.5" /> WhatsApp
               </Button>
-              <Button variant="outline" size="sm" className="gap-1.5" onClick={() => toast.info("Email digest coming soon")}>
+              <Button variant="outline" size="sm" className="gap-1.5 rounded-full" onClick={() => toast.info("Email digest coming soon")}>
                 <Mail className="w-3.5 h-3.5" /> Email
               </Button>
-              <Button variant="outline" size="sm" className="gap-1.5" onClick={() => toast.info("Push alerts enabled")}>
+              <Button variant="outline" size="sm" className="gap-1.5 rounded-full" onClick={() => toast.info("Push alerts enabled")}>
                 <Bell className="w-3.5 h-3.5" /> Alerts
               </Button>
             </div>
