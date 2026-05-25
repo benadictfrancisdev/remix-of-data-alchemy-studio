@@ -18,6 +18,7 @@ import {
   type DecisionSeverity,
   type DecisionCategory,
 } from "@/lib/decisionGenerator";
+import { ShareLinkButton } from "@/components/sharing/ShareLinkButton";
 
 const Footer = lazy(() => import("@/components/Footer"));
 
@@ -156,7 +157,7 @@ const DecisionFeed = () => {
               <span className="w-1.5 h-1.5 rounded-full bg-primary" />
               Decision Feed · {isConnected ? `${result.domain} mode` : "Demo"}
             </div>
-            <h1 className="text-4xl md:text-6xl font-medium text-foreground tracking-[-0.04em] leading-[1.02] mb-5">
+            <h1 className="text-5xl md:text-7xl lg:text-[5.25rem] font-medium text-foreground tracking-[-0.05em] leading-[0.98] mb-6">
               Today's decisions,
               <br />
               <span className="italic font-light text-foreground/55">ranked by impact.</span>
@@ -183,14 +184,19 @@ const DecisionFeed = () => {
                 </p>
               </div>
             </div>
-            <div className="flex gap-2">
-              <Button variant="outline" size="sm" className="gap-1.5" onClick={() => toast.info("WhatsApp alerts coming soon")}>
+            <div className="flex gap-2 flex-wrap">
+              <ShareLinkButton
+                title={`SpaceForge Decision Feed — Forge Score ${result.forgeScore}`}
+                text={`My business Forge Score is ${result.forgeScore} (${result.scoreLabel}). ${result.decisions.length} decisions ranked by impact.`}
+                label="Share feed"
+              />
+              <Button variant="outline" size="sm" className="gap-1.5 rounded-full" onClick={() => toast.info("WhatsApp alerts coming soon")}>
                 <MessageSquare className="w-3.5 h-3.5" /> WhatsApp
               </Button>
-              <Button variant="outline" size="sm" className="gap-1.5" onClick={() => toast.info("Email digest coming soon")}>
+              <Button variant="outline" size="sm" className="gap-1.5 rounded-full" onClick={() => toast.info("Email digest coming soon")}>
                 <Mail className="w-3.5 h-3.5" /> Email
               </Button>
-              <Button variant="outline" size="sm" className="gap-1.5" onClick={() => toast.info("Push alerts enabled")}>
+              <Button variant="outline" size="sm" className="gap-1.5 rounded-full" onClick={() => toast.info("Push alerts enabled")}>
                 <Bell className="w-3.5 h-3.5" /> Alerts
               </Button>
             </div>
@@ -300,6 +306,12 @@ const DecisionFeed = () => {
                               {isOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                               {isOpen ? "Hide evidence" : "Show evidence"}
                             </Button>
+                            <ShareLinkButton
+                              title={`${cfg.label}: ${d.problem}`}
+                              text={`${d.problem} — ${d.impact} (${d.impactValue}). Action: ${d.action}`}
+                              variant="ghost"
+                              label="Share"
+                            />
                           </div>
                         </div>
 
