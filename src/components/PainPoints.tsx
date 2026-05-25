@@ -30,11 +30,11 @@ const PainPoints = () => {
           <p className="text-[10px] font-medium tracking-[0.24em] uppercase text-muted-foreground mb-5">
             Why teams switch
           </p>
-          <h2 className="text-4xl md:text-6xl font-medium text-foreground tracking-[-0.035em] leading-[1.02]">
-            Spreadsheets show data.
-            <br />
-            <span className="italic font-light text-foreground/55">SpaceForge shows decisions.</span>
-          </h2>
+            <h2 className="text-4xl md:text-6xl font-medium text-foreground tracking-[-0.035em] leading-[1.02]">
+              Reports show history.
+              <br />
+              <span className="italic font-light text-foreground/55">SpaceForge shows what's next.</span>
+            </h2>
         </div>
 
         <div className="border-t border-border">

@@ -5,9 +5,9 @@ import { Link } from "react-router-dom";
 const primary = {
   icon: BarChart3,
   label: "Instant Dashboards",
-  title: "Upload a spreadsheet. Get an executive dashboard.",
+  title: "Upload data. Get a shareable dashboard.",
   description:
-    "Drop in an Excel, CSV, JSON or PDF file and SpaceForge builds a clean, presentation-ready dashboard around your numbers — KPIs, trends, breakdowns and growth signals — automatically.",
+    "Drop in an Excel, CSV, JSON or PDF file and SpaceForge builds a clean, presentation-ready dashboard — KPIs, trends, breakdowns and a shareable link you can send to anyone.",
   cta: { text: "Try with sample data", href: "/data-agent" },
 };
 
@@ -34,7 +34,7 @@ const secondary = [
     icon: Share2,
     label: "Shareable",
     title: "Share a live dashboard link.",
-    description: "Send a clean, branded view to your team or accountant. No logins, no setup, no spreadsheet wrangling.",
+    description: "Send a secure, read-only link to your team, investors, or accountant. No logins, no setup, no spreadsheet wrangling.",
   },
   {
     icon: ShieldCheck,
@@ -55,7 +55,7 @@ const Features = () => {
           <h2 className="text-4xl md:text-6xl font-medium text-foreground tracking-[-0.035em] leading-[1.02]">
             Everything you'd expect from
             <br />
-            <span className="italic font-light text-foreground/55">a full analytics team.</span>
+            <span className="italic font-light text-foreground/55">an AI analytics team.</span>
           </h2>
         </div>
 
