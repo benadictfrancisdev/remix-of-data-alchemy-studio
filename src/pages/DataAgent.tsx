@@ -385,6 +385,7 @@ const DataAgent = () => {
                       Clear
                     </Button>
                   )}
+                  {dataset && <ShareLinkButton title={`SpaceForge Analytics — ${dataset.name}`} text={`Live analytics for ${dataset.name} (${dataset.rawData.length.toLocaleString()} rows) on SpaceForge`} label="Share" />}
                 </div>
               )}
             </div>
