@@ -22,6 +22,7 @@ import {
   Users, Package, TrendingDown, Target, Trash2, Database,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ShareLinkButton } from "@/components/sharing/ShareLinkButton";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
