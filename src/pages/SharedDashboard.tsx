@@ -29,6 +29,7 @@ interface SharedSnapshot {
   }>;
   insights?: string[];
   summary?: string;
+  source?: string;
 }
 
 interface ShareMeta {
