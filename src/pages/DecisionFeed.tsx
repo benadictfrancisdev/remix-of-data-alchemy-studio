@@ -187,10 +187,10 @@ const DecisionFeed = () => {
               </div>
             </div>
             <div className="flex gap-2 flex-wrap">
-              <ShareLinkButton
+              <ShareDashboardButton
                 title={`SpaceForge Decision Feed — Forge Score ${result.forgeScore}`}
-                text={`My business Forge Score is ${result.forgeScore} (${result.scoreLabel}). ${result.decisions.length} decisions ranked by impact.`}
-                label="Share feed"
+                datasetName={isConnected ? stored.datasetName : undefined}
+                snapshot={buildDecisionFeedSnapshot(result)}
               />
               <Button variant="outline" size="sm" className="gap-1.5 rounded-full" onClick={() => toast.info("WhatsApp alerts coming soon")}>
                 <MessageSquare className="w-3.5 h-3.5" /> WhatsApp
