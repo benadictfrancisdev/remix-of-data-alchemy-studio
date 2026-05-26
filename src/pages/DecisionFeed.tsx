@@ -19,6 +19,8 @@ import {
   type DecisionCategory,
 } from "@/lib/decisionGenerator";
 import { ShareLinkButton } from "@/components/sharing/ShareLinkButton";
+import ShareDashboardButton from "@/components/sharing/ShareDashboardButton";
+import { buildDecisionFeedSnapshot } from "@/lib/buildShareSnapshot";
 
 const Footer = lazy(() => import("@/components/Footer"));
 
