@@ -29,6 +29,7 @@ interface SharedSnapshot {
   }>;
   insights?: string[];
   summary?: string;
+  source?: string;
 }
 
 interface ShareMeta {
@@ -262,7 +263,15 @@ const SharedDashboard = () => {
           {meta?.expires_at && (
             <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> Expires {new Date(meta.expires_at).toLocaleDateString()}</span>
           )}
-        </div>
+      </div>
+
+      {snap.summary && (
+        <Card className="linear-card">
+          <CardContent className="p-4">
+            <p className="text-sm text-foreground leading-relaxed">{snap.summary}</p>
+          </CardContent>
+        </Card>
+      )}
       </div>
 
       {insights.length > 0 && (

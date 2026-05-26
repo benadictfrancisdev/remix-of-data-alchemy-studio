@@ -22,7 +22,8 @@ import {
   Users, Package, TrendingDown, Target, Trash2, Database,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ShareLinkButton } from "@/components/sharing/ShareLinkButton";
+import ShareDashboardButton from "@/components/sharing/ShareDashboardButton";
+import { buildAnalyticsSnapshot } from "@/lib/buildShareSnapshot";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
@@ -386,7 +387,17 @@ const DataAgent = () => {
                       Clear
                     </Button>
                   )}
-                  {dataset && <ShareLinkButton title={`SpaceForge Analytics — ${dataset.name}`} text={`Live analytics for ${dataset.name} (${dataset.rawData.length.toLocaleString()} rows) on SpaceForge`} label="Share" />}
+                  {dataset && (
+                    <ShareDashboardButton
+                      title={`SpaceForge Analytics — ${dataset.name}`}
+                      datasetName={dataset.name}
+                      snapshot={buildAnalyticsSnapshot({
+                        name: dataset.name,
+                        columns: dataset.columns,
+                        rows: dataset.cleanedData || dataset.rawData,
+                      })}
+                    />
+                  )}
                 </div>
               )}
             </div>

@@ -16,7 +16,7 @@ interface ShareDashboardButtonProps {
   title?: string;
   datasetName?: string;
   /** Snapshot of the dashboard to render in the public viewer */
-  snapshot: Record<string, unknown>;
+  snapshot: Record<string, unknown> | object;
   variant?: "default" | "outline" | "ghost" | "secondary";
   size?: "default" | "sm" | "lg" | "icon";
   className?: string;
