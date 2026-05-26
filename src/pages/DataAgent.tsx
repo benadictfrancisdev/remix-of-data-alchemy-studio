@@ -387,7 +387,17 @@ const DataAgent = () => {
                       Clear
                     </Button>
                   )}
-                  {dataset && <ShareLinkButton title={`SpaceForge Analytics — ${dataset.name}`} text={`Live analytics for ${dataset.name} (${dataset.rawData.length.toLocaleString()} rows) on SpaceForge`} label="Share" />}
+                  {dataset && (
+                    <ShareDashboardButton
+                      title={`SpaceForge Analytics — ${dataset.name}`}
+                      datasetName={dataset.name}
+                      snapshot={buildAnalyticsSnapshot({
+                        name: dataset.name,
+                        columns: dataset.columns,
+                        rows: dataset.cleanedData || dataset.rawData,
+                      })}
+                    />
+                  )}
                 </div>
               )}
             </div>
