@@ -349,13 +349,13 @@ const DataAgent = () => {
               </div>
 
               {(library.length > 0 || dataset) && (
-                <div className="flex items-center gap-2 shrink-0">
-                  <Database className="w-4 h-4 text-muted-foreground" />
+                <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap w-full sm:w-auto sm:shrink-0 -mx-1 px-1 overflow-x-auto scrollbar-thin">
+                  <Database className="w-4 h-4 text-muted-foreground shrink-0" />
                   <Select
                     value={dataset?.id ?? ""}
                     onValueChange={handleSwitchDataset}
                   >
-                    <SelectTrigger className="h-9 min-w-[180px] max-w-[260px] text-xs">
+                    <SelectTrigger className="h-9 min-w-[140px] sm:min-w-[180px] max-w-[260px] text-xs flex-1 sm:flex-none">
                       <SelectValue placeholder="Select dataset" />
                     </SelectTrigger>
                     <SelectContent>
