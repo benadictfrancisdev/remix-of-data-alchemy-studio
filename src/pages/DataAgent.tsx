@@ -355,7 +355,7 @@ const DataAgent = () => {
                     value={dataset?.id ?? ""}
                     onValueChange={handleSwitchDataset}
                   >
-                    <SelectTrigger className="h-9 min-w-[180px] max-w-[260px] text-xs">
+                    <SelectTrigger className="h-9 min-w-[140px] sm:min-w-[180px] max-w-[260px] text-xs flex-1 sm:flex-none">
                       <SelectValue placeholder="Select dataset" />
                     </SelectTrigger>
                     <SelectContent>
