@@ -271,8 +271,9 @@
   iframe, video, canvas { height: revert; }
 
   /* Long words / URLs should wrap instead of forcing horizontal scroll */
-  p, span, a, h1, h2, h3, h4, h5, h6, li, td, th, label, button {
-    overflow-wrap: anywhere;
+  /* Long words / URLs should wrap instead of forcing horizontal scroll */
+  p, span, a, li, td, th, label {
+    overflow-wrap: break-word;
   }
 
   body {
