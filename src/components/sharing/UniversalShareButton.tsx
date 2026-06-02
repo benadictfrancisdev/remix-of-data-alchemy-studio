@@ -26,10 +26,9 @@ const INK = "#0a0a0a";
 const BG = "#ffffff";
 
 /**
- * Universal action bar: Add / Delete / Share-as-image.
+ * Universal "Share as image" button.
  * Pinned top-right so it never overlaps the SpaceBot widget (bottom-right).
- * Fires CustomEvents 'app:action:add' and 'app:action:delete' that any
- * active module can listen to; "Share as image" works everywhere automatically.
+ * Works on any page automatically.
  */
 export function UniversalShareButton({
   targetSelector,
