@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Lightbulb, TrendingUp, Target, RefreshCw, ChevronDown, ChevronUp, Sparkles, BarChart3 } from "lucide-react";
+import { InsightCardExport } from "@/components/sharing/InsightCardExport";
 import { toast } from "sonner";
 import type { DatasetState } from "@/pages/DataAgent";
 import { summarizeDataset } from "@/lib/statisticalSummarizer";
@@ -210,11 +211,17 @@ const AutoInsightGenerator = ({ dataset, onNavigateToAnalyze }: AutoInsightGener
                 <div key={i} className="flex items-start gap-3 p-3 rounded-lg bg-muted/30 border border-border/30">
                   <Lightbulb className="w-4 h-4 mt-0.5 text-primary shrink-0" />
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
+                    <div className="flex items-center gap-2 mb-1 flex-wrap">
                       <span className="text-sm font-medium text-foreground">{insight.title}</span>
                       <Badge variant="outline" className={importanceBadgeClass(insight.importance)}>
                         {insight.importance}
                       </Badge>
+                      <div className="ml-auto">
+                        <InsightCardExport
+                          title={insight.title}
+                          insight={insight.description}
+                        />
+                      </div>
                     </div>
                     <p className="text-xs text-muted-foreground">{insight.description}</p>
                   </div>
