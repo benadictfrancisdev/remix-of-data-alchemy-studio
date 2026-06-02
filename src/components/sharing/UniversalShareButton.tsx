@@ -184,45 +184,6 @@ export function UniversalShareButton({
     }
   };
 
-  const fireAdd = () => {
-    window.dispatchEvent(new CustomEvent("app:action:add"));
-    toast.success("Add action triggered");
-  };
-
-  const fireDelete = () => {
-    if (!window.confirm("Delete current view / selection?")) return;
-    window.dispatchEvent(new CustomEvent("app:action:delete"));
-    toast.success("Delete action triggered");
-  };
-
-  const containerClass = floating
-    ? "fixed top-20 right-4 z-40 flex items-center gap-1.5 rounded-full border border-border bg-background/95 backdrop-blur px-1.5 py-1 shadow-lg"
-    : "inline-flex items-center gap-1.5";
-
-  return (
-    <div data-share-skip className={`${containerClass} ${className || ""}`}>
-      <Button
-        size="sm"
-        variant="ghost"
-        className="h-8 px-2.5 rounded-full"
-        onClick={fireAdd}
-        aria-label="Add"
-        title="Add"
-      >
-        <Plus className="w-4 h-4" />
-        <span className="hidden sm:inline ml-1.5 text-xs font-medium">Add</span>
-      </Button>
-      <Button
-        size="sm"
-        variant="ghost"
-        className="h-8 px-2.5 rounded-full text-destructive hover:text-destructive"
-        onClick={fireDelete}
-        aria-label="Delete"
-        title="Delete"
-      >
-        <Trash2 className="w-4 h-4" />
-        <span className="hidden sm:inline ml-1.5 text-xs font-medium">Delete</span>
-      </Button>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
