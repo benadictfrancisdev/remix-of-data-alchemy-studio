@@ -3,6 +3,8 @@ import { toPng } from "html-to-image";
 import { Button } from "@/components/ui/button";
 import { Download, Share2, Loader2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
+import { useAuth } from "@/hooks/useAuth";
+import { resolveShareFooterIdentity, resolveShareDomain } from "@/components/sharing/shareBranding";
 
 interface InsightCardExportProps {
   title: string;
@@ -26,12 +28,15 @@ export function InsightCardExport({
   insight,
   metric,
   metricLabel,
-  source = "spaceforge.lovable.app",
+  source = "spaceforge.in",
   compact = false,
   className,
 }: InsightCardExportProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
+  const { user } = useAuth();
+  const footerIdentity = resolveShareFooterIdentity(user, source);
+  const footerDomain = resolveShareDomain(source);
 
   const rasterize = async (): Promise<Blob | null> => {
     if (!cardRef.current) return null;
@@ -245,10 +250,10 @@ export function InsightCardExport({
           >
             <div>
               Generated in 60 seconds from a spreadsheet ·{" "}
-              <span style={{ color: "#635bff", fontWeight: 600 }}>{source}</span>
+              <span style={{ color: "#635bff", fontWeight: 600 }}>{footerDomain}</span>
             </div>
             <div style={{ fontWeight: 600, color: "#0a2540" }}>
-              Try free →
+              {footerIdentity}
             </div>
           </div>
         </div>

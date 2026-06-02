@@ -3,6 +3,8 @@ import { toPng } from "html-to-image";
 import { Button } from "@/components/ui/button";
 import { Share2, Loader2, Download, ImageIcon, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { useAuth } from "@/hooks/useAuth";
+import { resolveShareFooterIdentity } from "@/components/sharing/shareBranding";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -36,6 +38,7 @@ export function UniversalShareButton({
   className,
 }: UniversalShareButtonProps) {
   const [busy, setBusy] = useState(false);
+  const { user } = useAuth();
 
   const resolveTarget = (): HTMLElement | null => {
     if (targetSelector) {
@@ -123,7 +126,7 @@ export function UniversalShareButton({
     ctx.textAlign = "right";
     ctx.fillStyle = isDark ? "#ffffff" : INK;
     ctx.font = "600 16px -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif";
-    ctx.fillText("spaceforge.lovable.app · Try free →", canvas.width - PAD, footerY);
+    ctx.fillText(resolveShareFooterIdentity(user), canvas.width - PAD, footerY);
 
     return new Promise((resolve) => canvas.toBlob((b) => resolve(b), "image/png"));
   };
