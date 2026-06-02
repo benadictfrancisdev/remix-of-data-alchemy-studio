@@ -350,13 +350,13 @@ const DataAgent = () => {
               </div>
 
               {(library.length > 0 || dataset) && (
-                <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap w-full sm:w-auto sm:shrink-0 -mx-1 px-1 overflow-x-auto scrollbar-thin">
+                <div className="flex flex-wrap items-center justify-end gap-2 w-full sm:w-auto">
                   <Database className="w-4 h-4 text-muted-foreground shrink-0" />
                   <Select
                     value={dataset?.id ?? ""}
                     onValueChange={handleSwitchDataset}
                   >
-                    <SelectTrigger className="h-9 min-w-[140px] sm:min-w-[180px] max-w-[260px] text-xs flex-1 sm:flex-none">
+                    <SelectTrigger className="h-8 min-w-[120px] max-w-[200px] text-xs rounded-full">
                       <SelectValue placeholder="Select dataset" />
                     </SelectTrigger>
                     <SelectContent>
@@ -371,7 +371,7 @@ const DataAgent = () => {
                     variant="outline"
                     size="sm"
                     onClick={() => setActiveTab("upload")}
-                    className="h-9 text-xs"
+                    className="h-8 px-2.5 text-xs rounded-full"
                   >
                     <Upload className="w-3.5 h-3.5 mr-1.5" />
                     Add
@@ -381,7 +381,7 @@ const DataAgent = () => {
                       variant="ghost"
                       size="sm"
                       onClick={handleClearDataset}
-                      className="h-9 text-xs text-muted-foreground hover:text-destructive"
+                      className="h-8 px-2.5 text-xs rounded-full text-muted-foreground hover:text-destructive"
                       title="Remove current dataset"
                     >
                       <Trash2 className="w-3.5 h-3.5 mr-1.5" />
@@ -399,6 +399,7 @@ const DataAgent = () => {
                       })}
                     />
                   )}
+                  <UniversalShareButton floating={false} />
                 </div>
               )}
             </div>
