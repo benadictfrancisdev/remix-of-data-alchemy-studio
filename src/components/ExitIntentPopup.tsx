@@ -40,12 +40,8 @@ const ExitIntentPopup = () => {
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm animate-fade-in">
-      <div
-        className="relative max-w-md w-full mx-4 rounded-2xl border border-primary/30 p-8 shadow-2xl"
-        style={{
-          background: "linear-gradient(135deg, hsl(222 38% 10%) 0%, hsl(260 35% 14%) 100%)",
-        }}
-      >
+      <div className="relative max-w-md w-full mx-4 rounded-2xl border border-border bg-card p-8 shadow-2xl">
+
         <button
           onClick={handleDismiss}
           className="absolute top-4 right-4 text-muted-foreground hover:text-foreground transition-colors"
