@@ -13,7 +13,7 @@ import { Loader2 } from "lucide-react";
 import { usePageTracking } from "@/hooks/usePageTracking";
 import { UniversalShareButton } from "@/components/sharing/UniversalShareButton";
 
-const SHARE_BUTTON_HIDDEN_PATHS = ["/auth", "/privacy", "/terms"];
+const SHARE_BUTTON_HIDDEN_PATHS = ["/auth", "/privacy", "/terms", "/data-agent"];
 const GlobalShareButton = () => {
   const { pathname } = useLocation();
   if (SHARE_BUTTON_HIDDEN_PATHS.some((p) => pathname.startsWith(p))) return null;
