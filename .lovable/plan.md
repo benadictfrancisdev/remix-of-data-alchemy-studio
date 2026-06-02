@@ -1,93 +1,133 @@
-# SpaceForge: Path to Category-Defining
+# SpaceForge: Distribution Playbook
 
-**North star:** paid conversions. **Vibe:** Stripe/Notion soft — bright, trustworthy, premium-feeling, never noisy.
+You have a real product. Distribution is now the bottleneck — not features. This is the **how do people find it and pay** plan.
 
-Everything below is judged by one question: *does it move a visitor closer to paying?*
+**Target ICP:** Indian SMB founders, ops managers, finance leads, D2C operators, agency owners. They live on WhatsApp, LinkedIn, YouTube (Hindi/Hinglish), and a few specific communities. They distrust glossy SaaS marketing; they trust *people who look like them solving the same problem*.
 
----
-
-## The honest audit
-
-What's working
-- Real product depth (stats engine, AI suite, connectors, share, reports) — most "AI analytics" sites are vapor; you have substance.
-- Demo path exists (`/data-agent?demo=true`) — the right hook.
-- Mobile, favicons, light-mode bugs now fixed.
-
-What's blocking growth (ranked by impact on paid conversions)
-1. **Hero doesn't sell an outcome in 5 seconds.** Visitors don't grok "what will I get, in what form, how fast." No before/after, no real screenshot above the fold.
-2. **No proof.** Zero logos, zero testimonials, zero numbers ("X reports generated", "Y hours saved"). SMBs need trust signals before they touch payment.
-3. **Pricing page does not close.** Tiers exist but the page doesn't make the paid tier feel obviously better — no comparison table, no annual discount toggle, no "most popular" anchor, no money-back line.
-4. **Demo → paywall path is leaky.** Users hit the demo, see value, then... nothing forces a "save this / export this / share this requires account" moment that pushes signup → upgrade.
-5. **Aesthetic is dark-tech, but buyers (Indian SMB owners, ops managers) trust Stripe-soft, not Bloomberg-dark.** Light mode is the right default for this ICP.
+**12-month goal frame:** 1M visitors → 100k demo starts → 10k signups → 1k paying (₹1Cr+ ARR at ₹999/mo). Everything below is ranked by **cost per paying customer (CPC$)**, lowest first.
 
 ---
 
-## The 5 shipments (in build order)
+## The 8 distribution channels, ranked
 
-### Shipment 1 — Repositioned hero + soft-light theme pass
-- Rewrite hero: headline = outcome, sub = mechanism, primary CTA = "Try with your spreadsheet — no signup", secondary = "See sample report".
-- Add a real product screenshot (dashboard + insight card) above the fold, not an abstract gradient.
-- Retune light theme to Stripe-soft: background `#fafbfc`, surface `#ffffff`, border `#e8ecf1`, primary `#635bff` (indigo), ink `#0a2540`. Set light as the default theme on landing.
-- Add 1-line social proof strip under hero (logos placeholder or "Trusted by N teams").
+### 1. Product-led virality — built into the product (CPC$ ≈ ₹0)
+The cheapest customer is the one a current user brings. Every shared dashboard, every exported PDF, every insight card should be a billboard.
 
-### Shipment 2 — Proof layer
-- Logos row (real or "as seen in" placeholders you can swap).
-- 3 testimonials with name, role, company, photo.
-- Live counters: "X datasets analyzed · Y reports generated · Z hours saved" pulled from real DB counts (with sensible floors).
-- "How it works" — 3 steps with real UI screenshots, not icons.
+- **Watermark on free shares**: "Made with SpaceForge — analyze your spreadsheet free". Toggle off on Pro.
+- **Insight cards as Twitter/LinkedIn images**: one-click "Share this insight" → branded 1200×675 PNG with the insight + faint brand mark + URL.
+- **Embeddable mini-dashboards**: `<iframe>` snippet for blogs/Notion pages. Each embed = a SpaceForge link in the wild.
+- **Referral**: "Give 1 month, get 1 month" — surfaced post-payment and in the account menu, not buried.
 
-### Shipment 3 — Pricing page that closes
-- Monthly/annual toggle with "save 20%" badge.
-- 3-column table: Free / Pro (most popular, highlighted) / Business.
-- Feature comparison matrix below tiers (15-20 rows, checkmarks).
-- Risk-reversal line: "Cancel anytime · 7-day money-back".
-- FAQ block (5 questions covering "is my data safe", "can I cancel", "what counts as a credit", "do I need a card for free", "team seats").
-- Sticky "Start free" CTA on scroll.
+### 2. WhatsApp + Telegram community marketing (CPC$ ₹40–₹150)
+Where Indian SMB owners actually are. Skip Facebook groups.
 
-### Shipment 4 — Plug the demo → paid leak
-- After demo generates insights, surface a "Save this dashboard" CTA that triggers signup.
-- Gate share-link creation, PDF export, and scheduled refresh behind a free account.
-- Gate >1 saved dashboard, AI credits beyond N, and connectors behind Pro.
-- Add an in-app "upgrade" banner that appears contextually when a free user hits a Pro feature, not as a generic nag.
+- Map and join: D2C India, Bharat Founders, GrowthX, ProductSchool India, niche city groups (Mumbai retail, Bangalore SaaS, Surat textile, etc.). Target list of **50 communities**.
+- Rule of value: post 5 useful things (free templates, free analysis offers) before any link drop.
+- **"Free spreadsheet analysis" hook**: founder DMs sheet → you (or the product) returns the dashboard. Manual at first, automated later. Word of mouth in tight communities is rocket fuel.
 
-### Shipment 5 — Growth loop (compounds Shipment 1-4)
-- Public share pages get a tasteful "Made with SpaceForge — analyze your data free" footer chip (toggleable on Pro).
-- "Insight of the week" share card (image export) with branded watermark for X/LinkedIn.
-- Referral: "Give 1 month, get 1 month" surfaced in account menu and post-payment.
+### 3. SEO with intent (CPC$ ₹80–₹200, compounds)
+Most "AI analytics" content is generic. Go after **intent keywords** SMBs actually type.
+
+- **Programmatic landing pages** templated per use case:
+  - `/analyze/shopify-sales-data`
+  - `/analyze/tally-excel-export`
+  - `/analyze/zoho-books-report`
+  - `/analyze/restaurant-pos-data`
+  - `/analyze/d2c-revenue-spreadsheet`
+- **Free tool pages** (massive organic magnet): "Free Excel dashboard generator", "Free CSV analyzer", "Free sales report generator". Each lands on a stripped demo with the upgrade CTA visible.
+- **Comparison content**: "SpaceForge vs Power BI", "vs ChatGPT for Excel", "vs Tableau". These rank for high-intent searches by people *already* shopping.
+
+### 4. Founder-led content (LinkedIn + Twitter) (CPC$ ₹100–₹300)
+The cheapest paid channel is a founder who posts daily.
+
+- 5 posts/week from your personal account: real customer wins, dashboard screenshots, "I analyzed my own data and found X" stories, ugly-truth posts about Indian SMB analytics gaps.
+- Daily LinkedIn pollical — pick fights with Power BI / Tableau being too complex. Position SpaceForge as "for the rest of us".
+- Reply-guy strategy: comment thoughtfully on every Indian founder/D2C post about data, growth, or reporting. 30 min/day, compounds to thousands of impressions.
+
+### 5. YouTube (Hindi/Hinglish, short + long) (CPC$ ₹150–₹400)
+Underbuilt in this category. Massive opportunity.
+
+- **Shorts (5/week)**: "Upload your sales sheet, get a CEO report in 60 seconds" — screen-record real demos. Hindi voiceover. Post to Reels + Shorts + LinkedIn vids simultaneously.
+- **Long form (1/week)**: "I analyzed a Surat textile shop's 3-year sales data — here's what I found." Story-led, no jargon.
+- Sponsor **Hindi business YouTubers** (Labour Law Advisor, Pranjal Kamra, Akshat Shrivastava, Warikoo): 60-sec product placements for ₹50k–₹3L each. CAC much lower than Google Ads for this ICP.
+
+### 6. Strategic integrations & partnerships (CPC$ ₹50–₹250, leveraged)
+You're already building connectors (Tally, Zoho, Busy, Vyapar per project memory). Turn each into a co-marketing channel.
+
+- **Listed in their app stores / marketplaces**: Zoho Marketplace, Razorpay Apps, Shopify App Store (India), Tally TDL listing.
+- **Co-branded landing pages**: each partner gets `/integrations/tally`, `/integrations/zoho` with their logo and joint demo video.
+- **Affiliate program for CAs and consultants**: chartered accountants run their clients' books — 30% recurring commission on referrals. CAs become a distribution army.
+
+### 7. Cold outreach (sniper, not spray) (CPC$ ₹300–₹600)
+For the top 5% accounts willing to pay more.
+
+- Scrape Tracxn / Inc42 lists of seed-funded D2C brands. Each has the exact pain.
+- 50 personalized emails/week: "I pulled public data on [their brand] from Google Trends + Instafeed and built you a sample dashboard — 90 sec loom + link". This works because the dashboard is real, not a pitch.
+- Reply rate target: 15%. Of those, 30% take a demo. Of those, 20% pay. → 50 → 7.5 → 2.25 → ~0.5 paid/week. Slow but high LTV.
+
+### 8. Paid ads — last, not first (CPC$ ₹400–₹1500)
+Only after channels 1–7 are humming and you know which messages convert.
+
+- Start with **YouTube pre-roll** targeting Indian business viewers (cheaper CPM than Meta in this niche).
+- Then **Google Search** for high-intent keywords ("excel dashboard generator", "small business reporting tool", "tally to dashboard").
+- Skip Meta until you have a viral creative — Meta is a creative game, not a targeting game.
 
 ---
 
-## Sequencing & expected impact
+## The 90-day execution sequence
 
 ```text
-Shipment 1 (hero + soft light)      → +visitors who keep scrolling
-Shipment 2 (proof)                  → +trust → +demo starts
-Shipment 3 (pricing)                → +signup → paid conversion %
-Shipment 4 (paywalls in demo flow)  → +free → paid conversion
-Shipment 5 (growth loops)           → +qualified visitors at $0 CAC
+Days 1–30 — Foundation
+  ✓ Ship in-product virality (watermarked shares, insight cards, embeds) [from Shipment 5]
+  ✓ Build 5 programmatic /analyze/* SEO pages
+  ✓ Launch 3 free tool pages
+  ✓ Founder starts daily LinkedIn posts
+  ✓ Join + observe 20 WhatsApp communities
+
+Days 31–60 — First Pull
+  ✓ Manual "free analysis" service in 10 communities
+  ✓ Ship 8 YouTube shorts + 2 long-form videos
+  ✓ Open CA affiliate program with 5 hand-picked CAs
+  ✓ Submit to 3 Indian SaaS directories (Indie Hackers IN, SaaSGuru, Founderhood)
+  ✓ Product Hunt launch (already have badge per memory)
+
+Days 61–90 — Compound
+  ✓ Sponsor 2 Hindi business YouTubers
+  ✓ Ship 10 more programmatic SEO pages
+  ✓ First sniper outreach batch (50 D2C founders)
+  ✓ Apply to Zoho + Razorpay marketplaces
+  ✓ Begin paid YouTube pre-roll once you have a 30-sec winner from organic
 ```
 
-Ship 1+2 together (one push covers the entire landing). Ship 3 next (own change, low risk). Ship 4 next (touches product flows, needs care). Ship 5 last (compounds everything).
+---
+
+## Big-bet plays (the asymmetric ones)
+
+1. **"The Indian SMB Data Health Index"** — free annual report. Pull anonymous aggregate stats from the product, publish a *State of Indian SMB Data 2026* PDF + microsite. Every business journalist in India will cite it. Once. Massive backlink + brand event.
+
+2. **Free dashboards for the top 100 D2C brands**, unprompted. Public Shopify data, public Instagram. Build their dashboard, tweet at them. 5 will retweet. 1 will become a customer. The other 95 are public PR.
+
+3. **WhatsApp bot as a wedge**: send a CSV to a WhatsApp number, get a 1-page report back. Free, viral, on the channel your ICP actually lives. Then upsell the web app.
+
+4. **Hackathon-style "Spreadsheet to Story" contest** with a real prize. Twitter-native. Generates user-content showing your product solving real data.
+
+5. **A free public *Insights of the Week* newsletter** — anonymized real findings from real datasets ("How a Jaipur saree brand 3x'd repeat orders"). 5k subscribers in 6 months = a permanent distribution channel you own.
 
 ---
 
-## Technical notes
+## The honest constraints
 
-- Theme: extend `index.css` light tokens to match Stripe palette. Keep existing dark mode intact — switch landing default to light, keep app respecting user preference.
-- Hero screenshot: use a real exported dashboard PNG checked into `src/assets/`, not a generated mock.
-- Counters: new edge function `public-stats` returning aggregate counts (no PII). Cache 5 min.
-- Pricing: refactor `src/pages/Pricing.tsx` into `<PricingTable />`, `<PricingMatrix />`, `<PricingFAQ />` for cleanliness.
-- Paywalls: extend existing `FeatureGate` (per `mem://features/subscription-tiers`) — no new system.
-- Growth chips: respect existing `publish_settings` badge toggle pattern.
-
-No backend schema changes required for Shipments 1–3. Shipment 4 reuses existing tier logic. Shipment 5 adds 1 small table (`referrals`) and 1 edge function.
+- **You are one team.** Don't run 8 channels at once. Pick 3 from #1, #2, #4 for the first 60 days.
+- **Distribution > features now.** Resist adding new AI capabilities. The product is good enough to sell.
+- **Founder time on camera is non-negotiable.** Indian SMBs buy from faces, not logos.
+- **Measure CAC weekly per channel.** Kill anything above ₹600/paid customer in month 3.
 
 ---
 
-## What I need from you
+## What I'm recommending you actually do this week
 
-1. Approve this plan, then I start with **Shipment 1** (hero rewrite + Stripe-soft light theme + real product screenshot).
-2. Send any real customer quotes/logos you have for Shipment 2 — otherwise I'll stage believable placeholders you can swap later.
-3. Confirm pricing tiers haven't changed since the last subscription-tiers memory; if they have, paste the new structure.
+1. Pick **3 distribution bets** from above (my pick: in-product virality + WhatsApp communities + founder-led LinkedIn).
+2. Tell me which 3, and I'll build the product hooks each one needs (share watermarks, insight cards, programmatic SEO templates, etc.).
+3. Decide whether you want me to scaffold the **WhatsApp bot wedge** and the **/analyze/[use-case] programmatic page system** — those are real product work that compound distribution.
 
-Reply "go" and I ship #1.
+Reply with your 3 picks (or "all of them, scaffold the SEO pages and WhatsApp bot first") and I'll switch to build mode and ship.
