@@ -1,55 +1,93 @@
+# SpaceForge: Path to Category-Defining
 
-## Problem
+**North star:** paid conversions. **Vibe:** Stripe/Notion soft — bright, trustworthy, premium-feeling, never noisy.
 
-The Share button on the Analytics page (DataAgent) and Decision Feed currently uses `ShareLinkButton`, which only shares `window.location.href`. Recipients land on a route that requires the original user's session and data — they see the empty app, not the report.
+Everything below is judged by one question: *does it move a visitor closer to paying?*
 
-We already have the right plumbing: `ShareDashboardButton` + the `share-dashboard` edge function + the public `/shared/:token` viewer (`SharedDashboard.tsx`), which renders a snapshot (`{ tiles, data, insights, summary, dataset_name }`). We just aren't using it from those two pages.
+---
 
-## Fix
+## The honest audit
 
-Replace `ShareLinkButton` with a snapshot-based share on the surfaces where there is actual output to share, while keeping `ShareLinkButton` as a fallback for plain marketing links.
+What's working
+- Real product depth (stats engine, AI suite, connectors, share, reports) — most "AI analytics" sites are vapor; you have substance.
+- Demo path exists (`/data-agent?demo=true`) — the right hook.
+- Mobile, favicons, light-mode bugs now fixed.
 
-### 1. Analytics share (`src/pages/DataAgent.tsx`, line ~389)
+What's blocking growth (ranked by impact on paid conversions)
+1. **Hero doesn't sell an outcome in 5 seconds.** Visitors don't grok "what will I get, in what form, how fast." No before/after, no real screenshot above the fold.
+2. **No proof.** Zero logos, zero testimonials, zero numbers ("X reports generated", "Y hours saved"). SMBs need trust signals before they touch payment.
+3. **Pricing page does not close.** Tiers exist but the page doesn't make the paid tier feel obviously better — no comparison table, no annual discount toggle, no "most popular" anchor, no money-back line.
+4. **Demo → paywall path is leaky.** Users hit the demo, see value, then... nothing forces a "save this / export this / share this requires account" moment that pushes signup → upgrade.
+5. **Aesthetic is dark-tech, but buyers (Indian SMB owners, ops managers) trust Stripe-soft, not Bloomberg-dark.** Light mode is the right default for this ICP.
 
-Swap `ShareLinkButton` for `ShareDashboardButton`. Build the snapshot from current state:
+---
 
-- `dataset_name`: `dataset.name`
-- `data`: a sampled slice of `dataset.rawData` (cap at e.g. 2,000 rows so the JSON snapshot stays small)
-- `columns`: `dataset.columns`
-- `tiles`: derive from the analytics view that's currently rendered (KPI cards + the active charts). Reuse the same `tiles` shape `SharedDashboard.renderTile` expects (`kpi | bar | line | pie | area | scatter`).
-- `insights`: pull from whatever auto-insights / AI summary the page has produced (if none yet, omit).
-- `summary`: short one-liner.
+## The 5 shipments (in build order)
 
-If the user hasn't generated insights yet, still allow sharing — the viewer already handles the "no tiles" case.
+### Shipment 1 — Repositioned hero + soft-light theme pass
+- Rewrite hero: headline = outcome, sub = mechanism, primary CTA = "Try with your spreadsheet — no signup", secondary = "See sample report".
+- Add a real product screenshot (dashboard + insight card) above the fold, not an abstract gradient.
+- Retune light theme to Stripe-soft: background `#fafbfc`, surface `#ffffff`, border `#e8ecf1`, primary `#635bff` (indigo), ink `#0a2540`. Set light as the default theme on landing.
+- Add 1-line social proof strip under hero (logos placeholder or "Trusted by N teams").
 
-### 2. Decision Feed share (`src/pages/DecisionFeed.tsx`)
+### Shipment 2 — Proof layer
+- Logos row (real or "as seen in" placeholders you can swap).
+- 3 testimonials with name, role, company, photo.
+- Live counters: "X datasets analyzed · Y reports generated · Z hours saved" pulled from real DB counts (with sensible floors).
+- "How it works" — 3 steps with real UI screenshots, not icons.
 
-Two share buttons exist (page-level around line 188, per-decision around line 309).
+### Shipment 3 — Pricing page that closes
+- Monthly/annual toggle with "save 20%" badge.
+- 3-column table: Free / Pro (most popular, highlighted) / Business.
+- Feature comparison matrix below tiers (15-20 rows, checkmarks).
+- Risk-reversal line: "Cancel anytime · 7-day money-back".
+- FAQ block (5 questions covering "is my data safe", "can I cancel", "what counts as a credit", "do I need a card for free", "team seats").
+- Sticky "Start free" CTA on scroll.
 
-- **Page-level**: replace with `ShareDashboardButton`. Snapshot:
-  - `title`: `"Decision Feed — Forge Score {result.forgeScore}"`
-  - `insights`: top decisions mapped to one-line strings (`"{problem} → {action} ({impact})"`)
-  - `tiles`: one KPI tile for the Forge Score, plus one KPI per top-3 decision impactValue
-  - `summary`: `result.scoreSummary`
-- **Per-decision**: keep `ShareLinkButton` (single decision is fine as a deep link with title/text for social cards), but make it point to a stable `/shared/:token` once the page-level share exists in the same session — simplest is to leave it as a link-only share for now.
+### Shipment 4 — Plug the demo → paid leak
+- After demo generates insights, surface a "Save this dashboard" CTA that triggers signup.
+- Gate share-link creation, PDF export, and scheduled refresh behind a free account.
+- Gate >1 saved dashboard, AI credits beyond N, and connectors behind Pro.
+- Add an in-app "upgrade" banner that appears contextually when a free user hits a Pro feature, not as a generic nag.
 
-### 3. Small viewer polish (`SharedDashboard.tsx`)
+### Shipment 5 — Growth loop (compounds Shipment 1-4)
+- Public share pages get a tasteful "Made with SpaceForge — analyze your data free" footer chip (toggleable on Pro).
+- "Insight of the week" share card (image export) with branded watermark for X/LinkedIn.
+- Referral: "Give 1 month, get 1 month" surfaced in account menu and post-payment.
 
-No schema change needed — the snapshot shape already matches. Just confirm `summary` is rendered (currently it isn't); add a one-line render above the insights card if `snap.summary` exists.
+---
 
-### 4. Keep `ShareLinkButton`
+## Sequencing & expected impact
 
-Still used for pure marketing surfaces (e.g. landing CTAs) where there's no snapshot. No removal.
+```text
+Shipment 1 (hero + soft light)      → +visitors who keep scrolling
+Shipment 2 (proof)                  → +trust → +demo starts
+Shipment 3 (pricing)                → +signup → paid conversion %
+Shipment 4 (paywalls in demo flow)  → +free → paid conversion
+Shipment 5 (growth loops)           → +qualified visitors at $0 CAC
+```
 
-## Files touched
+Ship 1+2 together (one push covers the entire landing). Ship 3 next (own change, low risk). Ship 4 next (touches product flows, needs care). Ship 5 last (compounds everything).
 
-- `src/pages/DataAgent.tsx` — swap share component, build analytics snapshot
-- `src/pages/DecisionFeed.tsx` — swap page-level share component, build decisions snapshot
-- `src/pages/SharedDashboard.tsx` — render optional `snapshot.summary`
-- (no DB / edge-function changes — `share-dashboard` already accepts arbitrary snapshot JSON)
+---
 
-## Out of scope
+## Technical notes
 
-- No new tables, RLS, or edge functions.
-- Per-decision share stays as link-only (changing it to per-row snapshots would multiply share rows; can do later if you want).
-- Snapshot size cap is a soft 2,000-row sample to keep `shared_dashboards.snapshot` JSON reasonable.
+- Theme: extend `index.css` light tokens to match Stripe palette. Keep existing dark mode intact — switch landing default to light, keep app respecting user preference.
+- Hero screenshot: use a real exported dashboard PNG checked into `src/assets/`, not a generated mock.
+- Counters: new edge function `public-stats` returning aggregate counts (no PII). Cache 5 min.
+- Pricing: refactor `src/pages/Pricing.tsx` into `<PricingTable />`, `<PricingMatrix />`, `<PricingFAQ />` for cleanliness.
+- Paywalls: extend existing `FeatureGate` (per `mem://features/subscription-tiers`) — no new system.
+- Growth chips: respect existing `publish_settings` badge toggle pattern.
+
+No backend schema changes required for Shipments 1–3. Shipment 4 reuses existing tier logic. Shipment 5 adds 1 small table (`referrals`) and 1 edge function.
+
+---
+
+## What I need from you
+
+1. Approve this plan, then I start with **Shipment 1** (hero rewrite + Stripe-soft light theme + real product screenshot).
+2. Send any real customer quotes/logos you have for Shipment 2 — otherwise I'll stage believable placeholders you can swap later.
+3. Confirm pricing tiers haven't changed since the last subscription-tiers memory; if they have, paste the new structure.
+
+Reply "go" and I ship #1.
