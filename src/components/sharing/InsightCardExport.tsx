@@ -90,15 +90,29 @@ export function InsightCardExport({
 
   return (
     <>
-      <div className="flex items-center gap-2">
-        <Button size="sm" variant="outline" onClick={share} disabled={busy}>
-          {busy ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : <Share2 className="w-4 h-4 mr-1.5" />}
-          Share as image
+      {compact ? (
+        <Button
+          size="icon"
+          variant="ghost"
+          className={`h-7 w-7 ${className || ""}`}
+          onClick={share}
+          disabled={busy}
+          title="Share as image"
+          aria-label="Share as image"
+        >
+          {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Share2 className="w-3.5 h-3.5" />}
         </Button>
-        <Button size="sm" variant="ghost" onClick={download} disabled={busy} aria-label="Download PNG">
-          <Download className="w-4 h-4" />
-        </Button>
-      </div>
+      ) : (
+        <div className={`flex items-center gap-2 ${className || ""}`}>
+          <Button size="sm" variant="outline" onClick={share} disabled={busy}>
+            {busy ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : <Share2 className="w-4 h-4 mr-1.5" />}
+            Share as image
+          </Button>
+          <Button size="sm" variant="ghost" onClick={download} disabled={busy} aria-label="Download PNG">
+            <Download className="w-4 h-4" />
+          </Button>
+        </div>
+      )}
 
       {/* Off-screen render target — 1200x630 (OG-card aspect) */}
       <div className="fixed -left-[9999px] top-0 pointer-events-none" aria-hidden>
