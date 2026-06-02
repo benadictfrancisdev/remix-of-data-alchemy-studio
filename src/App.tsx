@@ -31,6 +31,7 @@ const Compare         = lazy(() => import("./pages/Compare"));
 const Dashboards      = lazy(() => import("./pages/Dashboards"));
 const DecisionFeed    = lazy(() => import("./pages/DecisionFeed"));
 const Leaderboard     = lazy(() => import("./pages/Leaderboard"));
+const AnalyzeUseCase  = lazy(() => import("./pages/AnalyzeUseCase"));
 
 const PageLoader = () => (
   <div className="min-h-screen flex items-center justify-center bg-background">
