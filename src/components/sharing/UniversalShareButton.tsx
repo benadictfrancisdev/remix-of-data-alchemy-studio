@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { toPng } from "html-to-image";
 import { Button } from "@/components/ui/button";
-import { Share2, Loader2, Download, ImageIcon, Plus, Trash2 } from "lucide-react";
+import { Share2, Loader2, Download, ImageIcon } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { resolveShareFooterIdentity } from "@/components/sharing/shareBranding";
@@ -26,10 +26,9 @@ const INK = "#0a0a0a";
 const BG = "#ffffff";
 
 /**
- * Universal action bar: Add / Delete / Share-as-image.
+ * Universal "Share as image" button.
  * Pinned top-right so it never overlaps the SpaceBot widget (bottom-right).
- * Fires CustomEvents 'app:action:add' and 'app:action:delete' that any
- * active module can listen to; "Share as image" works everywhere automatically.
+ * Works on any page automatically.
  */
 export function UniversalShareButton({
   targetSelector,
@@ -184,45 +183,12 @@ export function UniversalShareButton({
     }
   };
 
-  const fireAdd = () => {
-    window.dispatchEvent(new CustomEvent("app:action:add"));
-    toast.success("Add action triggered");
-  };
-
-  const fireDelete = () => {
-    if (!window.confirm("Delete current view / selection?")) return;
-    window.dispatchEvent(new CustomEvent("app:action:delete"));
-    toast.success("Delete action triggered");
-  };
-
   const containerClass = floating
     ? "fixed top-20 right-4 z-40 flex items-center gap-1.5 rounded-full border border-border bg-background/95 backdrop-blur px-1.5 py-1 shadow-lg"
     : "inline-flex items-center gap-1.5";
 
   return (
     <div data-share-skip className={`${containerClass} ${className || ""}`}>
-      <Button
-        size="sm"
-        variant="ghost"
-        className="h-8 px-2.5 rounded-full"
-        onClick={fireAdd}
-        aria-label="Add"
-        title="Add"
-      >
-        <Plus className="w-4 h-4" />
-        <span className="hidden sm:inline ml-1.5 text-xs font-medium">Add</span>
-      </Button>
-      <Button
-        size="sm"
-        variant="ghost"
-        className="h-8 px-2.5 rounded-full text-destructive hover:text-destructive"
-        onClick={fireDelete}
-        aria-label="Delete"
-        title="Delete"
-      >
-        <Trash2 className="w-4 h-4" />
-        <span className="hidden sm:inline ml-1.5 text-xs font-medium">Delete</span>
-      </Button>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
