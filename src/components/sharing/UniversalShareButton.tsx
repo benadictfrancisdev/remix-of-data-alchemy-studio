@@ -193,7 +193,7 @@ export function UniversalShareButton({
   };
 
   const containerClass = floating
-    ? "fixed top-4 right-4 z-40 flex items-center gap-1.5 rounded-full border border-border bg-background/95 backdrop-blur px-1.5 py-1 shadow-lg"
+    ? "fixed top-20 right-4 z-40 flex items-center gap-1.5 rounded-full border border-border bg-background/95 backdrop-blur px-1.5 py-1 shadow-lg"
     : "inline-flex items-center gap-1.5";
 
   return (
