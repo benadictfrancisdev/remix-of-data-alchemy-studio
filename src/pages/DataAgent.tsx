@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ShareDashboardButton from "@/components/sharing/ShareDashboardButton";
+import { UniversalShareButton } from "@/components/sharing/UniversalShareButton";
 import { buildAnalyticsSnapshot } from "@/lib/buildShareSnapshot";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import {
