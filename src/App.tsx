@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import { ThemeProvider } from "@/hooks/useTheme";
 import { OnboardingProvider } from "@/hooks/useOnboarding";
@@ -11,6 +11,14 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { lazy, Suspense } from "react";
 import { Loader2 } from "lucide-react";
 import { usePageTracking } from "@/hooks/usePageTracking";
+import { UniversalShareButton } from "@/components/sharing/UniversalShareButton";
+
+const SHARE_BUTTON_HIDDEN_PATHS = ["/auth", "/privacy", "/terms"];
+const GlobalShareButton = () => {
+  const { pathname } = useLocation();
+  if (SHARE_BUTTON_HIDDEN_PATHS.some((p) => pathname.startsWith(p))) return null;
+  return <UniversalShareButton floating />;
+};
 
 // Lazy load all pages for code splitting
 const SpaceBotWidget  = lazy(() => import("@/components/SpaceBotWidget"));
@@ -73,6 +81,9 @@ const App = () => (
                   <Suspense fallback={null}>
                     <SpaceBotWidget />
                   </Suspense>
+                </ErrorBoundary>
+                <ErrorBoundary name="GlobalShareButton">
+                  <GlobalShareButton />
                 </ErrorBoundary>
                 <Suspense fallback={<PageLoader />}>
                   <Routes>
