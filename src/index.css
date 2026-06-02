@@ -121,13 +121,13 @@
     --planet-saturn-ring-line: 32 20% 50%;
 
     --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 220 12% 12%;
-    --sidebar-primary: 0 0% 8%;
+    --sidebar-foreground: 212 73% 15%;
+    --sidebar-primary: 244 100% 68%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 30 8% 94%;
-    --sidebar-accent-foreground: 220 12% 12%;
-    --sidebar-border: 30 8% 88%;
-    --sidebar-ring: 0 0% 8%;
+    --sidebar-accent: 213 30% 96%;
+    --sidebar-accent-foreground: 212 73% 15%;
+    --sidebar-border: 213 22% 93%;
+    --sidebar-ring: 244 100% 68%;
   }
 
   .dark {
