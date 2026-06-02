@@ -10,6 +10,9 @@ interface InsightCardExportProps {
   metric?: string;
   metricLabel?: string;
   source?: string;
+  /** Icon-only compact mode for dense list rows */
+  compact?: boolean;
+  className?: string;
 }
 
 /**
@@ -24,6 +27,8 @@ export function InsightCardExport({
   metric,
   metricLabel,
   source = "spaceforge.lovable.app",
+  compact = false,
+  className,
 }: InsightCardExportProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
