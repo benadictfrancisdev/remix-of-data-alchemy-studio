@@ -211,17 +211,18 @@ const AutoInsightGenerator = ({ dataset, onNavigateToAnalyze }: AutoInsightGener
                 <div key={i} className="flex items-start gap-3 p-3 rounded-lg bg-muted/30 border border-border/30">
                   <Lightbulb className="w-4 h-4 mt-0.5 text-primary shrink-0" />
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1 flex-wrap">
-                      <span className="text-sm font-medium text-foreground">{insight.title}</span>
-                      <Badge variant="outline" className={importanceBadgeClass(insight.importance)}>
-                        {insight.importance}
-                      </Badge>
-                      <div className="ml-auto">
-                        <InsightCardExport
-                          title={insight.title}
-                          insight={insight.description}
-                        />
+                    <div className="flex items-center justify-between gap-2 mb-1 flex-wrap">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-sm font-medium text-foreground truncate">{insight.title}</span>
+                        <Badge variant="outline" className={importanceBadgeClass(insight.importance)}>
+                          {insight.importance}
+                        </Badge>
                       </div>
+                      <InsightCardExport
+                        compact
+                        title={insight.title}
+                        insight={insight.description}
+                      />
                     </div>
                     <p className="text-xs text-muted-foreground">{insight.description}</p>
                   </div>
@@ -237,9 +238,12 @@ const AutoInsightGenerator = ({ dataset, onNavigateToAnalyze }: AutoInsightGener
                 <TrendingUp className="w-3 h-3" /> Patterns
               </h4>
               {result.patterns.map((p, i) => (
-                <p key={i} className="text-xs text-muted-foreground pl-4">
-                  <span className="font-medium text-foreground">{p.name}:</span> {p.description}
-                </p>
+                <div key={i} className="flex items-start justify-between gap-2 pl-4 py-1">
+                  <p className="text-xs text-muted-foreground flex-1 min-w-0">
+                    <span className="font-medium text-foreground">{p.name}:</span> {p.description}
+                  </p>
+                  <InsightCardExport compact title={p.name} insight={p.description} />
+                </div>
               ))}
             </div>
           )}
@@ -251,9 +255,12 @@ const AutoInsightGenerator = ({ dataset, onNavigateToAnalyze }: AutoInsightGener
                 <Target className="w-3 h-3" /> Recommendations
               </h4>
               {result.recommendations.map((r, i) => (
-                <p key={i} className="text-xs text-muted-foreground pl-4">
-                  <span className="font-medium text-foreground">{r.action}</span> — {r.reason}
-                </p>
+                <div key={i} className="flex items-start justify-between gap-2 pl-4 py-1">
+                  <p className="text-xs text-muted-foreground flex-1 min-w-0">
+                    <span className="font-medium text-foreground">{r.action}</span> — {r.reason}
+                  </p>
+                  <InsightCardExport compact title={r.action} insight={r.reason} />
+                </div>
               ))}
             </div>
           )}

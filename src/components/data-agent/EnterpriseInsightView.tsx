@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import type { UniversalEnvelope } from "@/lib/outputEnvelope";
+import { InsightCardExport } from "@/components/sharing/InsightCardExport";
 
 interface Props {
   envelope: UniversalEnvelope;
@@ -58,7 +59,7 @@ const EnterpriseInsightView = ({ envelope, title, compact, module }: Props) => {
                 <Sparkles className="w-4 h-4 text-primary" />
                 <CardTitle className="text-sm">{title || "Executive Headline"}</CardTitle>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 ml-auto">
                 <Badge variant="outline" className="text-[10px]">
                   Confidence {envelope.confidence}%
                 </Badge>
@@ -67,6 +68,11 @@ const EnterpriseInsightView = ({ envelope, title, compact, module }: Props) => {
                     {envelope.evidence.length} evidence points
                   </Badge>
                 )}
+                <InsightCardExport
+                  compact
+                  title={title || "Executive Headline"}
+                  insight={envelope.headline}
+                />
               </div>
             </div>
             <CardDescription className="text-foreground text-sm font-medium leading-relaxed pt-1">
@@ -121,11 +127,17 @@ const EnterpriseInsightView = ({ envelope, title, compact, module }: Props) => {
                   <p className="text-sm font-medium text-foreground leading-snug flex-1">
                     {ins.finding}
                   </p>
-                  <div className="flex items-center gap-1 shrink-0">
+                  <div className="flex items-center gap-1 shrink-0 ml-auto">
                     <DirectionIcon direction={ins.direction} />
                     <Badge variant="outline" className="text-[9px] py-0 px-1.5">
                       {ins.confidence}%
                     </Badge>
+                    <InsightCardExport
+                      compact
+                      title="Key Insight"
+                      insight={ins.finding}
+                      metricLabel={ins.why_it_matters}
+                    />
                   </div>
                 </div>
                 {ins.why_it_matters && (
@@ -190,7 +202,7 @@ const EnterpriseInsightView = ({ envelope, title, compact, module }: Props) => {
                       </p>
                     )}
                   </div>
-                  <div className="flex flex-col items-end gap-1 shrink-0">
+                  <div className="flex flex-col items-end gap-1 shrink-0 ml-auto">
                     <Badge variant="outline" className={`text-[9px] py-0 px-1.5 ${priorityStyles[rec.priority] || ""}`}>
                       {rec.priority}
                     </Badge>
@@ -199,6 +211,12 @@ const EnterpriseInsightView = ({ envelope, title, compact, module }: Props) => {
                         {rec.success_probability}% success
                       </span>
                     )}
+                    <InsightCardExport
+                      compact
+                      title="Recommended Action"
+                      insight={rec.action}
+                      metricLabel={rec.expected_outcome}
+                    />
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
