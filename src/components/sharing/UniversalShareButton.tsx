@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { toPng } from "html-to-image";
 import { Button } from "@/components/ui/button";
-import { Share2, Loader2, Download, ImageIcon, Plus, Trash2 } from "lucide-react";
+import { Share2, Loader2, Download, ImageIcon } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { resolveShareFooterIdentity } from "@/components/sharing/shareBranding";
