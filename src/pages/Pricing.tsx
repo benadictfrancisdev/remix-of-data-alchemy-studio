@@ -567,7 +567,7 @@ const Pricing = () => {
                       <thead>
                         <tr className="border-b border-border/50">
                           <th className="text-left p-3 text-muted-foreground font-medium">Feature</th>
-                          {["Free", "Standard", "Pro", "Team"].map((p) => (
+                          {["Free", "Starter", "Pro", "Team"].map((p) => (
                             <th key={p} className={`text-center p-3 font-medium ${p === "Pro" ? "text-primary" : "text-muted-foreground"}`}>{p}</th>
                           ))}
                         </tr>
