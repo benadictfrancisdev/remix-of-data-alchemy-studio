@@ -277,7 +277,7 @@ const CellValue = ({ value }: { value: string }) => {
 /* ──────────────────── Cognitive Engine Icon ──────────────────── */
 const engineIcons: Record<string, React.ReactNode> = {
   "Risk Engine": <ShieldAlert className="w-3.5 h-3.5" />,
-  "Auto Recommendation": <Sparkles className="w-3.5 h-3.5" />,
+  "Auto Recommendations": <Sparkles className="w-3.5 h-3.5" />,
   "NLP Engine": <Brain className="w-3.5 h-3.5" />,
   "Statistical Analysis": <Activity className="w-3.5 h-3.5" />,
   "Predictive Insights": <LineChart className="w-3.5 h-3.5" />,
