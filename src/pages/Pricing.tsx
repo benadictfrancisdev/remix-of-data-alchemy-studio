@@ -303,8 +303,8 @@ const Pricing = () => {
   return (
     <div className="min-h-screen relative bg-background">
       <SEO
-        title="Pricing — SpaceForge AI | Free, Standard & Pro Plans for AI Analytics"
-        description="Transparent pricing for SpaceForge AI. Start free with 50 credits/month. Standard ₹999 and Pro ₹2999 plans unlock advanced AI analytics, forecasting, anomaly detection and CEO Mode."
+        title="Pricing — SpaceForge AI | Free, Starter, Pro & Team Plans"
+        description="Transparent pricing for SpaceForge AI. Start free with 50 credits/month. Starter from $3.99/mo and Pro from $11.99/mo unlock advanced AI analytics, forecasting, anomaly detection and CEO Mode."
       />
       <SpaceBackground />
       <Navbar />
