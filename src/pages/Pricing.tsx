@@ -324,7 +324,7 @@ const Pricing = () => {
               <span className={`text-sm font-medium ${!isAnnual ? "text-foreground" : "text-muted-foreground"}`}>Monthly</span>
               <Switch checked={isAnnual} onCheckedChange={setIsAnnual} />
               <span className={`text-sm font-medium ${isAnnual ? "text-foreground" : "text-muted-foreground"}`}>Annual</span>
-              {isAnnual && <Badge variant="secondary" className="bg-green-500/20 text-green-400 border-green-500/30 text-xs">Save up to 17%</Badge>}
+              {isAnnual && <Badge variant="secondary" className="bg-green-500/20 text-green-400 border-green-500/30 text-xs">Save up to 20%</Badge>}
             </div>
           </div>
 
