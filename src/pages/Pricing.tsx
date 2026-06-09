@@ -451,19 +451,19 @@ const Pricing = () => {
                   <tr className="border-b border-border/50">
                     <th className="text-left p-4 text-muted-foreground font-medium">What You Do</th>
                     <th className="text-center p-4 text-muted-foreground font-medium">Credits Used</th>
-                    <th className="text-center p-4 text-muted-foreground font-medium">Free Plan Gets You</th>
+                    <th className="text-center p-4 text-muted-foreground font-medium">Max on Free (50 credits)</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/20">
                   {[
                     { action: "Upload & clean a dataset", cost: "0 (free!)", free: "Unlimited" },
-                    { action: "Ask SpaceBot a question", cost: "1 credit", free: "50 questions/mo" },
-                    { action: "Run a statistical analysis", cost: "1 credit", free: "50 analyses/mo" },
-                    { action: "Generate an insight report", cost: "2 credits", free: "25 reports/mo" },
-                    { action: "Predict future trends", cost: "3 credits", free: "16 forecasts/mo" },
-                    { action: "\"Why did X happen?\" root cause", cost: "4 credits", free: "12 queries/mo" },
-                    { action: "Full executive PDF report", cost: "5 credits", free: "10 reports/mo" },
-                    { action: "Set an automated ADA alert", cost: "5 credits/mo", free: "10 alerts/mo" },
+                    { action: "Ask SpaceBot a question", cost: "1 credit", free: "up to 50" },
+                    { action: "Run a statistical analysis", cost: "1 credit", free: "up to 50" },
+                    { action: "Generate an insight report", cost: "2 credits", free: "up to 25" },
+                    { action: "Predict future trends", cost: "3 credits", free: "up to 16" },
+                    { action: "\"Why did X happen?\" root cause", cost: "4 credits", free: "up to 12" },
+                    { action: "Full executive PDF report", cost: "5 credits", free: "up to 10" },
+                    { action: "Set an automated ADA alert", cost: "5 credits/mo", free: "up to 10" },
                     { action: "Build charts & dashboards", cost: "0 (free!)", free: "Unlimited" },
                   ].map((row, i) => (
                     <tr key={i}>
@@ -485,21 +485,22 @@ const Pricing = () => {
             {/* Typical usage examples */}
             <div className="max-w-3xl mx-auto rounded-xl border border-border/30 p-6" style={{ background: "hsl(var(--glass-card-bg))" }}>
               <h3 className="text-sm font-semibold text-foreground mb-4">💡 Real-World Usage Examples</h3>
+              <p className="text-xs text-muted-foreground mb-4">Credits are shared across actions — these are realistic monthly mixes, not maximums.</p>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div>
                   <p className="text-xs font-medium text-muted-foreground mb-1">🆓 Free User</p>
-                  <p className="text-sm font-bold text-foreground">50 credits/mo</p>
-                  <p className="text-xs text-muted-foreground mt-1">Upload 3 datasets, ask 20 questions, get 5 insight reports, and 3 forecasts</p>
+                  <p className="text-sm font-bold text-foreground">50 credits / month</p>
+                  <p className="text-xs text-muted-foreground mt-1">2 datasets, ~20 questions, 5 insight reports and 3 forecasts.</p>
                 </div>
                 <div>
                   <p className="text-xs font-medium text-blue-400 mb-1">⚡ Starter User</p>
-                  <p className="text-sm font-bold text-foreground">200 credits/mo</p>
-                  <p className="text-xs text-muted-foreground mt-1">Analyze 5 datasets daily, full reports, forecasts, and automated alerts</p>
+                  <p className="text-sm font-bold text-foreground">200 credits / month</p>
+                  <p className="text-xs text-muted-foreground mt-1">5 datasets, 10 full reports, weekly forecasts and automated alerts.</p>
                 </div>
                 <div>
                   <p className="text-xs font-medium text-primary mb-1">🚀 Pro User</p>
-                  <p className="text-sm font-bold text-foreground">800 credits/mo</p>
-                  <p className="text-xs text-muted-foreground mt-1">10+ datasets, full AI suite, risk engine, investor reports, scenario simulations</p>
+                  <p className="text-sm font-bold text-foreground">800 credits / month</p>
+                  <p className="text-xs text-muted-foreground mt-1">20 datasets, full AI suite, risk engine, investor reports and scenario simulations.</p>
                 </div>
               </div>
             </div>
