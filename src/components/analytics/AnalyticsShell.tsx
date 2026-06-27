@@ -183,7 +183,8 @@ const AnalyticsShell = () => {
                 primaryDataset={{
                   name: dataset.name,
                   columns: dataset.columns,
-                  rows: filteredRows,
+                  rawData: filteredRows,
+                  status: "ready",
                 }}
               />
             </Suspense>
