@@ -9,7 +9,7 @@ const AnalyticsHub = () => {
       <SEO
         title="Analytics Hub | SpaceForge"
         description="Centralized analytics: KPIs, forecasts, anomalies, segments, and executive briefs — all on your active dataset."
-        canonical="/analytics"
+        canonicalPath="/analytics"
       />
       <Navbar />
       <main className="flex-1">
