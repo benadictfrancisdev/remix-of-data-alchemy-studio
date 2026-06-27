@@ -59,6 +59,9 @@ const Navbar = () => {
             <Link to="/docs" className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-200">
               Docs
             </Link>
+            <Link to="/analytics" className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-200">
+              Analytics
+            </Link>
             <Link to="/decisions" className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-200">
               Decision Feed
             </Link>
