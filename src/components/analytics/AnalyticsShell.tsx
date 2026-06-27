@@ -186,6 +186,7 @@ const AnalyticsShell = () => {
                   rawData: filteredRows,
                   status: "ready",
                 }}
+                onJoinComplete={() => {}}
               />
             </Suspense>
           </AnalyticsWidget>
