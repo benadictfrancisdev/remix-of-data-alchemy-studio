@@ -136,8 +136,8 @@ const AnalyticsShell = () => {
                 dataset={{
                   name: dataset.name,
                   columns: dataset.columns,
-                  rows: filteredRows,
-                  rowCount: filteredRows.length,
+                  rawData: filteredRows,
+                  status: "ready",
                 }}
               />
             </Suspense>
