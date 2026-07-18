@@ -1,0 +1,83 @@
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { createClient } from 'npm:@supabase/supabase-js@2';
+
+const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
+const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+
+interface QueryBody {
+  userId?: string;
+  userEmail?: string;
+  orgId?: string;
+  filters?: {
+    status?: string[];
+    severity?: string[];
+    sourceIds?: string[];
+    typeKeys?: string[];
+    search?: string;
+    from?: string;
+    to?: string;
+  };
+  cursor?: { occurred_at: string; id: string } | null;
+  limit?: number;
+  sort?: 'occurred_at.desc' | 'occurred_at.asc';
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+  try {
+    const body = (await req.json().catch(() => ({}))) as QueryBody;
+    const userId = body.userId;
+    if (!userId) return json({ success: false, error: 'unauthenticated' }, 401);
+
+    const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+    let orgId = body.orgId;
+    if (!orgId) {
+      const { data: ws } = await admin.rpc('ensure_default_workspace', { _uid: userId, _email: body.userEmail ?? null });
+      orgId = (Array.isArray(ws) ? ws[0] : ws)?.org_id;
+    }
+    if (!orgId) return json({ success: false, error: 'no_org' }, 400);
+
+    const limit = Math.min(Math.max(body.limit ?? 50, 1), 200);
+    const sort = body.sort ?? 'occurred_at.desc';
+    const desc = sort.endsWith('desc');
+
+    let q = admin
+      .from('events')
+      .select('id, occurred_at, ingested_at, event_type_key, status, severity, source_id, entity_id, correlation_id, actor, business_context, metadata')
+      .eq('org_id', orgId);
+
+    const f = body.filters ?? {};
+    if (f.status?.length) q = q.in('status', f.status);
+    if (f.severity?.length) q = q.in('severity', f.severity);
+    if (f.sourceIds?.length) q = q.in('source_id', f.sourceIds);
+    if (f.typeKeys?.length) q = q.in('event_type_key', f.typeKeys);
+    if (f.from) q = q.gte('occurred_at', f.from);
+    if (f.to) q = q.lte('occurred_at', f.to);
+    if (f.search) q = q.ilike('event_type_key', `%${f.search}%`);
+
+    if (body.cursor?.occurred_at) {
+      const op = desc ? 'lt' : 'gt';
+      q = q.filter('occurred_at', op, body.cursor.occurred_at);
+    }
+
+    q = q.order('occurred_at', { ascending: !desc }).order('id', { ascending: !desc }).limit(limit + 1);
+
+    const { data, error } = await q;
+    if (error) throw error;
+
+    const rows = data ?? [];
+    const hasMore = rows.length > limit;
+    const page = rows.slice(0, limit);
+    const last = page[page.length - 1];
+    const nextCursor = hasMore && last ? { occurred_at: last.occurred_at, id: last.id } : null;
+
+    return json({ success: true, data: { rows: page, nextCursor, hasMore } });
+  } catch (err) {
+    console.error('[events-query]', err);
+    return json({ success: false, error: String((err as Error).message ?? err) }, 500);
+  }
+});
+
+function json(p: unknown, status = 200) {
+  return new Response(JSON.stringify(p), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+}
