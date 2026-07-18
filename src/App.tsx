@@ -13,7 +13,7 @@ import { Loader2 } from "lucide-react";
 import { usePageTracking } from "@/hooks/usePageTracking";
 import { UniversalShareButton } from "@/components/sharing/UniversalShareButton";
 
-const SHARE_BUTTON_HIDDEN_PATHS = ["/auth", "/privacy", "/terms", "/data-agent"];
+const SHARE_BUTTON_HIDDEN_PATHS = ["/auth", "/privacy", "/terms", "/data-agent", "/app"];
 const GlobalShareButton = () => {
   const { pathname } = useLocation();
   if (SHARE_BUTTON_HIDDEN_PATHS.some((p) => pathname.startsWith(p))) return null;
@@ -41,6 +41,14 @@ const DecisionFeed    = lazy(() => import("./pages/DecisionFeed"));
 const Leaderboard     = lazy(() => import("./pages/Leaderboard"));
 const AnalyzeUseCase  = lazy(() => import("./pages/AnalyzeUseCase"));
 const AnalyticsHub    = lazy(() => import("./pages/AnalyticsHub"));
+const EventsDashboard = lazy(() => import("./features/events/pages/EventsDashboard"));
+const EventsExplorer  = lazy(() => import("./features/events/pages/EventsExplorer"));
+const EventDetails    = lazy(() => import("./features/events/pages/EventDetails"));
+const EventSources    = lazy(() => import("./features/events/pages/EventSources"));
+const EventMonitoring = lazy(() => import("./features/events/pages/EventMonitoring"));
+const EventSearch     = lazy(() => import("./features/events/pages/EventSearch"));
+const EventAnalytics  = lazy(() => import("./features/events/pages/EventAnalytics"));
+const EventSettings   = lazy(() => import("./features/events/pages/EventSettings"));
 
 const PageLoader = () => (
   <div className="min-h-screen flex items-center justify-center bg-background">
@@ -107,6 +115,14 @@ const App = () => (
                     <Route path="/analyze/:slug"   element={<ErrorBoundary name="AnalyzeUseCase"><AnalyzeUseCase /></ErrorBoundary>} />
                     <Route path="/analytics"       element={<ErrorBoundary name="AnalyticsHub"><AnalyticsHub /></ErrorBoundary>} />
                     <Route path="/analytics/:module" element={<ErrorBoundary name="AnalyticsHub"><AnalyticsHub /></ErrorBoundary>} />
+                    <Route path="/app/events"                    element={<ErrorBoundary name="EventsDashboard"><EventsDashboard /></ErrorBoundary>} />
+                    <Route path="/app/events/explorer"           element={<ErrorBoundary name="EventsExplorer"><EventsExplorer /></ErrorBoundary>} />
+                    <Route path="/app/events/explorer/:eventId"  element={<ErrorBoundary name="EventDetails"><EventDetails /></ErrorBoundary>} />
+                    <Route path="/app/events/sources"            element={<ErrorBoundary name="EventSources"><EventSources /></ErrorBoundary>} />
+                    <Route path="/app/events/monitoring"         element={<ErrorBoundary name="EventMonitoring"><EventMonitoring /></ErrorBoundary>} />
+                    <Route path="/app/events/search"             element={<ErrorBoundary name="EventSearch"><EventSearch /></ErrorBoundary>} />
+                    <Route path="/app/events/analytics"          element={<ErrorBoundary name="EventAnalytics"><EventAnalytics /></ErrorBoundary>} />
+                    <Route path="/app/events/settings"           element={<ErrorBoundary name="EventSettings"><EventSettings /></ErrorBoundary>} />
                     <Route path="*"               element={<ErrorBoundary name="NotFound"><NotFound /></ErrorBoundary>} />
                   </Routes>
                 </Suspense>
