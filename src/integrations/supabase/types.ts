@@ -728,6 +728,421 @@ export type Database = {
         }
         Relationships: []
       }
+      entities: {
+        Row: {
+          attributes: Json
+          created_at: string
+          display_name: string | null
+          entity_type: string
+          external_id: string | null
+          id: string
+          org_id: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          attributes?: Json
+          created_at?: string
+          display_name?: string | null
+          entity_type: string
+          external_id?: string | null
+          id?: string
+          org_id: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          attributes?: Json
+          created_at?: string
+          display_name?: string | null
+          entity_type?: string
+          external_id?: string | null
+          id?: string
+          org_id?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "entities_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "entities_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_alerts: {
+        Row: {
+          channels: Json
+          created_at: string
+          enabled: boolean
+          id: string
+          last_triggered_at: string | null
+          name: string
+          org_id: string
+          query: Json
+          tenant_id: string
+          threshold: Json
+          updated_at: string
+        }
+        Insert: {
+          channels?: Json
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          last_triggered_at?: string | null
+          name: string
+          org_id: string
+          query?: Json
+          tenant_id: string
+          threshold?: Json
+          updated_at?: string
+        }
+        Update: {
+          channels?: Json
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          last_triggered_at?: string | null
+          name?: string
+          org_id?: string
+          query?: Json
+          tenant_id?: string
+          threshold?: Json
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_alerts_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_alerts_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_audit_log: {
+        Row: {
+          action: string
+          actor: string
+          at: string
+          diff: Json
+          id: string
+          org_id: string | null
+          target_id: string | null
+          target_type: string
+          tenant_id: string
+        }
+        Insert: {
+          action: string
+          actor: string
+          at?: string
+          diff?: Json
+          id?: string
+          org_id?: string | null
+          target_id?: string | null
+          target_type: string
+          tenant_id: string
+        }
+        Update: {
+          action?: string
+          actor?: string
+          at?: string
+          diff?: Json
+          id?: string
+          org_id?: string | null
+          target_id?: string | null
+          target_type?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_audit_log_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_audit_log_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_relations: {
+        Row: {
+          from_event: string
+          id: string
+          relation: string
+          to_event: string
+        }
+        Insert: {
+          from_event: string
+          id?: string
+          relation: string
+          to_event: string
+        }
+        Update: {
+          from_event?: string
+          id?: string
+          relation?: string
+          to_event?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_relations_from_event_fkey"
+            columns: ["from_event"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_relations_to_event_fkey"
+            columns: ["to_event"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_saved_views: {
+        Row: {
+          columns: Json
+          created_at: string
+          filters: Json
+          id: string
+          is_shared: boolean
+          name: string
+          org_id: string | null
+          scope: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          columns?: Json
+          created_at?: string
+          filters?: Json
+          id?: string
+          is_shared?: boolean
+          name: string
+          org_id?: string | null
+          scope?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          columns?: Json
+          created_at?: string
+          filters?: Json
+          id?: string
+          is_shared?: boolean
+          name?: string
+          org_id?: string | null
+          scope?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_saved_views_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_tags: {
+        Row: {
+          event_id: string
+          id: string
+          tag: string
+        }
+        Insert: {
+          event_id: string
+          id?: string
+          tag: string
+        }
+        Update: {
+          event_id?: string
+          id?: string
+          tag?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_tags_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_types: {
+        Row: {
+          category: string | null
+          created_at: string
+          display_name: string
+          id: string
+          key: string
+          schema: Json
+          tenant_id: string
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          display_name: string
+          id?: string
+          key: string
+          schema?: Json
+          tenant_id: string
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          display_name?: string
+          id?: string
+          key?: string
+          schema?: Json
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_types_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      events: {
+        Row: {
+          actor: Json
+          business_context: Json
+          confidence: number | null
+          correlation_id: string | null
+          entity_id: string | null
+          event_type_id: string | null
+          event_type_key: string
+          id: string
+          ingested_at: string
+          metadata: Json
+          occurred_at: string
+          org_id: string
+          parent_event_id: string | null
+          payload_hash: string | null
+          processing_time_ms: number | null
+          severity: Database["public"]["Enums"]["event_severity"]
+          source_id: string | null
+          status: Database["public"]["Enums"]["event_status"]
+          tenant_id: string
+        }
+        Insert: {
+          actor?: Json
+          business_context?: Json
+          confidence?: number | null
+          correlation_id?: string | null
+          entity_id?: string | null
+          event_type_id?: string | null
+          event_type_key: string
+          id?: string
+          ingested_at?: string
+          metadata?: Json
+          occurred_at?: string
+          org_id: string
+          parent_event_id?: string | null
+          payload_hash?: string | null
+          processing_time_ms?: number | null
+          severity?: Database["public"]["Enums"]["event_severity"]
+          source_id?: string | null
+          status?: Database["public"]["Enums"]["event_status"]
+          tenant_id: string
+        }
+        Update: {
+          actor?: Json
+          business_context?: Json
+          confidence?: number | null
+          correlation_id?: string | null
+          entity_id?: string | null
+          event_type_id?: string | null
+          event_type_key?: string
+          id?: string
+          ingested_at?: string
+          metadata?: Json
+          occurred_at?: string
+          org_id?: string
+          parent_event_id?: string | null
+          payload_hash?: string | null
+          processing_time_ms?: number | null
+          severity?: Database["public"]["Enums"]["event_severity"]
+          source_id?: string | null
+          status?: Database["public"]["Enums"]["event_status"]
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "events_entity_id_fkey"
+            columns: ["entity_id"]
+            isOneToOne: false
+            referencedRelation: "entities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "events_event_type_id_fkey"
+            columns: ["event_type_id"]
+            isOneToOne: false
+            referencedRelation: "event_types"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "events_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "events_parent_event_id_fkey"
+            columns: ["parent_event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "events_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "source_systems"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "events_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       feature_history: {
         Row: {
           created_at: string
@@ -978,6 +1393,76 @@ export type Database = {
         }
         Relationships: []
       }
+      org_members: {
+        Row: {
+          created_at: string
+          id: string
+          org_id: string
+          role: Database["public"]["Enums"]["org_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          org_id: string
+          role?: Database["public"]["Enums"]["org_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          org_id?: string
+          role?: Database["public"]["Enums"]["org_role"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "org_members_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organizations: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          settings: Json
+          slug: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          settings?: Json
+          slug: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          settings?: Json
+          slug?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organizations_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payments: {
         Row: {
           amount_inr: number
@@ -1018,6 +1503,85 @@ export type Database = {
             columns: ["subscription_id"]
             isOneToOne: false
             referencedRelation: "user_subscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      processing_history: {
+        Row: {
+          at: string
+          event_id: string
+          id: string
+          latency_ms: number | null
+          message: string | null
+          stage: string
+          status: Database["public"]["Enums"]["event_status"]
+        }
+        Insert: {
+          at?: string
+          event_id: string
+          id?: string
+          latency_ms?: number | null
+          message?: string | null
+          stage: string
+          status: Database["public"]["Enums"]["event_status"]
+        }
+        Update: {
+          at?: string
+          event_id?: string
+          id?: string
+          latency_ms?: number | null
+          message?: string | null
+          stage?: string
+          status?: Database["public"]["Enums"]["event_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "processing_history_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      processing_queue: {
+        Row: {
+          attempts: number
+          created_at: string
+          event_id: string
+          id: string
+          locked_at: string | null
+          locked_by: string | null
+          next_run_at: string
+          priority: number
+        }
+        Insert: {
+          attempts?: number
+          created_at?: string
+          event_id: string
+          id?: string
+          locked_at?: string | null
+          locked_by?: string | null
+          next_run_at?: string
+          priority?: number
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          event_id?: string
+          id?: string
+          locked_at?: string | null
+          locked_by?: string | null
+          next_run_at?: string
+          priority?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "processing_queue_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
             referencedColumns: ["id"]
           },
         ]
@@ -1231,6 +1795,75 @@ export type Database = {
         }
         Relationships: []
       }
+      source_systems: {
+        Row: {
+          config: Json
+          created_at: string
+          description: string | null
+          error_count: number
+          events_imported: number
+          health_score: number
+          id: string
+          kind: Database["public"]["Enums"]["source_kind"]
+          last_sync_at: string | null
+          latency_ms: number | null
+          name: string
+          org_id: string
+          status: Database["public"]["Enums"]["source_status"]
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          config?: Json
+          created_at?: string
+          description?: string | null
+          error_count?: number
+          events_imported?: number
+          health_score?: number
+          id?: string
+          kind: Database["public"]["Enums"]["source_kind"]
+          last_sync_at?: string | null
+          latency_ms?: number | null
+          name: string
+          org_id: string
+          status?: Database["public"]["Enums"]["source_status"]
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          config?: Json
+          created_at?: string
+          description?: string | null
+          error_count?: number
+          events_imported?: number
+          health_score?: number
+          id?: string
+          kind?: Database["public"]["Enums"]["source_kind"]
+          last_sync_at?: string | null
+          latency_ms?: number | null
+          name?: string
+          org_id?: string
+          status?: Database["public"]["Enums"]["source_status"]
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "source_systems_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "source_systems_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       subscription_plans: {
         Row: {
           annual_price_usd: number
@@ -1270,6 +1903,36 @@ export type Database = {
           price_inr?: number
           price_usd?: number
           slug?: string
+        }
+        Relationships: []
+      }
+      tenants: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          owner_user_id: string
+          plan: string
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          owner_user_id: string
+          plan?: string
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          owner_user_id?: string
+          plan?: string
+          slug?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -1471,6 +2134,13 @@ export type Database = {
         }
         Returns: boolean
       }
+      ensure_default_workspace: {
+        Args: { _email?: string; _uid: string }
+        Returns: {
+          org_id: string
+          tenant_id: string
+        }[]
+      }
       get_connector_by_webhook_token: {
         Args: { p_token: string }
         Returns: {
@@ -1492,14 +2162,54 @@ export type Database = {
           title: string
         }[]
       }
+      has_org_role: {
+        Args: {
+          _org: string
+          _roles: Database["public"]["Enums"]["org_role"][]
+          _uid: string
+        }
+        Returns: boolean
+      }
       has_role: {
         Args: { _role: Database["public"]["Enums"]["app_role"]; _uid: string }
         Returns: boolean
       }
+      is_org_member: { Args: { _org: string; _uid: string }; Returns: boolean }
       is_owner: { Args: { row_user_id: string }; Returns: boolean }
+      user_org_ids: { Args: { _uid: string }; Returns: string[] }
     }
     Enums: {
       app_role: "admin" | "user"
+      event_severity: "info" | "warn" | "error" | "critical"
+      event_status:
+        | "pending"
+        | "processing"
+        | "processed"
+        | "failed"
+        | "skipped"
+      org_role: "owner" | "admin" | "editor" | "viewer"
+      source_kind:
+        | "erp"
+        | "crm"
+        | "finance"
+        | "hrms"
+        | "pos"
+        | "marketing"
+        | "iot"
+        | "api"
+        | "csv"
+        | "excel"
+        | "sql"
+        | "mongodb"
+        | "postgres"
+        | "webhook"
+        | "other"
+      source_status:
+        | "connected"
+        | "degraded"
+        | "disconnected"
+        | "error"
+        | "pending"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1628,6 +2338,33 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "user"],
+      event_severity: ["info", "warn", "error", "critical"],
+      event_status: ["pending", "processing", "processed", "failed", "skipped"],
+      org_role: ["owner", "admin", "editor", "viewer"],
+      source_kind: [
+        "erp",
+        "crm",
+        "finance",
+        "hrms",
+        "pos",
+        "marketing",
+        "iot",
+        "api",
+        "csv",
+        "excel",
+        "sql",
+        "mongodb",
+        "postgres",
+        "webhook",
+        "other",
+      ],
+      source_status: [
+        "connected",
+        "degraded",
+        "disconnected",
+        "error",
+        "pending",
+      ],
     },
   },
 } as const
