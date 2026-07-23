@@ -35,7 +35,7 @@ const About = () => (
           Reach out at{" "}
           <a href="mailto:hello@spaceforge.in" className="text-primary hover:underline">hello@spaceforge.in</a>
           {" "}or connect on{" "}
-          <a href="https://www.linkedin.com/in/benadict-francis-david-5959a7313" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">LinkedIn</a>
+          <a href="https://www.linkedin.com/in/benadict-francis-5959a7313" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">LinkedIn</a>
           {" "}and{" "}
           <a href="https://github.com/benadictfrancisdev" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">GitHub</a>.
         </p>

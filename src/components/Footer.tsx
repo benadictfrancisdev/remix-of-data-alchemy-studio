@@ -106,7 +106,7 @@ const Footer = () => {
               Your AI Analyst Copilot. Upload data, get insights, share decisions — built for founders and teams.
             </p>
             <div className="flex items-center gap-2">
-              <a href="https://www.linkedin.com/in/benadict-francis-david-5959a7313" target="_blank" rel="noopener noreferrer"
+              <a href="https://www.linkedin.com/in/benadict-francis-5959a7313" target="_blank" rel="noopener noreferrer"
                 className="w-9 h-9 rounded-lg bg-secondary flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors">
                 <Linkedin className="w-4 h-4" />
               </a>
