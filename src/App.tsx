@@ -29,6 +29,7 @@ const Pricing         = lazy(() => import("./pages/Pricing"));
 const CognitiveLanding = lazy(() => import("./pages/CognitiveLanding"));
 const PersonaReports  = lazy(() => import("./pages/PersonaReports"));
 const About           = lazy(() => import("./pages/About"));
+const Founder         = lazy(() => import("./pages/Founder"));
 const Privacy         = lazy(() => import("./pages/Privacy"));
 const Terms           = lazy(() => import("./pages/Terms"));
 const Docs            = lazy(() => import("./pages/Docs"));
@@ -103,6 +104,8 @@ const App = () => (
                     <Route path="/pricing"         element={<ErrorBoundary name="Pricing"><Pricing /></ErrorBoundary>} />
                     <Route path="/persona-reports" element={<ErrorBoundary name="PersonaReports"><PersonaReports /></ErrorBoundary>} />
                     <Route path="/about"           element={<ErrorBoundary name="About"><About /></ErrorBoundary>} />
+                    <Route path="/founder"         element={<ErrorBoundary name="Founder"><Founder /></ErrorBoundary>} />
+                    <Route path="/about/founder"   element={<ErrorBoundary name="Founder"><Founder /></ErrorBoundary>} />
                     <Route path="/privacy"         element={<ErrorBoundary name="Privacy"><Privacy /></ErrorBoundary>} />
                     <Route path="/terms"           element={<ErrorBoundary name="Terms"><Terms /></ErrorBoundary>} />
                     <Route path="/docs"            element={<ErrorBoundary name="Docs"><Docs /></ErrorBoundary>} />

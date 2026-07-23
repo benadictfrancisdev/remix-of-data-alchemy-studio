@@ -26,9 +26,13 @@ const About = () => (
         </p>
         <h2 className="text-2xl font-bold text-foreground mb-4">Founder</h2>
         <p className="text-muted-foreground leading-relaxed mb-6">
-          SpaceForge was founded and developed by <span className="text-foreground font-semibold">Benadict Francis.D</span> —
-          combining expertise in distributed systems, machine learning, and product design to deliver a
-          platform that's both powerful and intuitive.
+          SpaceForge was founded, designed and developed by{" "}
+          <a href="/founder" className="text-foreground font-semibold hover:underline" rel="author">
+            Benadict Francis D
+          </a>
+          {" "}— combining expertise in distributed systems, machine learning, and product design to
+          deliver a platform that's both powerful and intuitive.{" "}
+          <a href="/founder" className="text-primary hover:underline">Read more about the founder →</a>
         </p>
         <h2 className="text-2xl font-bold text-foreground mb-4">Contact</h2>
         <p className="text-muted-foreground leading-relaxed">
