@@ -29,6 +29,7 @@ const Pricing         = lazy(() => import("./pages/Pricing"));
 const CognitiveLanding = lazy(() => import("./pages/CognitiveLanding"));
 const PersonaReports  = lazy(() => import("./pages/PersonaReports"));
 const About           = lazy(() => import("./pages/About"));
+const Founder         = lazy(() => import("./pages/Founder"));
 const Privacy         = lazy(() => import("./pages/Privacy"));
 const Terms           = lazy(() => import("./pages/Terms"));
 const Docs            = lazy(() => import("./pages/Docs"));
