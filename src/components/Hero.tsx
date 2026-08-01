@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Play, FileSpreadsheet, Sparkles, ShieldCheck } from "lucide-react";
+import { ArrowRight, Play, FileSpreadsheet, Sparkles, ShieldCheck, Trophy } from "lucide-react";
 import { Link } from "react-router-dom";
 import DemoModal from "./DemoModal";
 
