@@ -35,8 +35,6 @@ const founderSchema = {
     "nationality": { "@type": "Country", "name": "India" },
   },
 };
-const GITHUB = "https://github.com/benadictfrancisdev";
-
 const Founder = () => (
   <div className="min-h-screen bg-background relative">
     <SEO
