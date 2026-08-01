@@ -11,7 +11,7 @@ const Footer = () => {
   const solutions = [
     { label: "Use Cases", href: "/use-cases" },
     { label: "Compare", href: "/compare" },
-    { label: "Founders & CEOs", href: "/pricing" },
+    { label: "Founders & CEOs", href: "/founder" },
     { label: "Data Teams", href: "/data-agent" },
   ];
 
