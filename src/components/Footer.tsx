@@ -25,6 +25,7 @@ const Footer = () => {
 
   const company = [
     { label: "About Us", href: "/about" },
+    { label: "Careers", href: "/about" },
     { label: "Privacy Policy", href: "/privacy" },
     { label: "Terms of Service", href: "/terms" },
   ];
