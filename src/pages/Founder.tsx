@@ -4,7 +4,7 @@ import SpaceBackground from "@/components/SpaceBackground";
 import Footer from "@/components/Footer";
 import SEO from "@/components/SEO";
 
-const ORIGIN = "https://spaceforge.in";
+const ORIGIN = "https://www.spaceforge.in";
 const PAGE_URL = `${ORIGIN}/founder`;
 const PERSON_ID = `${PAGE_URL}#benadict-francis`;
 const ORG_ID = `${ORIGIN}/#organization`;

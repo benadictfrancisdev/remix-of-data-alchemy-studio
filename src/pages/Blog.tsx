@@ -19,16 +19,16 @@ const posts = [
 const blogSchema = {
   "@context": "https://schema.org",
   "@type": "Blog",
-  "@id": "https://spaceforge.in/blog#blog",
+  "@id": "https://www.spaceforge.in/blog#blog",
   name: "SpaceForge AI Blog",
-  url: "https://spaceforge.in/blog",
-  publisher: { "@type": "Organization", name: "SpaceForge AI", url: "https://spaceforge.in" },
+  url: "https://www.spaceforge.in/blog",
+  publisher: { "@type": "Organization", name: "SpaceForge AI", url: "https://www.spaceforge.in" },
   blogPost: posts.map((p) => ({
     "@type": "BlogPosting",
     headline: p.title,
-    url: `https://spaceforge.in${p.slug}`,
+    url: `https://www.spaceforge.in${p.slug}`,
     datePublished: p.date,
-    author: { "@type": "Person", name: "Benadict Francis", url: "https://spaceforge.in/founder" },
+    author: { "@type": "Person", name: "Benadict Francis", url: "https://www.spaceforge.in/founder" },
   })),
 };
 
