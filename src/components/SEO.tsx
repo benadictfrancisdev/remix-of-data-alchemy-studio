@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
-const SITE_ORIGIN = "https://www.spaceforge.in";
+const SITE_ORIGIN = "https://spaceforge.in";
 
 interface SEOProps {
   title?: string;

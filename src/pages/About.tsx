@@ -24,14 +24,14 @@ const About = () => (
           To democratize data intelligence by making advanced analytics accessible, instant, and actionable 
           for every team, regardless of technical expertise.
         </p>
-        <h2 className="text-2xl font-bold text-foreground mb-4">Founder</h2>
+        <h2 className="text-2xl font-bold text-foreground mb-4">Founder & CEO</h2>
         <p className="text-muted-foreground leading-relaxed mb-6">
           SpaceForge was founded, designed and developed by{" "}
           <a href="/founder" className="text-foreground font-semibold hover:underline" rel="author">
-            Benadict Francis D
+            Benadict Francis
           </a>
-          {" "}— combining expertise in distributed systems, machine learning, and product design to
-          deliver a platform that's both powerful and intuitive.{" "}
+          {" "}— an AI engineer and technology entrepreneur building intelligent software that helps
+          businesses transform data into better decisions.{" "}
           <a href="/founder" className="text-primary hover:underline">Read more about the founder →</a>
         </p>
         <h2 className="text-2xl font-bold text-foreground mb-4">Contact</h2>
