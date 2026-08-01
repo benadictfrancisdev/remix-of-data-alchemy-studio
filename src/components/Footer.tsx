@@ -18,7 +18,7 @@ const Footer = () => {
   const resources = [
     { label: "Documentation", href: "/docs" },
     { label: "Leaderboard", href: "/leaderboard" },
-    { label: "Blog", href: "/about" },
+    { label: "Blog", href: "/blog" },
     { label: "Tutorials", href: "/docs" },
     { label: "Support", href: "mailto:hello@spaceforge.in", external: true },
   ];
