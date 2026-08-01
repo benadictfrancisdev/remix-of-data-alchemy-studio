@@ -6,6 +6,35 @@ import SEO from "@/components/SEO";
 const LINKEDIN = "https://www.linkedin.com/in/benadict-francis-5959a7313/";
 const GITHUB = "https://github.com/benadictfrancisdev";
 
+const founderSchema = {
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  "mainEntity": {
+    "@type": "Person",
+    "@id": "https://spaceforge.in/founder#benadict-francis",
+    "name": "Benadict Francis",
+    "alternateName": ["Benadict Francis D"],
+    "jobTitle": ["Founder", "AI Engineer", "Product Designer", "Lead Developer"],
+    "description": "Benadict Francis is the Founder & AI Engineer of SpaceForge AI. He is an AI engineer and technology entrepreneur passionate about building products that combine artificial intelligence, data intelligence, and modern software engineering to help businesses transform data into better decisions.",
+    "url": "https://spaceforge.in/founder",
+    "sameAs": [LINKEDIN, GITHUB, "https://www.instagram.com/space_forge.in"],
+    "worksFor": { "@type": "Organization", "name": "SpaceForge AI", "url": "https://spaceforge.in" },
+    "founderOf": { "@type": "Organization", "name": "SpaceForge AI", "url": "https://spaceforge.in" },
+    "knowsAbout": [
+      "Artificial Intelligence",
+      "Machine Learning",
+      "Data Analytics",
+      "Decision Intelligence",
+      "Enterprise SaaS",
+      "Cloud-Based Applications",
+      "Full-Stack Software Engineering",
+      "REST APIs",
+      "Business Intelligence",
+      "AI-Powered Automation",
+    ],
+    "nationality": { "@type": "Country", "name": "India" },
+  },
+};
 const Founder = () => (
   <div className="min-h-screen bg-background relative">
     <SEO
@@ -22,6 +51,10 @@ const Founder = () => (
       >
         <link itemProp="url" href="https://spaceforge.in/founder" />
         <meta itemProp="nationality" content="India" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(founderSchema) }}
+        />
 
         <header className="mb-10">
           <h1
