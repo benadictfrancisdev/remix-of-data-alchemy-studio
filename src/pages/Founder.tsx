@@ -2,9 +2,12 @@ import Navbar from "@/components/Navbar";
 import SpaceBackground from "@/components/SpaceBackground";
 import Footer from "@/components/Footer";
 import SEO from "@/components/SEO";
+import founderPhoto from "@/assets/benadict-francis.jpg.asset.json";
 
 const LINKEDIN = "https://www.linkedin.com/in/benadict-francis-5959a7313/";
 const GITHUB = "https://github.com/benadictfrancisdev";
+const PHOTO_URL = `https://spaceforge.in${founderPhoto.url}`;
+
 
 const founderSchema = {
   "@context": "https://schema.org",
@@ -17,6 +20,7 @@ const founderSchema = {
     "jobTitle": ["Founder", "AI Engineer", "Product Designer", "Lead Developer"],
     "description": "Benadict Francis is the Founder & AI Engineer of SpaceForge AI. He is an AI engineer and technology entrepreneur passionate about building products that combine artificial intelligence, data intelligence, and modern software engineering to help businesses transform data into better decisions.",
     "url": "https://spaceforge.in/founder",
+    "image": PHOTO_URL,
     "sameAs": [LINKEDIN, GITHUB, "https://www.instagram.com/space_forge.in"],
     "worksFor": { "@type": "Organization", "name": "SpaceForge AI", "url": "https://spaceforge.in" },
     "founderOf": { "@type": "Organization", "name": "SpaceForge AI", "url": "https://spaceforge.in" },
@@ -40,6 +44,7 @@ const Founder = () => (
     <SEO
       title="Benadict Francis — Founder & AI Engineer of SpaceForge AI"
       description="Benadict Francis is the founder and AI engineer behind SpaceForge AI, an intelligent decision platform that helps businesses transform data into better decisions."
+      ogImage={PHOTO_URL}
     />
     <SpaceBackground />
     <Navbar />
@@ -56,20 +61,33 @@ const Founder = () => (
           dangerouslySetInnerHTML={{ __html: JSON.stringify(founderSchema) }}
         />
 
-        <header className="mb-10">
-          <h1
-            className="text-4xl md:text-5xl font-extrabold text-foreground mb-3 tracking-tight"
-            itemProp="name"
-          >
-            Benadict Francis
-          </h1>
-          <p className="text-lg md:text-xl text-primary font-medium mb-4" itemProp="jobTitle">
-            Founder & AI Engineer
-          </p>
-          <p className="text-muted-foreground text-lg leading-relaxed max-w-2xl">
-            Building intelligent software that helps businesses transform data into better decisions.
-          </p>
+        <header className="mb-10 flex flex-col sm:flex-row sm:items-center gap-6 sm:gap-8">
+          <img
+            src={founderPhoto.url}
+            alt="Benadict Francis, Founder & AI Engineer of SpaceForge AI"
+            itemProp="image"
+            width={160}
+            height={160}
+            loading="eager"
+            className="w-32 h-32 sm:w-40 sm:h-40 rounded-2xl object-cover object-top border border-border shadow-sm shrink-0"
+          />
+          <div>
+            <h1
+              className="text-4xl md:text-5xl font-extrabold text-foreground mb-3 tracking-tight"
+              itemProp="name"
+            >
+              Benadict Francis
+            </h1>
+            <p className="text-lg md:text-xl text-primary font-medium mb-4" itemProp="jobTitle">
+              Founder & AI Engineer
+            </p>
+            <p className="text-muted-foreground text-lg leading-relaxed max-w-2xl">
+              Building intelligent software that helps businesses transform data into better decisions.
+            </p>
+          </div>
         </header>
+
+
 
         <section className="mb-12">
           <h2 className="text-2xl font-bold text-foreground mb-4">About</h2>
