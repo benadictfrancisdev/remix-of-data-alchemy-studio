@@ -3,11 +3,11 @@ import Navbar from "@/components/Navbar";
 import SpaceBackground from "@/components/SpaceBackground";
 import Footer from "@/components/Footer";
 import SEO from "@/components/SEO";
-import founderPhoto from "@/assets/benadict-francis.jpg.asset.json";
 
 const LINKEDIN = "https://www.linkedin.com/in/benadict-francis-5959a7313/";
 const GITHUB = "https://github.com/benadictfrancisdev";
-const PHOTO_URL = `https://spaceforge.in${founderPhoto.url}`;
+const PHOTO_PATH = "/founder-benadict-francis.jpg";
+const PHOTO_URL = `https://spaceforge.in${PHOTO_PATH}`;
 const URL = "https://spaceforge.in/blog/benadict-francis-founder-building-ai-for-the-next-generation";
 const PUBLISHED = "2026-08-01";
 
@@ -104,7 +104,7 @@ const BlogFounderAI = () => (
 
           <div className="mt-8 flex items-center gap-4 border-y border-border py-5">
             <img
-              src={founderPhoto.url}
+              src={PHOTO_PATH}
               alt="Benadict Francis, Founder & AI Engineer of SpaceForge AI"
               className="h-14 w-14 rounded-full object-cover"
               itemProp="image"
