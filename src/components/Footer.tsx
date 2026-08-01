@@ -64,7 +64,7 @@ const Footer = () => {
               </h3>
             </div>
             <a
-              href="https://startupranked.com"
+              href="https://startupranked.com/startup/space-forge"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors group"
@@ -163,7 +163,7 @@ const Footer = () => {
         <div className="flex flex-col md:flex-row items-center justify-between pt-8 border-t border-border gap-4">
           <p className="text-sm text-muted-foreground">© SpaceForge AI 2026. All Rights Reserved.</p>
           <div className="flex items-center gap-4">
-            <a href="https://startupranked.com" target="_blank" rel="noopener noreferrer" className="relative inline-block">
+            <a href="https://startupranked.com/startup/space-forge" target="_blank" rel="noopener noreferrer" className="relative inline-block">
               <img src={startupRankedBadge} alt="SpaceForge - All-Time #1 on StartupRanked" className="h-10 w-auto" />
               <span className="absolute -top-2 -right-2 px-1.5 py-0.5 rounded-full bg-yellow-400 text-[10px] font-extrabold text-black shadow">#1</span>
             </a>
