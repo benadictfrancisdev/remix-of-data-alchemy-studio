@@ -20,6 +20,7 @@ const founderSchema = {
     "jobTitle": ["Founder", "AI Engineer", "Product Designer", "Lead Developer"],
     "description": "Benadict Francis is the Founder & AI Engineer of SpaceForge AI. He is an AI engineer and technology entrepreneur passionate about building products that combine artificial intelligence, data intelligence, and modern software engineering to help businesses transform data into better decisions.",
     "url": "https://spaceforge.in/founder",
+    "image": PHOTO_URL,
     "sameAs": [LINKEDIN, GITHUB, "https://www.instagram.com/space_forge.in"],
     "worksFor": { "@type": "Organization", "name": "SpaceForge AI", "url": "https://spaceforge.in" },
     "founderOf": { "@type": "Organization", "name": "SpaceForge AI", "url": "https://spaceforge.in" },
