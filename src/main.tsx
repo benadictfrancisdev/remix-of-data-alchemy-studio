@@ -29,8 +29,13 @@ const isChunkErr = (msg?: string) =>
     msg.includes("Failed to fetch dynamically imported module") ||
     msg.includes("Importing a module script failed") ||
     msg.includes("error loading dynamically imported module") ||
-    msg.includes("ChunkLoadError")
+    msg.includes("ChunkLoadError") ||
+    // Stale / partially-updated vendor chunk: symbols vanish at runtime
+    /\bis not defined\b/.test(msg) ||
+    msg.includes("Cannot access '") ||
+    msg.includes("undefined is not an object (evaluating")
   );
+
 
 window.addEventListener("vite:preloadError", () => tryReload());
 window.addEventListener("error", (e) => { if (isChunkErr(e.message)) tryReload(); });
