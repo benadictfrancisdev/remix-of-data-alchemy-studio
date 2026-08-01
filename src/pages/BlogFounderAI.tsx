@@ -7,8 +7,8 @@ import SEO from "@/components/SEO";
 const LINKEDIN = "https://www.linkedin.com/in/benadict-francis-5959a7313/";
 const GITHUB = "https://github.com/benadictfrancisdev";
 const PHOTO_PATH = "/founder-benadict-francis.jpg";
-const PHOTO_URL = `https://spaceforge.in${PHOTO_PATH}`;
-const URL = "https://spaceforge.in/blog/benadict-francis-founder-building-ai-for-the-next-generation";
+const PHOTO_URL = `https://www.spaceforge.in${PHOTO_PATH}`;
+const URL = "https://www.spaceforge.in/blog/benadict-francis-founder-building-ai-for-the-next-generation";
 const PUBLISHED = "2026-08-01";
 
 const TITLE = "Benadict Francis – Founder Building AI for the Next Generation";
@@ -45,31 +45,31 @@ const articleSchema = {
         "Benadict Francis, SpaceForge AI founder, AI engineer India, decision intelligence, enterprise SaaS, artificial intelligence entrepreneur",
       author: {
         "@type": "Person",
-        "@id": "https://spaceforge.in/founder#benadict-francis",
+        "@id": "https://www.spaceforge.in/founder#benadict-francis",
         name: "Benadict Francis",
         jobTitle: "Founder & AI Engineer",
-        url: "https://spaceforge.in/founder",
+        url: "https://www.spaceforge.in/founder",
         image: PHOTO_URL,
         sameAs: [LINKEDIN, GITHUB, "https://www.instagram.com/space_forge.in"],
       },
       publisher: {
         "@type": "Organization",
         name: "SpaceForge AI",
-        url: "https://spaceforge.in",
-        logo: { "@type": "ImageObject", url: "https://spaceforge.in/favicon.ico" },
+        url: "https://www.spaceforge.in",
+        logo: { "@type": "ImageObject", url: "https://www.spaceforge.in/favicon.ico" },
       },
       about: {
         "@type": "Organization",
         name: "SpaceForge AI",
-        url: "https://spaceforge.in",
-        founder: { "@id": "https://spaceforge.in/founder#benadict-francis" },
+        url: "https://www.spaceforge.in",
+        founder: { "@id": "https://www.spaceforge.in/founder#benadict-francis" },
       },
     },
     {
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Home", item: "https://spaceforge.in/" },
-        { "@type": "ListItem", position: 2, name: "Blog", item: "https://spaceforge.in/blog" },
+        { "@type": "ListItem", position: 1, name: "Home", item: "https://www.spaceforge.in/" },
+        { "@type": "ListItem", position: 2, name: "Blog", item: "https://www.spaceforge.in/blog" },
         { "@type": "ListItem", position: 3, name: TITLE, item: URL },
       ],
     },
