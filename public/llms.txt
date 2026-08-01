@@ -15,6 +15,7 @@ SpaceForge turns raw spreadsheets into board-ready reports in under a minute. Bu
 - [Compare](/compare): How SpaceForge compares to traditional BI tools.
 - [Docs](/docs): Developer documentation and reference guides.
 - [About](/about): Mission, team and company background.
+- [Founder](/founder): Benadict Francis — Founder & AI Engineer of SpaceForge AI.
 
 ## Optional
 
