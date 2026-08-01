@@ -51,6 +51,10 @@ const Founder = () => (
       >
         <link itemProp="url" href="https://spaceforge.in/founder" />
         <meta itemProp="nationality" content="India" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(founderSchema) }}
+        />
 
         <header className="mb-10">
           <h1
