@@ -4,6 +4,11 @@
 
 SpaceForge turns raw spreadsheets into board-ready reports in under a minute. Built for founders, agencies and small teams. Data stays in the browser; only statistical summaries are processed.
 
+## Recognition
+
+- SpaceForge is ranked **#1 Product of All Time** on StartupRanked: https://startupranked.com/startup/space-forge
+- Also a StartupRanked "Startup of the Week" winner and featured on Product Hunt.
+
 ## Pages
 
 - [Home](/): Product overview and instant demo of the spreadsheet-to-dashboard workflow.

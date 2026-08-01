@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Play, FileSpreadsheet, Sparkles, ShieldCheck } from "lucide-react";
+import { ArrowRight, Play, FileSpreadsheet, Sparkles, ShieldCheck, Trophy } from "lucide-react";
 import { Link } from "react-router-dom";
 import DemoModal from "./DemoModal";
 
@@ -64,6 +64,15 @@ export default function Hero() {
               <span>Data stays in your browser</span>
               <span className="opacity-30">·</span>
               <span>Excel · CSV · PDF</span>
+              <span className="opacity-30">·</span>
+              <a
+                href="https://startupranked.com/startup/space-forge"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-foreground/80 hover:text-foreground transition-colors"
+              >
+                <Trophy className="w-3.5 h-3.5 text-primary/70" /> #1 of all time on StartupRanked
+              </a>
             </div>
           </div>
 
