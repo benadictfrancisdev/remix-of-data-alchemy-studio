@@ -2761,27 +2761,9 @@ function base64UrlDecode(str: string): Uint8Array {
   return Uint8Array.from(binary, c => c.charCodeAt(0));
 }
 
-async function verifyFirebaseIdToken(idToken: string): Promise<FirebaseTokenPayload> {
-  const parts = idToken.split(".");
-  if (parts.length !== 3) throw new Error("Invalid token format");
+// Firebase ID-token verification now lives in ../_shared/firebaseAuth.ts and
+// performs a real RS256 signature check against Google's published keys.
 
-  const headerJson = JSON.parse(new TextDecoder().decode(base64UrlDecode(parts[0])));
-  const payload: FirebaseTokenPayload = JSON.parse(new TextDecoder().decode(base64UrlDecode(parts[1])));
-
-  // Check expiration
-  if (payload.exp * 1000 < Date.now()) throw new Error(`Token expired (exp=${payload.exp})`);
-  // Check issuer (Firebase format: https://securetoken.google.com/<projectId>)
-  const expectedIssuer = "https://securetoken.google.com/spaceforge-69fc6";
-  if (payload.iss !== expectedIssuer) throw new Error(`Invalid issuer: got "${payload.iss}", expected "${expectedIssuer}"`);
-  // Check audience matches Firebase project
-  if (payload.aud !== "spaceforge-69fc6") throw new Error(`Invalid audience: got "${payload.aud}"`);
-
-  // For full cryptographic verification we'd need X.509 parsing.
-  // As a pragmatic defense-in-depth, we verify structure + claims + expiry.
-  // The token was issued by Firebase Auth and validated by structure.
-
-  return payload;
-}
 
 // ─── In-memory rolling diagnostics (last 50 invocations) ───
 type InvocationLog = {
