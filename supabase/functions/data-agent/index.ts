@@ -2918,39 +2918,62 @@ serve(async (req) => {
       data: Array.isArray(body.data) ? { rows: body.data.length } : body.data,
     }));
 
-    const authHeader = req.headers.get("Authorization");
-    let userId: string | undefined = undefined;
-
-    if (authHeader?.startsWith("Bearer ")) {
-      try {
-        const token = authHeader.substring(7);
-        const firebasePayload = await verifyFirebaseIdToken(token);
-        userId = firebasePayload.sub;
-      } catch (authErr) {
-        console.error("[AUTH] Firebase token verification failed:", authErr);
-      }
-    }
+    // ─── Identity: verified Firebase ID token ONLY ───
+    // A `userId` in the request body is caller-controlled and was previously
+    // trusted, which let anyone spend another account's credits and write rows
+    // as them. It is now ignored entirely for identity purposes.
+    const verifiedIdentity = await getVerifiedUserId(req);
+    let userId: string | undefined = verifiedIdentity?.userId;
 
     if (!userId && body.userId) {
-      console.warn("[AUTH] Using unverified userId from body — clients should migrate to Authorization header");
-      userId = body.userId as string;
+      console.warn("[AUTH] Ignoring unverified userId from request body");
+    }
+
+    // ─── Rate limit (AI credit abuse protection) ───
+    const rateLimit = await checkRateLimit(
+      userId
+        ? { identity: `user:${userId}`, scope: "data-agent", maxRequests: USER_AI_LIMIT_PER_HOUR, windowSeconds: 3600 }
+        : { identity: `ip:${getClientIp(req)}`, scope: "data-agent_anon", maxRequests: ANON_AI_LIMIT_PER_HOUR, windowSeconds: 3600 },
+    );
+    const limitHeaders = rateLimitHeaders(rateLimit);
+    if (!rateLimit.allowed) {
+      console.warn(`[RATELIMIT] data-agent blocked (${userId ? "user" : "anon"}) action=${requestedAction}`);
+      recordInvocation({
+        ts: Date.now(),
+        action: requestedAction,
+        status: "error",
+        code: "RATE_LIMITED",
+        step: "rate_limit",
+        http_status: 429,
+        duration_ms: Date.now() - startTime,
+        user_mode: userId ? "authenticated" : "anonymous",
+      });
+      return jsonResponse({
+        success: false,
+        error: userId
+          ? "Hourly request limit reached. Please try again shortly."
+          : "Free preview limit reached for this hour. Sign in to continue analysing.",
+        code: "RATE_LIMITED",
+        step: "rate_limit",
+        retry_after_seconds: rateLimit.retryAfterSeconds,
+      }, 429, limitHeaders);
     }
 
     if (!userId) {
       // For report actions, return a graceful fallback instead of a hard 401
       if (isReportAction) {
-        console.warn("[AUTH] No userId for report action — returning anonymous fallback");
+        console.warn("[AUTH] No verified user for report action — returning anonymous fallback");
         const fallbackData = buildReportFallback(requestedAction, body, "no authenticated session was attached to the request", true);
         return jsonResponse(createReportEnvelope(actionModule, true, {
           data: fallbackData,
           fallback: true,
           partial: true,
           diagnostics: { step: "auth", note: "anonymous_fallback" },
-        }));
+        }), 200, limitHeaders);
       }
-      // For all other actions: degrade to anonymous mode instead of hard 401.
-      // Skips credit deduction and per-user DB writes downstream.
-      console.warn("[AUTH] No userId — proceeding in anonymous mode for action:", requestedAction);
+      // Other actions still run anonymously (the public "try with sample data"
+      // demo depends on it) but are throttled by IP above.
+      console.warn("[AUTH] No verified user — anonymous mode for action:", requestedAction);
       userId = `anon_${crypto.randomUUID()}`;
       (body as Record<string, unknown>).__anonymous = true;
     }
