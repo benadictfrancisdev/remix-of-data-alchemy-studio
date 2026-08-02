@@ -3249,23 +3249,24 @@ serve(async (req) => {
 
 
     const actualCreditCost = usedModel.includes("pro") ? 2 : 1;
-    if (typeof body.userId === "string" && !adminBypass && !isAnonymousRequest) {
+    // Deduct from the *verified* user — never from an id supplied in the body.
+    if (!adminBypass && !isAnonymousRequest) {
       const { data: currentCredits } = await supabase
         .from("user_credits")
         .select("balance")
-        .eq("user_id", body.userId)
+        .eq("user_id", userId)
         .maybeSingle();
 
       if (currentCredits) {
         const newBalance = Math.max(0, currentCredits.balance - actualCreditCost);
-        await supabase.from("user_credits").update({ balance: newBalance }).eq("user_id", body.userId);
+        await supabase.from("user_credits").update({ balance: newBalance }).eq("user_id", userId);
         await supabase.from("credit_transactions").insert({
-          user_id: body.userId,
+          user_id: userId,
           amount: -actualCreditCost,
           action: "deduct",
           feature: action,
         });
-        console.log(`[Credits] Deducted ${actualCreditCost} from user ${body.userId}, new balance: ${newBalance}`);
+        console.log(`[Credits] Deducted ${actualCreditCost} from user ${userId}, new balance: ${newBalance}`);
       }
     }
 
