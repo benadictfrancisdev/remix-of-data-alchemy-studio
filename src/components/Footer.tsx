@@ -102,9 +102,17 @@ const Footer = () => {
         <div className="grid md:grid-cols-5 gap-12 mb-12">
           <div className="md:col-span-1">
             <Logo size="md" className="mb-4" />
-            <p className="text-sm text-muted-foreground leading-relaxed mb-4">
+            <p className="text-sm text-muted-foreground leading-relaxed mb-3">
               Your AI Analyst Copilot. Upload data, get insights, share decisions — built for founders and teams.
             </p>
+            <p className="text-xs text-muted-foreground leading-relaxed mb-4">
+              SpaceForge AI is founded, designed and developed by{" "}
+              <Link to="/founder" rel="author" className="font-medium text-foreground hover:text-primary transition-colors">
+                Benadict Francis
+              </Link>
+              , Founder &amp; AI Engineer.
+            </p>
+
             <div className="flex items-center gap-2">
               <a href="https://www.linkedin.com/in/benadict-francis-5959a7313" target="_blank" rel="noopener noreferrer"
                 className="w-9 h-9 rounded-lg bg-secondary flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors">
