@@ -51,13 +51,14 @@ const Features = () => {
       <div className="container mx-auto px-6 relative z-10 max-w-6xl">
         <div className="max-w-2xl mb-20">
           <p className="text-[10px] font-medium tracking-[0.24em] uppercase text-muted-foreground mb-5">
-            What you get
+            The platform
           </p>
           <h2 className="text-4xl md:text-6xl font-medium text-foreground tracking-[-0.035em] leading-[1.02]">
-            Everything you'd expect from
+            An enterprise analytics team,
             <br />
-            <span className="italic font-light text-foreground/55">an AI analytics team.</span>
+            <span className="italic font-light text-foreground/55">available the moment you need it.</span>
           </h2>
+
         </div>
 
         <div className="grid lg:grid-cols-12 gap-px bg-border rounded-2xl overflow-hidden border border-border">
