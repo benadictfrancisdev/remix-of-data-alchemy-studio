@@ -254,7 +254,7 @@ const Founder = () => (
               width={160}
               height={160}
               decoding="async"
-              fetchPriority="high"
+              {...{ fetchpriority: "high" }}
               className="w-32 h-32 sm:w-40 sm:h-40 rounded-2xl object-cover object-top border border-border shadow-sm shrink-0"
             />
             <div>

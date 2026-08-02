@@ -1,11 +1,12 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { getVerifiedUserId } from "../_shared/firebaseAuth.ts";
 import { Client as PostgresClient } from "https://deno.land/x/postgres@v0.17.0/mod.ts";
 import { Client as MySQLClient } from "https://deno.land/x/mysql@v2.12.1/mod.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version, x-request-id',
 };
 
 interface ConnectionRequest {
@@ -487,29 +488,6 @@ async function testConnection(connection: ConnectionRequest['connection']): Prom
 }
 
 // ─── Firebase ID Token Verification ───
-interface FirebaseTokenPayload {
-  sub: string;
-  email?: string;
-  exp: number;
-  iss: string;
-  aud: string;
-}
-
-function base64UrlDecode(str: string): Uint8Array {
-  const padded = str.replace(/-/g, "+").replace(/_/g, "/");
-  const binary = atob(padded);
-  return Uint8Array.from(binary, c => c.charCodeAt(0));
-}
-
-async function verifyFirebaseIdToken(idToken: string): Promise<FirebaseTokenPayload> {
-  const parts = idToken.split(".");
-  if (parts.length !== 3) throw new Error("Invalid token format");
-  const payload: FirebaseTokenPayload = JSON.parse(new TextDecoder().decode(base64UrlDecode(parts[1])));
-  if (payload.exp * 1000 < Date.now()) throw new Error("Token expired");
-  if (!payload.iss?.startsWith("https://securetoken.google.com/")) throw new Error("Invalid issuer");
-  if (payload.aud !== "spaceforge-69fc6") throw new Error("Invalid audience");
-  return payload;
-}
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -521,18 +499,8 @@ serve(async (req) => {
     const { action } = body;
 
     // ─── Authenticate via Firebase token ───
-    const authHeader = req.headers.get('Authorization');
-    let userId: string | undefined = undefined;
-
-    if (authHeader?.startsWith('Bearer ')) {
-      try {
-        const token = authHeader.substring(7);
-        const firebasePayload = await verifyFirebaseIdToken(token);
-        userId = firebasePayload.sub;
-      } catch (authErr) {
-        console.error('[AUTH] Firebase token verification failed:', authErr);
-      }
-    }
+    const verified = await getVerifiedUserId(req);
+    const userId: string | undefined = verified?.userId;
 
     // Reject unverified userId from body — Authorization header is required
     if (!userId) {

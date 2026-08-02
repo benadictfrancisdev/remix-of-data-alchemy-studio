@@ -45,6 +45,15 @@ functionsClient.invoke = (async (functionName: string, options?: any) => {
   const opts = options ?? {};
   const headers: Record<string, string> = { ...(opts.headers ?? {}) };
 
+  // Request tracing: every call carries an id the backend echoes back, so a
+  // browser-side failure can be matched to a server log line.
+  if (!headers["x-request-id"]) {
+    headers["x-request-id"] =
+      typeof crypto !== "undefined" && "randomUUID" in crypto
+        ? crypto.randomUUID()
+        : `rid-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  }
+
   // Ensure Firebase auth has resolved before reading currentUser
   await waitForAuthReady();
 

@@ -2,13 +2,14 @@
 // Shopify, S3, RDS, Redshift, REST API, Webhook). Stores credentials AES-256-GCM encrypted.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { getVerifiedUserId } from "../_shared/firebaseAuth.ts";
 import { Client as PostgresClient } from "https://deno.land/x/postgres@v0.17.0/mod.ts";
 import { Client as MySQLClient } from "https://deno.land/x/mysql@v2.12.1/mod.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version, x-request-id",
 };
 
 const json = (status: number, body: unknown) =>
@@ -18,26 +19,6 @@ const json = (status: number, body: unknown) =>
   });
 
 // ─── Auth (Firebase token w/ body fallback) ───
-function base64UrlDecode(s: string): Uint8Array {
-  const padded = s.replace(/-/g, "+").replace(/_/g, "/");
-  return Uint8Array.from(atob(padded), (c) => c.charCodeAt(0));
-}
-function tryFirebaseUserId(req: Request): string | null {
-  const auth = req.headers.get("Authorization");
-  if (!auth?.startsWith("Bearer ")) return null;
-  try {
-    const parts = auth.substring(7).split(".");
-    if (parts.length !== 3) return null;
-    const p = JSON.parse(new TextDecoder().decode(base64UrlDecode(parts[1])));
-    if (!p.iss?.startsWith?.("https://securetoken.google.com/")) return null;
-    if (p.aud !== "spaceforge-69fc6") return null;
-    if (p.exp * 1000 < Date.now()) return null;
-    return p.sub as string;
-  } catch {
-    return null;
-  }
-}
-
 // ─── AES-256-GCM ───
 async function getKey(keyStr: string): Promise<CryptoKey> {
   const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(keyStr));
@@ -528,8 +509,8 @@ serve(async (req) => {
   try {
     const body = await req.json().catch(() => ({}));
     const action = body.action as string;
-    const fbUid = tryFirebaseUserId(req);
-    const userId: string | null = fbUid || (typeof body.userId === "string" ? body.userId : null);
+    const verified = await getVerifiedUserId(req);
+    const userId: string | null = verified?.userId ?? null;
     if (!userId) return json(401, { success: false, error: "Authentication required" });
 
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;

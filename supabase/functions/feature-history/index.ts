@@ -1,37 +1,12 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { getVerifiedUserId } from "../_shared/firebaseAuth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version, x-request-id",
 };
-
-interface FirebaseTokenPayload {
-  sub: string;
-  email?: string;
-  exp: number;
-  iss: string;
-  aud: string;
-}
-
-function base64UrlDecode(str: string): Uint8Array {
-  const padded = str.replace(/-/g, "+").replace(/_/g, "/");
-  const binary = atob(padded);
-  return Uint8Array.from(binary, (c) => c.charCodeAt(0));
-}
-
-async function verifyFirebaseIdToken(idToken: string): Promise<FirebaseTokenPayload> {
-  const parts = idToken.split(".");
-  if (parts.length !== 3) throw new Error("Invalid token format");
-  const payload: FirebaseTokenPayload = JSON.parse(
-    new TextDecoder().decode(base64UrlDecode(parts[1])),
-  );
-  if (payload.exp * 1000 < Date.now()) throw new Error("Token expired");
-  if (!payload.iss?.startsWith("https://securetoken.google.com/")) throw new Error("Invalid issuer");
-  if (payload.aud !== "spaceforge-69fc6") throw new Error("Invalid audience");
-  return payload;
-}
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {
@@ -46,24 +21,11 @@ serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const action = body.action as string | undefined;
 
-    // Try to verify Firebase token first; fall back to userId in body
-    // (Supabase client may inject its own anon JWT, which fails Firebase verification)
-    let userId: string | null = null;
-    const authHeader = req.headers.get("Authorization");
-    if (authHeader?.startsWith("Bearer ")) {
-      try {
-        const payload = await verifyFirebaseIdToken(authHeader.substring(7));
-        userId = payload.sub;
-      } catch (err) {
-        console.warn("[feature-history] Firebase verify failed, falling back to body userId:", (err as Error).message);
-      }
-    }
-    if (!userId && typeof body.userId === "string" && body.userId.length > 0) {
-      userId = body.userId;
-    }
-    if (!userId) {
+    const verified = await getVerifiedUserId(req);
+    if (!verified) {
       return json(401, { success: false, error: "Authentication required" });
     }
+    const userId = verified.userId;
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
