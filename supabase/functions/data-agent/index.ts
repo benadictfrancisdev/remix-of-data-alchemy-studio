@@ -111,7 +111,7 @@ function getActionModule(action: string): string {
   return action === "full_report" ? "full_report" : normalizeAction(action);
 }
 
-function jsonResponse(body: unknown, status = 200): Response {
+function jsonResponse(body: unknown, status = 200, extraHeaders: Record<string, string> = {}): Response {
   const payload = isPlainObject(body)
     ? {
         ...body,
@@ -120,9 +120,12 @@ function jsonResponse(body: unknown, status = 200): Response {
       }
     : body;
 
+  // Return the real HTTP status so monitoring, retries and API clients see the
+  // truth. The browser client normalises non-2xx bodies back into `data`
+  // (see src/lib/patchSupabaseFunctions.ts), so call-sites keep working.
   return new Response(JSON.stringify(payload), {
-    status: 200,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    status,
+    headers: { ...corsHeaders, ...extraHeaders, "Content-Type": "application/json" },
   });
 }
 
