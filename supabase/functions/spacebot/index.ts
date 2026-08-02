@@ -119,7 +119,7 @@ serve(async (req) => {
         if (response.ok) {
           console.log(`SpaceBot: ok with ${model}`);
           return new Response(response.body, {
-            headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
+            headers: { ...corsHeaders, ...limitHeaders, "Content-Type": "text/event-stream" },
           });
         }
 
