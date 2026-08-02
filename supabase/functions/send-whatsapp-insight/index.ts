@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { getVerifiedUserId } from "../_shared/firebaseAuth.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -7,23 +8,6 @@ const corsHeaders = {
 };
 
 // Firebase token verification
-interface FirebaseTokenPayload { sub: string; email?: string; exp: number; iss: string; aud: string; }
-
-function base64UrlDecode(str: string): Uint8Array {
-  const padded = str.replace(/-/g, "+").replace(/_/g, "/");
-  const binary = atob(padded);
-  return Uint8Array.from(binary, (c) => c.charCodeAt(0));
-}
-
-async function verifyFirebaseIdToken(idToken: string): Promise<FirebaseTokenPayload> {
-  const parts = idToken.split(".");
-  if (parts.length !== 3) throw new Error("Invalid token format");
-  const payload: FirebaseTokenPayload = JSON.parse(new TextDecoder().decode(base64UrlDecode(parts[1])));
-  if (payload.exp * 1000 < Date.now()) throw new Error("Token expired");
-  if (!payload.iss?.startsWith("https://securetoken.google.com/")) throw new Error("Invalid issuer");
-  if (payload.aud !== "spaceforge-69fc6") throw new Error("Invalid audience");
-  return payload;
-}
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -35,21 +19,15 @@ serve(async (req) => {
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Auth: verify Firebase token (fallback to body.userId from patch)
-    const authHeader = req.headers.get('Authorization');
-    let userId: string | undefined;
+    const verified = await getVerifiedUserId(req);
+    const userId: string | undefined = verified?.userId;
 
-    if (authHeader?.startsWith('Bearer ')) {
-      try {
-        const firebasePayload = await verifyFirebaseIdToken(authHeader.substring(7));
-        userId = firebasePayload.sub;
-      } catch (authErr) {
-        console.error("[AUTH] Firebase token verification failed:", authErr);
-      }
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return new Response(JSON.stringify({ success: false, error: 'Malformed JSON body', step: 'validation' }), {
+        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
     }
-
-    const body = await req.json();
-    if (!userId && body.userId) userId = body.userId;
 
     if (!userId) {
       return new Response(JSON.stringify({ success: false, error: 'Authentication required', step: 'auth' }), {
