@@ -1,13 +1,22 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { getVerifiedUserId } from "../_shared/firebaseAuth.ts";
+import { checkRateLimit, getClientIp, rateLimitHeaders } from "../_shared/rateLimit.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+  "Access-Control-Expose-Headers": "X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset, Retry-After",
 };
 
+// Hourly AI request ceilings. Anonymous traffic is throttled hard because it
+// costs credits and cannot be metered against an account.
+const ANON_AI_LIMIT_PER_HOUR = 15;
+const USER_AI_LIMIT_PER_HOUR = 200;
+
 const AI_GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
+
 
 // ─── Admin Emails — bypass all credit checks ───
 const ADMIN_EMAILS = ["benadictfrancis.dev@gmail.com"];
