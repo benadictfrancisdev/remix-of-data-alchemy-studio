@@ -3,12 +3,27 @@
  * into every `supabase.functions.invoke()` call so that ALL edge
  * function calls are authenticated without changing 60+ call-sites.
  *
+ * IMPORTANT: `supabase.functions` is a *getter* on SupabaseClient that returns
+ * a brand-new FunctionsClient on every access. Patching
+ * `supabase.functions.invoke` therefore patches a throwaway object and does
+ * nothing. We instead capture ONE FunctionsClient, patch it, and pin it onto
+ * the client instance so every call-site shares the patched instance.
+ *
  * Import this module once (side-effect import) in main.tsx.
  */
 import { supabase } from "@/integrations/supabase/client";
 import { auth } from "@/lib/firebase";
 
-const originalInvoke = supabase.functions.invoke.bind(supabase.functions);
+// Capture a single FunctionsClient and pin it (the prototype getter would
+// otherwise hand out a fresh, unpatched client on every property access).
+const functionsClient = supabase.functions;
+Object.defineProperty(supabase, "functions", {
+  get: () => functionsClient,
+  configurable: true,
+});
+
+const originalInvoke = functionsClient.invoke.bind(functionsClient);
+
 
 // Wait briefly for Firebase auth to initialize (handles race on first page load)
 function waitForAuthReady(timeoutMs = 1500): Promise<void> {
