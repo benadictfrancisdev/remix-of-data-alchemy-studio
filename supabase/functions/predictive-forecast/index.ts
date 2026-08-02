@@ -1,14 +1,19 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { getVerifiedUserId } from "../_shared/firebaseAuth.ts";
+import { checkRateLimit, getClientIp, rateLimitHeaders } from "../_shared/rateLimit.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+  "Access-Control-Expose-Headers": "X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset, Retry-After",
 };
 
 const AI_GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 const CREDIT_COST = 1;
+const ANON_LIMIT_PER_HOUR = 10;
+const USER_LIMIT_PER_HOUR = 100;
 const ADMIN_EMAILS = ["benadictfrancis.dev@gmail.com"];
 const FUNCTION_VERSION = "2.0.0";
 const FUNCTION_BOOTED_AT = Date.now();
@@ -30,35 +35,26 @@ function recordInvocation(log: InvocationLog) {
   if (RECENT_INVOCATIONS.length > MAX_LOG) RECENT_INVOCATIONS.length = MAX_LOG;
 }
 
-// ─── Always return HTTP 200 for handled errors so the client can read body ───
-function jsonResponse(body: Record<string, unknown>, status = 200): Response {
+// ─── Return the real HTTP status; the browser client normalises the body ───
+function jsonResponse(
+  body: Record<string, unknown>,
+  status = 200,
+  extraHeaders: Record<string, string> = {},
+): Response {
   const payload = {
     ...body,
     ...(status !== 200 ? { http_status: status } : {}),
     ...(body.ok === undefined ? { ok: status < 400 } : {}),
   };
   return new Response(JSON.stringify(payload), {
-    status: 200,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    status,
+    headers: { ...corsHeaders, ...extraHeaders, "Content-Type": "application/json" },
   });
 }
 
-// ─── Firebase token verification ───
-interface FirebaseTokenPayload { sub: string; email?: string; exp: number; iss: string; aud: string; }
-function base64UrlDecode(str: string): Uint8Array {
-  const padded = str.replace(/-/g, "+").replace(/_/g, "/");
-  const binary = atob(padded);
-  return Uint8Array.from(binary, (c) => c.charCodeAt(0));
-}
-async function verifyFirebaseIdToken(idToken: string): Promise<FirebaseTokenPayload> {
-  const parts = idToken.split(".");
-  if (parts.length !== 3) throw new Error("Invalid token format");
-  const payload: FirebaseTokenPayload = JSON.parse(new TextDecoder().decode(base64UrlDecode(parts[1])));
-  if (payload.exp * 1000 < Date.now()) throw new Error("Token expired");
-  if (!payload.iss?.startsWith("https://securetoken.google.com/")) throw new Error("Invalid issuer");
-  if (payload.aud !== "spaceforge-69fc6") throw new Error("Invalid audience");
-  return payload;
-}
+// Firebase ID-token verification lives in ../_shared/firebaseAuth.ts and now
+// performs a real RS256 signature check against Google's published keys.
+
 
 serve(async (req) => {
   const startTime = Date.now();
@@ -124,32 +120,39 @@ serve(async (req) => {
   }
 
   try {
-    // ─── Auth: try Firebase token, fall back to body.userId, then anonymous ───
-    const authHeader = req.headers.get("Authorization");
-    let userId: string | undefined;
-    let userEmail = "";
+    // ─── Auth: verified Firebase ID token only ───
+    // Identity supplied in the request body is caller-controlled and is ignored:
+    // trusting it allowed spending another account's credits and, via
+    // `body.userEmail`, claiming the admin credit bypass.
+    const verified = await getVerifiedUserId(req);
+    let userId: string | undefined = verified?.userId;
+    const userEmail = verified?.email ?? "";
 
-    if (authHeader?.startsWith("Bearer ")) {
-      try {
-        const firebasePayload = await verifyFirebaseIdToken(authHeader.substring(7));
-        userId = firebasePayload.sub;
-        userEmail = firebasePayload.email || "";
-      } catch (authErr) {
-        console.warn("[AUTH] Firebase token verification failed:", authErr);
-      }
+    // ─── Rate limit before doing any AI work ───
+    const rateLimit = await checkRateLimit(
+      userId
+        ? { identity: `user:${userId}`, scope: "predictive-forecast", maxRequests: USER_LIMIT_PER_HOUR, windowSeconds: 3600 }
+        : { identity: `ip:${getClientIp(req)}`, scope: "predictive-forecast_anon", maxRequests: ANON_LIMIT_PER_HOUR, windowSeconds: 3600 },
+    );
+    if (!rateLimit.allowed) {
+      console.warn(`[RATELIMIT] predictive-forecast blocked (${userId ? "user" : "anon"})`);
+      return jsonResponse({
+        ok: false,
+        success: false,
+        error: userId
+          ? "Hourly forecast limit reached. Please try again shortly."
+          : "Free preview limit reached for this hour. Sign in to run more forecasts.",
+        code: "RATE_LIMITED",
+        retry_after_seconds: rateLimit.retryAfterSeconds,
+      }, 429, rateLimitHeaders(rateLimit));
     }
 
-    if (!userId && body.userId) {
-      userId = body.userId as string;
-      userEmail = (body.userEmail as string) || "";
-    }
-
-    // Anonymous mode — never hard-reject
+    // Anonymous mode — never hard-reject (public demo), but throttled above.
     let isAnonymous = false;
     if (!userId) {
       userId = `anon_${crypto.randomUUID()}`;
       isAnonymous = true;
-      console.log("[AUTH] No userId — proceeding in anonymous mode");
+      console.log("[AUTH] No verified user — proceeding in anonymous mode");
     }
 
     const isAdmin = !isAnonymous && ADMIN_EMAILS.includes(userEmail.toLowerCase());

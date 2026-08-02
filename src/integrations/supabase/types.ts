@@ -159,6 +159,36 @@ export type Database = {
           },
         ]
       }
+      ai_rate_limit: {
+        Row: {
+          created_at: string
+          id: string
+          identity_hash: string
+          request_count: number
+          scope: string
+          updated_at: string
+          window_start: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          identity_hash: string
+          request_count?: number
+          scope: string
+          updated_at?: string
+          window_start: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          identity_hash?: string
+          request_count?: number
+          scope?: string
+          updated_at?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
       ai_response_cache: {
         Row: {
           action: string
@@ -2133,6 +2163,15 @@ export type Database = {
           p_window_minutes?: number
         }
         Returns: boolean
+      }
+      consume_ai_rate_limit: {
+        Args: {
+          _identity_hash: string
+          _max_requests: number
+          _scope: string
+          _window_seconds: number
+        }
+        Returns: Json
       }
       ensure_default_workspace: {
         Args: { _email?: string; _uid: string }

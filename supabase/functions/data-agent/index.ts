@@ -1,13 +1,22 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { getVerifiedUserId } from "../_shared/firebaseAuth.ts";
+import { checkRateLimit, getClientIp, rateLimitHeaders } from "../_shared/rateLimit.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+  "Access-Control-Expose-Headers": "X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset, Retry-After",
 };
 
+// Hourly AI request ceilings. Anonymous traffic is throttled hard because it
+// costs credits and cannot be metered against an account.
+const ANON_AI_LIMIT_PER_HOUR = 15;
+const USER_AI_LIMIT_PER_HOUR = 200;
+
 const AI_GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
+
 
 // ─── Admin Emails — bypass all credit checks ───
 const ADMIN_EMAILS = ["benadictfrancis.dev@gmail.com"];
@@ -111,7 +120,7 @@ function getActionModule(action: string): string {
   return action === "full_report" ? "full_report" : normalizeAction(action);
 }
 
-function jsonResponse(body: unknown, status = 200): Response {
+function jsonResponse(body: unknown, status = 200, extraHeaders: Record<string, string> = {}): Response {
   const payload = isPlainObject(body)
     ? {
         ...body,
@@ -120,9 +129,12 @@ function jsonResponse(body: unknown, status = 200): Response {
       }
     : body;
 
+  // Return the real HTTP status so monitoring, retries and API clients see the
+  // truth. The browser client normalises non-2xx bodies back into `data`
+  // (see src/lib/patchSupabaseFunctions.ts), so call-sites keep working.
   return new Response(JSON.stringify(payload), {
-    status: 200,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    status,
+    headers: { ...corsHeaders, ...extraHeaders, "Content-Type": "application/json" },
   });
 }
 
@@ -2758,27 +2770,9 @@ function base64UrlDecode(str: string): Uint8Array {
   return Uint8Array.from(binary, c => c.charCodeAt(0));
 }
 
-async function verifyFirebaseIdToken(idToken: string): Promise<FirebaseTokenPayload> {
-  const parts = idToken.split(".");
-  if (parts.length !== 3) throw new Error("Invalid token format");
+// Firebase ID-token verification now lives in ../_shared/firebaseAuth.ts and
+// performs a real RS256 signature check against Google's published keys.
 
-  const headerJson = JSON.parse(new TextDecoder().decode(base64UrlDecode(parts[0])));
-  const payload: FirebaseTokenPayload = JSON.parse(new TextDecoder().decode(base64UrlDecode(parts[1])));
-
-  // Check expiration
-  if (payload.exp * 1000 < Date.now()) throw new Error(`Token expired (exp=${payload.exp})`);
-  // Check issuer (Firebase format: https://securetoken.google.com/<projectId>)
-  const expectedIssuer = "https://securetoken.google.com/spaceforge-69fc6";
-  if (payload.iss !== expectedIssuer) throw new Error(`Invalid issuer: got "${payload.iss}", expected "${expectedIssuer}"`);
-  // Check audience matches Firebase project
-  if (payload.aud !== "spaceforge-69fc6") throw new Error(`Invalid audience: got "${payload.aud}"`);
-
-  // For full cryptographic verification we'd need X.509 parsing.
-  // As a pragmatic defense-in-depth, we verify structure + claims + expiry.
-  // The token was issued by Firebase Auth and validated by structure.
-
-  return payload;
-}
 
 // ─── In-memory rolling diagnostics (last 50 invocations) ───
 type InvocationLog = {
@@ -2915,39 +2909,62 @@ serve(async (req) => {
       data: Array.isArray(body.data) ? { rows: body.data.length } : body.data,
     }));
 
-    const authHeader = req.headers.get("Authorization");
-    let userId: string | undefined = undefined;
-
-    if (authHeader?.startsWith("Bearer ")) {
-      try {
-        const token = authHeader.substring(7);
-        const firebasePayload = await verifyFirebaseIdToken(token);
-        userId = firebasePayload.sub;
-      } catch (authErr) {
-        console.error("[AUTH] Firebase token verification failed:", authErr);
-      }
-    }
+    // ─── Identity: verified Firebase ID token ONLY ───
+    // A `userId` in the request body is caller-controlled and was previously
+    // trusted, which let anyone spend another account's credits and write rows
+    // as them. It is now ignored entirely for identity purposes.
+    const verifiedIdentity = await getVerifiedUserId(req);
+    let userId: string | undefined = verifiedIdentity?.userId;
 
     if (!userId && body.userId) {
-      console.warn("[AUTH] Using unverified userId from body — clients should migrate to Authorization header");
-      userId = body.userId as string;
+      console.warn("[AUTH] Ignoring unverified userId from request body");
+    }
+
+    // ─── Rate limit (AI credit abuse protection) ───
+    const rateLimit = await checkRateLimit(
+      userId
+        ? { identity: `user:${userId}`, scope: "data-agent", maxRequests: USER_AI_LIMIT_PER_HOUR, windowSeconds: 3600 }
+        : { identity: `ip:${getClientIp(req)}`, scope: "data-agent_anon", maxRequests: ANON_AI_LIMIT_PER_HOUR, windowSeconds: 3600 },
+    );
+    const limitHeaders = rateLimitHeaders(rateLimit);
+    if (!rateLimit.allowed) {
+      console.warn(`[RATELIMIT] data-agent blocked (${userId ? "user" : "anon"}) action=${requestedAction}`);
+      recordInvocation({
+        ts: Date.now(),
+        action: requestedAction,
+        status: "error",
+        code: "RATE_LIMITED",
+        step: "rate_limit",
+        http_status: 429,
+        duration_ms: Date.now() - startTime,
+        user_mode: userId ? "authenticated" : "anonymous",
+      });
+      return jsonResponse({
+        success: false,
+        error: userId
+          ? "Hourly request limit reached. Please try again shortly."
+          : "Free preview limit reached for this hour. Sign in to continue analysing.",
+        code: "RATE_LIMITED",
+        step: "rate_limit",
+        retry_after_seconds: rateLimit.retryAfterSeconds,
+      }, 429, limitHeaders);
     }
 
     if (!userId) {
       // For report actions, return a graceful fallback instead of a hard 401
       if (isReportAction) {
-        console.warn("[AUTH] No userId for report action — returning anonymous fallback");
+        console.warn("[AUTH] No verified user for report action — returning anonymous fallback");
         const fallbackData = buildReportFallback(requestedAction, body, "no authenticated session was attached to the request", true);
         return jsonResponse(createReportEnvelope(actionModule, true, {
           data: fallbackData,
           fallback: true,
           partial: true,
           diagnostics: { step: "auth", note: "anonymous_fallback" },
-        }));
+        }), 200, limitHeaders);
       }
-      // For all other actions: degrade to anonymous mode instead of hard 401.
-      // Skips credit deduction and per-user DB writes downstream.
-      console.warn("[AUTH] No userId — proceeding in anonymous mode for action:", requestedAction);
+      // Other actions still run anonymously (the public "try with sample data"
+      // demo depends on it) but are throttled by IP above.
+      console.warn("[AUTH] No verified user — anonymous mode for action:", requestedAction);
       userId = `anon_${crypto.randomUUID()}`;
       (body as Record<string, unknown>).__anonymous = true;
     }
@@ -2964,7 +2981,10 @@ serve(async (req) => {
 
     const isAnonymousRequest = body.__anonymous === true || userId.startsWith("anon_");
 
-    let userEmail: string | undefined = typeof body.userEmail === "string" ? body.userEmail : undefined;
+    // Email drives the admin credit bypass, so it must never come from the
+    // request body — otherwise anyone could send the admin address and get
+    // unlimited free AI. Only the verified token claim or the stored profile.
+    let userEmail: string | undefined = verifiedIdentity?.email;
     if (!userEmail && userId && !isAnonymousRequest) {
       const { data: profile } = await supabase
         .from("profiles")
@@ -3229,23 +3249,24 @@ serve(async (req) => {
 
 
     const actualCreditCost = usedModel.includes("pro") ? 2 : 1;
-    if (typeof body.userId === "string" && !adminBypass && !isAnonymousRequest) {
+    // Deduct from the *verified* user — never from an id supplied in the body.
+    if (!adminBypass && !isAnonymousRequest) {
       const { data: currentCredits } = await supabase
         .from("user_credits")
         .select("balance")
-        .eq("user_id", body.userId)
+        .eq("user_id", userId)
         .maybeSingle();
 
       if (currentCredits) {
         const newBalance = Math.max(0, currentCredits.balance - actualCreditCost);
-        await supabase.from("user_credits").update({ balance: newBalance }).eq("user_id", body.userId);
+        await supabase.from("user_credits").update({ balance: newBalance }).eq("user_id", userId);
         await supabase.from("credit_transactions").insert({
-          user_id: body.userId,
+          user_id: userId,
           amount: -actualCreditCost,
           action: "deduct",
           feature: action,
         });
-        console.log(`[Credits] Deducted ${actualCreditCost} from user ${body.userId}, new balance: ${newBalance}`);
+        console.log(`[Credits] Deducted ${actualCreditCost} from user ${userId}, new balance: ${newBalance}`);
       }
     }
 
