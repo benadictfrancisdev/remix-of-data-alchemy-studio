@@ -271,7 +271,7 @@ const Dashboards = () => {
     setDashName(d.name);
     if (d.dataset_id) {
       const ds = datasets.find(x => x.id === d.dataset_id);
-      if (ds) setActiveDataset(ds);
+      if (ds) void selectDataset(ds);
     }
     setShowOpen(false);
     toast.success(`Opened "${d.name}"`);
@@ -382,7 +382,7 @@ const Dashboards = () => {
           />
           <Select
             value={activeDataset?.id || ""}
-            onValueChange={id => { const ds = datasets.find(d => d.id === id); if (ds) { setActiveDataset(ds); setDoc(d => ({ ...d, datasetId: id })); } }}
+            onValueChange={id => { const ds = datasets.find(d => d.id === id); if (ds) void selectDataset(ds); }}
           >
             <SelectTrigger className="h-8 w-44 text-sm">
               <Database className="h-3 w-3 mr-1" />
