@@ -63,18 +63,20 @@ supabase.functions.invoke = async (functionName: string, options?: any) => {
   // that read `data.success` / `data.error`. We re-read the JSON body and hand
   // it back as `data`, so callers keep working while the wire protocol is
   // correct for monitoring, retries and non-JS clients.
-  if (result.error && (result.error as any).context instanceof Response) {
-    const response = (result.error as any).context as Response;
+  const errorContext = (result as any)?.error?.context;
+  if (errorContext && typeof errorContext.text === "function") {
+    const response = errorContext as Response;
     try {
-      const parsed = await response.clone().json();
+      const raw = await (typeof response.clone === "function" ? response.clone() : response).text();
+      const parsed = raw ? JSON.parse(raw) : null;
       if (parsed && typeof parsed === "object") {
-        if (response.status === 429 && parsed.retry_after_seconds) {
-          console.warn(`[PatchFn] ${functionName} rate limited, retry in ${parsed.retry_after_seconds}s`);
+        if (response.status === 429) {
+          console.warn(`[PatchFn] ${functionName} rate limited (retry in ${parsed.retry_after_seconds ?? "?"}s)`);
         }
         return { data: parsed, error: null } as any;
       }
-    } catch {
-      // Non-JSON error body — fall through and surface the original error.
+    } catch (bridgeErr) {
+      console.warn(`[PatchFn] ${functionName} non-JSON error body`, bridgeErr);
     }
   }
 
