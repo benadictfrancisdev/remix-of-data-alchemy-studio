@@ -5,22 +5,23 @@ const items = [
   {
     n: "01",
     icon: FileSpreadsheet,
-    pain: "Your numbers live in five different spreadsheets.",
-    fix: "Upload any file — Excel, CSV, JSON or PDF — and SpaceForge unifies it into one clean dashboard you can actually read.",
+    pain: "Your numbers are scattered across systems and spreadsheets.",
+    fix: "Unify files, exports and live connections into a single governed view — one source of truth your finance and operations teams can both work from.",
   },
   {
     n: "02",
     icon: Clock,
-    pain: "Building a monthly report eats half your week.",
-    fix: "Get a board-ready PDF, PowerPoint and live link in under a minute. Refresh next month with one click.",
+    pain: "The monthly reporting cycle consumes half the team's week.",
+    fix: "Produce the board pack, the executive PDF and the live link in under a minute — then refresh next cycle with a single click.",
   },
   {
     n: "03",
     icon: HelpCircle,
-    pain: "Charts everywhere — and still no idea what to do.",
-    fix: "Every dashboard comes with plain-English insights and recommendations: what changed, why it changed and what to fix this week.",
+    pain: "Dashboards everywhere, and still no agreed decision.",
+    fix: "Every view ships with the driver analysis, the risk flags and a recommended action, so meetings start at the decision instead of the data.",
   },
 ];
+
 
 const PainPoints = () => {
   return (
