@@ -1,5 +1,6 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { getVerifiedUserId } from '../_shared/firebaseAuth.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -26,13 +27,14 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   try {
     const body = (await req.json().catch(() => ({}))) as QueryBody;
-    const userId = body.userId;
-    if (!userId) return json({ success: false, error: 'unauthenticated' }, 401);
+    const verified = await getVerifiedUserId(req);
+    if (!verified) return json({ success: false, error: 'unauthenticated' }, 401);
+    const userId = verified.userId;
 
     const admin = createClient(SUPABASE_URL, SERVICE_KEY);
     let orgId = body.orgId;
     if (!orgId) {
-      const { data: ws } = await admin.rpc('ensure_default_workspace', { _uid: userId, _email: body.userEmail ?? null });
+      const { data: ws } = await admin.rpc('ensure_default_workspace', { _uid: userId, _email: verified.email ?? null });
       orgId = (Array.isArray(ws) ? ws[0] : ws)?.org_id;
     }
     if (!orgId) return json({ success: false, error: 'no_org' }, 400);
