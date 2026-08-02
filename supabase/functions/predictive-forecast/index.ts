@@ -35,35 +35,26 @@ function recordInvocation(log: InvocationLog) {
   if (RECENT_INVOCATIONS.length > MAX_LOG) RECENT_INVOCATIONS.length = MAX_LOG;
 }
 
-// ─── Always return HTTP 200 for handled errors so the client can read body ───
-function jsonResponse(body: Record<string, unknown>, status = 200): Response {
+// ─── Return the real HTTP status; the browser client normalises the body ───
+function jsonResponse(
+  body: Record<string, unknown>,
+  status = 200,
+  extraHeaders: Record<string, string> = {},
+): Response {
   const payload = {
     ...body,
     ...(status !== 200 ? { http_status: status } : {}),
     ...(body.ok === undefined ? { ok: status < 400 } : {}),
   };
   return new Response(JSON.stringify(payload), {
-    status: 200,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    status,
+    headers: { ...corsHeaders, ...extraHeaders, "Content-Type": "application/json" },
   });
 }
 
-// ─── Firebase token verification ───
-interface FirebaseTokenPayload { sub: string; email?: string; exp: number; iss: string; aud: string; }
-function base64UrlDecode(str: string): Uint8Array {
-  const padded = str.replace(/-/g, "+").replace(/_/g, "/");
-  const binary = atob(padded);
-  return Uint8Array.from(binary, (c) => c.charCodeAt(0));
-}
-async function verifyFirebaseIdToken(idToken: string): Promise<FirebaseTokenPayload> {
-  const parts = idToken.split(".");
-  if (parts.length !== 3) throw new Error("Invalid token format");
-  const payload: FirebaseTokenPayload = JSON.parse(new TextDecoder().decode(base64UrlDecode(parts[1])));
-  if (payload.exp * 1000 < Date.now()) throw new Error("Token expired");
-  if (!payload.iss?.startsWith("https://securetoken.google.com/")) throw new Error("Invalid issuer");
-  if (payload.aud !== "spaceforge-69fc6") throw new Error("Invalid audience");
-  return payload;
-}
+// Firebase ID-token verification lives in ../_shared/firebaseAuth.ts and now
+// performs a real RS256 signature check against Google's published keys.
+
 
 serve(async (req) => {
   const startTime = Date.now();
