@@ -47,3 +47,21 @@ verify_jwt = false
 
 [functions.sync-profile]
 verify_jwt = false
+
+[functions.health]
+verify_jwt = false
+
+[functions.feature-history]
+verify_jwt = false
+
+[functions.live-connectors]
+verify_jwt = false
+
+[functions.events-ingest]
+verify_jwt = false
+
+[functions.events-query]
+verify_jwt = false
+
+[functions.events-stats]
+verify_jwt = false

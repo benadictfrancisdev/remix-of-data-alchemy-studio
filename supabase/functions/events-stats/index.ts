@@ -1,17 +1,22 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { getVerifiedUserId } from '../_shared/firebaseAuth.ts';
+import { getRequestId, traceHeaders, logEvent } from '../_shared/observability.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 
 Deno.serve(async (req) => {
+  const rid = getRequestId(req);
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+  if (req.method !== 'POST') {
+    return json({ success: false, error: 'Method not allowed' }, 405, rid);
+  }
   try {
     const body = await req.json().catch(() => ({}));
     const verified = await getVerifiedUserId(req);
     if (!verified) {
-      return json({ success: false, error: 'unauthenticated' }, 401);
+      return json({ success: false, error: 'unauthenticated' }, 401, rid);
     }
     const userId = verified.userId;
     const userEmail = verified.email;
@@ -62,8 +67,8 @@ Deno.serve(async (req) => {
       },
     });
   } catch (err) {
-    console.error('[events-stats]', err);
-    return json({ success: false, error: String((err as Error).message ?? err) }, 500);
+    logEvent(rid, 'events-stats', 'error', 'unhandled failure', { error: String((err as Error).message ?? err) });
+    return json({ success: false, error: String((err as Error).message ?? err) }, 500, rid);
   }
 });
 
