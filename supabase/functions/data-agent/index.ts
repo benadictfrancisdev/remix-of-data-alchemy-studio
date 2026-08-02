@@ -2990,7 +2990,10 @@ serve(async (req) => {
 
     const isAnonymousRequest = body.__anonymous === true || userId.startsWith("anon_");
 
-    let userEmail: string | undefined = typeof body.userEmail === "string" ? body.userEmail : undefined;
+    // Email drives the admin credit bypass, so it must never come from the
+    // request body — otherwise anyone could send the admin address and get
+    // unlimited free AI. Only the verified token claim or the stored profile.
+    let userEmail: string | undefined = verifiedIdentity?.email;
     if (!userEmail && userId && !isAnonymousRequest) {
       const { data: profile } = await supabase
         .from("profiles")
