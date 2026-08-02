@@ -1,16 +1,24 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { getVerifiedUserId } from "../_shared/firebaseAuth.ts";
+import { checkRateLimit, getClientIp, rateLimitHeaders } from "../_shared/rateLimit.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+  "Access-Control-Expose-Headers": "X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset, Retry-After",
 };
 
 const AI_GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 const MODELS = ["google/gemini-2.5-flash", "google/gemini-2.5-flash-8b"];
 
-const ok  = (body: unknown) => new Response(JSON.stringify(body), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
-const err = (msg: string, status = 500) => new Response(JSON.stringify({ success: false, error: msg, step: "processing" }), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+// Anonymous visitors get a small allowance so the public demo still works;
+// signed-in users get a ceiling that only stops runaway scripts.
+const ANON_LIMIT_PER_HOUR = 10;
+const USER_LIMIT_PER_HOUR = 120;
+
+const ok  = (body: unknown, extraHeaders: Record<string, string> = {}) => new Response(JSON.stringify(body), { headers: { ...corsHeaders, ...extraHeaders, "Content-Type": "application/json" } });
+const err = (msg: string, status = 500, extraHeaders: Record<string, string> = {}) => new Response(JSON.stringify({ success: false, error: msg, step: "processing", http_status: status }), { status, headers: { ...corsHeaders, ...extraHeaders, "Content-Type": "application/json" } });
 
 const SYSTEM_PROMPT = `You are SpaceBot, the AI assistant for SpaceForge — an autonomous data analytics platform.
 
