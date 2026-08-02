@@ -41,7 +41,7 @@ function waitForAuthReady(timeoutMs = 1500): Promise<void> {
   });
 }
 
-supabase.functions.invoke = async (functionName: string, options?: any) => {
+functionsClient.invoke = (async (functionName: string, options?: any) => {
   const opts = options ?? {};
   const headers: Record<string, string> = { ...(opts.headers ?? {}) };
 
