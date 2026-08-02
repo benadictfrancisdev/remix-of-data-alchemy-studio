@@ -28,8 +28,9 @@ export default function SocialProofStrip() {
           </a>
         </div>
         <p className="text-center text-[10px] font-medium tracking-[0.24em] uppercase text-muted-foreground mb-5">
-          Trusted by founders, ops leads &amp; finance teams
+          Trusted by founders, finance leaders, operations and data teams
         </p>
+
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto">
           {stats.map((s) => (
             <div key={s.label} className="text-center">
