@@ -124,32 +124,39 @@ serve(async (req) => {
   }
 
   try {
-    // ─── Auth: try Firebase token, fall back to body.userId, then anonymous ───
-    const authHeader = req.headers.get("Authorization");
-    let userId: string | undefined;
-    let userEmail = "";
+    // ─── Auth: verified Firebase ID token only ───
+    // Identity supplied in the request body is caller-controlled and is ignored:
+    // trusting it allowed spending another account's credits and, via
+    // `body.userEmail`, claiming the admin credit bypass.
+    const verified = await getVerifiedUserId(req);
+    let userId: string | undefined = verified?.userId;
+    const userEmail = verified?.email ?? "";
 
-    if (authHeader?.startsWith("Bearer ")) {
-      try {
-        const firebasePayload = await verifyFirebaseIdToken(authHeader.substring(7));
-        userId = firebasePayload.sub;
-        userEmail = firebasePayload.email || "";
-      } catch (authErr) {
-        console.warn("[AUTH] Firebase token verification failed:", authErr);
-      }
+    // ─── Rate limit before doing any AI work ───
+    const rateLimit = await checkRateLimit(
+      userId
+        ? { identity: `user:${userId}`, scope: "predictive-forecast", maxRequests: USER_LIMIT_PER_HOUR, windowSeconds: 3600 }
+        : { identity: `ip:${getClientIp(req)}`, scope: "predictive-forecast_anon", maxRequests: ANON_LIMIT_PER_HOUR, windowSeconds: 3600 },
+    );
+    if (!rateLimit.allowed) {
+      console.warn(`[RATELIMIT] predictive-forecast blocked (${userId ? "user" : "anon"})`);
+      return jsonResponse({
+        ok: false,
+        success: false,
+        error: userId
+          ? "Hourly forecast limit reached. Please try again shortly."
+          : "Free preview limit reached for this hour. Sign in to run more forecasts.",
+        code: "RATE_LIMITED",
+        retry_after_seconds: rateLimit.retryAfterSeconds,
+      }, 429, rateLimitHeaders(rateLimit));
     }
 
-    if (!userId && body.userId) {
-      userId = body.userId as string;
-      userEmail = (body.userEmail as string) || "";
-    }
-
-    // Anonymous mode — never hard-reject
+    // Anonymous mode — never hard-reject (public demo), but throttled above.
     let isAnonymous = false;
     if (!userId) {
       userId = `anon_${crypto.randomUUID()}`;
       isAnonymous = true;
-      console.log("[AUTH] No userId — proceeding in anonymous mode");
+      console.log("[AUTH] No verified user — proceeding in anonymous mode");
     }
 
     const isAdmin = !isAnonymous && ADMIN_EMAILS.includes(userEmail.toLowerCase());
