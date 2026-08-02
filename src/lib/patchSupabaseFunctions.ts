@@ -45,15 +45,40 @@ supabase.functions.invoke = async (functionName: string, options?: any) => {
       console.warn("[PatchFn] Failed to get Firebase ID token:", err);
     }
 
-    // Inject userId + userEmail into the body so edge functions
-    // have a fallback even if token verification fails
+    // Inject userId + userEmail for the (non-AI) functions that still read them
+    // from the body. Security-sensitive functions ignore these and derive the
+    // identity from the verified Authorization token instead.
     if (opts.body && typeof opts.body === "object" && !Array.isArray(opts.body)) {
       if (!opts.body.userId) opts.body.userId = currentUser.uid;
       if (!opts.body.userEmail && currentUser.email) opts.body.userEmail = currentUser.email;
     }
   }
 
-  return originalInvoke(functionName, { ...opts, headers });
+  const result = await originalInvoke(functionName, { ...opts, headers });
+
+  // ─── API contract bridge ───
+  // Edge functions now return real HTTP status codes (400/401/402/429/500…)
+  // instead of always 200. supabase-js turns any non-2xx into a
+  // FunctionsHttpError with `data: null`, which would break the ~60 call-sites
+  // that read `data.success` / `data.error`. We re-read the JSON body and hand
+  // it back as `data`, so callers keep working while the wire protocol is
+  // correct for monitoring, retries and non-JS clients.
+  if (result.error && (result.error as any).context instanceof Response) {
+    const response = (result.error as any).context as Response;
+    try {
+      const parsed = await response.clone().json();
+      if (parsed && typeof parsed === "object") {
+        if (response.status === 429 && parsed.retry_after_seconds) {
+          console.warn(`[PatchFn] ${functionName} rate limited, retry in ${parsed.retry_after_seconds}s`);
+        }
+        return { data: parsed, error: null } as any;
+      }
+    } catch {
+      // Non-JSON error body — fall through and surface the original error.
+    }
+  }
+
+  return result;
 };
 
 // eslint-disable-next-line no-console
