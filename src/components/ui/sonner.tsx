@@ -1,10 +1,12 @@
-import { useTheme } from "next-themes";
+import { useTheme } from "@/hooks/useTheme";
 import { Toaster as Sonner, toast } from "sonner";
 
 type ToasterProps = React.ComponentProps<typeof Sonner>;
 
 const Toaster = ({ ...props }: ToasterProps) => {
-  const { theme = "system" } = useTheme();
+  // Use the app's own theme provider — `next-themes` is not mounted in this app,
+  // so reading from it always returned the default and toasts ignored dark mode.
+  const { theme } = useTheme();
 
   return (
     <Sonner

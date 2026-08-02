@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, createContext, useContext, ReactNode } from "react";
+import { useLocation } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -70,6 +71,11 @@ const OnboardingContext = createContext<OnboardingContextValue | null>(null);
 
 export const OnboardingProvider = ({ children }: { children: ReactNode }) => {
   const { user } = useAuth();
+  const { pathname } = useLocation();
+  // The tour highlights elements (upload zone, sample button, sidebar) that only
+  // exist inside the workspace. Auto-starting it on marketing/auth pages blocks
+  // the page with a modal pointing at nothing. Manual start still works anywhere.
+  const canAutoStart = pathname.startsWith("/data-agent");
   const [state, setState] = useState<OnboardingState>({
     isComplete: true,
     currentStep: 0,
@@ -78,6 +84,7 @@ export const OnboardingProvider = ({ children }: { children: ReactNode }) => {
 
   // Load onboarding state — localStorage is the primary source of truth
   useEffect(() => {
+    if (!canAutoStart) return;
     const localState = localStorage.getItem('onboarding-completed');
     if (localState === 'true') {
       setState({ isComplete: true, currentStep: 0, isActive: false });
@@ -106,7 +113,7 @@ export const OnboardingProvider = ({ children }: { children: ReactNode }) => {
       // Non-logged-in, never seen onboarding — show it
       setState({ isComplete: false, currentStep: 0, isActive: true });
     }
-  }, [user]);
+  }, [user, canAutoStart]);
 
   const saveOnboardingState = useCallback(async (completed: boolean) => {
     if (user) {

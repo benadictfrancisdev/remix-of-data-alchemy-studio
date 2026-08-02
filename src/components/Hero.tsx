@@ -30,7 +30,7 @@ export default function Hero() {
           <div className="text-left">
             <div className="inline-flex items-center gap-2 text-[10px] sm:text-[11px] font-medium tracking-[0.24em] uppercase text-primary mb-7 animate-fade-in">
               <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-              New · Auto-Analyze for spreadsheets
+              New · AI insights for spreadsheets
             </div>
 
             <h1 className="text-[2.5rem] sm:text-6xl md:text-7xl lg:text-[5.25rem] font-medium text-foreground mb-6 animate-slide-up leading-[0.98] tracking-[-0.045em]">
