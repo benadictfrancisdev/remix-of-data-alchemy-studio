@@ -1,11 +1,12 @@
 import { Star, Trophy, ArrowUpRight } from "lucide-react";
 
 const stats = [
-  { value: "60s", label: "to first insight" },
-  { value: "4.9", label: "average user rating", icon: true },
-  { value: "12k+", label: "reports generated" },
-  { value: "100%", label: "data stays private" },
+  { value: "60s", label: "from raw data to first decision" },
+  { value: "4.9", label: "average customer rating", icon: true },
+  { value: "12k+", label: "executive reports generated" },
+  { value: "100%", label: "raw data processed in-browser" },
 ];
+
 
 export default function SocialProofStrip() {
   return (
