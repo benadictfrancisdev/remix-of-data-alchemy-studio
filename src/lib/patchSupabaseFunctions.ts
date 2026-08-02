@@ -96,7 +96,7 @@ functionsClient.invoke = (async (functionName: string, options?: any) => {
   }
 
   return result;
-};
+}) as typeof functionsClient.invoke;
 
 // eslint-disable-next-line no-console
 console.log("[PatchFn] supabase.functions.invoke patched with Firebase auth");
