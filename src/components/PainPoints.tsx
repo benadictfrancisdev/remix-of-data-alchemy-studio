@@ -29,14 +29,15 @@ const PainPoints = () => {
       <div className="container mx-auto px-6 max-w-5xl">
         <div className="max-w-2xl mb-20">
           <p className="text-[10px] font-medium tracking-[0.24em] uppercase text-muted-foreground mb-5">
-            Why teams switch
+            Why teams standardise on SpaceForge
           </p>
             <h2 className="text-4xl md:text-6xl font-medium text-foreground tracking-[-0.035em] leading-[1.02]">
-              Reports show history.
+              Reporting explains the past.
               <br />
-              <span className="italic font-light text-foreground/55">SpaceForge shows what's next.</span>
+              <span className="italic font-light text-foreground/55">Decision intelligence changes the next quarter.</span>
             </h2>
         </div>
+
 
         <div className="border-t border-border">
           {items.map((it) => (
