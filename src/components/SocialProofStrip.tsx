@@ -1,11 +1,12 @@
 import { Star, Trophy, ArrowUpRight } from "lucide-react";
 
 const stats = [
-  { value: "60s", label: "to first insight" },
-  { value: "4.9", label: "average user rating", icon: true },
-  { value: "12k+", label: "reports generated" },
-  { value: "100%", label: "data stays private" },
+  { value: "60s", label: "from raw data to first decision" },
+  { value: "4.9", label: "average customer rating", icon: true },
+  { value: "12k+", label: "executive reports generated" },
+  { value: "100%", label: "raw data processed in-browser" },
 ];
+
 
 export default function SocialProofStrip() {
   return (
@@ -27,8 +28,9 @@ export default function SocialProofStrip() {
           </a>
         </div>
         <p className="text-center text-[10px] font-medium tracking-[0.24em] uppercase text-muted-foreground mb-5">
-          Trusted by founders, ops leads &amp; finance teams
+          Trusted by founders, finance leaders, operations and data teams
         </p>
+
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto">
           {stats.map((s) => (
             <div key={s.label} className="text-center">

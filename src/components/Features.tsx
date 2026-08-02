@@ -4,45 +4,46 @@ import { Link } from "react-router-dom";
 
 const primary = {
   icon: BarChart3,
-  label: "Instant Dashboards",
-  title: "Upload data. Get a shareable dashboard.",
+  label: "Decision dashboards",
+  title: "Connect your data. Get a decision-ready dashboard.",
   description:
-    "Drop in an Excel, CSV, JSON or PDF file and SpaceForge builds a clean, presentation-ready dashboard — KPIs, trends, breakdowns and a shareable link you can send to anyone.",
-  cta: { text: "Try with sample data", href: "/data-agent" },
+    "Bring in Excel, CSV, JSON, PDF or a live database connection and SpaceForge assembles a governed dashboard — KPIs, trends, segment breakdowns and a secure link your leadership team can open without a login.",
+  cta: { text: "Start free with sample data", href: "/data-agent" },
 };
 
 const secondary = [
   {
     icon: Lightbulb,
-    label: "AI Insights",
-    title: "Plain-English explanations.",
-    description: "Not just charts. SpaceForge tells you why revenue moved, which segment drove it and what to do next — in language your team understands.",
+    label: "AI analyst",
+    title: "Answers, not just charts.",
+    description: "Ask a question in plain language and get the driver behind the number, the segment responsible, and the recommended next action — with the underlying figures shown.",
   },
   {
     icon: TrendingUp,
-    label: "Forecasts",
-    title: "See next month, not just last.",
-    description: "Revenue, expenses and cash projections built from your own data, refreshed every time you upload.",
+    label: "Predictive analytics",
+    title: "Plan the next quarter with evidence.",
+    description: "Revenue, cost and cash forecasts modelled on your own history, with confidence ranges and scenario testing for the decisions that matter.",
   },
   {
     icon: FileText,
-    label: "Reports",
-    title: "Board-ready in one click.",
-    description: "Export polished PDF reports, PowerPoint summaries and Excel workbooks — formatted for investors and stakeholders.",
+    label: "Enterprise reporting",
+    title: "Board packs in one click.",
+    description: "Export executive PDF reports, slide summaries and Excel workbooks with consistent formatting for investors, auditors and stakeholders.",
   },
   {
     icon: Share2,
-    label: "Shareable",
-    title: "Share a live dashboard link.",
-    description: "Send a secure, read-only link to your team, investors, or accountant. No logins, no setup, no spreadsheet wrangling.",
+    label: "Distribution",
+    title: "Share intelligence, not attachments.",
+    description: "Publish a read-only live view to teams, investors or accountants. Versioned, revocable, and always reflecting the latest run.",
   },
   {
     icon: ShieldCheck,
-    label: "Private",
-    title: "Your data stays yours.",
-    description: "Files are processed in your browser. Only anonymised summaries reach the AI — never raw rows.",
+    label: "Security & governance",
+    title: "Your data stays under your control.",
+    description: "Files are processed in the browser, only anonymised statistical summaries reach the model, and every action is written to an audit trail.",
   },
 ];
+
 
 const Features = () => {
   return (
@@ -50,13 +51,14 @@ const Features = () => {
       <div className="container mx-auto px-6 relative z-10 max-w-6xl">
         <div className="max-w-2xl mb-20">
           <p className="text-[10px] font-medium tracking-[0.24em] uppercase text-muted-foreground mb-5">
-            What you get
+            The platform
           </p>
           <h2 className="text-4xl md:text-6xl font-medium text-foreground tracking-[-0.035em] leading-[1.02]">
-            Everything you'd expect from
+            An enterprise analytics team,
             <br />
-            <span className="italic font-light text-foreground/55">an AI analytics team.</span>
+            <span className="italic font-light text-foreground/55">available the moment you need it.</span>
           </h2>
+
         </div>
 
         <div className="grid lg:grid-cols-12 gap-px bg-border rounded-2xl overflow-hidden border border-border">

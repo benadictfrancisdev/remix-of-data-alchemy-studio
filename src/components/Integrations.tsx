@@ -9,13 +9,14 @@ const Integrations = () => {
         <div className="grid md:grid-cols-12 gap-10 items-start">
           <div className="md:col-span-4">
             <p className="text-[10px] font-medium tracking-[0.24em] uppercase text-muted-foreground mb-4">
-              Works with what you have
+              Integrations
             </p>
             <h2 className="text-2xl md:text-3xl font-medium text-foreground tracking-[-0.02em] leading-tight">
-              Drop in any file
+              Works with the systems
               <br />
-              <span className="italic font-light text-foreground/55">your business already uses.</span>
+              <span className="italic font-light text-foreground/55">your business already runs on.</span>
             </h2>
+
           </div>
           <div className="md:col-span-8 grid grid-cols-2 sm:grid-cols-5 gap-px bg-border border border-border rounded-xl overflow-hidden">
             {integrations.map((name) => (

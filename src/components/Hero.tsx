@@ -30,16 +30,16 @@ export default function Hero() {
           <div className="text-left">
             <div className="inline-flex items-center gap-2 text-[10px] sm:text-[11px] font-medium tracking-[0.24em] uppercase text-primary mb-7 animate-fade-in">
               <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-              New · AI insights for spreadsheets
+              Enterprise AI decision intelligence
             </div>
 
             <h1 className="text-[2.5rem] sm:text-6xl md:text-7xl lg:text-[5.25rem] font-medium text-foreground mb-6 animate-slide-up leading-[0.98] tracking-[-0.045em]">
-              Your spreadsheet,<br />
-              <span className="bg-gradient-to-r from-primary to-[hsl(258_90%_66%)] bg-clip-text text-transparent">answered in 60 seconds.</span>
+              The decision layer<br />
+              <span className="bg-gradient-to-r from-primary to-[hsl(258_90%_66%)] bg-clip-text text-transparent">for your business data.</span>
             </h1>
 
             <p className="text-lg md:text-xl text-muted-foreground mb-9 animate-slide-up leading-[1.55] max-w-xl font-light" style={{ animationDelay: "0.1s" }}>
-              Upload Excel or CSV — get an executive dashboard, the 5 insights that matter, and a shareable report. No analyst, no setup, no SQL.
+              SpaceForge turns operational and financial data into governed dashboards, forecasts and board-ready reports — in minutes, not sprints. Built for finance, operations and data teams that need answers before the next meeting.
             </p>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-8 animate-slide-up" style={{ animationDelay: "0.2s" }}>
@@ -47,23 +47,24 @@ export default function Hero() {
                 <Button
                   className="w-full sm:w-auto rounded-full px-7 py-3.5 min-h-[48px] gap-2 text-sm font-medium tracking-wide bg-primary text-primary-foreground hover:bg-primary/90 transition-all border-0 shadow-[var(--shadow-glow-strong)]"
                 >
-                  Try with your spreadsheet — free <ArrowRight className="w-4 h-4" />
+                  Start free — no credit card <ArrowRight className="w-4 h-4" />
                 </Button>
               </Link>
               <button
                 className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors inline-flex items-center gap-2 px-2"
                 onClick={() => setDemoOpen(true)}
               >
-                <Play className="w-3.5 h-3.5" /> See sample report
+                <Play className="w-3.5 h-3.5" /> Watch a 60-second walkthrough
               </button>
             </div>
 
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] text-muted-foreground/80 font-medium tracking-wide animate-fade-in" style={{ animationDelay: "0.4s" }}>
-              <span className="inline-flex items-center gap-1.5"><ShieldCheck className="w-3.5 h-3.5 text-primary/70" /> No signup to try</span>
+              <span className="inline-flex items-center gap-1.5"><ShieldCheck className="w-3.5 h-3.5 text-primary/70" /> Privacy-first: raw data never leaves your browser</span>
               <span className="opacity-30">·</span>
-              <span>Data stays in your browser</span>
+              <span>Role-based access &amp; audit trail</span>
               <span className="opacity-30">·</span>
-              <span>Excel · CSV · PDF</span>
+              <span>Excel · CSV · SQL · PDF</span>
+
               <span className="opacity-30">·</span>
               <a
                 href="https://startupranked.com/startup/space-forge"

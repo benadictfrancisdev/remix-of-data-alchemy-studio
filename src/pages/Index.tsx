@@ -16,9 +16,10 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background relative overflow-hidden">
       <SEO
-        title="SpaceForge — Your spreadsheet, answered in 60 seconds"
-        description="Upload Excel or CSV — get an executive dashboard, the 5 insights that matter, and a shareable report. No analyst, no SQL, no setup."
+        title="SpaceForge — Enterprise AI Decision Intelligence Platform"
+        description="SpaceForge turns business data into governed dashboards, forecasts and board-ready reports in minutes. Enterprise AI analytics for finance, operations and data teams."
       />
+
       <SpaceBackground />
       <Navbar />
       <main className="relative z-10">
