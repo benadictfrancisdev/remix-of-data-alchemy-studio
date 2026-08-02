@@ -60,6 +60,27 @@ serve(async (req) => {
     // Health check
     if (body.message === "__health__") return ok({ status: "ok" });
 
+    // ─── Identity + rate limit (protects AI credits from anonymous abuse) ───
+    // The identity comes from a *verified* Firebase ID token only. Anything the
+    // caller puts in the body is untrusted and never used for identity.
+    const verified = await getVerifiedUserId(req);
+    const limit = await checkRateLimit(
+      verified
+        ? { identity: `user:${verified.userId}`, scope: "spacebot", maxRequests: USER_LIMIT_PER_HOUR, windowSeconds: 3600 }
+        : { identity: `ip:${getClientIp(req)}`, scope: "spacebot_anon", maxRequests: ANON_LIMIT_PER_HOUR, windowSeconds: 3600 },
+    );
+    const limitHeaders = rateLimitHeaders(limit);
+    if (!limit.allowed) {
+      console.warn(`[RATELIMIT] spacebot blocked (${verified ? "user" : "anon"})`);
+      return err(
+        verified
+          ? "You've hit the hourly SpaceBot limit. Please try again shortly."
+          : "Sign in to keep chatting with SpaceBot — the free preview limit for this hour is reached.",
+        429,
+        limitHeaders,
+      );
+    }
+
     const { messages, dataContext } = body;
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) return err("AI service not configured", 500);
