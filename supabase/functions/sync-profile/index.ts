@@ -3,6 +3,7 @@
 // Required because users authenticate via Firebase but profiles live in Supabase.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { getVerifiedUserId } from "../_shared/firebaseAuth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -16,41 +17,17 @@ const json = (status: number, body: unknown) =>
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
 
-function base64UrlDecode(s: string): Uint8Array {
-  const padded = s.replace(/-/g, "+").replace(/_/g, "/");
-  return Uint8Array.from(atob(padded), (c) => c.charCodeAt(0));
-}
-
-// Verify the Firebase ID token (issuer + audience + exp). Same pattern used
-// by the other Lovable edge functions in this project.
-function verifyFirebaseUid(req: Request): string | null {
-  const auth = req.headers.get("Authorization");
-  if (!auth?.startsWith("Bearer ")) return null;
-  try {
-    const parts = auth.substring(7).split(".");
-    if (parts.length !== 3) return null;
-    const p = JSON.parse(new TextDecoder().decode(base64UrlDecode(parts[1])));
-    if (!p.iss?.startsWith?.("https://securetoken.google.com/")) return null;
-    if (p.aud !== "spaceforge-69fc6") return null;
-    if (p.exp * 1000 < Date.now()) return null;
-    return p.sub as string;
-  } catch {
-    return null;
-  }
-}
-
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
     const body = await req.json().catch(() => ({}));
-    const tokenUid = verifyFirebaseUid(req);
-    // Trust the verified token UID; fall back to body only when no token (dev).
-    const userId = tokenUid || (body.userId as string | undefined);
-    if (!userId) return json(401, { success: false, error: "Unauthorized" });
+    const verified = await getVerifiedUserId(req);
+    if (!verified) return json(401, { success: false, error: "Unauthorized" });
+    const userId = verified.userId;
 
     const display_name = (body.displayName as string | null | undefined) ?? null;
-    const email = (body.email as string | undefined)?.toLowerCase() ?? null;
+    const email = ((body.email as string | undefined) ?? verified.email)?.toLowerCase() ?? null;
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
@@ -63,11 +40,11 @@ serve(async (req) => {
 
     if (error) {
       console.error("sync-profile upsert failed:", error.message);
-      return json(200, { success: false, error: error.message });
+      return json(500, { success: false, error: error.message });
     }
     return json(200, { success: true });
   } catch (err) {
     console.error("sync-profile error:", err);
-    return json(200, { success: false, error: (err as Error).message });
+    return json(500, { success: false, error: (err as Error).message });
   }
 });
