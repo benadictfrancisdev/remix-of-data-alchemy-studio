@@ -11,7 +11,7 @@ const ORG_ID = `${ORIGIN}/#organization`;
 const LINKEDIN = "https://www.linkedin.com/in/benadict-francis-5959a7313/";
 const GITHUB = "https://github.com/benadictfrancisdev";
 const INSTAGRAM = "https://www.instagram.com/space_forge.in";
-const EMAIL = "hello@spaceforge.in";
+const EMAIL = "spaceforge26@gmail.com";
 const PHOTO_PATH = "/founder-benadict-francis.jpg";
 const PHOTO_URL = `${ORIGIN}${PHOTO_PATH}`;
 

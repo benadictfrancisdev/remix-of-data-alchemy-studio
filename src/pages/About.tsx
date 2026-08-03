@@ -37,7 +37,7 @@ const About = () => (
         <h2 className="text-2xl font-bold text-foreground mb-4">Contact</h2>
         <p className="text-muted-foreground leading-relaxed">
           Reach out at{" "}
-          <a href="mailto:hello@spaceforge.in" className="text-primary hover:underline">hello@spaceforge.in</a>
+          <a href="mailto:spaceforge26@gmail.com" className="text-primary hover:underline">spaceforge26@gmail.com</a>
           {" "}or connect on{" "}
           <a href="https://www.linkedin.com/in/benadict-francis-5959a7313" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">LinkedIn</a>
           {" "}and{" "}
