@@ -31,7 +31,7 @@ const Privacy = () => (
           </section>
           <section>
             <h2 className="text-xl font-bold text-foreground mb-3">Your Rights</h2>
-            <p>You have the right to access, export, or delete your data at any time. Contact us at privacy@spaceforge.in for any data-related requests.</p>
+            <p>You have the right to access, export, or delete your data at any time. Contact us at spaceforge26@gmail.com for any data-related requests.</p>
           </section>
         </div>
       </div>

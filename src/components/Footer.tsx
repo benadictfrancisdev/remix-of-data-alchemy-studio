@@ -20,7 +20,7 @@ const Footer = () => {
     { label: "Leaderboard", href: "/leaderboard" },
     { label: "Blog", href: "/blog" },
     { label: "Tutorials", href: "/docs" },
-    { label: "Support", href: "mailto:hello@spaceforge.in", external: true },
+    { label: "Support", href: "mailto:spaceforge26@gmail.com", external: true },
   ];
 
   const company = [
