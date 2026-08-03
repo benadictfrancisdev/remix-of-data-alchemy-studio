@@ -32,6 +32,7 @@ const About           = lazy(() => import("./pages/About"));
 const Founder         = lazy(() => import("./pages/Founder"));
 const Blog            = lazy(() => import("./pages/Blog"));
 const BlogFounderAI   = lazy(() => import("./pages/BlogFounderAI"));
+const BlogIndianIntel = lazy(() => import("./pages/BlogIndianIntel"));
 const Privacy         = lazy(() => import("./pages/Privacy"));
 const Terms           = lazy(() => import("./pages/Terms"));
 const Docs            = lazy(() => import("./pages/Docs"));
