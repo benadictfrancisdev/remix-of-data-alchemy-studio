@@ -111,6 +111,8 @@ const App = () => (
                     <Route path="/about/founder"   element={<ErrorBoundary name="Founder"><Founder /></ErrorBoundary>} />
                     <Route path="/blog"            element={<ErrorBoundary name="Blog"><Blog /></ErrorBoundary>} />
                     <Route path="/blog/benadict-francis-founder-building-ai-for-the-next-generation" element={<ErrorBoundary name="BlogFounderAI"><BlogFounderAI /></ErrorBoundary>} />
+                    <Route path="/blog/indian-business-intelligence-features-explained" element={<ErrorBoundary name="BlogIndianIntel"><BlogIndianIntel /></ErrorBoundary>} />
+
                     <Route path="/privacy"         element={<ErrorBoundary name="Privacy"><Privacy /></ErrorBoundary>} />
                     <Route path="/terms"           element={<ErrorBoundary name="Terms"><Terms /></ErrorBoundary>} />
                     <Route path="/docs"            element={<ErrorBoundary name="Docs"><Docs /></ErrorBoundary>} />
