@@ -457,7 +457,7 @@ const Pricing = () => {
                 <tbody className="divide-y divide-border/20">
                   {[
                     { action: "Upload & clean a dataset", cost: "0 (free!)", free: "Unlimited" },
-                    { action: "Ask SpaceBot a question", cost: "1 credit", free: "up to 50" },
+                    { action: "Ask SpaceAgent a question", cost: "1 credit", free: "up to 50" },
                     { action: "Run a statistical analysis", cost: "1 credit", free: "up to 50" },
                     { action: "Generate an insight report", cost: "2 credits", free: "up to 25" },
                     { action: "Predict future trends", cost: "3 credits", free: "up to 16" },
