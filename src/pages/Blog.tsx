@@ -6,6 +6,15 @@ import SEO from "@/components/SEO";
 
 const posts = [
   {
+    slug: "/blog/indian-business-intelligence-features-explained",
+    title: "Indian Business Intelligence in SpaceForge — How Every Feature Works",
+    excerpt:
+      "A deep dive into Tally, Zoho Books, Busy and Vyapar sync plus the five AI modules: churn prediction, inventory optimization, revenue-drop diagnosis, segmentation and sales performance.",
+    date: "2026-08-03",
+    dateLabel: "August 3, 2026",
+    category: "Product Deep Dive",
+  },
+  {
     slug: "/blog/benadict-francis-founder-building-ai-for-the-next-generation",
     title: "Benadict Francis – Founder Building AI for the Next Generation",
     excerpt:
