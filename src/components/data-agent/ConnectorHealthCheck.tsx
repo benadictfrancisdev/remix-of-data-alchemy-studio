@@ -20,7 +20,7 @@ const CONNECTORS = [
   { key: "supabase_rls",   name: "Supabase RLS" },
   { key: "edge_data_agent",name: "Data-Agent Edge Fn" },
   { key: "edge_razorpay",  name: "Razorpay Edge Fn" },
-  { key: "edge_spacebot",  name: "SpaceBot Edge Fn" },
+  { key: "edge_spacebot",  name: "SpaceAgent Edge Fn" },
 ];
 
 async function checkConnector(key: string): Promise<{ status: "ok"|"error"|"warning"; message: string; latencyMs?: number }> {

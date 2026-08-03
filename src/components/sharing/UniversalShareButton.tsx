@@ -17,7 +17,7 @@ interface UniversalShareButtonProps {
   targetSelector?: string;
   /** Label shown in PNG header */
   label?: string;
-  /** Floating mode: positioned top-right (out of SpaceBot's way) */
+  /** Floating mode: positioned top-right (out of SpaceAgent's way) */
   floating?: boolean;
   className?: string;
 }
@@ -27,7 +27,7 @@ const BG = "#ffffff";
 
 /**
  * Universal "Share as image" button.
- * Pinned top-right so it never overlaps the SpaceBot widget (bottom-right).
+ * Pinned top-right so it never overlaps the SpaceAgent widget (bottom-right).
  * Works on any page automatically.
  */
 export function UniversalShareButton({

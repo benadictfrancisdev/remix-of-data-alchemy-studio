@@ -20,7 +20,7 @@ const USER_LIMIT_PER_HOUR = 120;
 const ok  = (body: unknown, extraHeaders: Record<string, string> = {}) => new Response(JSON.stringify(body), { headers: { ...corsHeaders, ...extraHeaders, "Content-Type": "application/json" } });
 const err = (msg: string, status = 500, extraHeaders: Record<string, string> = {}) => new Response(JSON.stringify({ success: false, error: msg, step: "processing", http_status: status }), { status, headers: { ...corsHeaders, ...extraHeaders, "Content-Type": "application/json" } });
 
-const SYSTEM_PROMPT = `You are SpaceBot, the AI assistant for SpaceForge — an autonomous data analytics platform.
+const SYSTEM_PROMPT = `You are SpaceAgent, the AI assistant for SpaceForge — an autonomous data analytics platform.
 
 Your capabilities:
 - Answer data analysis questions in plain language
@@ -74,8 +74,8 @@ serve(async (req) => {
       console.warn(`[RATELIMIT] spacebot blocked (${verified ? "user" : "anon"})`);
       return err(
         verified
-          ? "You've hit the hourly SpaceBot limit. Please try again shortly."
-          : "Sign in to keep chatting with SpaceBot — the free preview limit for this hour is reached.",
+          ? "You've hit the hourly SpaceAgent limit. Please try again shortly."
+          : "Sign in to keep chatting with SpaceAgent — the free preview limit for this hour is reached.",
         429,
         limitHeaders,
       );
@@ -111,13 +111,13 @@ serve(async (req) => {
           });
         } catch (_e) {
           clearTimeout(timeout);
-          console.error(`SpaceBot timeout/abort on ${model} attempt ${attempt}`);
+          console.error(`SpaceAgent timeout/abort on ${model} attempt ${attempt}`);
           break; // try next model
         }
         clearTimeout(timeout);
 
         if (response.ok) {
-          console.log(`SpaceBot: ok with ${model}`);
+          console.log(`SpaceAgent: ok with ${model}`);
           return new Response(response.body, {
             headers: { ...corsHeaders, ...limitHeaders, "Content-Type": "text/event-stream" },
           });
@@ -125,7 +125,7 @@ serve(async (req) => {
 
         const status = response.status;
         const body2 = await response.text().catch(() => "");
-        console.error(`SpaceBot: ${model} attempt ${attempt} → ${status}`, body2.slice(0, 200));
+        console.error(`SpaceAgent: ${model} attempt ${attempt} → ${status}`, body2.slice(0, 200));
 
         if (status === 402) return err("AI credits exhausted. Please top up in Settings.", 402);
         if (status === 401) return err("AI gateway authentication error. Please contact support.", 401);
@@ -137,7 +137,7 @@ serve(async (req) => {
       }
     }
 
-    return err("SpaceBot is temporarily unavailable. Please try again in a moment.", 502);
+    return err("SpaceAgent is temporarily unavailable. Please try again in a moment.", 502);
   } catch (e) {
     console.error("spacebot error:", e);
     return err(e instanceof Error ? e.message : "Unexpected error", 500);

@@ -30,7 +30,7 @@ const MODULES = [
   { id: "13", title: "Business Context Memory", stack: ["supabase (pgvector)", "sentence-transformers"], phase: 3, priority: 3, icon: Database, status: "live" },
   { id: "14", title: "Google Sheets Connector", stack: ["gspread", "google-auth", "pandas"], phase: 3, priority: 4, icon: Sheet, status: "planned" },
   { id: "15", title: "Real-Time Dashboard", stack: ["supabase-realtime", "asyncio", "websockets"], phase: 3, priority: 5, icon: Radio, status: "live" },
-  { id: "16", title: "SpaceBot (Conversational)", stack: ["gemini multi-turn", "supabase history"], phase: 3, priority: 6, icon: MessageCircle, status: "live" },
+  { id: "16", title: "SpaceAgent (Conversational)", stack: ["gemini multi-turn", "supabase history"], phase: 3, priority: 6, icon: MessageCircle, status: "live" },
   { id: "17", title: "KPI Goal Tracker", stack: ["pandas", "supabase", "apscheduler", "resend"], phase: 3, priority: 7, icon: Target, status: "planned" },
   { id: "18", title: "White-Label Embed", stack: ["fastapi", "python-jose (JWT)", "jinja2"], phase: 4, priority: 1, icon: Layout, status: "planned" },
 ];

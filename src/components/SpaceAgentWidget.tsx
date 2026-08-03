@@ -31,7 +31,7 @@ interface DataContext {
 
 const SPACEBOT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/spacebot`;
 
-const SpaceBotWidget = () => {
+const SpaceAgentWidget = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -77,7 +77,7 @@ const SpaceBotWidget = () => {
         return;
       }
       if (!resp.ok || !resp.body) {
-        toast.error("SpaceBot is temporarily unavailable.");
+        toast.error("SpaceAgent is temporarily unavailable.");
         return;
       }
 
@@ -186,8 +186,8 @@ const SpaceBotWidget = () => {
     try {
       await streamChat(history);
     } catch (err) {
-      console.error("SpaceBot error:", err);
-      toast.error("Failed to get response from SpaceBot.");
+      console.error("SpaceAgent error:", err);
+      toast.error("Failed to get response from SpaceAgent.");
     } finally {
       setIsLoading(false);
     }
@@ -209,7 +209,7 @@ const SpaceBotWidget = () => {
       <button
         onClick={() => setIsOpen(true)}
         className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/25 flex items-center justify-center hover:scale-110 transition-transform duration-200 group"
-        aria-label="Open SpaceBot"
+        aria-label="Open SpaceAgent"
       >
         <Brain className="w-6 h-6 group-hover:hidden" />
         <MessageSquare className="w-6 h-6 hidden group-hover:block" />
@@ -230,7 +230,7 @@ const SpaceBotWidget = () => {
             <Brain className="w-4.5 h-4.5 text-primary" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-foreground">SpaceBot</h3>
+            <h3 className="text-sm font-semibold text-foreground">SpaceAgent</h3>
             <p className="text-[10px] text-muted-foreground">AI Data Assistant</p>
           </div>
           <div className="w-2 h-2 rounded-full bg-primary animate-pulse ml-1" />
@@ -262,7 +262,7 @@ const SpaceBotWidget = () => {
             <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-4">
               <Sparkles className="w-8 h-8 text-primary" />
             </div>
-            <h4 className="text-base font-semibold text-foreground mb-2">Hey! I'm SpaceBot</h4>
+            <h4 className="text-base font-semibold text-foreground mb-2">Hey! I'm SpaceAgent</h4>
             <p className="text-sm text-muted-foreground mb-6 max-w-[260px]">
               Ask me anything about your data. I can analyze trends, find anomalies, and suggest automated actions.
             </p>
@@ -303,7 +303,7 @@ const SpaceBotWidget = () => {
                   {msg.role === "assistant" && (
                     <div className="flex items-center gap-1.5 mb-1">
                       <Brain className="w-3 h-3 text-primary" />
-                      <span className="text-[10px] font-medium text-primary">SpaceBot</span>
+                      <span className="text-[10px] font-medium text-primary">SpaceAgent</span>
                     </div>
                   )}
                   <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.content}</p>
@@ -328,7 +328,7 @@ const SpaceBotWidget = () => {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Ask SpaceBot anything..."
+            placeholder="Ask SpaceAgent anything..."
             className="min-h-[40px] max-h-[100px] resize-none text-sm rounded-xl border-border bg-background"
             rows={1}
           />
@@ -350,4 +350,4 @@ const SpaceBotWidget = () => {
   );
 };
 
-export default SpaceBotWidget;
+export default SpaceAgentWidget;

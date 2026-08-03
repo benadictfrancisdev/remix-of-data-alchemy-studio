@@ -4,14 +4,14 @@ import { Button } from "@/components/ui/button";
 
 const capabilities = [
   { icon: MessageSquare, title: "Natural Language Queries", desc: "Ask in plain English — 'What's my best-selling SKU this month?' — and get instant answers with charts." },
-  { icon: Mic, title: "Voice Input", desc: "Speak your questions. SpaceBot transcribes, understands, and responds with actionable data insights." },
-  { icon: History, title: "Conversation Memory", desc: "SpaceBot remembers context across questions. Say 'Compare that with last quarter' — it knows what 'that' means." },
-  { icon: Brain, title: "Smart Follow-Ups", desc: "After every answer, SpaceBot suggests follow-up questions you should be asking but didn't think of." },
+  { icon: Mic, title: "Voice Input", desc: "Speak your questions. SpaceAgent transcribes, understands, and responds with actionable data insights." },
+  { icon: History, title: "Conversation Memory", desc: "SpaceAgent remembers context across questions. Say 'Compare that with last quarter' — it knows what 'that' means." },
+  { icon: Brain, title: "Smart Follow-Ups", desc: "After every answer, SpaceAgent suggests follow-up questions you should be asking but didn't think of." },
   { icon: BarChart3, title: "Inline Visualizations", desc: "Charts, tables, and KPIs generated right inside the chat. No need to switch tabs or build dashboards." },
-  { icon: Search, title: "Deep Data Search", desc: "SpaceBot digs through millions of rows to find exactly what you need — faster than any SQL query." },
+  { icon: Search, title: "Deep Data Search", desc: "SpaceAgent digs through millions of rows to find exactly what you need — faster than any SQL query." },
 ];
 
-const SpaceBotSection = () => {
+const SpaceAgentSection = () => {
   return (
     <section className="py-24 px-4 relative overflow-hidden bg-muted/30">
       <div className="max-w-6xl mx-auto relative z-10">
@@ -24,12 +24,12 @@ const SpaceBotSection = () => {
             </div>
             <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
               Meet{" "}
-              <span className="text-primary">SpaceBot</span>
+              <span className="text-primary">SpaceAgent</span>
             </h2>
             <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
               A conversational AI assistant embedded in SpaceForge. Ask questions in chat or voice: 
               "What's my best-selling SKU this month?" or "Compare last two quarters." 
-              SpaceBot maintains conversation context across questions.
+              SpaceAgent maintains conversation context across questions.
             </p>
 
             {/* Chat preview mockup */}
@@ -66,7 +66,7 @@ const SpaceBotSection = () => {
             <Link to="/data-agent">
               <Button size="lg" className="rounded-full px-8 bg-primary hover:bg-primary/90 text-primary-foreground">
                 <MessageSquare className="w-5 h-5 mr-2" />
-                Try SpaceBot
+                Try SpaceAgent
               </Button>
             </Link>
           </div>
@@ -92,4 +92,4 @@ const SpaceBotSection = () => {
   );
 };
 
-export default SpaceBotSection;
+export default SpaceAgentSection;

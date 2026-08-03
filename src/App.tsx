@@ -21,7 +21,7 @@ const GlobalShareButton = () => {
 };
 
 // Lazy load all pages for code splitting
-const SpaceBotWidget  = lazy(() => import("@/components/SpaceBotWidget"));
+const SpaceAgentWidget  = lazy(() => import("@/components/SpaceAgentWidget"));
 const Index           = lazy(() => import("./pages/Index"));
 const DataAgent       = lazy(() => import("./pages/DataAgent"));
 const Auth            = lazy(() => import("./pages/Auth"));
@@ -89,9 +89,9 @@ const App = () => (
                 <ErrorBoundary name="OnboardingOverlay">
                   <OnboardingOverlay />
                 </ErrorBoundary>
-                <ErrorBoundary name="SpaceBotWidget">
+                <ErrorBoundary name="SpaceAgentWidget">
                   <Suspense fallback={null}>
-                    <SpaceBotWidget />
+                    <SpaceAgentWidget />
                   </Suspense>
                 </ErrorBoundary>
                 <ErrorBoundary name="GlobalShareButton">
