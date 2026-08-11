@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SpaceBackground from "@/components/SpaceBackground";
@@ -9,10 +9,11 @@ import { getFeaturePage } from "@/data/featurePages";
 const SITE = "https://www.spaceforge.in";
 
 const FeaturePage = () => {
-  const { slug } = useParams();
-  const page = getFeaturePage(slug);
+  const { pathname } = useLocation();
+  const page = getFeaturePage(pathname.replace(/^\/+|\/+$/g, ""));
 
   if (!page) return <NotFound />;
+
 
   const breadcrumb = {
     "@context": "https://schema.org",
