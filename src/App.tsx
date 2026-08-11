@@ -44,6 +44,9 @@ const Dashboards      = lazy(() => import("./pages/Dashboards"));
 const DecisionFeed    = lazy(() => import("./pages/DecisionFeed"));
 const Leaderboard     = lazy(() => import("./pages/Leaderboard"));
 const AnalyzeUseCase  = lazy(() => import("./pages/AnalyzeUseCase"));
+const Platform        = lazy(() => import("./pages/Platform"));
+const AboutSpaceForge = lazy(() => import("./pages/AboutSpaceForge"));
+const FeaturePage     = lazy(() => import("./pages/FeaturePage"));
 const AnalyticsHub    = lazy(() => import("./pages/AnalyticsHub"));
 const EventsDashboard = lazy(() => import("./features/events/pages/EventsDashboard"));
 const EventsExplorer  = lazy(() => import("./features/events/pages/EventsExplorer"));
@@ -109,6 +112,14 @@ const App = () => (
                     <Route path="/about"           element={<ErrorBoundary name="About"><About /></ErrorBoundary>} />
                     <Route path="/founder"         element={<ErrorBoundary name="Founder"><Founder /></ErrorBoundary>} />
                     <Route path="/about/founder"   element={<ErrorBoundary name="Founder"><Founder /></ErrorBoundary>} />
+                    <Route path="/benadict-francis" element={<ErrorBoundary name="Founder"><Founder /></ErrorBoundary>} />
+                    <Route path="/about-spaceforge" element={<ErrorBoundary name="AboutSpaceForge"><AboutSpaceForge /></ErrorBoundary>} />
+                    <Route path="/platform"        element={<ErrorBoundary name="Platform"><Platform /></ErrorBoundary>} />
+                    <Route path="/ai-data-analysis"    element={<ErrorBoundary name="FeaturePage"><FeaturePage /></ErrorBoundary>} />
+                    <Route path="/forecasting"         element={<ErrorBoundary name="FeaturePage"><FeaturePage /></ErrorBoundary>} />
+                    <Route path="/anomaly-detection"   element={<ErrorBoundary name="FeaturePage"><FeaturePage /></ErrorBoundary>} />
+                    <Route path="/decision-intelligence" element={<ErrorBoundary name="FeaturePage"><FeaturePage /></ErrorBoundary>} />
+                    <Route path="/ai-cfo"              element={<ErrorBoundary name="FeaturePage"><FeaturePage /></ErrorBoundary>} />
                     <Route path="/blog"            element={<ErrorBoundary name="Blog"><Blog /></ErrorBoundary>} />
                     <Route path="/blog/benadict-francis-founder-building-ai-for-the-next-generation" element={<ErrorBoundary name="BlogFounderAI"><BlogFounderAI /></ErrorBoundary>} />
                     <Route path="/blog/indian-business-intelligence-features-explained" element={<ErrorBoundary name="BlogIndianIntel"><BlogIndianIntel /></ErrorBoundary>} />
