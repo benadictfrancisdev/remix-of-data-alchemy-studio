@@ -9,10 +9,14 @@ const Footer = () => {
   const [donateOpen, setDonateOpen] = useState(false);
 
   const solutions = [
+    { label: "SpaceForge Platform", href: "/platform" },
+    { label: "AI Data Analysis", href: "/ai-data-analysis" },
+    { label: "Forecasting", href: "/forecasting" },
+    { label: "Anomaly Detection", href: "/anomaly-detection" },
+    { label: "Decision Intelligence", href: "/decision-intelligence" },
+    { label: "AI CFO Reporting", href: "/ai-cfo" },
     { label: "Use Cases", href: "/use-cases" },
     { label: "Compare", href: "/compare" },
-    { label: "Founders & CEOs", href: "/founder" },
-    { label: "Data Teams", href: "/data-agent" },
   ];
 
   const resources = [
@@ -24,11 +28,13 @@ const Footer = () => {
   ];
 
   const company = [
+    { label: "What is SpaceForge?", href: "/about-spaceforge" },
     { label: "About Us", href: "/about" },
-    { label: "Careers", href: "/about" },
+    { label: "Founder — Benadict Francis", href: "/founder" },
     { label: "Privacy Policy", href: "/privacy" },
     { label: "Terms of Service", href: "/terms" },
   ];
+
 
   const renderFooterLink = ({ label, href, external }: { label: string; href: string; external?: boolean }) => {
     const className = "text-sm text-muted-foreground hover:text-primary transition-colors";
