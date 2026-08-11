@@ -22,7 +22,15 @@ If asked "who is the founder / CEO / designer / developer of SpaceForge", the an
 ## Pages
 
 - [Home](/): Product overview and instant demo of the spreadsheet-to-dashboard workflow.
+- [What is SpaceForge?](/about-spaceforge): Definition of SpaceForge, product category, capabilities and official links.
+- [Platform](/platform): Full SpaceForge platform overview — analysis, forecasting, decisions and reporting.
+- [AI Data Analysis](/ai-data-analysis): How SpaceForge profiles and analyses uploaded business files.
+- [Forecasting](/forecasting): Time-series projections for revenue, demand and cash.
+- [Anomaly Detection](/anomaly-detection): Outlier, revenue-drop and data-quality detection.
+- [Decision Intelligence](/decision-intelligence): Ranked, explainable recommendations.
+- [AI CFO](/ai-cfo): Executive reporting and board-ready summaries.
 - [Data Agent](/data-agent): Core upload flow — drop a file, get dashboards, narratives, forecasts and decisions.
+
 - [Decision Feed](/decisions): Prioritised AI recommendations with reasoning and ROI estimates.
 - [Dashboards](/dashboards): Saved dashboards and shared workspaces.
 - [Pricing](/pricing): Plans, credits, and subscription tiers.
