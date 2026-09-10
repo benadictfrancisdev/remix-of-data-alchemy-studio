@@ -1,149 +1,84 @@
-import { useState, useEffect } from "react";
-import { Button } from "@/components/ui/button";
-import { ArrowRight, Play, FileSpreadsheet, Sparkles, ShieldCheck, Trophy } from "lucide-react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { ArrowRight, Play, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 import DemoModal from "./DemoModal";
 
-const insights = [
-  { label: "Revenue", value: "₹ 12.4L", delta: "+18.2%", positive: true,  hint: "Weekend repeat purchases up" },
-  { label: "Gross Margin", value: "42.6%", delta: "+1.8 pts", positive: true,  hint: "Logistics cost stabilised" },
-  { label: "Top Channel", value: "Direct", delta: "54% of sales", positive: true,  hint: "WhatsApp orders growing" },
-  { label: "Watchlist", value: "3 SKUs", delta: "stockout in 9 days", positive: false, hint: "Reorder before next weekend" },
-];
+const SingularityHeroScene = lazy(() => import("@/components/singularity/SingularityHeroScene"));
 
-const bars = [42, 58, 51, 67, 73, 64, 81, 76, 88, 94];
+function canUseWebGL() {
+  try {
+    const canvas = document.createElement("canvas");
+    return Boolean(canvas.getContext("webgl2") || canvas.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}
 
 export default function Hero() {
   const [demoOpen, setDemoOpen] = useState(false);
-  const [step, setStep]         = useState(0);
+  const [enhance, setEnhance] = useState(false);
+  const [active, setActive] = useState(true);
+  const heroRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const t = setInterval(() => setStep((s) => (s + 1) % 3), 2400);
-    return () => clearInterval(t);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const constrained = Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
+    if (!reduced && !constrained && canUseWebGL()) {
+      const timer = window.setTimeout(() => setEnhance(true), 350);
+      return () => window.clearTimeout(timer);
+    }
+  }, []);
+
+  useEffect(() => {
+    const node = heroRef.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(([entry]) => setActive(entry.isIntersecting), { threshold: 0.05 });
+    observer.observe(node);
+    const onVisibility = () => setActive(document.visibilityState === "visible");
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, []);
 
   return (
-    <section className="relative min-h-[calc(100vh-4rem)] flex items-center justify-center pt-28 sm:pt-24 pb-16 overflow-hidden">
-      <div className="container mx-auto px-4 sm:px-6 relative z-10">
-        <div className="grid lg:grid-cols-[1.05fr_1fr] gap-10 lg:gap-20 items-center max-w-6xl mx-auto">
+    <section ref={heroRef} className="singularity-hero">
+      <div className="singularity-poster" aria-hidden="true" />
+      {enhance && (
+        <div className="singularity-webgl" aria-hidden="true">
+          <Suspense fallback={null}><SingularityHeroScene active={active} /></Suspense>
+        </div>
+      )}
+      <div className="singularity-hero-shade" aria-hidden="true" />
 
-          <div className="text-left">
-            <div className="inline-flex items-center gap-2 text-[10px] sm:text-[11px] font-medium tracking-[0.24em] uppercase text-primary mb-7 animate-fade-in">
-              <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-              Enterprise AI decision intelligence
-            </div>
-
-            <h1 className="text-[2.5rem] sm:text-6xl md:text-7xl lg:text-[5.25rem] font-medium text-foreground mb-6 animate-slide-up leading-[0.98] tracking-[-0.045em]">
-              The decision layer<br />
-              <span className="bg-gradient-to-r from-primary to-[hsl(258_90%_66%)] bg-clip-text text-transparent">for your business data.</span>
-            </h1>
-
-            <p className="text-lg md:text-xl text-muted-foreground mb-9 animate-slide-up leading-[1.55] max-w-xl font-light" style={{ animationDelay: "0.1s" }}>
-              SpaceForge turns operational and financial data into governed dashboards, forecasts and board-ready reports — in minutes, not sprints. Built for finance, operations and data teams that need answers before the next meeting.
+      <div className="container mx-auto px-5 sm:px-6 absolute inset-0 z-10 flex flex-col justify-end pb-14 md:pb-20 pt-28">
+        <div className="max-w-5xl">
+          <p className="singularity-eyebrow animate-fade-in">SpaceForge / Decision intelligence</p>
+          <h1 className="singularity-display animate-slide-up">
+            Every signal.<br />One <span>clear decision.</span>
+          </h1>
+          <div className="mt-7 md:mt-10 grid md:grid-cols-[minmax(0,38rem)_auto] gap-7 md:items-end">
+            <p className="text-base sm:text-lg md:text-xl leading-relaxed text-foreground/75 font-light max-w-2xl animate-slide-up">
+              Scattered spreadsheets, systems and reports collapse into one coherent AI platform for analysis, forecasting and action.
             </p>
-
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-8 animate-slide-up" style={{ animationDelay: "0.2s" }}>
-              <Link to="/data-agent" className="w-full sm:w-auto">
-                <Button
-                  className="w-full sm:w-auto rounded-full px-7 py-3.5 min-h-[48px] gap-2 text-sm font-medium tracking-wide bg-primary text-primary-foreground hover:bg-primary/90 transition-all border-0 shadow-[var(--shadow-glow-strong)]"
-                >
-                  Start free — no credit card <ArrowRight className="w-4 h-4" />
-                </Button>
-              </Link>
-              <button
-                className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors inline-flex items-center gap-2 px-2"
-                onClick={() => setDemoOpen(true)}
-              >
-                <Play className="w-3.5 h-3.5" /> Watch a 60-second walkthrough
-              </button>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] text-muted-foreground/80 font-medium tracking-wide animate-fade-in" style={{ animationDelay: "0.4s" }}>
-              <span className="inline-flex items-center gap-1.5"><ShieldCheck className="w-3.5 h-3.5 text-primary/70" /> Privacy-first: raw data never leaves your browser</span>
-              <span className="opacity-30">·</span>
-              <span>Role-based access &amp; audit trail</span>
-              <span className="opacity-30">·</span>
-              <span>Excel · CSV · SQL · PDF</span>
-
-              <span className="opacity-30">·</span>
-              <a
-                href="https://startupranked.com/startup/space-forge"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-foreground/80 hover:text-foreground transition-colors"
-              >
-                <Trophy className="w-3.5 h-3.5 text-primary/70" /> #1 of all time on StartupRanked
-              </a>
+            <div className="flex flex-col sm:flex-row md:flex-col lg:flex-row gap-3 md:justify-self-end animate-slide-up">
+              <Button asChild size="lg" className="min-h-12 px-6">
+                <Link to="/data-agent">Try with sample data <ArrowRight /></Link>
+              </Button>
+              <Button variant="outline" size="lg" className="min-h-12 px-6" onClick={() => setDemoOpen(true)}>
+                <Play /> Watch demo
+              </Button>
             </div>
           </div>
-
-
-          <div className="animate-slide-up" style={{ animationDelay: "0.3s" }}>
-            <div className="relative rounded-2xl border border-border bg-card overflow-hidden shadow-lg">
-              {/* Top bar — file → dashboard */}
-              <div className="flex items-center justify-between px-5 py-3.5 border-b border-border/70">
-                <div className="flex items-center gap-2 min-w-0">
-                  <FileSpreadsheet className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                  <span className="text-[11px] font-medium text-foreground truncate">sales_q3.xlsx</span>
-                  <span className="text-[10px] text-muted-foreground/60 hidden sm:inline">· 4,218 rows</span>
-                </div>
-                <div className="inline-flex items-center gap-1.5 text-[10px] font-medium text-primary">
-                  <Sparkles className="w-3 h-3" />
-                  {step === 0 && "Reading data…"}
-                  {step === 1 && "Generating dashboard…"}
-                  {step === 2 && "Ready"}
-                </div>
-              </div>
-
-              {/* KPI grid */}
-              <div className="grid grid-cols-2 gap-px bg-border/60">
-                {insights.map((k, i) => (
-                  <div key={k.label} className="bg-card px-5 py-4">
-                    <p className="text-[10px] font-medium tracking-[0.18em] uppercase text-muted-foreground mb-1.5">{k.label}</p>
-                    <p className="text-xl font-semibold text-foreground tracking-tight tabular-nums">{k.value}</p>
-                    <p className={`text-[11px] mt-1 ${k.positive ? "text-foreground/70" : "text-destructive/90"}`}>
-                      {k.delta}
-                    </p>
-                    <p className="text-[10px] text-muted-foreground/70 mt-1.5 leading-snug">{k.hint}</p>
-                  </div>
-                ))}
-              </div>
-
-              {/* Mini chart */}
-              <div className="px-5 py-4 border-t border-border/70">
-                <div className="flex items-end justify-between gap-1.5 h-16">
-                  {bars.map((h, i) => (
-                    <div
-                      key={i}
-                      className="flex-1 rounded-sm bg-primary/15 transition-all duration-700"
-                      style={{ height: `${h}%`, animationDelay: `${i * 60}ms` }}
-                    >
-                      <div
-                        className="w-full rounded-sm bg-primary"
-                        style={{ height: `${Math.max(20, h - 25)}%` }}
-                      />
-                    </div>
-                  ))}
-                </div>
-                <div className="flex items-center justify-between mt-3 text-[10px] text-muted-foreground/70">
-                  <span>Last 10 weeks</span>
-                  <span className="text-foreground/80 font-medium">Revenue trend ↑</span>
-                </div>
-              </div>
-
-              {/* Footer insight */}
-              <div className="flex items-start gap-2 px-5 py-3.5 border-t border-border/70 bg-muted/30">
-                <Sparkles className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" />
-                <p className="text-[12px] leading-relaxed text-foreground/85">
-                  Revenue grew <span className="font-medium">18%</span> month-over-month, driven by
-                  <span className="font-medium"> weekend repeat buyers</span>. Reorder 3 SKUs before the next weekend to avoid stockouts.
-                </p>
-              </div>
-            </div>
+          <div className="mt-8 pt-5 border-t border-border flex flex-wrap gap-x-6 gap-y-2 font-mono text-[10px] sm:text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-2"><ShieldCheck className="size-3.5 text-primary" /> RAW DATA STAYS IN-BROWSER</span>
+            <span>CSV · XLSX · JSON · SQL</span>
+            <span>DECISIONS IN ~60 SEC</span>
           </div>
         </div>
       </div>
-
       <DemoModal open={demoOpen} onOpenChange={setDemoOpen} />
     </section>
   );

@@ -15,7 +15,6 @@ const AnalyticsHub = () => {
       <main className="flex-1">
         <AnalyticsShell />
       </main>
-      <Footer />
     </div>
   );
 };

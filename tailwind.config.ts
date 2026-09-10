@@ -22,7 +22,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['Manrope', 'Inter', 'system-ui', 'sans-serif'],
+        display: ['Space Grotesk', 'Manrope', 'system-ui', 'sans-serif'],
         mono: ['JetBrains Mono', 'monospace'],
       },
       colors: {
@@ -91,6 +92,14 @@ export default {
           foam: "hsl(var(--ocean-foam))",
           "foam-dark": "hsl(var(--ocean-foam-dark))",
           glow: "hsl(var(--ocean-glow))",
+        },
+        singularity: {
+          void: "hsl(var(--background))",
+          surface: "hsl(var(--card))",
+          elevated: "hsl(var(--elevated))",
+          warm: "hsl(var(--primary))",
+          cool: "hsl(var(--accent-cool))",
+          muted: "hsl(var(--muted-foreground))",
         },
       },
       borderRadius: {

@@ -28,6 +28,7 @@ import SpaceBackground from "@/components/SpaceBackground";
 import SEO from "@/components/SEO";
 import { useRazorpay } from "@/hooks/useRazorpay";
 import { useAuth } from "@/hooks/useAuth";
+import OrbitPricingFrame from "@/components/singularity/OrbitPricingFrame";
 
 /* ──────────────────── Plan Definitions ──────────────────── */
 const plans = [
@@ -329,6 +330,7 @@ const Pricing = () => {
           </div>
 
           {/* ── Plan Cards ── */}
+          <OrbitPricingFrame>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-20">
             {plans.map((plan) => (
               <Card
@@ -338,7 +340,6 @@ const Pricing = () => {
                     ? "border-2 border-primary shadow-glow ring-1 ring-primary/20"
                     : "border-border"
                 }`}
-                style={{ background: "hsl(var(--card))" }}
               >
                 {plan.popular && (
                   <div className="absolute top-0 left-0 right-0 bg-primary text-primary-foreground text-xs font-semibold text-center py-1.5">
@@ -422,7 +423,6 @@ const Pricing = () => {
                       variant={plan.popular ? "default" : "outline"}
                       onClick={() => handleBuy(plan.slug)}
                       disabled={loading}
-                      style={plan.popular ? { boxShadow: "0 0 20px rgba(26,111,244,0.4)" } : {}}
                     >
                       {plan.cta}
                     </Button>
@@ -436,6 +436,7 @@ const Pricing = () => {
               </Card>
             ))}
           </div>
+          </OrbitPricingFrame>
 
           {/* ── What Does 1 Credit Get You? ── */}
           <div className="mb-20">

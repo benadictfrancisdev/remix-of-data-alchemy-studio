@@ -16,6 +16,7 @@ import {
 import { cn } from "@/lib/utils";
 import Logo from "@/components/Logo";
 import ThemeToggle from "@/components/ThemeToggle";
+import { Button } from "@/components/ui/button";
 
 const NAV = [
   { to: "/app/events", label: "Dashboard", icon: LayoutDashboard, end: true },
@@ -66,13 +67,15 @@ export function AppShell({ title, breadcrumbs, actions, children }: Props) {
               <span className="text-sm font-semibold tracking-tight truncate">SpaceForge</span>
             </div>
           )}
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => setCollapsed((c) => !c)}
-            className="ml-auto p-1.5 rounded-md hover:bg-muted text-muted-foreground"
+            className="ml-auto h-8 w-8"
             aria-label="Toggle sidebar"
           >
             {collapsed ? <ChevronsRight className="h-4 w-4" /> : <ChevronsLeft className="h-4 w-4" />}
-          </button>
+          </Button>
         </div>
 
         <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-0.5">
@@ -127,19 +130,20 @@ export function AppShell({ title, breadcrumbs, actions, children }: Props) {
               </span>
             ))}
           </div>
-          <button
+          <Button
+            variant="outline"
             onClick={() => setPaletteOpen(true)}
-            className="ml-auto hidden md:flex items-center gap-2 h-8 pl-3 pr-2 text-xs text-muted-foreground bg-muted/60 hover:bg-muted rounded-md border border-border/60 min-w-[220px]"
+            className="ml-auto hidden md:flex items-center justify-start gap-2 h-8 pl-3 pr-2 text-xs text-muted-foreground min-w-[220px]"
           >
             <Search className="h-3.5 w-3.5" />
             <span>Search events, sources, entities…</span>
             <kbd className="ml-auto flex items-center gap-1 px-1.5 py-0.5 rounded bg-background border border-border/60 text-[10px]">
               <Command className="h-3 w-3" />K
             </kbd>
-          </button>
-          <button className="p-2 rounded-md hover:bg-muted text-muted-foreground" aria-label="Notifications">
+          </Button>
+          <Button variant="ghost" size="icon" className="h-9 w-9" aria-label="Notifications">
             <Bell className="h-4 w-4" />
-          </button>
+          </Button>
           <ThemeToggle />
         </header>
 

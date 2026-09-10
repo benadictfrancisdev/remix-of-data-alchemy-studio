@@ -4,6 +4,8 @@
 @tailwind components;
 @tailwind utilities;
 
+/* The Singularity — one dark system across marketing and product surfaces. */
+
 @layer base {
   :root {
     /* Light — Monochrome production: pure black on white */
@@ -252,6 +254,249 @@
     --sidebar-border: 220 8% 16%;
     --sidebar-ring: 0 0% 98%;
   }
+}
+
+@layer base {
+  :root,
+  .dark {
+    color-scheme: dark;
+    --background: 225 33% 3%;
+    --foreground: 228 22% 97%;
+    --card: 221 50% 8%;
+    --card-foreground: 228 22% 97%;
+    --popover: 221 50% 8%;
+    --popover-foreground: 228 22% 97%;
+    --primary: 36 82% 65%;
+    --primary-foreground: 225 33% 3%;
+    --secondary: 220 47% 12%;
+    --secondary-foreground: 228 22% 97%;
+    --muted: 220 47% 12%;
+    --muted-foreground: 222 14% 60%;
+    --accent: 217 86% 65%;
+    --accent-foreground: 225 33% 3%;
+    --accent-cool: 217 86% 65%;
+    --elevated: 220 47% 12%;
+    --cyan-acc: 217 86% 65%;
+    --blue-glow: 217 86% 65%;
+    --destructive: 0 72% 58%;
+    --destructive-foreground: 228 22% 97%;
+    --border: 0 0% 100% / 0.08;
+    --input: 0 0% 100% / 0.12;
+    --ring: 217 86% 65%;
+    --radius: 0.5rem;
+    --success: 155 48% 55%;
+    --warning: 36 82% 65%;
+    --info: 217 86% 65%;
+    --chart-1: 217 86% 65%;
+    --chart-2: 36 82% 65%;
+    --chart-3: 155 48% 55%;
+    --chart-4: 283 52% 67%;
+    --chart-5: 346 66% 63%;
+    --chart-6: 193 72% 57%;
+    --chart-7: 222 14% 60%;
+    --chart-8: 220 22% 36%;
+    --glass-bg: 221 50% 8% / 0.78;
+    --glass-border: 0 0% 100% / 0.08;
+    --glass-card-bg: 221 50% 8% / 0.9;
+    --glass-card-border: 0 0% 100% / 0.08;
+    --glass-nav-bg: 225 33% 3% / 0.78;
+    --glass-nav-border: 0 0% 100% / 0.08;
+    --gradient-primary: linear-gradient(135deg, hsl(36 82% 65%), hsl(39 86% 72%));
+    --gradient-subtle: linear-gradient(180deg, hsl(225 33% 3%), hsl(221 50% 8%));
+    --gradient-glass: linear-gradient(180deg, hsl(221 50% 9% / 0.92), hsl(225 33% 4% / 0.84));
+    --gradient-hero: radial-gradient(ellipse at 68% 40%, hsl(217 86% 65% / 0.12), transparent 54%);
+    --gradient-accent: linear-gradient(135deg, hsl(36 82% 65%), hsl(217 86% 65%));
+    --shadow-xs: 0 1px 2px hsl(225 80% 1% / 0.5);
+    --shadow-sm: 0 2px 5px hsl(225 80% 1% / 0.5);
+    --shadow-md: 0 8px 22px hsl(225 80% 1% / 0.5);
+    --shadow-lg: 0 22px 60px hsl(225 80% 1% / 0.58);
+    --shadow-card: 0 1px 0 hsl(0 0% 100% / 0.05), 0 18px 50px hsl(225 80% 1% / 0.36);
+    --shadow-button: 0 8px 28px hsl(36 82% 45% / 0.2);
+    --shadow-glow: 0 0 0 1px hsl(217 86% 65% / 0.12);
+    --shadow-glow-strong: 0 16px 48px hsl(217 86% 45% / 0.2);
+    --sidebar-background: 225 33% 3%;
+    --sidebar-foreground: 228 22% 97%;
+    --sidebar-primary: 36 82% 65%;
+    --sidebar-primary-foreground: 225 33% 3%;
+    --sidebar-accent: 220 47% 12%;
+    --sidebar-accent-foreground: 228 22% 97%;
+    --sidebar-border: 0 0% 100% / 0.08;
+    --sidebar-ring: 217 86% 65%;
+  }
+
+  body {
+    background: hsl(var(--background));
+    font-family: Manrope, system-ui, sans-serif;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: "Space Grotesk", Manrope, system-ui, sans-serif;
+    letter-spacing: 0;
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--accent-cool));
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .singularity-ambient {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse at 72% 18%, hsl(var(--accent-cool) / 0.08), transparent 38%),
+      radial-gradient(ellipse at 45% 120%, hsl(var(--primary) / 0.06), transparent 44%),
+      hsl(var(--background));
+  }
+
+  .singularity-ambient__stars {
+    position: absolute;
+    inset: 0;
+    opacity: 0.3;
+    background-image: radial-gradient(circle, hsl(var(--foreground) / 0.5) 0.7px, transparent 0.8px);
+    background-size: 47px 47px;
+    mask-image: linear-gradient(to bottom, black, transparent 82%);
+  }
+
+  .singularity-ambient__horizon {
+    position: absolute;
+    width: min(58rem, 92vw);
+    aspect-ratio: 1;
+    right: -22rem;
+    top: 8%;
+    border: 1px solid hsl(var(--accent-cool) / 0.14);
+    border-radius: 50%;
+    box-shadow: 0 0 140px hsl(var(--accent-cool) / 0.06), inset 0 0 100px hsl(var(--accent-cool) / 0.04);
+  }
+
+  .singularity-ambient__vignette {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, hsl(var(--background) / 0.35), transparent 52%, hsl(var(--background) / 0.3));
+  }
+
+  .singularity-hero {
+    position: relative;
+    min-height: min(900px, 92svh);
+    overflow: hidden;
+    border-bottom: 1px solid hsl(var(--border));
+    background: hsl(var(--background));
+  }
+
+  .singularity-poster,
+  .singularity-webgl,
+  .singularity-hero-shade {
+    position: absolute;
+    inset: 0;
+  }
+
+  .singularity-poster {
+    background:
+      radial-gradient(circle at 70% 48%, transparent 0 5%, hsl(var(--primary) / 0.62) 5.2%, transparent 5.5%),
+      radial-gradient(circle at 70% 48%, hsl(var(--accent-cool) / 0.2), transparent 21%),
+      radial-gradient(ellipse at 70% 48%, hsl(var(--foreground) / 0.13), transparent 1.5%),
+      hsl(var(--background));
+  }
+
+  .singularity-poster::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0.38;
+    background-image: radial-gradient(circle, hsl(var(--foreground) / 0.6) 0.6px, transparent 0.8px);
+    background-size: 38px 38px;
+    mask-image: radial-gradient(ellipse at 70% 48%, black, transparent 58%);
+  }
+
+  .singularity-webgl canvas { display: block; }
+
+  .singularity-hero-shade {
+    background:
+      linear-gradient(90deg, hsl(var(--background)) 0%, hsl(var(--background) / 0.66) 44%, transparent 76%),
+      linear-gradient(0deg, hsl(var(--background)) 0%, transparent 38%);
+  }
+
+  .singularity-eyebrow {
+    margin-bottom: 1rem;
+    color: hsl(var(--primary));
+    font: 500 0.69rem/1.4 "JetBrains Mono", monospace;
+    text-transform: uppercase;
+  }
+
+  .singularity-display {
+    max-width: 58rem;
+    color: hsl(var(--foreground) / 0.92);
+    font-family: "Space Grotesk", sans-serif;
+    font-size: clamp(3.25rem, 8.2vw, 7.75rem);
+    font-weight: 300;
+    line-height: 0.93;
+    letter-spacing: 0;
+  }
+
+  .singularity-display span { color: hsl(var(--foreground) / 0.46); }
+
+  .singularity-section { position: relative; padding: 7rem 0; border-bottom: 1px solid hsl(var(--border)); }
+  .singularity-section-heading { max-width: 49rem; margin-bottom: 3.5rem; }
+  .singularity-section-heading h2 { font-size: clamp(2rem, 5vw, 4.5rem); font-weight: 300; line-height: 1.02; color: hsl(var(--foreground)); }
+  .singularity-section-heading > p:last-child { max-width: 38rem; margin-top: 1.25rem; color: hsl(var(--muted-foreground)); line-height: 1.75; }
+
+  .constellation-grid { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid hsl(var(--border)); background: hsl(var(--border)); gap: 1px; }
+  .constellation-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.16; }
+  .constellation-lines path { fill: none; stroke: hsl(var(--accent-cool)); stroke-width: 1; stroke-dasharray: 4 8; }
+  .constellation-node { position: relative; min-height: 19rem; padding: 2rem; color: hsl(var(--foreground)); background: hsl(var(--card)); transition: background-color 420ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .constellation-node:hover { background: hsl(var(--elevated)); }
+  .orbit-icon { position: relative; display: grid; width: 4rem; aspect-ratio: 1; place-items: center; margin-bottom: 3.25rem; border: 1px solid hsl(var(--accent-cool) / 0.24); border-radius: 50%; color: hsl(var(--accent-cool)); }
+  .orbit-icon::before { content: ""; position: absolute; inset: -0.55rem; border: 1px solid hsl(var(--foreground) / 0.07); border-radius: 50%; }
+  .orbit-icon svg { width: 1.15rem; }
+  .constellation-code { font: 400 0.63rem/1.5 "JetBrains Mono", monospace; color: hsl(var(--muted-foreground)); }
+  .constellation-node h3 { margin-top: 0.55rem; font-size: 1.55rem; font-weight: 400; }
+  .constellation-node p { margin-top: 0.75rem; max-width: 19rem; color: hsl(var(--muted-foreground)); font-size: 0.88rem; line-height: 1.65; }
+  .constellation-link { position: absolute; left: 2rem; bottom: 1.7rem; display: inline-flex; align-items: center; gap: 0.4rem; color: hsl(var(--primary)); font-size: 0.75rem; }
+  .constellation-link svg { width: 0.85rem; }
+
+  .benchmark-section { background: hsl(var(--background)); }
+  .benchmark-table-wrap { border-top: 1px solid hsl(var(--foreground) / 0.35); }
+  .benchmark-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-family: "JetBrains Mono", monospace; }
+  .benchmark-table th, .benchmark-table td { padding: 1.25rem 0.5rem; border-bottom: 1px solid hsl(var(--border)); text-align: left; }
+  .benchmark-table thead th { color: hsl(var(--muted-foreground)); font-size: 0.65rem; font-weight: 400; }
+  .benchmark-table tbody th { color: hsl(var(--muted-foreground)); font-size: 0.72rem; font-weight: 400; }
+  .benchmark-table tbody td:nth-child(2) { color: hsl(var(--primary)); font-size: clamp(1.1rem, 2.5vw, 2rem); }
+  .benchmark-table tbody td:last-child { color: hsl(var(--foreground)); font-size: 0.78rem; }
+  .benchmark-note { padding-top: 1rem; color: hsl(var(--muted-foreground)); font: 400 0.66rem/1.6 "JetBrains Mono", monospace; }
+
+  .benchmark-strip { position: relative; z-index: 2; }
+  .cta-orbit { position: absolute; width: min(60rem, 100vw); aspect-ratio: 2; left: 50%; top: 55%; transform: translate(-50%, -50%); border: 1px solid hsl(var(--accent-cool) / 0.12); border-radius: 50%; box-shadow: 0 0 120px hsl(var(--accent-cool) / 0.06); }
+
+  .orbit-pricing-frame { position: relative; overflow: hidden; margin-inline: calc((100vw - 100%) / -2); padding-inline: calc((100vw - 100%) / 2); }
+  .pricing-orbits { position: absolute; inset: -7rem -3rem; pointer-events: none; overflow: hidden; }
+  .pricing-orbits span { position: absolute; left: 50%; top: 48%; border: 1px solid hsl(var(--accent-cool) / 0.1); border-radius: 50%; transform: translate(-50%, -50%); }
+  .pricing-orbits span:nth-child(1) { width: 24%; aspect-ratio: 1; }
+  .pricing-orbits span:nth-child(2) { width: 48%; aspect-ratio: 1; }
+  .pricing-orbits span:nth-child(3) { width: 72%; aspect-ratio: 1; }
+  .pricing-orbits span:nth-child(4) { width: 96%; aspect-ratio: 1; }
+  .pricing-orbits i { position: absolute; width: 0.45rem; aspect-ratio: 1; left: 74%; top: 16%; border-radius: 50%; background: hsl(var(--primary)); box-shadow: 0 0 18px hsl(var(--primary) / 0.75); }
+}
+
+@media (max-width: 767px) {
+  .singularity-hero { min-height: 840px; }
+  .singularity-display { font-size: 3.35rem; line-height: 0.96; }
+  .singularity-hero-shade { background: linear-gradient(0deg, hsl(var(--background)) 0%, hsl(var(--background) / 0.4) 54%, transparent 100%); }
+  .singularity-poster { background-position: 35% center; }
+  .singularity-section { padding: 5rem 0; }
+  .constellation-grid { grid-template-columns: 1fr; }
+  .constellation-lines { display: none; }
+  .constellation-node { min-height: 17rem; }
+  .benchmark-table th, .benchmark-table td { padding: 1rem 0.35rem; }
+  .benchmark-table th:first-child, .benchmark-table td:first-child { width: 34%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .singularity-webgl { display: none; }
+  .singularity-ambient__stars, .pricing-orbits i { animation: none !important; }
 }
 
 @layer base {

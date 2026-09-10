@@ -1,6 +1,5 @@
 import { useState, useEffect, useMemo, lazy, Suspense } from "react";
 import Navbar from "@/components/Navbar";
-import SpaceBackground from "@/components/SpaceBackground";
 import SEO from "@/components/SEO";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -149,7 +148,6 @@ const DecisionFeed = () => {
         title="Decision Feed — AI Analyst Copilot in Action | SpaceForge"
         description="Live Problem → Impact → Action feed for your business. Cash flow, revenue, anomalies, and recommended actions — generated from your own data."
       />
-      <SpaceBackground />
       <Navbar />
 
       <main className="relative z-10 pt-24 pb-16">
