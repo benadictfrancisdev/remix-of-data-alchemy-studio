@@ -129,7 +129,7 @@ const SmartImputation = ({ data, columns, columnTypes, datasetName, onDataCleane
             </p>
 
             {missingStats.length === 0 ? (
-              <div className="flex items-center gap-2 p-3 rounded-lg bg-green-500/10 text-green-600">
+              <div className="flex items-center gap-2 p-3 rounded-lg bg-[hsl(var(--success))]/10 text-[hsl(var(--success))]">
                 <CheckCircle2 className="w-4 h-4" />
                 <span className="text-xs">No missing values detected in your dataset</span>
               </div>
@@ -193,7 +193,7 @@ const SmartImputation = ({ data, columns, columnTypes, datasetName, onDataCleane
                 </Button>
               )}
               {applied && (
-                <div className="flex items-center gap-2 p-2 rounded-lg bg-green-500/10 text-green-600">
+                <div className="flex items-center gap-2 p-2 rounded-lg bg-[hsl(var(--success))]/10 text-[hsl(var(--success))]">
                   <CheckCircle2 className="w-4 h-4" />
                   <span className="text-xs">Imputation applied successfully</span>
                 </div>

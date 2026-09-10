@@ -92,9 +92,9 @@ const HypothesisBuilder = ({ data, columns, columnTypes, datasetName }: Props) =
             <CardHeader>
               <CardTitle className="text-sm flex items-center gap-2">
                 {results.decision === "reject" ? (
-                  <XCircle className="w-4 h-4 text-red-500" />
+                  <XCircle className="w-4 h-4 text-[hsl(var(--destructive))]" />
                 ) : (
-                  <CheckCircle className="w-4 h-4 text-green-500" />
+                  <CheckCircle className="w-4 h-4 text-[hsl(var(--success))]" />
                 )}
                 Result: {results.decision === "reject" ? "Null Hypothesis Rejected" : "Failed to Reject Null Hypothesis"}
               </CardTitle>

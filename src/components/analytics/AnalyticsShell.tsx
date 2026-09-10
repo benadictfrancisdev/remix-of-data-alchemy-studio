@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { Loader2, Activity, BarChart3, TrendingUp, AlertTriangle, Users, ArrowLeftRight, Brain, FileText, Heart, LineChart } from "lucide-react";
+import { Activity, BarChart3, TrendingUp, AlertTriangle, Users, ArrowLeftRight, Brain, FileText, Heart, LineChart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { EmptyState, LoadingState } from "@/components/spaceforge";
 import { cn } from "@/lib/utils";
 import { getActiveDataset } from "@/lib/datasetLibrary";
 import { inferColumnTypes } from "./inferTypes";
@@ -44,12 +45,7 @@ export const ANALYTICS_MODULES: AnalyticsModule[] = [
   { id: "ceo", label: "Executive Brief", description: "CEO-grade narrative", icon: FileText },
 ];
 
-const Spinner = () => (
-  <div className="flex items-center gap-2 text-muted-foreground py-10 justify-center">
-    <Loader2 className="w-4 h-4 animate-spin" />
-    <span className="text-xs">Loading module…</span>
-  </div>
-);
+const Spinner = () => <LoadingState label="Loading module" />;
 
 const AnalyticsShell = () => {
   const { module: routeModule } = useParams<{ module?: string }>();
@@ -95,16 +91,12 @@ const AnalyticsShell = () => {
   if (!dataset) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center p-6">
-        <div className="text-center max-w-md space-y-3">
-          <h2 className="text-xl font-semibold">No dataset loaded</h2>
-          <p className="text-sm text-muted-foreground">
-            Upload a spreadsheet in the Data Agent to unlock the Analytics Hub. Every module here
-            reuses your active dataset.
-          </p>
-          <Button onClick={() => navigate("/data-agent")} className="mt-2">
-            Go to Data Agent
-          </Button>
-        </div>
+        <EmptyState
+          className="max-w-xl w-full"
+          title="No dataset loaded"
+          description="Upload a spreadsheet in the Data Agent to unlock the Analytics Hub. Every module here reuses your active dataset."
+          action={<Button onClick={() => navigate("/data-agent")}>Go to Data Agent</Button>}
+        />
       </div>
     );
   }

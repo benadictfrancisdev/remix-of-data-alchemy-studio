@@ -115,7 +115,7 @@ const RootCauseAgent = ({ data, columns, columnTypes, datasetName }: Props) => {
               {result.kpi_total_change != null && (
                 <div className="flex items-center gap-3 mt-3 p-3 rounded-lg bg-muted/30">
                   <span className="text-xs text-muted-foreground">KPI Total Change:</span>
-                  <span className={`text-sm font-bold ${result.kpi_change_pct >= 0 ? "text-green-500" : "text-red-500"}`}>
+                  <span className={`text-sm font-bold ${result.kpi_change_pct >= 0 ? "text-[hsl(var(--success))]" : "text-[hsl(var(--destructive))]"}`}>
                     {result.kpi_change_pct >= 0 ? "+" : ""}{result.kpi_change_pct?.toFixed(1)}%
                   </span>
                   <span className="text-xs text-muted-foreground">({result.kpi_total_change?.toLocaleString()})</span>
@@ -144,13 +144,13 @@ const RootCauseAgent = ({ data, columns, columnTypes, datasetName }: Props) => {
                           <div className="flex-1 flex items-center gap-2">
                             <div className="flex-1 h-5 bg-muted/30 rounded overflow-hidden relative">
                               <div
-                                className={`h-full rounded ${isNeg ? "bg-red-500/70" : "bg-green-500/70"}`}
+                                className={`h-full rounded ${isNeg ? "bg-[hsl(var(--destructive))]/70" : "bg-[hsl(var(--success))]/70"}`}
                                 style={{ width: `${barWidth}%` }}
                               />
                             </div>
                             <div className="flex items-center gap-1 w-24 shrink-0">
-                              {isNeg ? <ArrowDown className="w-3 h-3 text-red-500" /> : <ArrowUp className="w-3 h-3 text-green-500" />}
-                              <span className={isNeg ? "text-red-500" : "text-green-500"}>
+                              {isNeg ? <ArrowDown className="w-3 h-3 text-[hsl(var(--destructive))]" /> : <ArrowUp className="w-3 h-3 text-[hsl(var(--success))]" />}
+                              <span className={isNeg ? "text-[hsl(var(--destructive))]" : "text-[hsl(var(--success))]"}>
                                 {isNeg ? "" : "+"}{w.contribution?.toLocaleString()} ({w.contribution_pct?.toFixed(1)}%)
                               </span>
                             </div>

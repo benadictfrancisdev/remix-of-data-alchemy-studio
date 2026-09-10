@@ -248,7 +248,7 @@ const SQLQueryBuilder = ({ data, columns, columnTypes, datasetName }: SQLQueryBu
               </div>
               <div className="flex gap-1.5">
                 <Button size="icon" variant="ghost" className="h-7 w-7" onClick={handleCopy}>
-                  {copied ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copied ? <Check className="w-3.5 h-3.5 text-[hsl(var(--success))]" /> : <Copy className="w-3.5 h-3.5" />}
                 </Button>
                 <Button size="icon" variant="ghost" className="h-7 w-7" onClick={handleDownload}>
                   <Download className="w-3.5 h-3.5" />
@@ -266,7 +266,7 @@ const SQLQueryBuilder = ({ data, columns, columnTypes, datasetName }: SQLQueryBu
           <Card className="border-border/50">
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                <Lightbulb className="w-4 h-4 text-yellow-500" />
+                <Lightbulb className="w-4 h-4 text-[hsl(var(--primary))]" />
                 Explanation
               </CardTitle>
             </CardHeader>

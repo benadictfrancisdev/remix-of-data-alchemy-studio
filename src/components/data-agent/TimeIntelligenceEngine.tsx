@@ -146,11 +146,11 @@ const TimeIntelligenceEngine = ({ data, columns, columnTypes, datasetName }: Pro
                     </div>
                   </div>
                   <div className="flex items-center gap-3 pt-1 border-t border-border/50">
-                    <div className={`flex items-center gap-1 text-xs font-medium ${kpi.yoy_delta_pct >= 0 ? "text-green-500" : "text-red-500"}`}>
+                    <div className={`flex items-center gap-1 text-xs font-medium ${kpi.yoy_delta_pct >= 0 ? "text-[hsl(var(--success))]" : "text-[hsl(var(--destructive))]"}`}>
                       {kpi.yoy_delta_pct >= 0 ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
                       {kpi.yoy_delta_pct?.toFixed(1)}% YoY
                     </div>
-                    <div className={`flex items-center gap-1 text-xs font-medium ${kpi.mom_delta_pct >= 0 ? "text-green-500" : "text-red-500"}`}>
+                    <div className={`flex items-center gap-1 text-xs font-medium ${kpi.mom_delta_pct >= 0 ? "text-[hsl(var(--success))]" : "text-[hsl(var(--destructive))]"}`}>
                       {kpi.mom_delta_pct >= 0 ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
                       {kpi.mom_delta_pct?.toFixed(1)}% MoM
                     </div>

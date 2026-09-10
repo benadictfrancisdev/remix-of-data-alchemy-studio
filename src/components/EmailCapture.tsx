@@ -69,8 +69,8 @@ const EmailCapture = () => {
           </p>
 
           {submitted ? (
-            <div className="inline-flex items-center gap-3 bg-emerald-500/10 border border-emerald-500/30 rounded-full px-6 py-3">
-              <CheckCircle className="w-5 h-5 text-emerald-400" />
+            <div className="inline-flex items-center gap-3 bg-[hsl(var(--success))]/10 border border-[hsl(var(--success))]/30 rounded-full px-6 py-3">
+              <CheckCircle className="w-5 h-5 text-[hsl(var(--success))]" />
               <span className="font-semibold text-foreground">You're in! Check your email for next steps.</span>
             </div>
           ) : (

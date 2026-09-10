@@ -24,10 +24,10 @@ const DonateModal = ({ open, onOpenChange }: DonateModalProps) => {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md bg-gradient-to-br from-card via-card to-pink-500/5 border-pink-500/20">
+      <DialogContent className="sm:max-w-md bg-gradient-to-br from-card via-card to-[hsl(var(--accent-cool))]/5 border-[hsl(var(--accent-cool))]/20">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl">
-            <div className="p-2 rounded-full bg-gradient-to-r from-pink-500 to-rose-500">
+            <div className="p-2 rounded-full bg-gradient-to-r from-[hsl(var(--accent-cool))] to-[hsl(var(--destructive))]">
               <Heart className="h-5 w-5 text-white" />
             </div>
             Support Our Project
@@ -39,20 +39,20 @@ const DonateModal = ({ open, onOpenChange }: DonateModalProps) => {
         
         <div className="flex flex-col items-center gap-5 py-4">
           {/* Alpha Badge */}
-          <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-primary/20 to-cyan-500/20 border border-primary/30">
+          <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-primary/20 to-[hsl(var(--accent-cool))]/20 border border-primary/30">
             <Sparkles className="h-4 w-4 text-primary" />
             <span className="text-sm font-medium">Alpha Testing Version</span>
           </div>
 
           {/* UPI QR Code */}
-          <div className="relative p-3 bg-white rounded-2xl shadow-xl shadow-pink-500/10">
+          <div className="relative p-3 bg-white rounded-2xl shadow-xl shadow-[hsl(var(--accent-cool))]/10">
             <img 
               src={upiQrCode} 
               alt="UPI QR Code - Scan to donate" 
               className="w-56 h-56 object-contain rounded-lg"
               loading="lazy"
             />
-            <div className="absolute -bottom-2 -right-2 w-10 h-10 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 flex items-center justify-center shadow-lg">
+            <div className="absolute -bottom-2 -right-2 w-10 h-10 rounded-full bg-gradient-to-r from-[hsl(var(--accent-cool))] to-[hsl(var(--destructive))] flex items-center justify-center shadow-lg">
               <Heart className="h-5 w-5 text-white animate-pulse" />
             </div>
           </div>
@@ -64,11 +64,11 @@ const DonateModal = ({ open, onOpenChange }: DonateModalProps) => {
               <Button 
                 variant="ghost" 
                 size="icon" 
-                className="h-8 w-8 shrink-0 hover:bg-pink-500/10"
+                className="h-8 w-8 shrink-0 hover:bg-[hsl(var(--accent-cool))]/10"
                 onClick={copyUpiId}
               >
                 {copied ? (
-                  <Check className="h-4 w-4 text-green-500" />
+                  <Check className="h-4 w-4 text-[hsl(var(--success))]" />
                 ) : (
                   <Copy className="h-4 w-4" />
                 )}

@@ -29,7 +29,7 @@ const CodeBlock = ({ code, language = "bash" }: { code: string; language?: strin
       <div className="flex items-center justify-between px-4 py-2 border-b border-border bg-muted/30">
         <span className="text-xs font-mono text-muted-foreground">{language}</span>
         <Button type="button" variant="ghost" size="icon" aria-label="Copy code" onClick={handleCopy} className="min-h-11 min-w-11 text-muted-foreground hover:text-foreground">
-          {copied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
+          {copied ? <Check className="w-4 h-4 text-[hsl(var(--success))]" /> : <Copy className="w-4 h-4" />}
         </Button>
       </div>
       <pre className="p-4 overflow-x-auto text-sm font-mono text-foreground/90">

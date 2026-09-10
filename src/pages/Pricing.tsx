@@ -71,7 +71,7 @@ const plans = [
     creditsNum: 200,
     cta: "Buy Now",
     popular: false,
-    color: "border-blue-500/40",
+    color: "border-[hsl(var(--accent-cool))]/40",
     mainFeatures: [
       { label: "5 Datasets / month", included: true },
       { label: "Up to 25,000 rows per dataset", included: true },
@@ -134,7 +134,7 @@ const plans = [
     creditsNum: 2000,
     cta: "Buy Now",
     popular: false,
-    color: "border-purple-500/40",
+    color: "border-[hsl(var(--accent-cool))]/40",
     mainFeatures: [
       { label: "Everything in Pro", included: true },
       { label: "50 Datasets / month", included: true },
@@ -270,9 +270,21 @@ const organizationFeatures: FeatureRow[] = [
 
 /* ──────────────────── Cell renderer ──────────────────── */
 const CellValue = ({ value }: { value: string }) => {
-  if (value === "✓") return <Check className="w-4 h-4 text-green-500 mx-auto" />;
-  if (value === "—") return <Lock className="w-3.5 h-3.5 text-muted-foreground/40 mx-auto" />;
-  return <span className="text-xs text-muted-foreground">{value}</span>;
+  if (value === "✓")
+    return (
+      <>
+        <Check className="w-4 h-4 text-[hsl(var(--success))] mx-auto" aria-hidden="true" />
+        <span className="sr-only">Included</span>
+      </>
+    );
+  if (value === "—")
+    return (
+      <>
+        <Lock className="w-3.5 h-3.5 text-muted-foreground/50 mx-auto" aria-hidden="true" />
+        <span className="sr-only">Not available</span>
+      </>
+    );
+  return <span className="font-mono text-xs tabular-nums text-foreground/80">{value}</span>;
 };
 
 /* ──────────────────── Cognitive Engine Icon ──────────────────── */
@@ -325,7 +337,7 @@ const Pricing = () => {
               <span className={`text-sm font-medium ${!isAnnual ? "text-foreground" : "text-muted-foreground"}`}>Monthly</span>
               <Switch checked={isAnnual} onCheckedChange={setIsAnnual} />
               <span className={`text-sm font-medium ${isAnnual ? "text-foreground" : "text-muted-foreground"}`}>Annual</span>
-              {isAnnual && <Badge variant="secondary" className="bg-green-500/20 text-green-400 border-green-500/30 text-xs">Save up to 20%</Badge>}
+              {isAnnual && <Badge variant="secondary" className="bg-[hsl(var(--success))]/20 text-[hsl(var(--success))] border-[hsl(var(--success))]/30 text-xs">Save up to 20%</Badge>}
             </div>
           </div>
 
@@ -357,13 +369,13 @@ const Pricing = () => {
                   {isAnnual && plan.annualTotal > 0 && (
                     <div className="mt-1 space-y-0.5">
                       <p className="text-xs text-muted-foreground">${plan.annualTotal}/yr billed annually</p>
-                      <p className="text-xs text-green-500 font-medium">
+                      <p className="text-xs text-[hsl(var(--success))] font-medium">
                         Save ${((plan.monthly * 12) - plan.annualTotal).toFixed(2)}/yr
                       </p>
                     </div>
                   )}
                   <div className="flex items-center gap-1.5 mt-2">
-                    <Zap className="w-3.5 h-3.5 text-yellow-500" />
+                    <Zap className="w-3.5 h-3.5 text-[hsl(var(--primary))]" />
                     <span className="text-sm text-muted-foreground">{plan.credits} credits</span>
                   </div>
                 </CardHeader>
@@ -373,7 +385,7 @@ const Pricing = () => {
                   <div className="space-y-2">
                     {plan.mainFeatures.map((f) => (
                       <div key={f.label} className="flex items-center gap-2 text-sm">
-                        <Check className="w-3.5 h-3.5 text-green-500 shrink-0" />
+                        <Check className="w-3.5 h-3.5 text-[hsl(var(--success))] shrink-0" />
                         <span className="text-foreground">{f.label}</span>
                       </div>
                     ))}
@@ -406,7 +418,7 @@ const Pricing = () => {
                               <span className="text-foreground">{cf.label}</span>
                             </div>
                             {cf.limit === "✓" ? (
-                              <Check className="w-3.5 h-3.5 text-green-500" />
+                              <Check className="w-3.5 h-3.5 text-[hsl(var(--success))]" />
                             ) : (
                               <span className="text-muted-foreground">{cf.limit}</span>
                             )}
@@ -471,7 +483,7 @@ const Pricing = () => {
                       <td className="p-4 text-foreground font-medium">{row.action}</td>
                       <td className="p-4 text-center">
                         <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold ${
-                          row.cost.includes("free") ? "bg-green-500/10 text-green-400" : "bg-primary/10 text-primary"
+                          row.cost.includes("free") ? "bg-[hsl(var(--success)/0.12)] text-[hsl(var(--success))]" : "bg-primary/10 text-primary"
                         }`}>
                           <Zap className="w-3 h-3" /> {row.cost}
                         </span>
@@ -494,7 +506,7 @@ const Pricing = () => {
                   <p className="text-xs text-muted-foreground mt-1">2 datasets, ~20 questions, 5 insight reports and 3 forecasts.</p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-blue-400 mb-1">⚡ Starter User</p>
+                  <p className="text-xs font-medium text-[hsl(var(--accent-cool))] mb-1">⚡ Starter User</p>
                   <p className="text-sm font-bold text-foreground">200 credits / month</p>
                   <p className="text-xs text-muted-foreground mt-1">5 datasets, 10 full reports, weekly forecasts and automated alerts.</p>
                 </div>
@@ -516,7 +528,7 @@ const Pricing = () => {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto">
               {plans.map((p) => (
                 <div key={p.slug} className="text-center p-4 rounded-xl border border-border/30" style={{ background: "hsl(var(--glass-card-bg))" }}>
-                  <Zap className="w-6 h-6 text-yellow-500 mx-auto mb-2" />
+                  <Zap className="w-6 h-6 text-primary mx-auto mb-2" aria-hidden="true" />
                   <p className="text-sm font-semibold text-foreground">{p.name}</p>
                   <p className="text-lg font-bold text-primary">{p.credits}</p>
                 </div>
@@ -567,16 +579,16 @@ const Pricing = () => {
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b border-border/50">
-                          <th className="text-left p-3 text-muted-foreground font-medium">Feature</th>
+                          <th scope="col" className="sticky top-0 z-10 bg-card text-left p-3 text-muted-foreground font-medium">Feature</th>
                           {["Free", "Starter", "Pro", "Team"].map((p) => (
-                            <th key={p} className={`text-center p-3 font-medium ${p === "Pro" ? "text-primary" : "text-muted-foreground"}`}>{p}</th>
+                            <th key={p} scope="col" className={`sticky top-0 z-10 bg-card text-center p-3 font-mono text-[11px] uppercase tracking-[0.12em] font-normal ${p === "Pro" ? "text-primary" : "text-muted-foreground"}`}>{p}</th>
                           ))}
                         </tr>
                       </thead>
                       <tbody>
                         {data.map((row, i) => (
-                          <tr key={i} className="border-b border-border/20 last:border-0">
-                            <td className="p-3 text-foreground font-medium">{row.feature}</td>
+                          <tr key={i} className="border-b border-border/20 last:border-0 transition-colors hover:bg-[hsl(var(--elevated))]">
+                            <th scope="row" className="p-3 text-left text-foreground font-medium">{row.feature}</th>
                             <td className="p-3 text-center"><CellValue value={row.free} /></td>
                             <td className="p-3 text-center"><CellValue value={row.standard} /></td>
                             <td className="p-3 text-center bg-primary/5"><CellValue value={row.pro} /></td>

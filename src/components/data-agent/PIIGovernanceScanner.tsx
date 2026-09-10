@@ -109,10 +109,10 @@ const PII_PATTERNS: Record<PIIType, { pattern: RegExp; icon: typeof Mail; label:
 };
 
 const RISK_COLORS: Record<PIIFinding["riskLevel"], string> = {
-  critical: "text-red-500 bg-red-500/10 border-red-500/30",
-  high: "text-orange-500 bg-orange-500/10 border-orange-500/30",
-  medium: "text-yellow-500 bg-yellow-500/10 border-yellow-500/30",
-  low: "text-green-500 bg-green-500/10 border-green-500/30",
+  critical: "text-[hsl(var(--destructive))] bg-[hsl(var(--destructive))]/10 border-[hsl(var(--destructive))]/30",
+  high: "text-[hsl(var(--primary))] bg-[hsl(var(--primary))]/10 border-[hsl(var(--primary))]/30",
+  medium: "text-[hsl(var(--primary))] bg-[hsl(var(--primary))]/10 border-[hsl(var(--primary))]/30",
+  low: "text-[hsl(var(--success))] bg-[hsl(var(--success))]/10 border-[hsl(var(--success))]/30",
 };
 
 const PIIGovernanceScanner = ({ dataset, onDataMasked }: PIIGovernanceScannerProps) => {
@@ -373,7 +373,7 @@ const PIIGovernanceScanner = ({ dataset, onDataMasked }: PIIGovernanceScannerPro
             <div className="p-4 rounded-xl bg-gradient-to-br from-primary/10 to-accent/5 border border-primary/20 text-center">
               <div className={cn(
                 "text-4xl font-bold",
-                overallScore >= 80 ? "text-green-500" : overallScore >= 50 ? "text-yellow-500" : "text-red-500"
+                overallScore >= 80 ? "text-[hsl(var(--success))]" : overallScore >= 50 ? "text-[hsl(var(--primary))]" : "text-[hsl(var(--destructive))]"
               )}>
                 {overallScore}
               </div>
@@ -429,7 +429,7 @@ const PIIGovernanceScanner = ({ dataset, onDataMasked }: PIIGovernanceScannerPro
                     >
                       <Icon className="w-4 h-4" />
                       <span className="flex-1">{config.label}</span>
-                      {found && <CheckCircle className="w-4 h-4 text-yellow-500" />}
+                      {found && <CheckCircle className="w-4 h-4 text-[hsl(var(--primary))]" />}
                     </div>
                   );
                 })}
@@ -444,7 +444,7 @@ const PIIGovernanceScanner = ({ dataset, onDataMasked }: PIIGovernanceScannerPro
         <Card className="bg-card/50 border-border/50">
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-yellow-500" />
+              <AlertTriangle className="w-4 h-4 text-[hsl(var(--primary))]" />
               PII Findings ({findings.length})
             </CardTitle>
           </CardHeader>

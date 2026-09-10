@@ -44,7 +44,7 @@ const DeltaBarChart = ({ data, labelKey, valueKey, title, unit = "%", showLabels
     return (
       <div className="bg-card border border-border rounded-md px-3 py-2 shadow-lg text-xs">
         <p className="font-medium text-foreground mb-1">{label}</p>
-        <p className={val >= 0 ? "text-emerald-500 font-semibold" : "text-destructive font-semibold"}>
+        <p className={val >= 0 ? "text-[hsl(var(--success))] font-semibold" : "text-destructive font-semibold"}>
           {val >= 0 ? "+" : ""}{val.toFixed(1)}{unit}
         </p>
       </div>
@@ -74,12 +74,12 @@ const DeltaBarChart = ({ data, labelKey, valueKey, title, unit = "%", showLabels
       <CardHeader className="pb-2 border-b border-border">
         <CardTitle className="text-sm font-semibold text-foreground flex items-center gap-2">
           {positiveCount >= negativeCount
-            ? <TrendingUp className="w-4 h-4 text-emerald-500" />
+            ? <TrendingUp className="w-4 h-4 text-[hsl(var(--success))]" />
             : <TrendingDown className="w-4 h-4 text-destructive" />
           }
           {title}
           <div className="ml-auto flex items-center gap-1.5">
-            <Badge variant="outline" className="text-[10px] text-emerald-500 border-emerald-500/20">
+            <Badge variant="outline" className="text-[10px] text-[hsl(var(--success))] border-[hsl(var(--success))]/20">
               +{positiveCount}
             </Badge>
             <Badge variant="outline" className="text-[10px] text-destructive border-destructive/20">

@@ -191,7 +191,7 @@ const MLWorkbench = ({ data, columns, columnTypes, datasetName }: MLWorkbenchPro
               <div>
                 <CardTitle className="text-xl flex items-center gap-2">
                   ML Workbench
-                  <Badge variant="secondary" className="text-xs bg-purple-500/10 text-purple-500">
+                  <Badge variant="secondary" className="text-xs bg-[hsl(var(--accent-cool))]/10 text-[hsl(var(--accent-cool))]">
                     <Sparkles className="h-3 w-3 mr-1" />
                     AI-Powered
                   </Badge>
@@ -236,7 +236,7 @@ const MLWorkbench = ({ data, columns, columnTypes, datasetName }: MLWorkbenchPro
         <Card className="bg-card/50">
           <CardContent className="pt-4">
             <div className="flex items-center gap-2">
-              <Gauge className="h-4 w-4 text-green-500" />
+              <Gauge className="h-4 w-4 text-[hsl(var(--success))]" />
               <span className="text-sm text-muted-foreground">Numeric</span>
             </div>
             <p className="text-2xl font-bold mt-1">{numericColumns.length}</p>
@@ -245,7 +245,7 @@ const MLWorkbench = ({ data, columns, columnTypes, datasetName }: MLWorkbenchPro
         <Card className="bg-card/50">
           <CardContent className="pt-4">
             <div className="flex items-center gap-2">
-              <Puzzle className="h-4 w-4 text-blue-500" />
+              <Puzzle className="h-4 w-4 text-[hsl(var(--accent-cool))]" />
               <span className="text-sm text-muted-foreground">Categorical</span>
             </div>
             <p className="text-2xl font-bold mt-1">{categoricalColumns.length}</p>
@@ -254,7 +254,7 @@ const MLWorkbench = ({ data, columns, columnTypes, datasetName }: MLWorkbenchPro
         <Card className="bg-card/50">
           <CardContent className="pt-4">
             <div className="flex items-center gap-2">
-              <Brain className="h-4 w-4 text-purple-500" />
+              <Brain className="h-4 w-4 text-[hsl(var(--accent-cool))]" />
               <span className="text-sm text-muted-foreground">Models</span>
             </div>
             <p className="text-2xl font-bold mt-1">{trainedModels.length}</p>

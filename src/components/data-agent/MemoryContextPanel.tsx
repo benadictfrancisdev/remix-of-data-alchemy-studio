@@ -14,7 +14,7 @@ interface Props {
 }
 
 const importanceColors: Record<string, string> = {
-  high: "bg-orange-500/20 text-orange-700 dark:text-orange-300",
+  high: "bg-[hsl(var(--primary))]/20 text-[hsl(var(--primary))] dark:text-[hsl(var(--primary))]",
   medium: "bg-primary/20 text-primary",
   low: "bg-muted text-muted-foreground",
 };

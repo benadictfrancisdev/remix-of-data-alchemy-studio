@@ -181,11 +181,11 @@ const TeamCollaborationHub = ({ dataset, sessionId }: TeamCollaborationHubProps)
             </div>
             <div className="flex items-center gap-2">
               <Badge variant={isLive ? "default" : "outline"} className={cn(
-                isLive && "bg-green-500/20 text-green-500 border-green-500/30"
+                isLive && "bg-[hsl(var(--success))]/20 text-[hsl(var(--success))] border-[hsl(var(--success))]/30"
               )}>
                 <div className={cn(
                   "w-2 h-2 rounded-full mr-2",
-                  isLive ? "bg-green-500 animate-pulse" : "bg-muted-foreground"
+                  isLive ? "bg-[hsl(var(--success))] animate-pulse" : "bg-muted-foreground"
                 )} />
                 {isLive ? "Live" : "Offline"}
               </Badge>
@@ -271,14 +271,14 @@ const TeamCollaborationHub = ({ dataset, sessionId }: TeamCollaborationHubProps)
                       </Avatar>
                       <div className={cn(
                         "absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-background",
-                        member.status === "online" ? "bg-green-500" :
-                        member.status === "away" ? "bg-yellow-500" : "bg-muted-foreground"
+                        member.status === "online" ? "bg-[hsl(var(--success))]" :
+                        member.status === "away" ? "bg-[hsl(var(--primary))]" : "bg-muted-foreground"
                       )} />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-medium truncate">{member.name}</span>
-                        {member.role === "owner" && <Crown className="w-3 h-3 text-yellow-500" />}
+                        {member.role === "owner" && <Crown className="w-3 h-3 text-[hsl(var(--primary))]" />}
                       </div>
                       <span className="text-xs text-muted-foreground">{member.email}</span>
                     </div>
@@ -320,14 +320,14 @@ const TeamCollaborationHub = ({ dataset, sessionId }: TeamCollaborationHubProps)
                 <div className="text-2xl font-bold text-accent">{comments.length}</div>
                 <div className="text-xs text-muted-foreground">Comments</div>
               </div>
-              <div className="p-3 rounded-lg bg-green-500/10 text-center">
-                <div className="text-2xl font-bold text-green-500">
+              <div className="p-3 rounded-lg bg-[hsl(var(--success))]/10 text-center">
+                <div className="text-2xl font-bold text-[hsl(var(--success))]">
                   {dataset.rawData.length.toLocaleString()}
                 </div>
                 <div className="text-xs text-muted-foreground">Rows Shared</div>
               </div>
-              <div className="p-3 rounded-lg bg-yellow-500/10 text-center">
-                <div className="text-2xl font-bold text-yellow-500">
+              <div className="p-3 rounded-lg bg-[hsl(var(--primary))]/10 text-center">
+                <div className="text-2xl font-bold text-[hsl(var(--primary))]">
                   {dataset.columns.length}
                 </div>
                 <div className="text-xs text-muted-foreground">Columns</div>

@@ -25,20 +25,20 @@ interface Props {
 }
 
 const verdictStyle: Record<HypothesisItem["verdict"], string> = {
-  supported: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40",
-  rejected: "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/40",
-  inconclusive: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/40",
+  supported: "bg-[hsl(var(--success))]/15 text-[hsl(var(--success))] dark:text-[hsl(var(--success))] border-[hsl(var(--success))]/40",
+  rejected: "bg-[hsl(var(--destructive))]/15 text-[hsl(var(--destructive))] dark:text-[hsl(var(--destructive))] border-[hsl(var(--destructive))]/40",
+  inconclusive: "bg-[hsl(var(--primary))]/15 text-[hsl(var(--primary))] dark:text-[hsl(var(--primary))] border-[hsl(var(--primary))]/40",
 };
 
 function VerdictIcon({ verdict }: { verdict: HypothesisItem["verdict"] }) {
-  if (verdict === "supported") return <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />;
-  if (verdict === "rejected") return <XCircle className="w-3.5 h-3.5 text-rose-500" />;
-  return <Minus className="w-3.5 h-3.5 text-amber-500" />;
+  if (verdict === "supported") return <CheckCircle2 className="w-3.5 h-3.5 text-[hsl(var(--success))]" />;
+  if (verdict === "rejected") return <XCircle className="w-3.5 h-3.5 text-[hsl(var(--destructive))]" />;
+  return <Minus className="w-3.5 h-3.5 text-[hsl(var(--primary))]" />;
 }
 
 function DirIcon({ direction }: { direction?: string }) {
-  if (direction === "up" || direction === "positive") return <TrendingUp className="w-3 h-3 text-emerald-500" />;
-  if (direction === "down" || direction === "negative") return <TrendingDown className="w-3 h-3 text-rose-500" />;
+  if (direction === "up" || direction === "positive") return <TrendingUp className="w-3 h-3 text-[hsl(var(--success))]" />;
+  if (direction === "down" || direction === "negative") return <TrendingDown className="w-3 h-3 text-[hsl(var(--destructive))]" />;
   return null;
 }
 

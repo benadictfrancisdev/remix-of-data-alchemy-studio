@@ -754,11 +754,11 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
 
   const qualityGradeColor = (grade?: string) => {
     switch (grade) {
-      case 'A': return 'text-green-500';
-      case 'B': return 'text-blue-500';
-      case 'C': return 'text-yellow-500';
-      case 'D': return 'text-orange-500';
-      case 'F': return 'text-red-500';
+      case 'A': return 'text-[hsl(var(--success))]';
+      case 'B': return 'text-[hsl(var(--accent-cool))]';
+      case 'C': return 'text-[hsl(var(--primary))]';
+      case 'D': return 'text-[hsl(var(--primary))]';
+      case 'F': return 'text-[hsl(var(--destructive))]';
       default: return 'text-muted-foreground';
     }
   };
@@ -769,7 +769,7 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
       <Card className="premium-card">
         <CardHeader className="pb-4">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-gradient-to-br from-primary to-cyan-500 shadow-button">
+            <div className="p-2.5 rounded-xl bg-gradient-to-br from-primary to-[hsl(var(--accent-cool))] shadow-button">
               <FileText className="h-5 w-5 text-primary-foreground" />
             </div>
             <div className="flex-1">
@@ -818,7 +818,7 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
                 </SelectContent>
               </Select>
             </div>
-            <Button onClick={generateReport} disabled={isGenerating} size="lg" className="bg-gradient-to-r from-primary to-cyan-500 hover:opacity-90 shadow-button transition-all">
+            <Button onClick={generateReport} disabled={isGenerating} size="lg" className="bg-gradient-to-r from-primary to-[hsl(var(--accent-cool))] hover:opacity-90 shadow-button transition-all">
               {isGenerating ? (<><Loader2 className="w-5 h-5 mr-2 animate-spin" />Generating...</>) : (<><Sparkles className="w-5 h-5 mr-2" />Generate Report</>)}
             </Button>
           </div>
@@ -847,7 +847,7 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
         <div className="space-y-5 animate-fade-in" ref={reportRef}>
           {/* Report Header */}
           <Card className="overflow-hidden">
-            <div className="h-2 bg-gradient-to-r from-primary via-cyan-500 to-primary" />
+            <div className="h-2 bg-gradient-to-r from-primary via-[hsl(var(--accent-cool))] to-primary" />
             <CardHeader className="pb-4">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 min-w-0">
                 <div className="min-w-0 overflow-hidden flex-1">
@@ -971,8 +971,8 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
                           <p className="text-xs text-muted-foreground">{metric.name}</p>
                           <p className="text-lg font-bold">{metric.value}</p>
                           <div className="flex items-center gap-1 text-xs">
-                            {metric.trend === 'up' ? <ArrowUpRight className="h-3 w-3 text-green-500" /> : metric.trend === 'down' ? <ArrowDownRight className="h-3 w-3 text-red-500" /> : <Minus className="h-3 w-3 text-muted-foreground" />}
-                            <span className={metric.trend === 'up' ? 'text-green-500' : metric.trend === 'down' ? 'text-red-500' : 'text-muted-foreground'}>{metric.change || 'stable'}</span>
+                            {metric.trend === 'up' ? <ArrowUpRight className="h-3 w-3 text-[hsl(var(--success))]" /> : metric.trend === 'down' ? <ArrowDownRight className="h-3 w-3 text-[hsl(var(--destructive))]" /> : <Minus className="h-3 w-3 text-muted-foreground" />}
+                            <span className={metric.trend === 'up' ? 'text-[hsl(var(--success))]' : metric.trend === 'down' ? 'text-[hsl(var(--destructive))]' : 'text-muted-foreground'}>{metric.change || 'stable'}</span>
                           </div>
                         </div>
                       ))}
@@ -1193,7 +1193,7 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
                   <ul className="space-y-3">
                     {report.keyFindings.map((finding, idx) => (
                       <li key={idx} className="flex items-start gap-3 text-sm">
-                        <div className="mt-1 flex-shrink-0 w-5 h-5 rounded-full bg-green-500/20 flex items-center justify-center"><CheckCircle className="h-3 w-3 text-green-500" /></div>
+                        <div className="mt-1 flex-shrink-0 w-5 h-5 rounded-full bg-[hsl(var(--success))]/20 flex items-center justify-center"><CheckCircle className="h-3 w-3 text-[hsl(var(--success))]" /></div>
                         <span className="text-muted-foreground">{finding}</span>
                       </li>
                     ))}
@@ -1255,7 +1255,7 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
               {report.outlierAnalysis && (
                 <Card className="stat-card" id="report-outlier-analysis">
                   <CardHeader className="pb-3">
-                    <CardTitle className="text-base font-medium flex items-center gap-2"><AlertTriangle className="h-4 w-4 text-yellow-500" /> Outlier / Anomaly Analysis</CardTitle>
+                    <CardTitle className="text-base font-medium flex items-center gap-2"><AlertTriangle className="h-4 w-4 text-[hsl(var(--primary))]" /> Outlier / Anomaly Analysis</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -1269,12 +1269,12 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
                       </div>
                       {report.outlierAnalysis.severityBreakdown && (
                         <>
-                          <div className="text-center p-2 rounded-lg bg-red-500/10">
-                            <p className="text-xl font-bold text-red-500">{(report.outlierAnalysis.severityBreakdown.critical ?? 0) + (report.outlierAnalysis.severityBreakdown.high ?? 0)}</p>
+                          <div className="text-center p-2 rounded-lg bg-[hsl(var(--destructive))]/10">
+                            <p className="text-xl font-bold text-[hsl(var(--destructive))]">{(report.outlierAnalysis.severityBreakdown.critical ?? 0) + (report.outlierAnalysis.severityBreakdown.high ?? 0)}</p>
                             <p className="text-xs text-muted-foreground">Critical+High</p>
                           </div>
-                          <div className="text-center p-2 rounded-lg bg-yellow-500/10">
-                            <p className="text-xl font-bold text-yellow-500">{(report.outlierAnalysis.severityBreakdown.medium ?? 0) + (report.outlierAnalysis.severityBreakdown.low ?? 0)}</p>
+                          <div className="text-center p-2 rounded-lg bg-[hsl(var(--primary))]/10">
+                            <p className="text-xl font-bold text-[hsl(var(--primary))]">{(report.outlierAnalysis.severityBreakdown.medium ?? 0) + (report.outlierAnalysis.severityBreakdown.low ?? 0)}</p>
                             <p className="text-xs text-muted-foreground">Medium+Low</p>
                           </div>
                         </>
@@ -1290,7 +1290,7 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
                               <Badge variant="outline" className="text-xs">{g.count} anomalies</Badge>
                             </div>
                             <p className="text-muted-foreground mt-1 text-xs">{g.pattern}</p>
-                            {g.businessImpact && <p className="text-xs text-yellow-600 mt-1">Impact: {g.businessImpact}</p>}
+                            {g.businessImpact && <p className="text-xs text-[hsl(var(--primary))] mt-1">Impact: {g.businessImpact}</p>}
                           </div>
                         ))}
                       </div>
@@ -1310,7 +1310,7 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                       <div className="text-center p-2 rounded-lg bg-muted/50">
                         <div className="flex items-center justify-center gap-1">
-                          {report.trendAnalysis.trendDirection === 'increasing' ? <ArrowUpRight className="h-5 w-5 text-green-500" /> : report.trendAnalysis.trendDirection === 'decreasing' ? <ArrowDownRight className="h-5 w-5 text-red-500" /> : <Minus className="h-5 w-5 text-muted-foreground" />}
+                          {report.trendAnalysis.trendDirection === 'increasing' ? <ArrowUpRight className="h-5 w-5 text-[hsl(var(--success))]" /> : report.trendAnalysis.trendDirection === 'decreasing' ? <ArrowDownRight className="h-5 w-5 text-[hsl(var(--destructive))]" /> : <Minus className="h-5 w-5 text-muted-foreground" />}
                           <p className="text-sm font-bold capitalize">{report.trendAnalysis.trendDirection}</p>
                         </div>
                         <p className="text-xs text-muted-foreground">Direction</p>
@@ -1394,7 +1394,7 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
               {report.opportunities && report.opportunities.length > 0 && (
                 <Card className="stat-card" id="report-opportunities">
                   <CardHeader className="pb-3">
-                    <CardTitle className="text-base font-medium flex items-center gap-2"><Zap className="h-4 w-4 text-yellow-500" /> Opportunities</CardTitle>
+                    <CardTitle className="text-base font-medium flex items-center gap-2"><Zap className="h-4 w-4 text-[hsl(var(--primary))]" /> Opportunities</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-3">
@@ -1416,7 +1416,7 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
               {/* Recommendations */}
               <Card className="stat-card" id="report-recommendations">
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-base font-medium flex items-center gap-2"><Lightbulb className="h-4 w-4 text-yellow-500" /> Recommendations ({report.recommendations.length})</CardTitle>
+                  <CardTitle className="text-base font-medium flex items-center gap-2"><Lightbulb className="h-4 w-4 text-[hsl(var(--primary))]" /> Recommendations ({report.recommendations.length})</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <ul className="space-y-3">

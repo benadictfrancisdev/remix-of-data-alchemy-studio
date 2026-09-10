@@ -72,7 +72,7 @@ export const JoinCollaborationDialog = ({ datasetName }: JoinCollaborationDialog
     return (
       <div className="flex items-center gap-2">
         <Badge variant="secondary" className="gap-1.5 py-1">
-          <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+          <div className="w-2 h-2 rounded-full bg-[hsl(var(--success))] animate-pulse" />
           <Users className="h-3 w-3" />
           {users.length} online
         </Badge>

@@ -267,7 +267,7 @@ export const DraggableTile = ({
               </div>
               {tile.change != null && (
                 <div className={`flex items-center text-xs font-medium ${
-                  tile.change >= 0 ? "text-emerald-600" : "text-red-500"
+                  tile.change >= 0 ? "text-[hsl(var(--success))]" : "text-[hsl(var(--destructive))]"
                 }`}>
                   {tile.change >= 0 ? <TrendingUp className="h-3.5 w-3.5 mr-1" /> : <TrendingDown className="h-3.5 w-3.5 mr-1" />}
                   {tile.change >= 0 ? "+" : ""}{tile.change.toFixed(2)}%

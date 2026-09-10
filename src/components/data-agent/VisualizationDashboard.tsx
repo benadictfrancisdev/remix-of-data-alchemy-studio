@@ -384,8 +384,8 @@ const VisualizationDashboard = ({ dataset }: VisualizationDashboardProps) => {
                   <Badge 
                     variant="outline" 
                     className={`text-xs ${
-                      kpi.trend === "up" ? "border-green-500/50 text-green-500" :
-                      kpi.trend === "down" ? "border-red-500/50 text-red-500" :
+                      kpi.trend === "up" ? "border-[hsl(var(--success))]/50 text-[hsl(var(--success))]" :
+                      kpi.trend === "down" ? "border-[hsl(var(--destructive))]/50 text-[hsl(var(--destructive))]" :
                       "border-muted-foreground/50"
                     }`}
                   >
@@ -565,9 +565,9 @@ const VisualizationDashboard = ({ dataset }: VisualizationDashboardProps) => {
                         <SelectItem key={col} value={col}>
                           <div className="flex items-center gap-2">
                             <span className={`text-xs px-1.5 py-0.5 rounded ${
-                              columnTypes[col] === "numeric" ? "bg-blue-500/20 text-blue-400" :
-                              columnTypes[col] === "date" ? "bg-purple-500/20 text-purple-400" :
-                              "bg-green-500/20 text-green-400"
+                              columnTypes[col] === "numeric" ? "bg-[hsl(var(--accent-cool))]/20 text-[hsl(var(--accent-cool))]" :
+                              columnTypes[col] === "date" ? "bg-[hsl(var(--accent-cool))]/20 text-[hsl(var(--accent-cool))]" :
+                              "bg-[hsl(var(--success))]/20 text-[hsl(var(--success))]"
                             }`}>
                               {columnTypes[col]?.charAt(0).toUpperCase()}
                             </span>
@@ -589,9 +589,9 @@ const VisualizationDashboard = ({ dataset }: VisualizationDashboardProps) => {
                         <SelectItem key={col} value={col}>
                           <div className="flex items-center gap-2">
                             <span className={`text-xs px-1.5 py-0.5 rounded ${
-                              columnTypes[col] === "numeric" ? "bg-blue-500/20 text-blue-400" :
-                              columnTypes[col] === "date" ? "bg-purple-500/20 text-purple-400" :
-                              "bg-green-500/20 text-green-400"
+                              columnTypes[col] === "numeric" ? "bg-[hsl(var(--accent-cool))]/20 text-[hsl(var(--accent-cool))]" :
+                              columnTypes[col] === "date" ? "bg-[hsl(var(--accent-cool))]/20 text-[hsl(var(--accent-cool))]" :
+                              "bg-[hsl(var(--success))]/20 text-[hsl(var(--success))]"
                             }`}>
                               {columnTypes[col]?.charAt(0).toUpperCase()}
                             </span>

@@ -88,10 +88,10 @@ const BusinessHealthDashboard = ({ data, columns, columnTypes, datasetName }: Pr
 
   const healthTone = (score: number) =>
     score > 70
-      ? { label: "Healthy", tone: "text-emerald-600 dark:text-emerald-400" }
+      ? { label: "Healthy", tone: "text-[hsl(var(--success))] dark:text-[hsl(var(--success))]" }
       : score > 40
-        ? { label: "Moderate", tone: "text-amber-600 dark:text-amber-400" }
-        : { label: "At Risk", tone: "text-red-600 dark:text-red-400" };
+        ? { label: "Moderate", tone: "text-[hsl(var(--primary))] dark:text-[hsl(var(--primary))]" }
+        : { label: "At Risk", tone: "text-[hsl(var(--destructive))] dark:text-[hsl(var(--destructive))]" };
 
   return (
     <div className="space-y-6">
@@ -184,11 +184,11 @@ const BusinessHealthDashboard = ({ data, columns, columnTypes, datasetName }: Pr
                     </p>
                     <div className="flex items-center gap-1 mt-1.5">
                       {isUp ? (
-                        <TrendingUp className="w-3 h-3 text-emerald-500" />
+                        <TrendingUp className="w-3 h-3 text-[hsl(var(--success))]" />
                       ) : (
-                        <TrendingDown className="w-3 h-3 text-red-500" />
+                        <TrendingDown className="w-3 h-3 text-[hsl(var(--destructive))]" />
                       )}
-                      <span className={`text-[11px] tabular-nums ${isUp ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}>
+                      <span className={`text-[11px] tabular-nums ${isUp ? "text-[hsl(var(--success))] dark:text-[hsl(var(--success))]" : "text-[hsl(var(--destructive))] dark:text-[hsl(var(--destructive))]"}`}>
                         {kpi.change}
                       </span>
                     </div>

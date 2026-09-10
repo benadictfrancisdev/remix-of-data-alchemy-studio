@@ -107,7 +107,7 @@ const AnimatedLiveChart = ({ className = "" }: { className?: string }) => {
     <div className={`relative rounded-2xl bg-card border border-border overflow-hidden ${className}`}>
       <div className="absolute top-4 left-4 z-10 flex items-center gap-3">
         <span className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground">
-          <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+          <span className="w-2 h-2 rounded-full bg-[hsl(var(--success))] animate-pulse" />
           LIVE · 847ms ago
         </span>
       </div>

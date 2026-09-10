@@ -89,9 +89,9 @@ const DecisionLog = ({ datasetName, tileId, tileTitle }: DecisionLogProps) => {
   };
 
   const statusColors: Record<string, string> = {
-    pending: "bg-amber-500/10 text-amber-600",
-    resolved: "bg-emerald-500/10 text-emerald-600",
-    failed: "bg-red-500/10 text-red-600",
+    pending: "bg-[hsl(var(--primary))]/10 text-[hsl(var(--primary))]",
+    resolved: "bg-[hsl(var(--success))]/10 text-[hsl(var(--success))]",
+    failed: "bg-[hsl(var(--destructive))]/10 text-[hsl(var(--destructive))]",
   };
 
   return (

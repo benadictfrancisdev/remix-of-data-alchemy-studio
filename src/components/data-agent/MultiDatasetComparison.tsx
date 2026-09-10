@@ -231,7 +231,7 @@ const MultiDatasetComparison = ({ primaryDataset, onJoinComplete }: Props) => {
                 {secondaryDataset ? (
                   <>
                     <div className="flex gap-4 text-xs text-muted-foreground">
-                      <span className="flex items-center gap-1"><CheckCircle2 className="w-3 h-3 text-green-500" />{secondaryDataset.rawData.length.toLocaleString()} rows</span>
+                      <span className="flex items-center gap-1"><CheckCircle2 className="w-3 h-3 text-[hsl(var(--success))]" />{secondaryDataset.rawData.length.toLocaleString()} rows</span>
                       <span>{secondaryDataset.columns.length} columns</span>
                     </div>
                     <div className="mt-2 flex flex-wrap gap-1">
@@ -334,7 +334,7 @@ const MultiDatasetComparison = ({ primaryDataset, onJoinComplete }: Props) => {
                             <p className="text-xs text-muted-foreground">Dataset A</p>
                             <p className="text-lg font-bold">{kpi.datasetA.mean.toLocaleString(undefined, { maximumFractionDigits: 1 })}</p>
                           </div>
-                          <div className={cn("flex items-center gap-1 text-sm font-semibold", isFlat ? "text-muted-foreground" : isUp ? "text-green-500" : "text-red-500")}>
+                          <div className={cn("flex items-center gap-1 text-sm font-semibold", isFlat ? "text-muted-foreground" : isUp ? "text-[hsl(var(--success))]" : "text-[hsl(var(--destructive))]")}>
                             {isFlat ? <Minus className="w-3 h-3" /> : isUp ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
                             {Math.abs(pctChange).toFixed(1)}%
                           </div>

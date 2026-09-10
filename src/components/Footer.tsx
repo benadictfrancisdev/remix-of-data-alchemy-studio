@@ -179,7 +179,7 @@ const Footer = () => {
           <div className="flex items-center gap-4">
             <a href="https://startupranked.com/startup/space-forge" target="_blank" rel="noopener noreferrer" className="relative inline-block">
               <img src={startupRankedBadge} alt="SpaceForge - All-Time #1 on StartupRanked" className="h-10 w-auto" />
-              <span className="absolute -top-2 -right-2 px-1.5 py-0.5 rounded-full bg-yellow-400 text-[10px] font-extrabold text-black shadow">#1</span>
+              <span className="absolute -top-2 -right-2 px-1.5 py-0.5 rounded-full bg-[hsl(var(--primary))] text-[10px] font-extrabold text-black shadow">#1</span>
             </a>
             <a href="https://www.producthunt.com/products/space-forge?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-space-forge" target="_blank" rel="noopener noreferrer">
               <img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1107965&theme=light&t=1775116625511" alt="Space Forge - AI that turns data into instant decisions | Product Hunt" width="250" height="54" className="h-10 w-auto" />

@@ -102,9 +102,9 @@ const EdgeFunctionStatus = () => {
   }, [autoRefresh, fetchHealth]);
 
   const statusColor = (s: InvocationLog["status"]) =>
-    s === "ok" ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
-    : s === "fallback" ? "bg-amber-500/15 text-amber-400 border-amber-500/30"
-    : "bg-rose-500/15 text-rose-400 border-rose-500/30";
+    s === "ok" ? "bg-[hsl(var(--success))]/15 text-[hsl(var(--success))] border-[hsl(var(--success))]/30"
+    : s === "fallback" ? "bg-[hsl(var(--primary))]/15 text-[hsl(var(--primary))] border-[hsl(var(--primary))]/30"
+    : "bg-[hsl(var(--destructive))]/15 text-[hsl(var(--destructive))] border-[hsl(var(--destructive))]/30";
 
   const overallOk = health?.ok && (ping?.ok ?? false);
 
@@ -115,7 +115,7 @@ const EdgeFunctionStatus = () => {
         <div className="flex items-center gap-3">
           <div className={cn(
             "w-10 h-10 rounded-xl flex items-center justify-center",
-            overallOk ? "bg-emerald-500/15 text-emerald-400" : "bg-rose-500/15 text-rose-400",
+            overallOk ? "bg-[hsl(var(--success))]/15 text-[hsl(var(--success))]" : "bg-[hsl(var(--destructive))]/15 text-[hsl(var(--destructive))]",
           )}>
             <Server className="w-5 h-5" />
           </div>
@@ -153,8 +153,8 @@ const EdgeFunctionStatus = () => {
             <p className="text-xs text-muted-foreground mb-1">Status</p>
             <div className="flex items-center gap-2">
               {overallOk
-                ? <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                : <AlertTriangle className="w-4 h-4 text-rose-400" />}
+                ? <CheckCircle2 className="w-4 h-4 text-[hsl(var(--success))]" />
+                : <AlertTriangle className="w-4 h-4 text-[hsl(var(--destructive))]" />}
               <span className="text-sm font-semibold">
                 {overallOk ? "Operational" : "Degraded"}
               </span>
@@ -196,8 +196,8 @@ const EdgeFunctionStatus = () => {
             ].map(item => (
               <div key={item.label} className="flex items-center gap-2 p-2 rounded-md bg-muted/30">
                 {item.ok
-                  ? <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                  : <AlertTriangle className="w-4 h-4 text-amber-400" />}
+                  ? <CheckCircle2 className="w-4 h-4 text-[hsl(var(--success))]" />
+                  : <AlertTriangle className="w-4 h-4 text-[hsl(var(--primary))]" />}
                 <span>{item.label}</span>
                 <Badge variant="outline" className="ml-auto text-xs">
                   {item.ok ? "ready" : "missing"}

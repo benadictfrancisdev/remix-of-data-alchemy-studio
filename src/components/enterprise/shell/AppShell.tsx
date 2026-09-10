@@ -62,10 +62,7 @@ export function AppShell({ title, breadcrumbs, actions, children }: Props) {
       >
         <div className="h-14 flex items-center justify-between px-3 border-b border-border/60">
           {!collapsed && (
-            <div className="flex items-center gap-2 min-w-0">
-              <Logo className="h-6 w-6" />
-              <span className="text-sm font-semibold tracking-tight truncate">SpaceForge</span>
-            </div>
+            <Logo size="sm" className="min-w-0" />
           )}
           <Button
             variant="ghost"

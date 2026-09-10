@@ -70,8 +70,8 @@ const SegmentDiscoveryAgent = ({ data, columns, columnTypes, datasetName }: Prop
   };
 
   const impactColor = (impact: string) => {
-    if (impact === "high") return "text-red-500";
-    if (impact === "medium") return "text-yellow-500";
+    if (impact === "high") return "text-[hsl(var(--destructive))]";
+    if (impact === "medium") return "text-[hsl(var(--primary))]";
     return "text-muted-foreground";
   };
 
@@ -163,8 +163,8 @@ const SegmentDiscoveryAgent = ({ data, columns, columnTypes, datasetName }: Prop
                           <span className="text-muted-foreground"> → {seg.metric}</span>
                         </div>
                         <div className="flex items-center gap-1 shrink-0">
-                          {seg.direction === "above" ? <TrendingUp className="w-3 h-3 text-green-500" /> : <TrendingDown className="w-3 h-3 text-red-500" />}
-                          <span className={seg.direction === "above" ? "text-green-500" : "text-red-500"}>
+                          {seg.direction === "above" ? <TrendingUp className="w-3 h-3 text-[hsl(var(--success))]" /> : <TrendingDown className="w-3 h-3 text-[hsl(var(--destructive))]" />}
+                          <span className={seg.direction === "above" ? "text-[hsl(var(--success))]" : "text-[hsl(var(--destructive))]"}>
                             {seg.difference_pct > 0 ? "+" : ""}{seg.difference_pct?.toFixed(1)}%
                           </span>
                         </div>

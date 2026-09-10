@@ -5,10 +5,10 @@ import { Link } from "react-router-dom";
 const modules = [
   { icon: Activity, title: "Real-Time Pulse", description: "See what's happening in your business right now. Get instant alerts when sales spike, costs creep up, or customers start leaving.", color: "text-primary", bgColor: "bg-primary/10", link: "/data-agent" },
   { icon: Layers, title: "Future-Sight Forecasting", description: "Predict next month's revenue, inventory needs, and growth opportunities with 90%+ accuracy. No data science degree needed.", color: "text-accent", bgColor: "bg-accent/10", link: "/data-agent" },
-  { icon: LayoutGrid, title: "One-Click Dashboards", description: "Beautiful dashboards that build themselves from your data. Share live views with your team or investors in one click.", color: "text-purple-400", bgColor: "bg-purple-400/10", link: "/data-agent" },
+  { icon: LayoutGrid, title: "One-Click Dashboards", description: "Beautiful dashboards that build themselves from your data. Share live views with your team or investors in one click.", color: "text-[hsl(var(--accent-cool))]", bgColor: "bg-[hsl(var(--accent-cool))]/10", link: "/data-agent" },
   { icon: Database, title: "All Your Data, One Place", description: "Connect every spreadsheet, database, and tool you use. Query everything — past and present — with the same simple interface.", color: "text-primary", bgColor: "bg-primary/10", link: "/data-agent" },
   { icon: Shield, title: "Enterprise-Grade Trust", description: "Role-based access, audit trails, and data lineage tracking. Your data stays private — raw data never leaves your browser.", color: "text-accent", bgColor: "bg-accent/10", link: "/data-agent" },
-  { icon: Workflow, title: "Set It & Forget It", description: "Build automated workflows visually. Schedule reports, trigger alerts, and chain actions — zero code required.", color: "text-purple-400", bgColor: "bg-purple-400/10", link: "/data-agent" },
+  { icon: Workflow, title: "Set It & Forget It", description: "Build automated workflows visually. Schedule reports, trigger alerts, and chain actions — zero code required.", color: "text-[hsl(var(--accent-cool))]", bgColor: "bg-[hsl(var(--accent-cool))]/10", link: "/data-agent" },
 ];
 
 const WhySpaceForge = () => {

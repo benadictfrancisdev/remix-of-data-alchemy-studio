@@ -25,7 +25,7 @@ const Footer = lazy(() => import("@/components/Footer"));
 
 const severityConfig: Record<DecisionSeverity, { label: string; chip: string; ring: string }> = {
   critical: { label: "Critical", chip: "bg-destructive/15 text-destructive border-destructive/30", ring: "ring-destructive/40" },
-  high:     { label: "High",     chip: "bg-amber-500/15 text-amber-500 border-amber-500/30",        ring: "ring-amber-500/40" },
+  high:     { label: "High",     chip: "bg-[hsl(var(--primary))]/15 text-[hsl(var(--primary))] border-[hsl(var(--primary))]/30",        ring: "ring-[hsl(var(--primary))]/40" },
   medium:   { label: "Medium",   chip: "bg-primary/15 text-primary border-primary/30",              ring: "ring-primary/30" },
   low:      { label: "Low",      chip: "bg-muted text-muted-foreground border-border",              ring: "ring-border" },
 };
@@ -138,9 +138,9 @@ const DecisionFeed = () => {
   };
 
   const scoreColor =
-    result.forgeScore >= 85 ? "text-emerald-500" :
+    result.forgeScore >= 85 ? "text-[hsl(var(--success))]" :
     result.forgeScore >= 70 ? "text-primary" :
-    result.forgeScore >= 50 ? "text-amber-500" : "text-destructive";
+    result.forgeScore >= 50 ? "text-[hsl(var(--primary))]" : "text-destructive";
 
   return (
     <div className="min-h-screen bg-background relative">

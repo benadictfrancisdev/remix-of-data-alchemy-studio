@@ -43,12 +43,12 @@ const TYPE_ICONS: Record<string, typeof Hash> = {
 };
 
 const TYPE_COLORS: Record<string, string> = {
-  metric: "bg-blue-500/10 text-blue-600 border-blue-500/20",
-  dimension: "bg-purple-500/10 text-purple-600 border-purple-500/20",
-  date: "bg-green-500/10 text-green-600 border-green-500/20",
-  id: "bg-orange-500/10 text-orange-600 border-orange-500/20",
+  metric: "bg-[hsl(var(--accent-cool))]/10 text-[hsl(var(--accent-cool))] border-[hsl(var(--accent-cool))]/20",
+  dimension: "bg-[hsl(var(--accent-cool))]/10 text-[hsl(var(--accent-cool))] border-[hsl(var(--accent-cool))]/20",
+  date: "bg-[hsl(var(--success))]/10 text-[hsl(var(--success))] border-[hsl(var(--success))]/20",
+  id: "bg-[hsl(var(--primary))]/10 text-[hsl(var(--primary))] border-[hsl(var(--primary))]/20",
   text: "bg-muted text-muted-foreground border-border",
-  geo: "bg-teal-500/10 text-teal-600 border-teal-500/20",
+  geo: "bg-[hsl(var(--success))]/10 text-[hsl(var(--success))] border-[hsl(var(--success))]/20",
 };
 
 function detectColumnType(values: unknown[], colName: string): ColumnProfile["type"] {
@@ -162,7 +162,7 @@ const AutoIngestPanel = ({ data, columns, datasetName }: AutoIngestPanelProps) =
     (100 - avgMissing) * 0.4 + typeConsistency * 0.3 + duplicateScore * 0.3
   );
 
-  const healthColor = healthScore >= 80 ? "text-green-500" : healthScore >= 60 ? "text-yellow-500" : "text-red-500";
+  const healthColor = healthScore >= 80 ? "text-[hsl(var(--success))]" : healthScore >= 60 ? "text-[hsl(var(--primary))]" : "text-[hsl(var(--destructive))]";
   const healthLabel = healthScore >= 80 ? "Excellent" : healthScore >= 60 ? "Fair" : "Poor";
 
   const typeCounts = profiles.reduce((acc, p) => {
@@ -236,12 +236,12 @@ const AutoIngestPanel = ({ data, columns, datasetName }: AutoIngestPanelProps) =
                     </div>
                     <div className="flex items-center gap-3 text-[10px] text-muted-foreground mt-0.5">
                       <span>{p.unique} unique ({p.uniquePct.toFixed(0)}%)</span>
-                      {p.missingPct > 0 && <span className="text-yellow-500">{p.missingPct.toFixed(1)}% missing</span>}
+                      {p.missingPct > 0 && <span className="text-[hsl(var(--primary))]">{p.missingPct.toFixed(1)}% missing</span>}
                     </div>
                     {p.issues.length > 0 && (
                       <div className="flex flex-wrap gap-1 mt-1">
                         {p.issues.map((issue, i) => (
-                          <Badge key={i} variant="outline" className="text-[9px] border-yellow-500/30 text-yellow-600 bg-yellow-500/5">
+                          <Badge key={i} variant="outline" className="text-[9px] border-[hsl(var(--primary))]/30 text-[hsl(var(--primary))] bg-[hsl(var(--primary))]/5">
                             <AlertTriangle className="w-2.5 h-2.5 mr-1" />{issue}
                           </Badge>
                         ))}

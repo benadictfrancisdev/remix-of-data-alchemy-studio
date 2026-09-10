@@ -455,7 +455,7 @@ const LiveConnectors = ({ onDataLoaded }: Props) => {
                 {runs.map((r) => (
                   <div key={r.id} className="flex items-center justify-between text-sm border border-border/50 rounded-md p-2">
                     <div className="flex items-center gap-2">
-                      {r.status === "success" ? <CheckCircle2 className="h-4 w-4 text-green-500" /> : <XCircle className="h-4 w-4 text-destructive" />}
+                      {r.status === "success" ? <CheckCircle2 className="h-4 w-4 text-[hsl(var(--success))]" /> : <XCircle className="h-4 w-4 text-destructive" />}
                       <span>{new Date(r.created_at).toLocaleString()}</span>
                       <Badge variant="outline" className="text-xs">{r.triggered_by}</Badge>
                     </div>

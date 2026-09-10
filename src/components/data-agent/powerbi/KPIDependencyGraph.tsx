@@ -24,7 +24,7 @@ const TreeNode = ({ node, depth = 0 }: { node: KPINode; depth?: number }) => {
   const [expanded, setExpanded] = useState(depth < 2);
   const hasChildren = node.children && node.children.length > 0;
 
-  const impactColor = node.impact > 0.7 ? "text-emerald-600" : node.impact > 0.4 ? "text-amber-600" : "text-muted-foreground";
+  const impactColor = node.impact > 0.7 ? "text-[hsl(var(--success))]" : node.impact > 0.4 ? "text-[hsl(var(--primary))]" : "text-muted-foreground";
   const barWidth = Math.max(node.impact * 100, 10);
 
   return (

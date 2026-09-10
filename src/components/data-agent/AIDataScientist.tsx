@@ -58,12 +58,12 @@ const EXAMPLE_PROMPTS = [
 
 const ConfidenceMeter = ({ value }: { value: number }) => {
   const pct = Math.round(value * 100);
-  const color = pct >= 80 ? "text-green-500" : pct >= 60 ? "text-amber-500" : "text-red-500";
+  const color = pct >= 80 ? "text-[hsl(var(--success))]" : pct >= 60 ? "text-[hsl(var(--primary))]" : "text-[hsl(var(--destructive))]";
   return (
     <div className="flex items-center gap-2">
       <div className="flex-1 h-2 bg-secondary rounded-full overflow-hidden">
         <div
-          className={`h-full rounded-full transition-all duration-700 ${pct >= 80 ? "bg-green-500" : pct >= 60 ? "bg-amber-500" : "bg-red-500"}`}
+          className={`h-full rounded-full transition-all duration-700 ${pct >= 80 ? "bg-[hsl(var(--success))]" : pct >= 60 ? "bg-[hsl(var(--primary))]" : "bg-[hsl(var(--destructive))]"}`}
           style={{ width: `${pct}%` }}
         />
       </div>

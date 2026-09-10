@@ -221,21 +221,21 @@ const ClusteringPanel = ({ data, columns, numericColumns, columnTypes, datasetNa
       {result && !isTraining && (
         <div className="space-y-6">
           {/* Score */}
-          <Card className="bg-gradient-to-br from-blue-500/10 to-transparent border-blue-500/30">
+          <Card className="bg-gradient-to-br from-[hsl(var(--accent-cool))]/10 to-transparent border-[hsl(var(--accent-cool))]/30">
             <CardContent className="py-6">
               <div className="flex items-center justify-between flex-wrap gap-4">
                 <div className="flex items-center gap-4">
-                  <div className="p-3 rounded-xl bg-blue-500/20"><CheckCircle2 className="h-8 w-8 text-blue-500" /></div>
+                  <div className="p-3 rounded-xl bg-[hsl(var(--accent-cool))]/20"><CheckCircle2 className="h-8 w-8 text-[hsl(var(--accent-cool))]" /></div>
                   <div>
                     <h3 className="font-semibold text-lg">{result.algorithmUsed} — {result.clusters.length} Segments</h3>
                     {result.optimalKReasoning && <p className="text-xs text-muted-foreground max-w-md mt-1">{result.optimalKReasoning}</p>}
                   </div>
                 </div>
                 <div className="flex gap-4">
-                  <div className="text-right"><p className="text-2xl font-bold text-blue-500">{result.silhouetteScore.toFixed(2)}</p><p className="text-xs text-muted-foreground">Silhouette</p></div>
-                  <div className="text-right"><p className="text-2xl font-bold text-purple-500">{result.calinskiScore.toFixed(0)}</p><p className="text-xs text-muted-foreground">Calinski-H</p></div>
+                  <div className="text-right"><p className="text-2xl font-bold text-[hsl(var(--accent-cool))]">{result.silhouetteScore.toFixed(2)}</p><p className="text-xs text-muted-foreground">Silhouette</p></div>
+                  <div className="text-right"><p className="text-2xl font-bold text-[hsl(var(--accent-cool))]">{result.calinskiScore.toFixed(0)}</p><p className="text-xs text-muted-foreground">Calinski-H</p></div>
                   {result.daviesBouldinScore !== undefined && (
-                    <div className="text-right"><p className="text-2xl font-bold text-cyan-500">{result.daviesBouldinScore.toFixed(2)}</p><p className="text-xs text-muted-foreground">Davies-B</p></div>
+                    <div className="text-right"><p className="text-2xl font-bold text-[hsl(var(--accent-cool))]">{result.daviesBouldinScore.toFixed(2)}</p><p className="text-xs text-muted-foreground">Davies-B</p></div>
                   )}
                 </div>
               </div>
@@ -327,8 +327,8 @@ const ClusteringPanel = ({ data, columns, numericColumns, columnTypes, datasetNa
 
             <TabsContent value="insights" className="mt-4 space-y-4">
               {result.summary && (
-                <Card className="bg-gradient-to-br from-purple-500/10 to-transparent border-purple-500/30">
-                  <CardHeader><CardTitle className="text-base flex items-center gap-2"><Lightbulb className="h-4 w-4 text-yellow-500" />AI Segment Analysis<Badge variant="secondary" className="text-xs bg-purple-500/10 text-purple-500"><Sparkles className="h-3 w-3 mr-1" />AI</Badge></CardTitle></CardHeader>
+                <Card className="bg-gradient-to-br from-[hsl(var(--accent-cool))]/10 to-transparent border-[hsl(var(--accent-cool))]/30">
+                  <CardHeader><CardTitle className="text-base flex items-center gap-2"><Lightbulb className="h-4 w-4 text-[hsl(var(--primary))]" />AI Segment Analysis<Badge variant="secondary" className="text-xs bg-[hsl(var(--accent-cool))]/10 text-[hsl(var(--accent-cool))]"><Sparkles className="h-3 w-3 mr-1" />AI</Badge></CardTitle></CardHeader>
                   <CardContent><p className="text-sm text-muted-foreground leading-relaxed">{result.summary}</p></CardContent>
                 </Card>
               )}
@@ -337,7 +337,7 @@ const ClusteringPanel = ({ data, columns, numericColumns, columnTypes, datasetNa
                   <CardHeader><CardTitle className="text-base flex items-center gap-2"><TrendingUp className="h-4 w-4 text-primary" />Recommendations</CardTitle></CardHeader>
                   <CardContent>
                     <ul className="space-y-2">{result.recommendations.map((r, i) => (
-                      <li key={i} className="flex items-start gap-2 text-sm"><CheckCircle2 className="h-4 w-4 text-green-500 mt-0.5 shrink-0" /><span className="text-muted-foreground">{r}</span></li>
+                      <li key={i} className="flex items-start gap-2 text-sm"><CheckCircle2 className="h-4 w-4 text-[hsl(var(--success))] mt-0.5 shrink-0" /><span className="text-muted-foreground">{r}</span></li>
                     ))}</ul>
                   </CardContent>
                 </Card>

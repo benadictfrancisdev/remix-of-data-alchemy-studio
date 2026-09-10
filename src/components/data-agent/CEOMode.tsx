@@ -62,20 +62,20 @@ const categoryIcons: Record<string, React.ReactNode> = {
 
 const severityStyles: Record<string, string> = {
   critical: "border-destructive/50 bg-destructive/5",
-  warning: "border-yellow-500/50 bg-yellow-500/5",
+  warning: "border-[hsl(var(--primary))]/50 bg-[hsl(var(--primary))]/5",
   info: "border-primary/50 bg-primary/5",
-  positive: "border-green-500/50 bg-green-500/5",
+  positive: "border-[hsl(var(--success))]/50 bg-[hsl(var(--success))]/5",
 };
 
 const severityBadge: Record<string, string> = {
   critical: "bg-destructive text-destructive-foreground",
-  warning: "bg-yellow-500 text-white",
+  warning: "bg-[hsl(var(--primary))] text-white",
   info: "bg-primary text-primary-foreground",
-  positive: "bg-green-600 text-white",
+  positive: "bg-[hsl(var(--success))] text-white",
 };
 
 const trendIcon = (trend: string) =>
-  trend === "up" || trend === "growing" ? <TrendingUp className="w-4 h-4 text-green-500" /> :
+  trend === "up" || trend === "growing" ? <TrendingUp className="w-4 h-4 text-[hsl(var(--success))]" /> :
   trend === "down" || trend === "declining" ? <TrendingDown className="w-4 h-4 text-destructive" /> :
   <BarChart3 className="w-4 h-4 text-muted-foreground" />;
 
@@ -123,7 +123,7 @@ const CEOMode = ({ data, columns, columnTypes, datasetName }: Props) => {
   }, [data, columns, columnTypes, datasetName, user, getContextForPrompt, saveMemory]);
 
   const healthColor = (score: number) =>
-    score >= 75 ? "text-green-500" : score >= 50 ? "text-yellow-500" : "text-destructive";
+    score >= 75 ? "text-[hsl(var(--success))]" : score >= 50 ? "text-[hsl(var(--primary))]" : "text-destructive";
 
   return (
     <div className="space-y-4">
@@ -272,8 +272,8 @@ const CEOMode = ({ data, columns, columnTypes, datasetName }: Props) => {
                             </div>
                           </div>
                           <div className="flex items-center gap-1.5 mt-2">
-                            <CheckCircle2 className="w-3 h-3 text-green-500" />
-                            <p className="text-[11px] text-green-600 font-medium">{insight.expected_impact}</p>
+                            <CheckCircle2 className="w-3 h-3 text-[hsl(var(--success))]" />
+                            <p className="text-[11px] text-[hsl(var(--success))] font-medium">{insight.expected_impact}</p>
                           </div>
                         </div>
 

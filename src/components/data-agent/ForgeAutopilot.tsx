@@ -54,9 +54,9 @@ interface Props {
 const CATEGORY_CONFIG: Record<string, { icon: typeof AlertTriangle; color: string; label: string }> = {
   anomaly: { icon: AlertTriangle, color: "text-destructive", label: "Anomaly" },
   trend: { icon: TrendingUp, color: "text-primary", label: "Trend" },
-  risk: { icon: ShieldAlert, color: "text-orange-500", label: "Risk" },
-  opportunity: { icon: Lightbulb, color: "text-green-500", label: "Opportunity" },
-  performance_shift: { icon: Activity, color: "text-blue-500", label: "Performance Shift" },
+  risk: { icon: ShieldAlert, color: "text-[hsl(var(--primary))]", label: "Risk" },
+  opportunity: { icon: Lightbulb, color: "text-[hsl(var(--success))]", label: "Opportunity" },
+  performance_shift: { icon: Activity, color: "text-[hsl(var(--accent-cool))]", label: "Performance Shift" },
 };
 
 const TIMELINE_LABELS: Record<string, string> = {
@@ -166,8 +166,8 @@ const ForgeAutopilot = ({ data, columns, columnTypes, datasetName }: Props) => {
 
   const getStatusColor = (status?: string) => {
     if (status === "critical") return "bg-destructive text-destructive-foreground";
-    if (status === "alert") return "bg-orange-500/20 text-orange-700 dark:text-orange-300";
-    return "bg-green-500/20 text-green-700 dark:text-green-300";
+    if (status === "alert") return "bg-[hsl(var(--primary))]/20 text-[hsl(var(--primary))] dark:text-[hsl(var(--primary))]";
+    return "bg-[hsl(var(--success))]/20 text-[hsl(var(--success))] dark:text-[hsl(var(--success))]";
   };
 
   const getPriorityScore = (insight: AutopilotInsight) =>
@@ -195,7 +195,7 @@ const ForgeAutopilot = ({ data, columns, columnTypes, datasetName }: Props) => {
               <div className="flex items-center gap-2">
                 <span className="text-xs text-muted-foreground">{continuousMode ? "Live" : "Manual"}</span>
                 <Switch checked={continuousMode} onCheckedChange={setContinuousMode} />
-                {continuousMode && <span className="relative flex h-2 w-2"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" /><span className="relative inline-flex rounded-full h-2 w-2 bg-green-500" /></span>}
+                {continuousMode && <span className="relative flex h-2 w-2"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[hsl(var(--success))] opacity-75" /><span className="relative inline-flex rounded-full h-2 w-2 bg-[hsl(var(--success))]" /></span>}
               </div>
               <Button onClick={runScan} disabled={loading}>
                 {loading ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : <Zap className="w-4 h-4 mr-1" />}
@@ -305,7 +305,7 @@ const ForgeAutopilot = ({ data, columns, columnTypes, datasetName }: Props) => {
                       </CollapsibleTrigger>
                       <CollapsibleContent className="space-y-2 mt-2">
                         {/* Why */}
-                        <div className="bg-muted/20 rounded-lg p-3 border-l-2 border-orange-400">
+                        <div className="bg-muted/20 rounded-lg p-3 border-l-2 border-[hsl(var(--primary))]">
                           <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">Why It Happened</div>
                           <p className="text-xs">{insight.why_it_happened}</p>
                         </div>
@@ -317,8 +317,8 @@ const ForgeAutopilot = ({ data, columns, columnTypes, datasetName }: Props) => {
                           <p className="text-xs font-medium">{insight.recommended_action}</p>
                         </div>
                         {/* Impact */}
-                        <div className="bg-green-500/5 rounded-lg p-3 border-l-2 border-green-500">
-                          <div className="text-xs font-semibold text-green-600 dark:text-green-400 uppercase tracking-wide mb-1">Expected Impact</div>
+                        <div className="bg-[hsl(var(--success))]/5 rounded-lg p-3 border-l-2 border-[hsl(var(--success))]">
+                          <div className="text-xs font-semibold text-[hsl(var(--success))] dark:text-[hsl(var(--success))] uppercase tracking-wide mb-1">Expected Impact</div>
                           <p className="text-xs">{insight.expected_impact}</p>
                         </div>
 

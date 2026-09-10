@@ -202,16 +202,16 @@ const HyperparameterTuning = ({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <Card className="bg-gradient-to-br from-amber-500/10 via-orange-500/5 to-transparent border-amber-500/30">
+      <Card className="bg-gradient-to-br from-[hsl(var(--primary))]/10 via-[hsl(var(--primary))]/5 to-transparent border-[hsl(var(--primary))]/30">
         <CardHeader>
           <div className="flex items-center gap-3">
-            <div className="p-3 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 shadow-lg">
+            <div className="p-3 rounded-xl bg-[hsl(var(--primary))] shadow-lg">
               <Settings2 className="h-6 w-6 text-white" />
             </div>
             <div>
               <CardTitle className="text-xl flex items-center gap-2">
                 Hyperparameter Tuning
-                <Badge variant="secondary" className="text-xs bg-amber-500/10 text-amber-600">
+                <Badge variant="secondary" className="text-xs bg-[hsl(var(--primary))]/10 text-[hsl(var(--primary))]">
                   <Grid3X3 className="h-3 w-3 mr-1" />Grid Search
                 </Badge>
               </CardTitle>
@@ -347,18 +347,18 @@ const HyperparameterTuning = ({
       {result && (
         <div className="space-y-6">
           {/* Best Model Card */}
-          <Card className="border-amber-500/30 bg-gradient-to-r from-amber-500/5 to-transparent">
+          <Card className="border-[hsl(var(--primary))]/30 bg-gradient-to-r from-[hsl(var(--primary))]/5 to-transparent">
             <CardContent className="pt-6">
               <div className="flex items-start gap-4 flex-wrap">
-                <div className="p-3 rounded-full bg-amber-500/10">
-                  <Trophy className="h-8 w-8 text-amber-500" />
+                <div className="p-3 rounded-full bg-[hsl(var(--primary))]/10">
+                  <Trophy className="h-8 w-8 text-[hsl(var(--primary))]" />
                 </div>
                 <div className="flex-1 min-w-[200px]">
                   <h3 className="font-semibold text-lg">Best Configuration Found</h3>
                   <p className="text-sm text-muted-foreground mt-1">
                     {result.scoring_metric}: <span className="font-bold text-foreground">{(result.best_score * 100).toFixed(2)}%</span>
                     {result.improvement_over_default > 0 && (
-                      <Badge className="ml-2 bg-green-500/10 text-green-600 border-green-500/20">
+                      <Badge className="ml-2 bg-[hsl(var(--success))]/10 text-[hsl(var(--success))] border-[hsl(var(--success))]/20">
                         <TrendingUp className="h-3 w-3 mr-1" />+{result.improvement_over_default.toFixed(1)}% vs default
                       </Badge>
                     )}
@@ -429,9 +429,9 @@ const HyperparameterTuning = ({
                     </thead>
                     <tbody>
                       {result.grid_results.map((r) => (
-                        <tr key={r.rank} className={`border-b ${r.rank === 1 ? "bg-amber-500/5" : ""}`}>
+                        <tr key={r.rank} className={`border-b ${r.rank === 1 ? "bg-[hsl(var(--primary))]/5" : ""}`}>
                           <td className="py-2 px-1">
-                            {r.rank === 1 ? <Trophy className="h-4 w-4 text-amber-500 inline" /> : `#${r.rank}`}
+                            {r.rank === 1 ? <Trophy className="h-4 w-4 text-[hsl(var(--primary))] inline" /> : `#${r.rank}`}
                           </td>
                           <td className="py-2 px-1 font-mono">{(Object.values(r.metrics)[0] * 100).toFixed(2)}%</td>
                           <td className="py-2 px-1">
@@ -455,7 +455,7 @@ const HyperparameterTuning = ({
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-amber-500" />Convergence Analysis
+                  <Sparkles className="h-4 w-4 text-[hsl(var(--primary))]" />Convergence Analysis
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -465,14 +465,14 @@ const HyperparameterTuning = ({
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm flex items-center gap-2">
-                  <Zap className="h-4 w-4 text-amber-500" />Recommendations
+                  <Zap className="h-4 w-4 text-[hsl(var(--primary))]" />Recommendations
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <ul className="space-y-2">
                   {result.recommendations?.map((rec, i) => (
                     <li key={i} className="flex items-start gap-2 text-sm">
-                      <CheckCircle2 className="h-4 w-4 text-green-500 mt-0.5 flex-shrink-0" />
+                      <CheckCircle2 className="h-4 w-4 text-[hsl(var(--success))] mt-0.5 flex-shrink-0" />
                       <span className="text-muted-foreground">{rec}</span>
                     </li>
                   ))}

@@ -73,7 +73,7 @@ const AutoExperimentEngine = ({ data, columns, datasetName, columnTypes }: AutoE
     }
   };
 
-  const sigColor = (sig: string) => sig === "significant" ? "text-green-600 bg-green-500/10 border-green-500/20" : "text-muted-foreground bg-muted border-border";
+  const sigColor = (sig: string) => sig === "significant" ? "text-[hsl(var(--success))] bg-[hsl(var(--success))]/10 border-[hsl(var(--success))]/20" : "text-muted-foreground bg-muted border-border";
 
   return (
     <div className="space-y-4">

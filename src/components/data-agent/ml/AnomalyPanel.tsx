@@ -51,10 +51,10 @@ interface RootCauseGroup {
 }
 
 const SEVERITY_COLORS: Record<string, string> = {
-  critical: "bg-red-500/10 text-red-500 border-red-500/30",
-  high: "bg-orange-500/10 text-orange-500 border-orange-500/30",
-  medium: "bg-yellow-500/10 text-yellow-500 border-yellow-500/30",
-  low: "bg-blue-500/10 text-blue-500 border-blue-500/30",
+  critical: "bg-[hsl(var(--destructive))]/10 text-[hsl(var(--destructive))] border-[hsl(var(--destructive))]/30",
+  high: "bg-[hsl(var(--primary))]/10 text-[hsl(var(--primary))] border-[hsl(var(--primary))]/30",
+  medium: "bg-[hsl(var(--primary))]/10 text-[hsl(var(--primary))] border-[hsl(var(--primary))]/30",
+  low: "bg-[hsl(var(--accent-cool))]/10 text-[hsl(var(--accent-cool))] border-[hsl(var(--accent-cool))]/30",
 };
 
 const BAR_COLORS = ["#ef4444", "#f97316", "#eab308", "#3b82f6"];
@@ -379,8 +379,8 @@ const AnomalyPanel = ({ data, columns, numericColumns, columnTypes, datasetName,
 
             <TabsContent value="insights" className="mt-4 space-y-4">
               {result.summary && (
-                <Card className="bg-gradient-to-br from-purple-500/10 to-transparent border-purple-500/30">
-                  <CardHeader><CardTitle className="text-base flex items-center gap-2"><Lightbulb className="h-4 w-4 text-yellow-500" />AI Root Cause Analysis<Badge variant="secondary" className="text-xs bg-purple-500/10 text-purple-500"><Sparkles className="h-3 w-3 mr-1" />AI</Badge></CardTitle></CardHeader>
+                <Card className="bg-gradient-to-br from-[hsl(var(--accent-cool))]/10 to-transparent border-[hsl(var(--accent-cool))]/30">
+                  <CardHeader><CardTitle className="text-base flex items-center gap-2"><Lightbulb className="h-4 w-4 text-[hsl(var(--primary))]" />AI Root Cause Analysis<Badge variant="secondary" className="text-xs bg-[hsl(var(--accent-cool))]/10 text-[hsl(var(--accent-cool))]"><Sparkles className="h-3 w-3 mr-1" />AI</Badge></CardTitle></CardHeader>
                   <CardContent><p className="text-sm text-muted-foreground leading-relaxed">{result.summary}</p></CardContent>
                 </Card>
               )}
@@ -389,7 +389,7 @@ const AnomalyPanel = ({ data, columns, numericColumns, columnTypes, datasetName,
                   <CardHeader><CardTitle className="text-base flex items-center gap-2"><TrendingUp className="h-4 w-4 text-primary" />Recommendations</CardTitle></CardHeader>
                   <CardContent>
                     <ul className="space-y-2">{result.recommendations.map((r, i) => (
-                      <li key={i} className="flex items-start gap-2 text-sm"><CheckCircle2 className="h-4 w-4 text-green-500 mt-0.5 shrink-0" /><span className="text-muted-foreground">{r}</span></li>
+                      <li key={i} className="flex items-start gap-2 text-sm"><CheckCircle2 className="h-4 w-4 text-[hsl(var(--success))] mt-0.5 shrink-0" /><span className="text-muted-foreground">{r}</span></li>
                     ))}</ul>
                   </CardContent>
                 </Card>
@@ -423,7 +423,7 @@ const AnomalyPanel = ({ data, columns, numericColumns, columnTypes, datasetName,
                     <h4 className="font-medium mb-2">Analysis</h4>
                     <p className="text-sm text-muted-foreground">{selectedAnomaly.explanation}</p>
                     <div className="mt-3 p-3 bg-muted/30 rounded-lg">
-                      <div className="flex items-start gap-2"><Lightbulb className="h-4 w-4 text-yellow-500 mt-0.5" /><p className="text-xs text-muted-foreground">{selectedAnomaly.suggestedAction}</p></div>
+                      <div className="flex items-start gap-2"><Lightbulb className="h-4 w-4 text-[hsl(var(--primary))] mt-0.5" /><p className="text-xs text-muted-foreground">{selectedAnomaly.suggestedAction}</p></div>
                     </div>
                   </div>
                 </div>

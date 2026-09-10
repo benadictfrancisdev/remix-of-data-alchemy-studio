@@ -76,20 +76,20 @@ export const CorrelationHeatmap = ({ correlations, numericColumns }: Correlation
   }
 
   return (
-    <Card className="bg-gradient-to-br from-purple-500/5 via-pink-500/5 to-transparent border-purple-500/20">
+    <Card className="bg-gradient-to-br from-[hsl(var(--accent-cool))]/5 via-[hsl(var(--accent-cool))]/5 to-transparent border-[hsl(var(--accent-cool))]/20">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <CardTitle className="text-lg flex items-center gap-2">
-            <Grid3X3 className="h-5 w-5 text-purple-500" />
+            <Grid3X3 className="h-5 w-5 text-[hsl(var(--accent-cool))]" />
             Correlation Heatmap
           </CardTitle>
           <div className="flex items-center gap-4 text-xs">
             <div className="flex items-center gap-1">
-              <TrendingUp className="h-3 w-3 text-green-500" />
+              <TrendingUp className="h-3 w-3 text-[hsl(var(--success))]" />
               <span className="text-muted-foreground">Positive</span>
             </div>
             <div className="flex items-center gap-1">
-              <TrendingDown className="h-3 w-3 text-red-500" />
+              <TrendingDown className="h-3 w-3 text-[hsl(var(--destructive))]" />
               <span className="text-muted-foreground">Negative</span>
             </div>
           </div>

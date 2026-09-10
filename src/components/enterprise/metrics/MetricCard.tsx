@@ -16,7 +16,7 @@ export function MetricCard({ label, value, hint, delta, icon, loading, className
   const Trend = delta && delta.value > 0 ? TrendingUp : delta && delta.value < 0 ? TrendingDown : Minus;
   const trendColor =
     delta && delta.value > 0
-      ? "text-emerald-600 dark:text-emerald-400"
+      ? "text-[hsl(var(--success))] dark:text-[hsl(var(--success))]"
       : delta && delta.value < 0
       ? "text-destructive"
       : "text-muted-foreground";

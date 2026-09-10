@@ -170,7 +170,7 @@ const MasterDashboard = ({ data, columns, datasetName, pipelineResults }: Master
         <CardContent className="p-4">
           <div className="flex items-start justify-between mb-2">
             <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground truncate max-w-[70%]">{tile.title}</p>
-            <TrendIcon className={`w-3.5 h-3.5 ${isUp ? "text-emerald-500" : change < -1 ? "text-red-500" : "text-muted-foreground"}`} />
+            <TrendIcon className={`w-3.5 h-3.5 ${isUp ? "text-[hsl(var(--success))]" : change < -1 ? "text-[hsl(var(--destructive))]" : "text-muted-foreground"}`} />
           </div>
           <p className="text-2xl font-bold text-foreground tracking-tight">{formatMetric(value)}</p>
           <div className="flex items-center gap-2 mt-2">
@@ -193,7 +193,7 @@ const MasterDashboard = ({ data, columns, datasetName, pipelineResults }: Master
       <Card className="linear-card h-full">
         <CardHeader className="pb-2 border-b border-border">
           <CardTitle className="text-sm font-semibold text-foreground flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-amber-500" />
+            <AlertTriangle className="w-4 h-4 text-[hsl(var(--primary))]" />
             {tile.title}
           </CardTitle>
         </CardHeader>
@@ -201,7 +201,7 @@ const MasterDashboard = ({ data, columns, datasetName, pipelineResults }: Master
           {items.length === 0 && <p className="text-xs text-muted-foreground">No anomalies detected</p>}
           {items.map((a: any, i: number) => (
             <div key={i} className="flex items-start gap-2 p-2 rounded-lg bg-muted/40">
-              <div className={`w-2 h-2 mt-1 rounded-full shrink-0 ${a.severity === "critical" ? "bg-red-500" : a.severity === "high" ? "bg-amber-500" : "bg-yellow-400"}`} />
+              <div className={`w-2 h-2 mt-1 rounded-full shrink-0 ${a.severity === "critical" ? "bg-[hsl(var(--destructive))]" : a.severity === "high" ? "bg-[hsl(var(--primary))]" : "bg-[hsl(var(--primary))]"}`} />
               <div className="min-w-0">
                 <p className="text-[11px] font-medium text-foreground leading-tight">{a.description?.slice(0, 80) || `Anomaly ${i + 1}`}</p>
                 <p className="text-[9px] text-muted-foreground mt-0.5">{a.severity} severity</p>

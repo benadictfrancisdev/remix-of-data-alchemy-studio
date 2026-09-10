@@ -177,9 +177,9 @@ const CustomChartBuilder = ({ data, columns, columnTypes }: CustomChartBuilderPr
   const getColumnBadge = (col: string) => {
     const type = columnTypes[col];
     const styles = {
-      numeric: "bg-blue-500/20 text-blue-500 dark:text-blue-400",
-      date: "bg-purple-500/20 text-purple-500 dark:text-purple-400",
-      categorical: "bg-green-500/20 text-green-500 dark:text-green-400",
+      numeric: "bg-[hsl(var(--accent-cool))]/20 text-[hsl(var(--accent-cool))] dark:text-[hsl(var(--accent-cool))]",
+      date: "bg-[hsl(var(--accent-cool))]/20 text-[hsl(var(--accent-cool))] dark:text-[hsl(var(--accent-cool))]",
+      categorical: "bg-[hsl(var(--success))]/20 text-[hsl(var(--success))] dark:text-[hsl(var(--success))]",
     };
     return styles[type] || styles.categorical;
   };

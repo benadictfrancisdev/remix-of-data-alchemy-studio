@@ -62,7 +62,7 @@ const ModelArena = ({ data, columns, columnTypes, datasetName }: Props) => {
     });
   };
 
-  const rankColors = ["text-yellow-500", "text-gray-400", "text-orange-600"];
+  const rankColors = ["text-[hsl(var(--primary))]", "text-[hsl(var(--muted-foreground))]", "text-[hsl(var(--primary))]"];
 
   return (
     <div className="space-y-4">

@@ -452,12 +452,12 @@ const DatabaseConnector = ({ onDataLoaded }: DatabaseConnectorProps) => {
                 </div>
 
                 {form.db_type === 'sqlite' && (
-                  <div className="md:col-span-2 p-3 bg-blue-50 dark:bg-blue-950/30 rounded-lg text-sm text-blue-700 dark:text-blue-300">
+                  <div className="md:col-span-2 p-3 bg-[hsl(var(--accent-cool))] dark:bg-[hsl(var(--accent-cool))]/30 rounded-lg text-sm text-[hsl(var(--accent-cool))] dark:text-[hsl(var(--accent-cool))]">
                     SQLite connections use Turso/LibSQL. Enter your Turso database URL as Host and auth token as Password.
                   </div>
                 )}
                 {form.db_type === 'mongodb' && (
-                  <div className="md:col-span-2 p-3 bg-green-50 dark:bg-green-950/30 rounded-lg text-sm text-green-700 dark:text-green-300">
+                  <div className="md:col-span-2 p-3 bg-[hsl(var(--success))] dark:bg-[hsl(var(--success))]/30 rounded-lg text-sm text-[hsl(var(--success))] dark:text-[hsl(var(--success))]">
                     MongoDB connects via Atlas Data API. Enter your Data API endpoint as Host and API key as Password.
                   </div>
                 )}

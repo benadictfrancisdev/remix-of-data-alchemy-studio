@@ -349,7 +349,7 @@ Write 3-5 paragraphs of professional analysis. Use specific numbers from the dat
 
   const statusIcon = (status: ReportSection["status"]) => {
     switch (status) {
-      case "generated": return <Check className="w-3.5 h-3.5 text-emerald-500" />;
+      case "generated": return <Check className="w-3.5 h-3.5 text-[hsl(var(--success))]" />;
       case "generating": return <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />;
       case "skipped": return <SkipForward className="w-3.5 h-3.5 text-muted-foreground" />;
       default: return <Clock className="w-3.5 h-3.5 text-muted-foreground/50" />;
@@ -406,7 +406,7 @@ Write 3-5 paragraphs of professional analysis. Use specific numbers from the dat
               className={cn(
                 "w-full flex items-start gap-3 px-3 py-2.5 rounded-lg text-left transition-all",
                 "hover:bg-secondary/50 group",
-                section.status === "generated" && "bg-emerald-500/5",
+                section.status === "generated" && "bg-[hsl(var(--success))]/5",
                 section.status === "skipped" && "opacity-50"
               )}
             >

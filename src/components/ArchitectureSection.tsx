@@ -36,7 +36,7 @@ const MODULES = [
 ];
 
 const statusStyles: Record<string, string> = {
-  live: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+  live: "bg-[hsl(var(--success))]/15 text-[hsl(var(--success))] border-[hsl(var(--success))]/30",
   planned: "bg-muted text-muted-foreground border-border",
 };
 

@@ -211,17 +211,17 @@ export const DataQualityAlerts = ({ columnProfiles, data, onDismiss }: DataQuali
 
   const getSeverityIcon = (severity: DataQualityAlert["severity"]) => {
     switch (severity) {
-      case "critical": return <XCircle className="h-5 w-5 text-red-500" />;
-      case "warning": return <AlertTriangle className="h-5 w-5 text-yellow-500" />;
-      case "info": return <Info className="h-5 w-5 text-blue-500" />;
+      case "critical": return <XCircle className="h-5 w-5 text-[hsl(var(--destructive))]" />;
+      case "warning": return <AlertTriangle className="h-5 w-5 text-[hsl(var(--primary))]" />;
+      case "info": return <Info className="h-5 w-5 text-[hsl(var(--accent-cool))]" />;
     }
   };
 
   const getSeverityStyle = (severity: DataQualityAlert["severity"]) => {
     switch (severity) {
-      case "critical": return "border-red-500/50 bg-red-500/5";
-      case "warning": return "border-yellow-500/50 bg-yellow-500/5";
-      case "info": return "border-blue-500/50 bg-blue-500/5";
+      case "critical": return "border-[hsl(var(--destructive))]/50 bg-[hsl(var(--destructive))]/5";
+      case "warning": return "border-[hsl(var(--primary))]/50 bg-[hsl(var(--primary))]/5";
+      case "info": return "border-[hsl(var(--accent-cool))]/50 bg-[hsl(var(--accent-cool))]/5";
     }
   };
 
@@ -241,14 +241,14 @@ export const DataQualityAlerts = ({ columnProfiles, data, onDismiss }: DataQuali
   const infoCount = alerts.filter(a => a.severity === "info").length;
 
   return (
-    <Card className="bg-gradient-to-br from-orange-500/5 via-red-500/5 to-transparent border-orange-500/20">
+    <Card className="bg-gradient-to-br from-[hsl(var(--primary))]/5 via-[hsl(var(--destructive))]/5 to-transparent border-[hsl(var(--primary))]/20">
       <CardHeader>
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div className="flex items-center gap-3">
             <div className={`p-3 rounded-xl shadow-lg ${
-              criticalCount > 0 ? "bg-gradient-to-br from-red-500 to-orange-600 shadow-red-500/25" :
-              warningCount > 0 ? "bg-gradient-to-br from-yellow-500 to-orange-500 shadow-yellow-500/25" :
-              "bg-gradient-to-br from-green-500 to-emerald-600 shadow-green-500/25"
+              criticalCount > 0 ? "bg-gradient-to-br from-[hsl(var(--destructive))] to-[hsl(var(--primary))] shadow-[hsl(var(--destructive))]/25" :
+              warningCount > 0 ? "bg-[hsl(var(--primary))] shadow-[hsl(var(--primary))]/25" :
+              "bg-[hsl(var(--success))] shadow-[hsl(var(--success))]/25"
             }`}>
               <Shield className="h-6 w-6 text-white" />
             </div>
@@ -256,7 +256,7 @@ export const DataQualityAlerts = ({ columnProfiles, data, onDismiss }: DataQuali
               <CardTitle className="text-xl flex items-center gap-2">
                 Data Quality Alerts
                 {alerts.length === 0 ? (
-                  <Badge className="bg-green-500/10 text-green-600 border-green-500/30">
+                  <Badge className="bg-[hsl(var(--success))]/10 text-[hsl(var(--success))] border-[hsl(var(--success))]/30">
                     <CheckCircle2 className="h-3 w-3 mr-1" />
                     All Clear
                   </Badge>
@@ -286,19 +286,19 @@ export const DataQualityAlerts = ({ columnProfiles, data, onDismiss }: DataQuali
             <div className="h-10 w-px bg-border" />
             <div className="flex gap-3 text-sm">
               {criticalCount > 0 && (
-                <div className="flex items-center gap-1 text-red-500">
+                <div className="flex items-center gap-1 text-[hsl(var(--destructive))]">
                   <XCircle className="h-4 w-4" />
                   <span className="font-medium">{criticalCount}</span>
                 </div>
               )}
               {warningCount > 0 && (
-                <div className="flex items-center gap-1 text-yellow-500">
+                <div className="flex items-center gap-1 text-[hsl(var(--primary))]">
                   <AlertTriangle className="h-4 w-4" />
                   <span className="font-medium">{warningCount}</span>
                 </div>
               )}
               {infoCount > 0 && (
-                <div className="flex items-center gap-1 text-blue-500">
+                <div className="flex items-center gap-1 text-[hsl(var(--accent-cool))]">
                   <Info className="h-4 w-4" />
                   <span className="font-medium">{infoCount}</span>
                 </div>
@@ -322,8 +322,8 @@ export const DataQualityAlerts = ({ columnProfiles, data, onDismiss }: DataQuali
       <CardContent>
         {alerts.length === 0 ? (
           <div className="text-center py-8">
-            <CheckCircle2 className="h-16 w-16 mx-auto mb-4 text-green-500" />
-            <p className="text-lg font-medium text-green-600">No Data Quality Issues Detected</p>
+            <CheckCircle2 className="h-16 w-16 mx-auto mb-4 text-[hsl(var(--success))]" />
+            <p className="text-lg font-medium text-[hsl(var(--success))]">No Data Quality Issues Detected</p>
             <p className="text-sm text-muted-foreground mt-1">
               Your dataset appears to be clean and ready for analysis
             </p>
@@ -353,14 +353,14 @@ export const DataQualityAlerts = ({ columnProfiles, data, onDismiss }: DataQuali
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-3 text-xs">
                         <div className="flex items-start gap-1.5">
-                          <AlertCircle className="h-3.5 w-3.5 text-orange-500 mt-0.5 shrink-0" />
+                          <AlertCircle className="h-3.5 w-3.5 text-[hsl(var(--primary))] mt-0.5 shrink-0" />
                           <div>
                             <span className="font-medium">Impact: </span>
                             <span className="text-muted-foreground">{alert.impact}</span>
                           </div>
                         </div>
                         <div className="flex items-start gap-1.5">
-                          <ArrowRight className="h-3.5 w-3.5 text-green-500 mt-0.5 shrink-0" />
+                          <ArrowRight className="h-3.5 w-3.5 text-[hsl(var(--success))] mt-0.5 shrink-0" />
                           <div>
                             <span className="font-medium">Action: </span>
                             <span className="text-muted-foreground">{alert.recommendation}</span>
@@ -373,9 +373,9 @@ export const DataQualityAlerts = ({ columnProfiles, data, onDismiss }: DataQuali
                           <Progress 
                             value={Math.min(alert.metric, 100)} 
                             className={`h-1.5 ${
-                              alert.severity === "critical" ? "[&>div]:bg-red-500" :
-                              alert.severity === "warning" ? "[&>div]:bg-yellow-500" :
-                              "[&>div]:bg-blue-500"
+                              alert.severity === "critical" ? "[&>div]:bg-[hsl(var(--destructive))]" :
+                              alert.severity === "warning" ? "[&>div]:bg-[hsl(var(--primary))]" :
+                              "[&>div]:bg-[hsl(var(--accent-cool))]"
                             }`}
                           />
                         </div>

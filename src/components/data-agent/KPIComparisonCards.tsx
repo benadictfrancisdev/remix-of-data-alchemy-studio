@@ -68,8 +68,8 @@ function healthBadge(health: "healthy" | "warning" | "critical") {
   if (health === "critical")
     return "bg-destructive/15 text-destructive border-destructive/40";
   if (health === "warning")
-    return "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/40";
-  return "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40";
+    return "bg-[hsl(var(--primary))]/15 text-[hsl(var(--primary))] dark:text-[hsl(var(--primary))] border-[hsl(var(--primary))]/40";
+  return "bg-[hsl(var(--success))]/15 text-[hsl(var(--success))] dark:text-[hsl(var(--success))] border-[hsl(var(--success))]/40";
 }
 
 const KPIComparisonCards = ({ data, columns, columnTypes, datasetName }: Props) => {
@@ -176,9 +176,9 @@ const KPIComparisonCards = ({ data, columns, columnTypes, datasetName }: Props) 
                     <span
                       className={`flex items-center gap-0.5 ${
                         card.direction === "up"
-                          ? "text-emerald-500"
+                          ? "text-[hsl(var(--success))]"
                           : card.direction === "down"
-                          ? "text-rose-500"
+                          ? "text-[hsl(var(--destructive))]"
                           : "text-muted-foreground"
                       }`}
                     >
@@ -199,7 +199,7 @@ const KPIComparisonCards = ({ data, columns, columnTypes, datasetName }: Props) 
                       vs target:{" "}
                       <span
                         className={
-                          card.vsTargetPct >= 0 ? "text-emerald-500" : "text-rose-500"
+                          card.vsTargetPct >= 0 ? "text-[hsl(var(--success))]" : "text-[hsl(var(--destructive))]"
                         }
                       >
                         {card.vsTargetPct > 0 ? "+" : ""}

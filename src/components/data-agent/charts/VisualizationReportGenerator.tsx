@@ -453,17 +453,17 @@ const VisualizationReportGenerator = ({ data, columns, columnTypes, datasetName 
 
   const getTypeIcon = (type: AIInsight["type"]) => {
     switch (type) {
-      case "insight": return <Lightbulb className="h-4 w-4 text-blue-500" />;
-      case "warning": return <AlertTriangle className="h-4 w-4 text-yellow-500" />;
-      case "opportunity": return <TrendingUp className="h-4 w-4 text-green-500" />;
-      case "recommendation": return <Target className="h-4 w-4 text-purple-500" />;
+      case "insight": return <Lightbulb className="h-4 w-4 text-[hsl(var(--accent-cool))]" />;
+      case "warning": return <AlertTriangle className="h-4 w-4 text-[hsl(var(--primary))]" />;
+      case "opportunity": return <TrendingUp className="h-4 w-4 text-[hsl(var(--success))]" />;
+      case "recommendation": return <Target className="h-4 w-4 text-[hsl(var(--accent-cool))]" />;
     }
   };
 
   const getTrendIcon = (trend: "up" | "down" | "stable") => {
     switch (trend) {
-      case "up": return <ArrowUpRight className="h-4 w-4 text-green-500" />;
-      case "down": return <ArrowDownRight className="h-4 w-4 text-red-500" />;
+      case "up": return <ArrowUpRight className="h-4 w-4 text-[hsl(var(--success))]" />;
+      case "down": return <ArrowDownRight className="h-4 w-4 text-[hsl(var(--destructive))]" />;
       default: return <Minus className="h-4 w-4 text-muted-foreground" />;
     }
   };
@@ -583,30 +583,30 @@ const VisualizationReportGenerator = ({ data, columns, columnTypes, datasetName 
 
             {/* Quick Stats */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <Card className="bg-gradient-to-br from-blue-500/10 to-transparent">
+              <Card className="bg-gradient-to-br from-[hsl(var(--accent-cool))]/10 to-transparent">
                 <CardContent className="pt-6 text-center">
-                  <Database className="h-8 w-8 mx-auto mb-2 text-blue-500" />
+                  <Database className="h-8 w-8 mx-auto mb-2 text-[hsl(var(--accent-cool))]" />
                   <p className="text-2xl font-bold">{data.length.toLocaleString()}</p>
                   <p className="text-xs text-muted-foreground">Total Records</p>
                 </CardContent>
               </Card>
-              <Card className="bg-gradient-to-br from-green-500/10 to-transparent">
+              <Card className="bg-gradient-to-br from-[hsl(var(--success))]/10 to-transparent">
                 <CardContent className="pt-6 text-center">
-                  <Hash className="h-8 w-8 mx-auto mb-2 text-green-500" />
+                  <Hash className="h-8 w-8 mx-auto mb-2 text-[hsl(var(--success))]" />
                   <p className="text-2xl font-bold">{numericColumns.length}</p>
                   <p className="text-xs text-muted-foreground">Numeric Fields</p>
                 </CardContent>
               </Card>
-              <Card className="bg-gradient-to-br from-purple-500/10 to-transparent">
+              <Card className="bg-gradient-to-br from-[hsl(var(--accent-cool))]/10 to-transparent">
                 <CardContent className="pt-6 text-center">
-                  <Type className="h-8 w-8 mx-auto mb-2 text-purple-500" />
+                  <Type className="h-8 w-8 mx-auto mb-2 text-[hsl(var(--accent-cool))]" />
                   <p className="text-2xl font-bold">{categoricalColumns.length}</p>
                   <p className="text-xs text-muted-foreground">Category Fields</p>
                 </CardContent>
               </Card>
-              <Card className="bg-gradient-to-br from-orange-500/10 to-transparent">
+              <Card className="bg-gradient-to-br from-[hsl(var(--primary))]/10 to-transparent">
                 <CardContent className="pt-6 text-center">
-                  <Lightbulb className="h-8 w-8 mx-auto mb-2 text-orange-500" />
+                  <Lightbulb className="h-8 w-8 mx-auto mb-2 text-[hsl(var(--primary))]" />
                   <p className="text-2xl font-bold">{reportData.insights.length}</p>
                   <p className="text-xs text-muted-foreground">AI Insights</p>
                 </CardContent>
@@ -649,9 +649,9 @@ const VisualizationReportGenerator = ({ data, columns, columnTypes, datasetName 
                       <Badge 
                         variant="outline" 
                         className={`text-xs ${
-                          insight.impact === "high" ? "border-red-500/50 text-red-500" :
-                          insight.impact === "medium" ? "border-yellow-500/50 text-yellow-500" :
-                          "border-green-500/50 text-green-500"
+                          insight.impact === "high" ? "border-[hsl(var(--destructive))]/50 text-[hsl(var(--destructive))]" :
+                          insight.impact === "medium" ? "border-[hsl(var(--primary))]/50 text-[hsl(var(--primary))]" :
+                          "border-[hsl(var(--success))]/50 text-[hsl(var(--success))]"
                         }`}
                       >
                         {insight.impact} impact
@@ -688,8 +688,8 @@ const VisualizationReportGenerator = ({ data, columns, columnTypes, datasetName 
                     <div className="flex items-center gap-2">
                       {getTrendIcon(metric.trend)}
                       <span className={`text-sm font-medium ${
-                        metric.trend === "up" ? "text-green-500" :
-                        metric.trend === "down" ? "text-red-500" :
+                        metric.trend === "up" ? "text-[hsl(var(--success))]" :
+                        metric.trend === "down" ? "text-[hsl(var(--destructive))]" :
                         "text-muted-foreground"
                       }`}>
                         {metric.change}

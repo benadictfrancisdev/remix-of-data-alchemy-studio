@@ -143,7 +143,7 @@ const DASHBOARD_TEMPLATES: DashboardTemplate[] = [
     description: "High-level KPIs with trend analysis for C-suite presentations",
     icon: Briefcase,
     tileTypes: ["kpi", "line", "bar", "gauge"],
-    color: "from-slate-600 to-slate-800",
+    color: "from-[hsl(var(--muted-foreground))] to-[hsl(var(--muted-foreground))]",
     category: "business"
   },
   {
@@ -152,7 +152,7 @@ const DASHBOARD_TEMPLATES: DashboardTemplate[] = [
     description: "Revenue tracking, conversion funnels, and sales metrics",
     icon: DollarSign,
     tileTypes: ["kpi", "bar", "funnel", "line", "pie"],
-    color: "from-emerald-500 to-teal-600",
+    color: "from-[hsl(var(--success))] to-[hsl(var(--success))]",
     category: "sales"
   },
   {
@@ -161,7 +161,7 @@ const DASHBOARD_TEMPLATES: DashboardTemplate[] = [
     description: "Campaign performance, audience insights, and engagement metrics",
     icon: Rocket,
     tileTypes: ["kpi", "area", "pie", "bar", "scatter"],
-    color: "from-purple-500 to-pink-600",
+    color: "from-[hsl(var(--accent-cool))] to-[hsl(var(--accent-cool))]",
     category: "marketing"
   },
   {
@@ -170,7 +170,7 @@ const DASHBOARD_TEMPLATES: DashboardTemplate[] = [
     description: "Employee metrics, headcount, and workforce analytics",
     icon: Users,
     tileTypes: ["kpi", "bar", "pie", "histogram", "boxplot"],
-    color: "from-blue-500 to-indigo-600",
+    color: "from-[hsl(var(--accent-cool))] to-[hsl(var(--accent-cool))]",
     category: "hr"
   },
   {
@@ -179,7 +179,7 @@ const DASHBOARD_TEMPLATES: DashboardTemplate[] = [
     description: "P&L analysis, budget tracking, and financial KPIs",
     icon: Building2,
     tileTypes: ["kpi", "waterfall", "bar", "line", "combo"],
-    color: "from-amber-500 to-orange-600",
+    color: "from-[hsl(var(--primary))] to-[hsl(var(--primary))]",
     category: "finance"
   },
   {
@@ -188,7 +188,7 @@ const DASHBOARD_TEMPLATES: DashboardTemplate[] = [
     description: "Efficiency tracking, process metrics, and operational KPIs",
     icon: Settings2,
     tileTypes: ["kpi", "gauge", "line", "histogram", "scatter"],
-    color: "from-cyan-500 to-blue-600",
+    color: "from-[hsl(var(--accent-cool))] to-[hsl(var(--accent-cool))]",
     category: "operations"
   },
   {
@@ -197,7 +197,7 @@ const DASHBOARD_TEMPLATES: DashboardTemplate[] = [
     description: "Order tracking, customer behavior, and product performance",
     icon: ShoppingCart,
     tileTypes: ["kpi", "bar", "line", "pie", "funnel", "treemap"],
-    color: "from-rose-500 to-red-600",
+    color: "from-[hsl(var(--destructive))] to-[hsl(var(--destructive))]",
     category: "sales"
   },
   {
@@ -206,7 +206,7 @@ const DASHBOARD_TEMPLATES: DashboardTemplate[] = [
     description: "Customer segmentation, satisfaction, and behavior analysis",
     icon: Heart,
     tileTypes: ["kpi", "pie", "scatter", "bar", "boxplot"],
-    color: "from-pink-500 to-rose-600",
+    color: "from-[hsl(var(--accent-cool))] to-[hsl(var(--destructive))]",
     category: "marketing"
   },
   {
@@ -215,7 +215,7 @@ const DASHBOARD_TEMPLATES: DashboardTemplate[] = [
     description: "Statistical analysis, distributions, and data exploration",
     icon: GraduationCap,
     tileTypes: ["histogram", "scatter", "boxplot", "line", "bar", "kpi"],
-    color: "from-green-500 to-emerald-600",
+    color: "from-[hsl(var(--success))] to-[hsl(var(--success))]",
     category: "custom"
   },
   {
@@ -224,7 +224,7 @@ const DASHBOARD_TEMPLATES: DashboardTemplate[] = [
     description: "All chart types for complete data visualization",
     icon: LayoutTemplate,
     tileTypes: ["kpi", "bar", "line", "pie", "area", "scatter", "combo", "gauge", "treemap", "funnel", "waterfall", "histogram", "boxplot"],
-    color: "from-cyan-500 to-teal-600",
+    color: "from-[hsl(var(--accent-cool))] to-[hsl(var(--success))]",
     category: "custom"
   }
 ];
@@ -971,7 +971,7 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
               </div>
               {tile.change !== undefined && (
                 <div className={`flex items-center text-sm ${
-                  tile.change >= 0 ? "text-green-500" : "text-red-500"
+                  tile.change >= 0 ? "text-[hsl(var(--success))]" : "text-[hsl(var(--destructive))]"
                 }`}>
                   {tile.change >= 0 ? <TrendingUp className="h-4 w-4 mr-1" /> : <TrendingDown className="h-4 w-4 mr-1" />}
                   {tile.change >= 0 ? "+" : ""}{tile.change.toFixed(2)}%
@@ -1379,18 +1379,18 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Header */}
-      <Card className="bg-gradient-to-br from-cyan-500/10 via-teal-500/5 to-transparent border-cyan-500/30">
+      <Card className="bg-gradient-to-br from-[hsl(var(--accent-cool))]/10 via-[hsl(var(--success))]/5 to-transparent border-[hsl(var(--accent-cool))]/30">
         <CardHeader className="p-3 sm:p-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
             <div className="flex items-center gap-2 sm:gap-3">
-              <div className="p-2 sm:p-3 rounded-lg sm:rounded-xl bg-gradient-to-br from-cyan-500 to-teal-600 shadow-lg shadow-cyan-500/25">
+              <div className="p-2 sm:p-3 rounded-lg sm:rounded-xl bg-gradient-to-br from-[hsl(var(--accent-cool))] to-[hsl(var(--success))] shadow-lg shadow-[hsl(var(--accent-cool))]/25">
                 <LayoutDashboard className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
               </div>
               <div>
                 <CardTitle className="text-base sm:text-xl flex items-center gap-2 flex-wrap">
                   <span className="hidden xs:inline">Power BI Style</span>
                   <span className="xs:hidden">Power BI</span> Dashboard
-                  <Badge variant="secondary" className="text-[10px] sm:text-xs bg-cyan-500/10 text-cyan-600">
+                  <Badge variant="secondary" className="text-[10px] sm:text-xs bg-[hsl(var(--accent-cool))]/10 text-[hsl(var(--accent-cool))]">
                     <Sparkles className="h-3 w-3 mr-1" />
                     AI
                   </Badge>
@@ -1404,7 +1404,7 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
             {/* Actions - two-row wrapped layout */}
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               {/* Row 1: Primary actions */}
-              <Button onClick={() => generateAIDashboard()} disabled={isGenerating} size="sm" className="bg-gradient-to-r from-cyan-500 to-teal-600 shrink-0 text-xs sm:text-sm gap-1 sm:gap-2">
+              <Button onClick={() => generateAIDashboard()} disabled={isGenerating} size="sm" className="bg-gradient-to-r from-[hsl(var(--accent-cool))] to-[hsl(var(--success))] shrink-0 text-xs sm:text-sm gap-1 sm:gap-2">
                 {isGenerating ? <><Loader2 className="h-4 w-4 animate-spin" /><span className="hidden sm:inline">AI Generating...</span></> : <><Sparkles className="h-4 w-4" /><span className="hidden xs:inline">AI Generate</span></>}
               </Button>
               <Button onClick={() => generateDashboard()} disabled={isGenerating} variant="outline" size="sm" className="shrink-0 text-xs sm:text-sm gap-1 sm:gap-2">
@@ -1415,7 +1415,7 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
                   variant={editMode ? "default" : "outline"}
                   size="sm"
                   onClick={() => setEditMode(!editMode)}
-                  className={`shrink-0 text-xs sm:text-sm ${editMode ? "bg-gradient-to-r from-orange-500 to-red-500" : ""}`}
+                  className={`shrink-0 text-xs sm:text-sm ${editMode ? "bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--destructive))]" : ""}`}
                 >
                   <Edit3 className="h-4 w-4 sm:mr-1" />
                   <span className="hidden sm:inline">{editMode ? "Done" : "Edit"}</span>
@@ -1426,7 +1426,7 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
                   variant={showInsights ? "default" : "outline"}
                   size="sm"
                   onClick={() => setShowInsights(!showInsights)}
-                  className={`shrink-0 text-xs sm:text-sm ${showInsights ? "bg-gradient-to-r from-violet-500 to-purple-600" : ""}`}
+                  className={`shrink-0 text-xs sm:text-sm ${showInsights ? "bg-[hsl(var(--accent-cool))]" : ""}`}
                 >
                   <Brain className="h-4 w-4 sm:mr-1" />
                   <span className="hidden sm:inline">Insights</span>
@@ -1449,7 +1449,7 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
                 variant={showProfiling ? "default" : "outline"}
                 size="sm"
                 onClick={() => setShowProfiling(!showProfiling)}
-                className={`shrink-0 text-xs sm:text-sm ${showProfiling ? "bg-gradient-to-r from-indigo-500 to-purple-600" : ""}`}
+                className={`shrink-0 text-xs sm:text-sm ${showProfiling ? "bg-[hsl(var(--accent-cool))]" : ""}`}
               >
                 <Brain className="h-4 w-4 sm:mr-1" />
                 <span className="hidden sm:inline">Profiling</span>
@@ -1458,7 +1458,7 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
                 variant={showDataEditor ? "default" : "outline"}
                 size="sm"
                 onClick={() => setShowDataEditor(!showDataEditor)}
-                className={`shrink-0 text-xs sm:text-sm ${showDataEditor ? "bg-gradient-to-r from-purple-500 to-pink-600" : ""}`}
+                className={`shrink-0 text-xs sm:text-sm ${showDataEditor ? "bg-[hsl(var(--accent-cool))]" : ""}`}
               >
                 <Edit3 className="h-4 w-4 sm:mr-1" />
                 <span className="hidden sm:inline">Edit Data</span>
@@ -1479,36 +1479,36 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
 
       {/* Stats Overview */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
-        <Card className="bg-gradient-to-br from-cyan-500/5 to-transparent">
+        <Card className="bg-gradient-to-br from-[hsl(var(--accent-cool))]/5 to-transparent">
           <CardContent className="pt-4">
-            <div className="flex items-center gap-2 text-cyan-600">
+            <div className="flex items-center gap-2 text-[hsl(var(--accent-cool))]">
               <Layers className="h-4 w-4" />
               <span className="text-xs font-medium">Total Tiles</span>
             </div>
             <p className="text-2xl font-bold mt-1">{tiles.length}</p>
           </CardContent>
         </Card>
-        <Card className="bg-gradient-to-br from-teal-500/5 to-transparent">
+        <Card className="bg-gradient-to-br from-[hsl(var(--success))]/5 to-transparent">
           <CardContent className="pt-4">
-            <div className="flex items-center gap-2 text-teal-600">
+            <div className="flex items-center gap-2 text-[hsl(var(--success))]">
               <BarChart3 className="h-4 w-4" />
               <span className="text-xs font-medium">Charts</span>
             </div>
             <p className="text-2xl font-bold mt-1">{tiles.filter(t => t.type !== "kpi").length}</p>
           </CardContent>
         </Card>
-        <Card className="bg-gradient-to-br from-emerald-500/5 to-transparent">
+        <Card className="bg-gradient-to-br from-[hsl(var(--success))]/5 to-transparent">
           <CardContent className="pt-4">
-            <div className="flex items-center gap-2 text-emerald-600">
+            <div className="flex items-center gap-2 text-[hsl(var(--success))]">
               <Target className="h-4 w-4" />
               <span className="text-xs font-medium">KPIs</span>
             </div>
             <p className="text-2xl font-bold mt-1">{tiles.filter(t => t.type === "kpi").length}</p>
           </CardContent>
         </Card>
-        <Card className="bg-gradient-to-br from-green-500/5 to-transparent">
+        <Card className="bg-gradient-to-br from-[hsl(var(--success))]/5 to-transparent">
           <CardContent className="pt-4">
-            <div className="flex items-center gap-2 text-green-600">
+            <div className="flex items-center gap-2 text-[hsl(var(--success))]">
               <Activity className="h-4 w-4" />
               <span className="text-xs font-medium">Data Points</span>
             </div>
@@ -1536,11 +1536,11 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
 
       {/* Data Editor Panel */}
       {showDataEditor && (
-        <Card className="bg-gradient-to-br from-purple-500/10 via-pink-500/5 to-transparent border-purple-500/30">
+        <Card className="bg-gradient-to-br from-[hsl(var(--accent-cool))]/10 via-[hsl(var(--accent-cool))]/5 to-transparent border-[hsl(var(--accent-cool))]/30">
           <CardHeader>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-gradient-to-br from-purple-500 to-pink-600">
+                <div className="p-2 rounded-lg bg-[hsl(var(--accent-cool))]">
                   <Edit3 className="h-5 w-5 text-white" />
                 </div>
                 <div>
@@ -1558,7 +1558,7 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <Label className="text-sm font-medium flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-purple-500" />
+                  <CheckCircle2 className="h-4 w-4 text-[hsl(var(--accent-cool))]" />
                   Select Columns
                 </Label>
                 <div className="flex gap-2">
@@ -1585,8 +1585,8 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
                     onClick={() => toggleColumnSelection(col)}
                     className={`flex items-center gap-2 p-2 rounded-lg border cursor-pointer transition-all ${
                       selectedColumns.includes(col)
-                        ? "border-purple-500 bg-purple-500/10"
-                        : "border-border hover:border-purple-500/50"
+                        ? "border-[hsl(var(--accent-cool))] bg-[hsl(var(--accent-cool))]/10"
+                        : "border-border hover:border-[hsl(var(--accent-cool))]/50"
                     }`}
                   >
                     <Checkbox 
@@ -1608,7 +1608,7 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
             {/* Transformations */}
             <div className="space-y-3">
               <Label className="text-sm font-medium flex items-center gap-2">
-                <Settings2 className="h-4 w-4 text-purple-500" />
+                <Settings2 className="h-4 w-4 text-[hsl(var(--accent-cool))]" />
                 Data Transformations
               </Label>
               
@@ -1725,7 +1725,7 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
               <Button
                 onClick={applyTransformations}
                 disabled={isProcessing || selectedColumns.length === 0}
-                className="bg-gradient-to-r from-purple-500 to-pink-600 gap-2"
+                className="bg-[hsl(var(--accent-cool))] gap-2"
               >
                 {isProcessing ? (
                   <>
@@ -1742,7 +1742,7 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
               <div className="ml-auto flex items-center gap-2 text-sm text-muted-foreground">
                 <span>Original: {data.length} rows</span>
                 <span>•</span>
-                <span className="text-purple-500 font-medium">Processed: {processedData.length} rows</span>
+                <span className="text-[hsl(var(--accent-cool))] font-medium">Processed: {processedData.length} rows</span>
               </div>
             </div>
           </CardContent>
@@ -1754,8 +1754,8 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
         <Card className="border-dashed border-2 border-muted-foreground/20">
           <CardContent className="py-16 text-center">
             <div className="max-w-md mx-auto space-y-4">
-              <div className="p-4 rounded-full bg-gradient-to-br from-cyan-500/10 to-teal-500/10 inline-block">
-                <LayoutDashboard className="h-12 w-12 text-cyan-600" />
+              <div className="p-4 rounded-full bg-gradient-to-br from-[hsl(var(--accent-cool))]/10 to-[hsl(var(--success))]/10 inline-block">
+                <LayoutDashboard className="h-12 w-12 text-[hsl(var(--accent-cool))]" />
               </div>
               <h3 className="text-xl font-semibold">Generate Your Dashboard</h3>
               <p className="text-muted-foreground">
@@ -1769,7 +1769,7 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
       {isGenerating && (
         <Card>
           <CardContent className="py-16 text-center">
-            <Loader2 className="h-16 w-16 animate-spin mx-auto text-cyan-500 mb-4" />
+            <Loader2 className="h-16 w-16 animate-spin mx-auto text-[hsl(var(--accent-cool))] mb-4" />
             <h3 className="text-lg font-semibold">Analyzing your data...</h3>
             <p className="text-sm text-muted-foreground mt-1">
               Creating optimal visualizations for {datasetName}
@@ -1842,7 +1842,7 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
         <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <LayoutTemplate className="h-5 w-5 text-cyan-500" />
+              <LayoutTemplate className="h-5 w-5 text-[hsl(var(--accent-cool))]" />
               Choose Dashboard Template
             </DialogTitle>
             <DialogDescription>
@@ -1859,7 +1859,7 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
                 <Card 
                   key={template.id}
                   className={`cursor-pointer transition-all hover:shadow-lg hover:scale-[1.02] ${
-                    isSelected ? "ring-2 ring-cyan-500 bg-cyan-500/5" : ""
+                    isSelected ? "ring-2 ring-[hsl(var(--accent-cool))] bg-[hsl(var(--accent-cool))]/5" : ""
                   }`}
                   onClick={() => setSelectedTemplate(template)}
                 >
@@ -1871,7 +1871,7 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
                       <div className="flex-1">
                         <h3 className="font-semibold text-sm flex items-center gap-2">
                           {template.name}
-                          {isSelected && <CheckCircle2 className="h-4 w-4 text-cyan-500" />}
+                          {isSelected && <CheckCircle2 className="h-4 w-4 text-[hsl(var(--accent-cool))]" />}
                         </h3>
                         <p className="text-xs text-muted-foreground mt-1">
                           {template.description}
@@ -1905,7 +1905,7 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
                 setShowTemplateSelector(false);
                 generateDashboard(selectedTemplate || undefined);
               }}
-              className="bg-gradient-to-r from-cyan-500 to-teal-600"
+              className="bg-gradient-to-r from-[hsl(var(--accent-cool))] to-[hsl(var(--success))]"
             >
               <Zap className="h-4 w-4 mr-2" />
               Generate with {selectedTemplate?.name || "Default"}

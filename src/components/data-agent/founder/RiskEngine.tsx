@@ -15,10 +15,10 @@ interface Props {
 }
 
 const severityColors: Record<string, string> = {
-  critical: "bg-red-500/10 text-red-600 border-red-500/30",
-  high: "bg-orange-500/10 text-orange-600 border-orange-500/30",
-  medium: "bg-yellow-500/10 text-yellow-600 border-yellow-500/30",
-  low: "bg-green-500/10 text-green-600 border-green-500/30",
+  critical: "bg-[hsl(var(--destructive))]/10 text-[hsl(var(--destructive))] border-[hsl(var(--destructive))]/30",
+  high: "bg-[hsl(var(--primary))]/10 text-[hsl(var(--primary))] border-[hsl(var(--primary))]/30",
+  medium: "bg-[hsl(var(--primary))]/10 text-[hsl(var(--primary))] border-[hsl(var(--primary))]/30",
+  low: "bg-[hsl(var(--success))]/10 text-[hsl(var(--success))] border-[hsl(var(--success))]/30",
 };
 
 const RiskEngine = ({ data, columns, columnTypes, datasetName }: Props) => {

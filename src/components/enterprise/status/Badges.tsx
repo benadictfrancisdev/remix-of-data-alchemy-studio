@@ -5,19 +5,19 @@ type Status = "pending" | "processing" | "processed" | "failed" | "skipped" | "c
 
 const SEV: Record<Severity, string> = {
   info: "bg-muted text-muted-foreground border-border",
-  warn: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30",
+  warn: "bg-[hsl(var(--primary))]/10 text-[hsl(var(--primary))] dark:text-[hsl(var(--primary))] border-[hsl(var(--primary))]/30",
   error: "bg-destructive/10 text-destructive border-destructive/30",
   critical: "bg-destructive text-destructive-foreground border-destructive",
 };
 
 const STAT: Record<string, string> = {
-  processed: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
-  connected: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
-  processing: "bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/30",
+  processed: "bg-[hsl(var(--success))]/10 text-[hsl(var(--success))] dark:text-[hsl(var(--success))] border-[hsl(var(--success))]/30",
+  connected: "bg-[hsl(var(--success))]/10 text-[hsl(var(--success))] dark:text-[hsl(var(--success))] border-[hsl(var(--success))]/30",
+  processing: "bg-[hsl(var(--accent-cool))]/10 text-[hsl(var(--accent-cool))] dark:text-[hsl(var(--accent-cool))] border-[hsl(var(--accent-cool))]/30",
   pending: "bg-muted text-muted-foreground border-border",
   failed: "bg-destructive/10 text-destructive border-destructive/30",
   error: "bg-destructive/10 text-destructive border-destructive/30",
-  degraded: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30",
+  degraded: "bg-[hsl(var(--primary))]/10 text-[hsl(var(--primary))] dark:text-[hsl(var(--primary))] border-[hsl(var(--primary))]/30",
   skipped: "bg-muted text-muted-foreground border-border",
   disconnected: "bg-muted text-muted-foreground border-border",
 };

@@ -358,11 +358,11 @@ const BehavioralTemplates = ({ data, columns, columnTypes, datasetName }: Behavi
   };
 
   const categoryColors: Record<string, string> = {
-    segmentation: "bg-blue-500/10 text-blue-500 border-blue-500/30",
-    retention: "bg-green-500/10 text-green-500 border-green-500/30",
-    growth: "bg-purple-500/10 text-purple-500 border-purple-500/30",
-    funnel: "bg-orange-500/10 text-orange-500 border-orange-500/30",
-    risk: "bg-red-500/10 text-red-500 border-red-500/30",
+    segmentation: "bg-[hsl(var(--accent-cool))]/10 text-[hsl(var(--accent-cool))] border-[hsl(var(--accent-cool))]/30",
+    retention: "bg-[hsl(var(--success))]/10 text-[hsl(var(--success))] border-[hsl(var(--success))]/30",
+    growth: "bg-[hsl(var(--accent-cool))]/10 text-[hsl(var(--accent-cool))] border-[hsl(var(--accent-cool))]/30",
+    funnel: "bg-[hsl(var(--primary))]/10 text-[hsl(var(--primary))] border-[hsl(var(--primary))]/30",
+    risk: "bg-[hsl(var(--destructive))]/10 text-[hsl(var(--destructive))] border-[hsl(var(--destructive))]/30",
   };
 
   return (

@@ -222,7 +222,7 @@ const ScenarioSimulation = ({ data, columns, columnTypes, datasetName }: Props) 
                           <span className="text-sm font-medium">{kpi.current}</span>
                           <span className="text-xs text-muted-foreground">→</span>
                           <span className="text-sm font-bold">{kpi.projected}</span>
-                          <Badge className={`text-[10px] ${kpi.change_pct > 0 ? "bg-green-500/20 text-green-700 dark:text-green-300" : kpi.change_pct < 0 ? "bg-red-500/20 text-red-700 dark:text-red-300" : "bg-muted text-muted-foreground"}`}>
+                          <Badge className={`text-[10px] ${kpi.change_pct > 0 ? "bg-[hsl(var(--success))]/20 text-[hsl(var(--success))] dark:text-[hsl(var(--success))]" : kpi.change_pct < 0 ? "bg-[hsl(var(--destructive))]/20 text-[hsl(var(--destructive))] dark:text-[hsl(var(--destructive))]" : "bg-muted text-muted-foreground"}`}>
                             {kpi.change_pct > 0 ? "+" : ""}{kpi.change_pct}%
                           </Badge>
                         </div>
@@ -308,11 +308,11 @@ const ScenarioSimulation = ({ data, columns, columnTypes, datasetName }: Props) 
               <CardContent className="pt-4">
                 <div className="flex items-start gap-3">
                   {(s.probability ?? 0) > 0.6 ? (
-                    <TrendingUp className="w-5 h-5 text-green-500 mt-0.5" />
+                    <TrendingUp className="w-5 h-5 text-[hsl(var(--success))] mt-0.5" />
                   ) : (s.probability ?? 0) < 0.3 ? (
-                    <TrendingDown className="w-5 h-5 text-red-500 mt-0.5" />
+                    <TrendingDown className="w-5 h-5 text-[hsl(var(--destructive))] mt-0.5" />
                   ) : (
-                    <Minus className="w-5 h-5 text-yellow-500 mt-0.5" />
+                    <Minus className="w-5 h-5 text-[hsl(var(--primary))] mt-0.5" />
                   )}
                   <div>
                     <p className="text-sm font-medium text-foreground">{s.scenario}</p>

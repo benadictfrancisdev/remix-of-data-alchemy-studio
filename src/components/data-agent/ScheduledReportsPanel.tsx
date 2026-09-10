@@ -283,8 +283,8 @@ const ScheduledReportsPanel = ({ dataset }: ScheduledReportsPanelProps) => {
         <Card className="bg-card/50 border-border/50">
           <CardContent className="pt-6">
             <div className="flex items-center gap-4">
-              <div className="p-3 rounded-xl bg-green-500/10">
-                <CheckCircle className="w-6 h-6 text-green-500" />
+              <div className="p-3 rounded-xl bg-[hsl(var(--success))]/10">
+                <CheckCircle className="w-6 h-6 text-[hsl(var(--success))]" />
               </div>
               <div>
                 <div className="text-3xl font-bold">{activeCount}</div>
@@ -528,7 +528,7 @@ const ScheduledReportsPanel = ({ dataset }: ScheduledReportsPanelProps) => {
                                 {report.recipients.length} recipient{report.recipients.length !== 1 ? "s" : ""}
                               </Badge>
                               {report.lastStatus === "success" && (
-                                <Badge className="bg-green-500/20 text-green-500 border-green-500/30">
+                                <Badge className="bg-[hsl(var(--success))]/20 text-[hsl(var(--success))] border-[hsl(var(--success))]/30">
                                   <CheckCircle className="w-3 h-3 mr-1" />
                                   Sent
                                 </Badge>
