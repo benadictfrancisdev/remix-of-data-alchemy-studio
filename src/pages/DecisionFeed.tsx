@@ -168,7 +168,7 @@ const DecisionFeed = () => {
           </div>
 
           {/* Forge Score banner */}
-          <div className="mb-8 rounded-2xl border border-primary/20 bg-card/80 backdrop-blur-sm p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="mb-8 rounded-md border border-primary/20 bg-card p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <div className="w-16 h-16 rounded-2xl border border-primary/30 bg-primary/10 flex items-center justify-center">
                 <span className={`text-2xl font-black ${scoreColor}`}>{result.forgeScore}</span>
@@ -204,10 +204,10 @@ const DecisionFeed = () => {
 
           {/* Connection state banner */}
           {!isConnected ? (
-            <div className="mb-6 rounded-2xl border border-amber-500/30 bg-amber-500/5 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="mb-6 rounded-md border border-warning/30 bg-warning/5 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0">
-                  <AlertTriangle className="w-5 h-5 text-amber-500" />
+                <div className="w-10 h-10 rounded-md bg-warning/15 border border-warning/30 flex items-center justify-center shrink-0">
+                  <AlertTriangle className="w-5 h-5 text-warning" />
                 </div>
                 <div>
                   <p className="text-sm font-bold text-foreground">You're viewing example decisions</p>
@@ -236,17 +236,16 @@ const DecisionFeed = () => {
           {/* Filter chips */}
           <div className="flex flex-wrap gap-2 mb-6">
             {categories.map(c => (
-              <button
+              <Button
                 key={c.id}
+                type="button"
+                variant={active === c.id ? "default" : "outline"}
+                size="sm"
                 onClick={() => setActive(c.id)}
-                className={`px-4 py-2 rounded-full text-xs font-bold tracking-wide transition-all border ${
-                  active === c.id
-                    ? "bg-primary text-primary-foreground border-primary"
-                    : "bg-card text-muted-foreground border-border hover:border-primary/40 hover:text-foreground"
-                }`}
+                className="px-4 text-xs"
               >
                 {c.label}
-              </button>
+              </Button>
             ))}
           </div>
 
@@ -264,7 +263,7 @@ const DecisionFeed = () => {
               return (
                 <article
                   key={d.id}
-                  className={`rounded-2xl border bg-card/90 backdrop-blur-sm overflow-hidden transition-all hover:ring-1 ${cfg.ring}`}
+                  className={`rounded-md border bg-card overflow-hidden transition-colors hover:ring-1 ${cfg.ring}`}
                 >
                   <div className="p-6">
                     <div className="flex items-start gap-4">

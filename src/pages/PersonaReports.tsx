@@ -57,9 +57,12 @@ export default function PersonaReports() {
               Report Structure & Comparison
             </h1>
           </div>
-          <div className="flex gap-1 bg-muted rounded-lg p-1">
+          <div className="flex gap-1 bg-muted rounded-lg p-1" role="tablist" aria-label="Report view">
             {(["structure", "compare"] as const).map((v) => (
               <button
+                type="button"
+                role="tab"
+                aria-selected={view === v}
                 key={v}
                 onClick={() => setView(v)}
                 className={cn(
@@ -78,9 +81,12 @@ export default function PersonaReports() {
 
       {/* Persona Tabs */}
       <div className="border-b border-border bg-card/30">
-        <div className="max-w-7xl mx-auto flex">
+        <div className="max-w-7xl mx-auto flex overflow-x-auto" role="tablist" aria-label="Report persona">
           {Object.values(personas).map((ps) => (
             <button
+              type="button"
+              role="tab"
+              aria-selected={active === ps.id}
               key={ps.id}
               onClick={() => setActive(ps.id)}
               className={cn(
@@ -274,7 +280,7 @@ function CompareView() {
                 <span className="w-40 text-xs font-mono text-muted-foreground shrink-0">
                   {dim.label}
                 </span>
-                <div className="flex-1 grid grid-cols-4 gap-3">
+                <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
                   {Object.values(personas).map((ps) => {
                     const val = dim[ps.id as keyof typeof dim] as number;
                     return (
