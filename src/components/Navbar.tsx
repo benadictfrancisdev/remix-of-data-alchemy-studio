@@ -37,7 +37,7 @@ const Navbar = () => {
 
   return (
     <nav
-      className="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl bg-background/90"
+      className="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl bg-background/75"
       style={{ borderBottom: "1px solid hsl(var(--border))" }}
     >
       <div className="container mx-auto px-4 sm:px-6 py-3">
@@ -126,13 +126,15 @@ const Navbar = () => {
             )}
           </div>
 
-          <button
-            className="md:hidden text-foreground p-2 -mr-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg hover:bg-secondary transition-colors"
+            <Button
+            variant="ghost"
+            size="icon"
+            className="md:hidden -mr-2 min-h-11 min-w-11"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             aria-label={isMenuOpen ? "Close menu" : "Open menu"}
           >
             {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
+            </Button>
         </div>
 
         {isMenuOpen && (

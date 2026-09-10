@@ -37,22 +37,20 @@ const Logo = ({ className, size = "md", showText = true, iconOnly = false }: Log
         style={{ width: s, height: s }}
       />
 
-      {/* Refined wordmark — Space Grotesk, two-tone weight */}
+      {/* Singularity wordmark */}
       {showText && !iconOnly && (
         <span
           className={cn(
             textSizes[size],
-            "leading-none flex items-baseline tracking-tight text-foreground"
+            "leading-none flex items-baseline text-foreground"
           )}
           style={{
             fontFamily: "'Space Grotesk', 'Inter', system-ui, sans-serif",
-            letterSpacing: "-0.025em",
+            letterSpacing: "0",
           }}
         >
-          <span className="font-medium">Space</span>
-          <span className="font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
-            Forge
-          </span>
+          <span className="font-light">Space</span>
+          <span className="font-medium text-primary">Forge</span>
         </span>
       )}
     </div>

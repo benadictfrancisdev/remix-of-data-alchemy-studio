@@ -18,11 +18,11 @@ function applyTheme(theme: Theme) {
 }
 
 function getInitialTheme(): Theme {
-  if (typeof window === "undefined") return "light";
+  if (typeof window === "undefined") return "dark";
   const stored = localStorage.getItem("theme") as Theme | null;
   if (stored === "light" || stored === "dark") return stored;
-  // Default to light (Stripe-soft brand). Respect OS dark preference only when explicit.
-  return "light";
+  // The Singularity is dark by default; an explicit saved preference is still respected.
+  return "dark";
 }
 
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
