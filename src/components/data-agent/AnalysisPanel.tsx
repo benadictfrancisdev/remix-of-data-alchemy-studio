@@ -432,17 +432,17 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
 
   const severityColor = (severity: string) => {
     switch (severity.toLowerCase()) {
-      case "critical": return "text-red-500 bg-red-500/10 border-red-500/30";
-      case "high": return "text-orange-400 bg-orange-500/10 border-orange-500/30";
-      case "medium": return "text-yellow-400 bg-yellow-500/10 border-yellow-500/30";
-      default: return "text-blue-400 bg-blue-500/10 border-blue-500/30";
+      case "critical": return "text-[hsl(var(--destructive))] bg-[hsl(var(--destructive))]/10 border-[hsl(var(--destructive))]/30";
+      case "high": return "text-[hsl(var(--primary))] bg-[hsl(var(--primary))]/10 border-[hsl(var(--primary))]/30";
+      case "medium": return "text-[hsl(var(--primary))] bg-[hsl(var(--primary))]/10 border-[hsl(var(--primary))]/30";
+      default: return "text-[hsl(var(--accent-cool))] bg-[hsl(var(--accent-cool))]/10 border-[hsl(var(--accent-cool))]/30";
     }
   };
 
   const qualityScoreColor = (score: number) => {
-    if (score >= 80) return "text-green-400";
-    if (score >= 60) return "text-yellow-400";
-    return "text-red-400";
+    if (score >= 80) return "text-[hsl(var(--success))]";
+    if (score >= 60) return "text-[hsl(var(--primary))]";
+    return "text-[hsl(var(--destructive))]";
   };
 
   if (!analysis) {
@@ -501,7 +501,7 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
           icon={<AlertTriangle className="w-4 h-4" />}
           label="Anomalies"
           value={anomalies?.anomaly_count?.toString() ?? "0"}
-          valueClass={anomalies?.anomaly_count && anomalies.anomaly_count > 0 ? "text-orange-400" : "text-green-400"}
+          valueClass={anomalies?.anomaly_count && anomalies.anomaly_count > 0 ? "text-[hsl(var(--primary))]" : "text-[hsl(var(--success))]"}
         />
         <SummaryCard
           icon={<Lightbulb className="w-4 h-4" />}
@@ -573,13 +573,13 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
             <Card className="bg-card/50 border-border/50">
               <CardHeader className="pb-3">
                 <CardTitle className="text-base flex items-center gap-2">
-                  <Target className="w-4 h-4 text-green-400" />
+                  <Target className="w-4 h-4 text-[hsl(var(--success))]" />
                   Recommendations
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
                 {toTextList(insights.recommendations).map((rec, i) => (
-                  <div key={i} className="p-3 rounded-lg bg-green-500/5 border border-green-500/20 text-sm text-foreground">
+                  <div key={i} className="p-3 rounded-lg bg-[hsl(var(--success))]/5 border border-[hsl(var(--success))]/20 text-sm text-foreground">
                     {rec}
                   </div>
                 ))}
@@ -591,14 +591,14 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
             <Card className="bg-card/50 border-border/50">
               <CardHeader className="pb-3">
                 <CardTitle className="text-base flex items-center gap-2">
-                  <XCircle className="w-4 h-4 text-orange-400" />
+                  <XCircle className="w-4 h-4 text-[hsl(var(--primary))]" />
                   Data Quality Issues
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
                 {toTextList(insights.data_quality_issues).map((issue, i) => (
                   <div key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
-                    <AlertTriangle className="w-4 h-4 text-orange-400 flex-shrink-0 mt-0.5" />
+                    <AlertTriangle className="w-4 h-4 text-[hsl(var(--primary))] flex-shrink-0 mt-0.5" />
                     <span>{issue}</span>
                   </div>
                 ))}
@@ -667,7 +667,7 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
                             <Badge variant="outline" className="text-xs">{toText(col.type)}</Badge>
                           </td>
                           <td className="py-2 pr-4 text-right">
-                            <span className={col.missing_count > 0 ? "text-orange-400" : "text-green-400"}>
+                            <span className={col.missing_count > 0 ? "text-[hsl(var(--primary))]" : "text-[hsl(var(--success))]"}>
                               {col.missing_count} ({normalizePct(col.missing_pct).toFixed(1)}%)
                             </span>
                           </td>
@@ -769,9 +769,9 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
                   <div key={i} className="flex items-center justify-between p-3 rounded-lg bg-muted/30 border border-border/30">
                     <div className="flex items-center gap-2">
                       {corr.direction === "positive" ? (
-                        <ArrowUpRight className="w-4 h-4 text-green-400" />
+                        <ArrowUpRight className="w-4 h-4 text-[hsl(var(--success))]" />
                       ) : corr.direction === "negative" ? (
-                        <ArrowDownRight className="w-4 h-4 text-red-400" />
+                        <ArrowDownRight className="w-4 h-4 text-[hsl(var(--destructive))]" />
                       ) : (
                         <Minus className="w-4 h-4 text-muted-foreground" />
                       )}
@@ -821,7 +821,7 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
             <Card className="bg-card/50 border-border/50">
               <CardHeader className="pb-3">
                 <CardTitle className="text-base flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 text-orange-400" />
+                  <AlertTriangle className="w-4 h-4 text-[hsl(var(--primary))]" />
                   Detected Anomalies
                 </CardTitle>
               </CardHeader>

@@ -290,9 +290,9 @@
     --chart-1: 217 67% 65%;
     --chart-2: 36 82% 65%;
     --chart-3: 155 48% 55%;
-    --chart-4: 283 52% 67%;
-    --chart-5: 346 66% 63%;
-    --chart-6: 193 72% 57%;
+    --chart-4: 217 40% 78%;
+    --chart-5: 36 55% 78%;
+    --chart-6: 217 45% 45%;
     --chart-7: 222 14% 60%;
     --chart-8: 220 22% 36%;
     --glass-bg: 220 50% 8% / 0.78;
@@ -480,13 +480,46 @@
   .pricing-orbits span:nth-child(3) { width: 72%; aspect-ratio: 1; }
   .pricing-orbits span:nth-child(4) { width: 96%; aspect-ratio: 1; }
   .pricing-orbits i { position: absolute; width: 0.45rem; aspect-ratio: 1; left: 74%; top: 16%; border-radius: 50%; background: hsl(var(--primary)); box-shadow: 0 0 18px hsl(var(--primary) / 0.75); }
+
+  /* Loading primitive: single slow orbital sweep, never a bouncy spinner. */
+  .sf-orbit-spin { animation: sf-orbit-spin 1.6s linear infinite; }
+
+  /* Hero wordmark treated as an environmental element behind the scene. */
+  .singularity-wordmark {
+    position: absolute;
+    inset-inline: 0;
+    top: 16%;
+    z-index: 1;
+    pointer-events: none;
+    text-align: center;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: clamp(4.5rem, 19vw, 17rem);
+    font-weight: 300;
+    line-height: 0.86;
+    letter-spacing: 0.06em;
+    color: hsl(var(--foreground) / 0.055);
+    text-transform: uppercase;
+  }
+
+  .singularity-hero-copy { max-width: 30rem; }
 }
+
+@keyframes sf-orbit-spin { to { transform: rotate(360deg); } }
 
 @media (max-width: 767px) {
   .singularity-hero { min-height: 840px; }
   .singularity-display { font-size: 3.35rem; line-height: 0.96; }
   .singularity-hero-shade { background: linear-gradient(0deg, hsl(var(--background)) 0%, hsl(var(--background) / 0.4) 54%, transparent 100%); }
-  .singularity-poster { background-position: 35% center; }
+  /* Mobile: lift the singularity above the copy so nothing overlaps the headline. */
+  .singularity-poster {
+    background:
+      radial-gradient(circle at 50% 24%, transparent 0 8%, hsl(var(--primary) / 0.55) 8.3%, transparent 8.7%),
+      radial-gradient(circle at 50% 24%, hsl(var(--accent-cool) / 0.18), transparent 30%),
+      hsl(var(--background));
+  }
+  .singularity-poster::before { mask-image: radial-gradient(ellipse at 50% 24%, black, transparent 62%); }
+  .singularity-wordmark { top: 6%; font-size: clamp(3.5rem, 17vw, 6rem); color: hsl(var(--foreground) / 0.045); }
+  .singularity-hero-copy { max-width: none; }
   .singularity-section { padding: 5rem 0; }
   .constellation-grid { grid-template-columns: 1fr; }
   .constellation-lines { display: none; }

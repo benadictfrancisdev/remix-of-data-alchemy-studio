@@ -28,9 +28,9 @@ const PrivacyShield = ({ compact = false }: PrivacyShieldProps) => {
       <TooltipProvider>
         <Tooltip>
           <TooltipTrigger asChild>
-            <div className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 cursor-default">
-              <ShieldCheck className="w-3 h-3 text-emerald-500" />
-              <span className="text-[10px] font-medium text-emerald-500">Privacy ON</span>
+            <div className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-[hsl(var(--success))]/10 border border-[hsl(var(--success))]/20 cursor-default">
+              <ShieldCheck className="w-3 h-3 text-[hsl(var(--success))]" />
+              <span className="text-[10px] font-medium text-[hsl(var(--success))]">Privacy ON</span>
             </div>
           </TooltipTrigger>
           <TooltipContent side="bottom" className="max-w-[260px] text-xs">
@@ -46,14 +46,14 @@ const PrivacyShield = ({ compact = false }: PrivacyShieldProps) => {
     <Card className={cn(
       "border transition-all",
       privacyEnabled
-        ? "border-emerald-500/20 bg-emerald-500/5"
+        ? "border-[hsl(var(--success))]/20 bg-[hsl(var(--success))]/5"
         : "border-destructive/20 bg-destructive/5"
     )}>
       <CardContent className="p-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             {privacyEnabled
-              ? <ShieldCheck className="w-4 h-4 text-emerald-500" />
+              ? <ShieldCheck className="w-4 h-4 text-[hsl(var(--success))]" />
               : <Shield className="w-4 h-4 text-destructive" />
             }
             <div>
@@ -87,19 +87,19 @@ const PrivacyShield = ({ compact = false }: PrivacyShieldProps) => {
           <div className="mt-3 space-y-2 text-[11px]">
             <div className="grid grid-cols-2 gap-2">
               <div className="flex items-center gap-1.5">
-                <div className={cn("w-1.5 h-1.5 rounded-full", status.piiScannerActive ? "bg-emerald-500" : "bg-muted")} />
+                <div className={cn("w-1.5 h-1.5 rounded-full", status.piiScannerActive ? "bg-[hsl(var(--success))]" : "bg-muted")} />
                 <span className="text-muted-foreground">PII Scanner</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <div className={cn("w-1.5 h-1.5 rounded-full", status.tokenizerActive ? "bg-emerald-500" : "bg-muted")} />
+                <div className={cn("w-1.5 h-1.5 rounded-full", status.tokenizerActive ? "bg-[hsl(var(--success))]" : "bg-muted")} />
                 <span className="text-muted-foreground">Data Tokenizer</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <div className={cn("w-1.5 h-1.5 rounded-full", status.summarizerActive ? "bg-emerald-500" : "bg-muted")} />
+                <div className={cn("w-1.5 h-1.5 rounded-full", status.summarizerActive ? "bg-[hsl(var(--success))]" : "bg-muted")} />
                 <span className="text-muted-foreground">Stat Summarizer</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <div className={cn("w-1.5 h-1.5 rounded-full", !status.rawDataSentToAI ? "bg-emerald-500" : "bg-destructive")} />
+                <div className={cn("w-1.5 h-1.5 rounded-full", !status.rawDataSentToAI ? "bg-[hsl(var(--success))]" : "bg-destructive")} />
                 <span className="text-muted-foreground">Zero Raw Data to AI</span>
               </div>
             </div>

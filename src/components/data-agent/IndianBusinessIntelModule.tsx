@@ -26,17 +26,17 @@ interface AIResponse {
 }
 
 const MODULE_CONFIG: Record<IBIModule, { title: string; subtitle: string; icon: typeof Sparkles; gradient: string }> = {
-  churn: { title: "E-commerce Churn Predictor", subtitle: "Identify customers likely to leave and why", icon: Users, gradient: "from-rose-500/20 to-orange-500/20" },
-  inventory: { title: "Retail Inventory Optimizer", subtitle: "AI-powered restock recommendations", icon: Package, gradient: "from-emerald-500/20 to-cyan-500/20" },
-  revenue_drop: { title: "Revenue Drop Diagnoser", subtitle: "Root-cause analysis for revenue declines", icon: TrendingDown, gradient: "from-red-500/20 to-amber-500/20" },
-  segmentation: { title: "Customer Segmentation Engine", subtitle: "Group customers into actionable segments", icon: Users, gradient: "from-violet-500/20 to-fuchsia-500/20" },
-  sales_performance: { title: "Sales Performance Tracker", subtitle: "Compare reps, regions, and products", icon: BarChart3, gradient: "from-blue-500/20 to-indigo-500/20" },
+  churn: { title: "E-commerce Churn Predictor", subtitle: "Identify customers likely to leave and why", icon: Users, gradient: "from-[hsl(var(--destructive))]/20 to-[hsl(var(--primary))]/20" },
+  inventory: { title: "Retail Inventory Optimizer", subtitle: "AI-powered restock recommendations", icon: Package, gradient: "from-[hsl(var(--success))]/20 to-[hsl(var(--accent-cool))]/20" },
+  revenue_drop: { title: "Revenue Drop Diagnoser", subtitle: "Root-cause analysis for revenue declines", icon: TrendingDown, gradient: "from-[hsl(var(--destructive))]/20 to-[hsl(var(--primary))]/20" },
+  segmentation: { title: "Customer Segmentation Engine", subtitle: "Group customers into actionable segments", icon: Users, gradient: "from-[hsl(var(--accent-cool))]/20 to-[hsl(var(--accent-cool))]/20" },
+  sales_performance: { title: "Sales Performance Tracker", subtitle: "Compare reps, regions, and products", icon: BarChart3, gradient: "from-[hsl(var(--accent-cool))]/20 to-[hsl(var(--accent-cool))]/20" },
 };
 
 const SEVERITY_STYLE: Record<string, string> = {
   high: "border-destructive/40 bg-destructive/5",
-  medium: "border-amber-500/40 bg-amber-500/5",
-  low: "border-emerald-500/40 bg-emerald-500/5",
+  medium: "border-[hsl(var(--primary))]/40 bg-[hsl(var(--primary))]/5",
+  low: "border-[hsl(var(--success))]/40 bg-[hsl(var(--success))]/5",
 };
 
 interface Props {
@@ -175,7 +175,7 @@ const IndianBusinessIntelModule = ({ module, data, columns, datasetName }: Props
                   <div key={i} className="p-3 rounded-md border border-border/50">
                     <div className="flex items-center justify-between mb-1">
                       <Badge variant="outline">{c.dimension}: {c.value}</Badge>
-                      <span className={`text-sm font-bold ${c.impact_pct < 0 ? "text-destructive" : "text-emerald-600"}`}>{c.impact_pct > 0 ? "+" : ""}{c.impact_pct}%</span>
+                      <span className={`text-sm font-bold ${c.impact_pct < 0 ? "text-destructive" : "text-[hsl(var(--success))]"}`}>{c.impact_pct > 0 ? "+" : ""}{c.impact_pct}%</span>
                     </div>
                     <p className="text-xs text-muted-foreground">{c.reason}</p>
                   </div>
@@ -200,7 +200,7 @@ const IndianBusinessIntelModule = ({ module, data, columns, datasetName }: Props
           {(!!result.top_performers?.length || !!result.underperformers?.length) && (
             <div className="grid gap-3 md:grid-cols-2">
               {!!result.top_performers?.length && (
-                <Card><CardHeader><CardTitle className="text-sm flex items-center gap-2"><TrendingUp className="w-4 h-4 text-emerald-500" />Top Performers</CardTitle></CardHeader>
+                <Card><CardHeader><CardTitle className="text-sm flex items-center gap-2"><TrendingUp className="w-4 h-4 text-[hsl(var(--success))]" />Top Performers</CardTitle></CardHeader>
                   <CardContent className="space-y-2">
                     {result.top_performers.map((p, i) => (
                       <div key={i} className="flex items-center justify-between text-sm"><span>{p.name}</span><Badge variant="secondary">{p.value}</Badge></div>

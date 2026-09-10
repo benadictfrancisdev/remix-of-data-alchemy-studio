@@ -188,10 +188,10 @@ const CohortAnalysisPanel = ({ data, columns, columnTypes, datasetName }: Props)
   };
 
   const getRetentionColor = (retention: number) => {
-    if (retention >= 70) return "bg-green-500/80 text-white";
-    if (retention >= 40) return "bg-green-500/40 text-foreground";
-    if (retention >= 20) return "bg-yellow-500/30 text-foreground";
-    if (retention >= 5) return "bg-red-500/20 text-foreground";
+    if (retention >= 70) return "bg-[hsl(var(--success))]/80 text-white";
+    if (retention >= 40) return "bg-[hsl(var(--success))]/40 text-foreground";
+    if (retention >= 20) return "bg-[hsl(var(--primary))]/30 text-foreground";
+    if (retention >= 5) return "bg-[hsl(var(--destructive))]/20 text-foreground";
     return "bg-muted/30 text-muted-foreground";
   };
 
@@ -302,9 +302,9 @@ const CohortAnalysisPanel = ({ data, columns, columnTypes, datasetName }: Props)
                       <p className="text-[10px] text-muted-foreground">{kpi.cohort}</p>
                       <p className="text-lg font-bold">{kpi.value.toFixed(2)}</p>
                       <div className="flex items-center gap-1 mt-1">
-                        {kpi.trend === "up" ? <TrendingUp className="w-3 h-3 text-green-500" /> :
-                         kpi.trend === "down" ? <TrendingDown className="w-3 h-3 text-red-500" /> : null}
-                        <span className={`text-[10px] ${kpi.comparedToAvg > 0 ? "text-green-500" : kpi.comparedToAvg < 0 ? "text-red-500" : "text-muted-foreground"}`}>
+                        {kpi.trend === "up" ? <TrendingUp className="w-3 h-3 text-[hsl(var(--success))]" /> :
+                         kpi.trend === "down" ? <TrendingDown className="w-3 h-3 text-[hsl(var(--destructive))]" /> : null}
+                        <span className={`text-[10px] ${kpi.comparedToAvg > 0 ? "text-[hsl(var(--success))]" : kpi.comparedToAvg < 0 ? "text-[hsl(var(--destructive))]" : "text-muted-foreground"}`}>
                           {kpi.comparedToAvg > 0 ? "+" : ""}{kpi.comparedToAvg.toFixed(1)}% vs avg
                         </span>
                       </div>

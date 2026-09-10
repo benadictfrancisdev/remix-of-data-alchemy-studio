@@ -51,11 +51,11 @@ interface Suggestion {
 
 const CHAT_COLORS = [
   { name: "Default", user: "bg-primary", assistant: "bg-muted/50" },
-  { name: "Ocean", user: "bg-blue-600", assistant: "bg-blue-900/30" },
-  { name: "Forest", user: "bg-green-600", assistant: "bg-green-900/30" },
-  { name: "Sunset", user: "bg-orange-600", assistant: "bg-orange-900/30" },
-  { name: "Purple", user: "bg-purple-600", assistant: "bg-purple-900/30" },
-  { name: "Rose", user: "bg-pink-600", assistant: "bg-pink-900/30" },
+  { name: "Ocean", user: "bg-[hsl(var(--accent-cool))]", assistant: "bg-[hsl(var(--accent-cool))]/30" },
+  { name: "Forest", user: "bg-[hsl(var(--success))]", assistant: "bg-[hsl(var(--success))]/30" },
+  { name: "Sunset", user: "bg-[hsl(var(--primary))]", assistant: "bg-[hsl(var(--primary))]/30" },
+  { name: "Purple", user: "bg-[hsl(var(--accent-cool))]", assistant: "bg-[hsl(var(--accent-cool))]/30" },
+  { name: "Rose", user: "bg-[hsl(var(--accent-cool))]", assistant: "bg-[hsl(var(--accent-cool))]/30" },
 ];
 
 const EXPERTISE_LEVELS = [
@@ -66,11 +66,11 @@ const EXPERTISE_LEVELS = [
 
 const getSentimentIcon = (sentiment: string) => {
   switch (sentiment) {
-    case 'positive': return <Smile className="w-3 h-3 text-green-500" />;
-    case 'negative': return <Frown className="w-3 h-3 text-red-500" />;
-    case 'frustrated': return <Frown className="w-3 h-3 text-orange-500" />;
-    case 'curious': return <HelpCircle className="w-3 h-3 text-blue-500" />;
-    case 'confused': return <HelpCircle className="w-3 h-3 text-yellow-500" />;
+    case 'positive': return <Smile className="w-3 h-3 text-[hsl(var(--success))]" />;
+    case 'negative': return <Frown className="w-3 h-3 text-[hsl(var(--destructive))]" />;
+    case 'frustrated': return <Frown className="w-3 h-3 text-[hsl(var(--primary))]" />;
+    case 'curious': return <HelpCircle className="w-3 h-3 text-[hsl(var(--accent-cool))]" />;
+    case 'confused': return <HelpCircle className="w-3 h-3 text-[hsl(var(--primary))]" />;
     default: return <MessageCircle className="w-3 h-3 text-muted-foreground" />;
   }
 };
@@ -468,7 +468,7 @@ const DataChat = ({ dataset }: DataChatProps) => {
       {/* Header */}
       <div className="flex items-center justify-between p-3 border-b border-border/50 bg-card/80">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-cyan-400 flex items-center justify-center">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-[hsl(var(--accent-cool))] flex items-center justify-center">
             <Bot className="w-5 h-5 text-primary-foreground" />
           </div>
           <div>
@@ -591,7 +591,7 @@ const DataChat = ({ dataset }: DataChatProps) => {
       <ScrollArea className="flex-1 p-4">
         {messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full space-y-6 py-8">
-            <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-primary via-cyan-400 to-purple-500 flex items-center justify-center shadow-glow animate-pulse">
+            <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-primary via-[hsl(var(--accent-cool))] to-[hsl(var(--accent-cool))] flex items-center justify-center shadow-glow animate-pulse">
               <Bot className="w-10 h-10 text-primary-foreground" />
             </div>
             <div className="text-center max-w-md">
@@ -635,7 +635,7 @@ const DataChat = ({ dataset }: DataChatProps) => {
                 )}
               >
                 {message.role === "assistant" && (
-                  <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-primary/20 to-cyan-400/20 flex items-center justify-center flex-shrink-0">
+                  <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-primary/20 to-[hsl(var(--accent-cool))]/20 flex items-center justify-center flex-shrink-0">
                     <Bot className="w-4 h-4 text-primary" />
                   </div>
                 )}
@@ -694,7 +694,7 @@ const DataChat = ({ dataset }: DataChatProps) => {
             ))}
             {isLoading && (
               <div className="flex gap-3 justify-start animate-fade-in">
-                <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-primary/20 to-cyan-400/20 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-primary/20 to-[hsl(var(--accent-cool))]/20 flex items-center justify-center">
                   <Bot className="w-4 h-4 text-primary" />
                 </div>
                 <div className={cn("p-3 rounded-2xl", selectedColor.assistant)}>
@@ -758,7 +758,7 @@ const DataChat = ({ dataset }: DataChatProps) => {
               onClick={isListening ? stopListening : startListening}
               className={cn(
                 "shrink-0 transition-all",
-                isListening && "bg-red-500 hover:bg-red-600 animate-pulse"
+                isListening && "bg-[hsl(var(--destructive))] hover:bg-[hsl(var(--destructive))] animate-pulse"
               )}
             >
               {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
@@ -776,7 +776,7 @@ const DataChat = ({ dataset }: DataChatProps) => {
           <Button 
             type="submit" 
             disabled={!input.trim() || isLoading}
-            className="bg-gradient-to-r from-primary to-cyan-400 hover:opacity-90 rounded-xl"
+            className="bg-gradient-to-r from-primary to-[hsl(var(--accent-cool))] hover:opacity-90 rounded-xl"
           >
             <Send className="w-4 h-4" />
           </Button>

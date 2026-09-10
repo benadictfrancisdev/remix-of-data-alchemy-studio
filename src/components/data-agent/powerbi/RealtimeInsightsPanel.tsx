@@ -41,7 +41,7 @@ const ICON_MAP = {
 
 const SEVERITY_COLORS = {
   high: "border-destructive/50 bg-destructive/5",
-  medium: "border-yellow-500/50 bg-yellow-500/5",
+  medium: "border-[hsl(var(--primary))]/50 bg-[hsl(var(--primary))]/5",
   low: "border-primary/30 bg-primary/5",
 };
 

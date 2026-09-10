@@ -28,9 +28,9 @@ const UnifiedResultsView = ({ results, onNavigate }: Props) => {
   const remaining = topInsights.slice(3);
 
   const severityColor = (s: string) => {
-    if (s === "critical") return "text-red-500";
-    if (s === "high") return "text-orange-500";
-    if (s === "medium") return "text-yellow-500";
+    if (s === "critical") return "text-[hsl(var(--destructive))]";
+    if (s === "high") return "text-[hsl(var(--primary))]";
+    if (s === "medium") return "text-[hsl(var(--primary))]";
     return "text-muted-foreground";
   };
 
@@ -70,7 +70,7 @@ const UnifiedResultsView = ({ results, onNavigate }: Props) => {
                           </div>
                           <p className="text-xs text-foreground">{insight.recommended_action}</p>
                           {insight.estimated_roi && (
-                            <p className="text-xs text-green-600 dark:text-green-400 mt-1 font-medium">{insight.estimated_roi}</p>
+                            <p className="text-xs text-[hsl(var(--success))] dark:text-[hsl(var(--success))] mt-1 font-medium">{insight.estimated_roi}</p>
                           )}
                           {insight.reasoning && (
                             <p className="text-[11px] text-muted-foreground mt-1 italic">{insight.reasoning}</p>

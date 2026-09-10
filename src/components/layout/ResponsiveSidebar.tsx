@@ -95,7 +95,7 @@ const ResponsiveSidebar = memo(({
       {datasetInfo && !collapsed && (
         <div className="px-3 py-2 border-b border-border/50">
           <div className="flex items-center gap-2 px-2 py-2 rounded-xl bg-primary/5 border border-primary/10">
-            <div className="w-2 h-2 rounded-full animate-pulse shrink-0 bg-emerald-500" />
+            <div className="w-2 h-2 rounded-full animate-pulse shrink-0 bg-[hsl(var(--success))]" />
             <div className="flex-1 min-w-0">
               <p className="text-xs font-medium text-foreground truncate">{datasetInfo.name}</p>
               <p className="text-[10px] text-muted-foreground">

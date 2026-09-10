@@ -41,10 +41,10 @@ interface WatchResult {
 }
 
 const SEVERITY_COLORS: Record<string, string> = {
-  critical: "bg-red-500/10 text-red-600 border-red-500/20",
-  high: "bg-orange-500/10 text-orange-600 border-orange-500/20",
-  medium: "bg-yellow-500/10 text-yellow-600 border-yellow-500/20",
-  low: "bg-blue-500/10 text-blue-600 border-blue-500/20",
+  critical: "bg-[hsl(var(--destructive))]/10 text-[hsl(var(--destructive))] border-[hsl(var(--destructive))]/20",
+  high: "bg-[hsl(var(--primary))]/10 text-[hsl(var(--primary))] border-[hsl(var(--primary))]/20",
+  medium: "bg-[hsl(var(--primary))]/10 text-[hsl(var(--primary))] border-[hsl(var(--primary))]/20",
+  low: "bg-[hsl(var(--accent-cool))]/10 text-[hsl(var(--accent-cool))] border-[hsl(var(--accent-cool))]/20",
 };
 
 const TYPE_LABELS: Record<string, string> = {
@@ -142,7 +142,7 @@ const ProactiveAnomalyWatch = ({ data, columns, datasetName, columnTypes }: Proa
             {Object.entries(result.severity_breakdown).map(([sev, count]) => (
               <Card key={sev} className="border-border/50">
                 <CardContent className="p-3 text-center">
-                  <p className={`text-lg font-bold ${sev === "critical" ? "text-red-500" : sev === "high" ? "text-orange-500" : sev === "medium" ? "text-yellow-500" : "text-blue-500"}`}>{count}</p>
+                  <p className={`text-lg font-bold ${sev === "critical" ? "text-[hsl(var(--destructive))]" : sev === "high" ? "text-[hsl(var(--primary))]" : sev === "medium" ? "text-[hsl(var(--primary))]" : "text-[hsl(var(--accent-cool))]"}`}>{count}</p>
                   <p className="text-[10px] text-muted-foreground capitalize">{sev}</p>
                 </CardContent>
               </Card>
@@ -151,11 +151,11 @@ const ProactiveAnomalyWatch = ({ data, columns, datasetName, columnTypes }: Proa
 
           {/* Drift Alert */}
           {result.data_drift_detected && (
-            <Card className="border-yellow-500/30 bg-yellow-500/5">
+            <Card className="border-[hsl(var(--primary))]/30 bg-[hsl(var(--primary))]/5">
               <CardContent className="p-3 flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 text-yellow-500 mt-0.5 shrink-0" />
+                <AlertTriangle className="w-4 h-4 text-[hsl(var(--primary))] mt-0.5 shrink-0" />
                 <div>
-                  <p className="text-xs font-medium text-yellow-600">Data Drift Detected</p>
+                  <p className="text-xs font-medium text-[hsl(var(--primary))]">Data Drift Detected</p>
                   <p className="text-xs text-muted-foreground">{result.drift_description}</p>
                 </div>
               </CardContent>

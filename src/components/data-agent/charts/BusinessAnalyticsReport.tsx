@@ -107,8 +107,8 @@ const BusinessAnalyticsReport = ({ data, columns, columnTypes, datasetName }: Bu
 
   const getTrendIcon = (trend: "up" | "down" | "stable") => {
     switch (trend) {
-      case "up": return <ArrowUpRight className="h-4 w-4 text-green-400" />;
-      case "down": return <ArrowDownRight className="h-4 w-4 text-red-400" />;
+      case "up": return <ArrowUpRight className="h-4 w-4 text-[hsl(var(--success))]" />;
+      case "down": return <ArrowDownRight className="h-4 w-4 text-[hsl(var(--destructive))]" />;
       default: return <Minus className="h-4 w-4 text-muted-foreground" />;
     }
   };
@@ -169,17 +169,17 @@ const BusinessAnalyticsReport = ({ data, columns, columnTypes, datasetName }: Bu
               <p className="text-xs text-muted-foreground">Total Records</p>
             </div>
             <div className="text-center p-3 rounded-lg bg-muted/30">
-              <BarChart3 className="h-5 w-5 mx-auto mb-1 text-blue-400" />
+              <BarChart3 className="h-5 w-5 mx-auto mb-1 text-[hsl(var(--accent-cool))]" />
               <p className="text-2xl font-bold">{columns.length}</p>
               <p className="text-xs text-muted-foreground">Data Fields</p>
             </div>
             <div className="text-center p-3 rounded-lg bg-muted/30">
-              <DollarSign className="h-5 w-5 mx-auto mb-1 text-green-400" />
+              <DollarSign className="h-5 w-5 mx-auto mb-1 text-[hsl(var(--success))]" />
               <p className="text-2xl font-bold">{numericColumns.length}</p>
               <p className="text-xs text-muted-foreground">Numeric Metrics</p>
             </div>
             <div className="text-center p-3 rounded-lg bg-muted/30">
-              <Users className="h-5 w-5 mx-auto mb-1 text-purple-400" />
+              <Users className="h-5 w-5 mx-auto mb-1 text-[hsl(var(--accent-cool))]" />
               <p className="text-2xl font-bold">{categoricalColumns.length}</p>
               <p className="text-xs text-muted-foreground">Categories</p>
             </div>
@@ -205,7 +205,7 @@ const BusinessAnalyticsReport = ({ data, columns, columnTypes, datasetName }: Bu
                       <span className="font-medium text-sm">{metric.column}</span>
                       <div className="flex items-center gap-1 text-xs">
                         {getTrendIcon(metric.trend)}
-                        <span className={metric.trend === "up" ? "text-green-400" : metric.trend === "down" ? "text-red-400" : "text-muted-foreground"}>
+                        <span className={metric.trend === "up" ? "text-[hsl(var(--success))]" : metric.trend === "down" ? "text-[hsl(var(--destructive))]" : "text-muted-foreground"}>
                           {metric.trendPercentage.toFixed(1)}%
                         </span>
                       </div>

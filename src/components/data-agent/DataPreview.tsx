@@ -227,11 +227,11 @@ const DataPreview = ({ dataset, onDataCleaned }: DataPreviewProps) => {
         <div className="bg-card/50 rounded-xl p-4 border border-border/50 space-y-3">
           <div className="flex items-center gap-2">
             {validationReport.isValid ? (
-              <Badge className="bg-green-500/20 text-green-400 border-green-500/30">
+              <Badge className="bg-[hsl(var(--success))]/20 text-[hsl(var(--success))] border-[hsl(var(--success))]/30">
                 <CheckCircle className="w-3 h-3 mr-1" /> Valid
               </Badge>
             ) : (
-              <Badge className="bg-yellow-500/20 text-yellow-400 border-yellow-500/30">
+              <Badge className="bg-[hsl(var(--primary))]/20 text-[hsl(var(--primary))] border-[hsl(var(--primary))]/30">
                 <AlertTriangle className="w-3 h-3 mr-1" /> Issues Found
               </Badge>
             )}
@@ -250,7 +250,7 @@ const DataPreview = ({ dataset, onDataCleaned }: DataPreviewProps) => {
           
           {validationReport.validationReport.warnings.length > 0 && (
             <div>
-              <p className="text-sm font-medium text-yellow-400 mb-1">Warnings:</p>
+              <p className="text-sm font-medium text-[hsl(var(--primary))] mb-1">Warnings:</p>
               <ul className="text-sm text-muted-foreground list-disc list-inside">
                 {validationReport.validationReport.warnings.map((w, i) => (
                   <li key={i}>{renderReportItem(w)}</li>

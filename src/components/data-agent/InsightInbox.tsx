@@ -37,7 +37,7 @@ const ICON_MAP = {
 
 const URGENCY_COLORS = {
   high: "text-destructive bg-destructive/10",
-  medium: "text-yellow-600 bg-yellow-500/10",
+  medium: "text-[hsl(var(--primary))] bg-[hsl(var(--primary))]/10",
   low: "text-muted-foreground bg-muted",
 };
 
@@ -247,7 +247,7 @@ const InsightInbox = ({ datasetName }: InsightInboxProps) => {
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-sm flex items-center gap-2">
-            <MessageCircle className="w-4 h-4 text-green-500" />
+            <MessageCircle className="w-4 h-4 text-[hsl(var(--success))]" />
             Insight Preview — What you'll receive
           </CardTitle>
         </CardHeader>
@@ -284,7 +284,7 @@ const InsightInbox = ({ datasetName }: InsightInboxProps) => {
                 Reply "tell me more about #1" to start a conversation →
               </p>
               <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
-                <CheckCircle2 className="w-3 h-3 text-green-500" />
+                <CheckCircle2 className="w-3 h-3 text-[hsl(var(--success))]" />
                 <span>Delivered via {deliveryChannel === "both" ? "WhatsApp & Email" : deliveryChannel}</span>
               </div>
             </div>

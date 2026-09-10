@@ -55,9 +55,9 @@ const DashboardScore = ({ tiles, data, columns, datasetName }: DashboardScorePro
   };
 
   const getScoreColor = (s: number) => {
-    if (s >= 80) return "text-emerald-600";
-    if (s >= 60) return "text-amber-600";
-    return "text-red-500";
+    if (s >= 80) return "text-[hsl(var(--success))]";
+    if (s >= 60) return "text-[hsl(var(--primary))]";
+    return "text-[hsl(var(--destructive))]";
   };
 
   return (

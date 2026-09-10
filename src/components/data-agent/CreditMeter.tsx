@@ -31,7 +31,7 @@ const CreditMeter = () => {
     <div className="p-3 rounded-lg border border-border/50 bg-secondary/30 space-y-2">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5">
-          <Zap className="w-3.5 h-3.5 text-yellow-500" />
+          <Zap className="w-3.5 h-3.5 text-[hsl(var(--primary))]" />
           <span className="text-xs font-semibold text-foreground">AI Credits</span>
         </div>
         <span className="text-[10px] text-muted-foreground capitalize">{credits.planSlug} plan</span>

@@ -205,7 +205,7 @@ const ABTestingPanel = ({ data, columns, columnTypes, datasetName }: Props) => {
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-sm flex items-center gap-2">
-                {results.significant ? <CheckCircle2 className="w-4 h-4 text-green-500" /> : <AlertTriangle className="w-4 h-4 text-yellow-500" />}
+                {results.significant ? <CheckCircle2 className="w-4 h-4 text-[hsl(var(--success))]" /> : <AlertTriangle className="w-4 h-4 text-[hsl(var(--primary))]" />}
                 Test Result
               </CardTitle>
             </CardHeader>
@@ -217,8 +217,8 @@ const ABTestingPanel = ({ data, columns, columnTypes, datasetName }: Props) => {
                 <span className="text-xs text-muted-foreground">p = {results.pValue.toFixed(4)}</span>
               </div>
               <div className="flex items-center gap-2">
-                {results.liftDirection === "up" ? <TrendingUp className="w-5 h-5 text-green-500" /> :
-                 results.liftDirection === "down" ? <TrendingDown className="w-5 h-5 text-red-500" /> :
+                {results.liftDirection === "up" ? <TrendingUp className="w-5 h-5 text-[hsl(var(--success))]" /> :
+                 results.liftDirection === "down" ? <TrendingDown className="w-5 h-5 text-[hsl(var(--destructive))]" /> :
                  <Minus className="w-5 h-5 text-muted-foreground" />}
                 <span className="text-2xl font-bold">{results.lift > 0 ? "+" : ""}{results.lift.toFixed(2)}%</span>
                 <span className="text-xs text-muted-foreground">lift</span>

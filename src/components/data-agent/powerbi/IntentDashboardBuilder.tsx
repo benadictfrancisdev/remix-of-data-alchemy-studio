@@ -18,11 +18,11 @@ interface IntentDashboardBuilderProps {
 }
 
 const INTENTS = [
-  { id: "revenue_growth", label: "Revenue Growth", icon: TrendingUp, description: "Optimize revenue, conversion, and pricing", color: "from-emerald-500 to-green-600" },
-  { id: "retention", label: "Retention", icon: Users, description: "Reduce churn, improve engagement and loyalty", color: "from-blue-500 to-indigo-600" },
-  { id: "cost_reduction", label: "Cost Reduction", icon: DollarSign, description: "Cut expenses, improve efficiency", color: "from-amber-500 to-orange-600" },
-  { id: "operational_efficiency", label: "Operations", icon: Settings2, description: "Streamline processes, reduce bottlenecks", color: "from-cyan-500 to-teal-600" },
-  { id: "model_performance", label: "Model Performance", icon: Brain, description: "Track accuracy, precision, and model health", color: "from-purple-500 to-pink-600" },
+  { id: "revenue_growth", label: "Revenue Growth", icon: TrendingUp, description: "Optimize revenue, conversion, and pricing", color: "from-[hsl(var(--success))] to-[hsl(var(--success))]" },
+  { id: "retention", label: "Retention", icon: Users, description: "Reduce churn, improve engagement and loyalty", color: "from-[hsl(var(--accent-cool))] to-[hsl(var(--accent-cool))]" },
+  { id: "cost_reduction", label: "Cost Reduction", icon: DollarSign, description: "Cut expenses, improve efficiency", color: "from-[hsl(var(--primary))] to-[hsl(var(--primary))]" },
+  { id: "operational_efficiency", label: "Operations", icon: Settings2, description: "Streamline processes, reduce bottlenecks", color: "from-[hsl(var(--accent-cool))] to-[hsl(var(--success))]" },
+  { id: "model_performance", label: "Model Performance", icon: Brain, description: "Track accuracy, precision, and model health", color: "from-[hsl(var(--accent-cool))] to-[hsl(var(--accent-cool))]" },
 ];
 
 const IntentDashboardBuilder = ({ data, columns, datasetName, cognitiveMode, onTilesGenerated }: IntentDashboardBuilderProps) => {

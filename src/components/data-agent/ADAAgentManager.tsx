@@ -52,9 +52,9 @@ const SCHEDULE_OPTIONS = [
 ];
 
 const statusConfig: Record<string, { color: string; icon: any }> = {
-  success: { color: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20", icon: CheckCircle },
+  success: { color: "bg-[hsl(var(--success))]/10 text-[hsl(var(--success))] border-[hsl(var(--success))]/20", icon: CheckCircle },
   failed: { color: "bg-destructive/10 text-destructive border-destructive/20", icon: AlertTriangle },
-  paused: { color: "bg-yellow-500/10 text-yellow-500 border-yellow-500/20", icon: Pause },
+  paused: { color: "bg-[hsl(var(--primary))]/10 text-[hsl(var(--primary))] border-[hsl(var(--primary))]/20", icon: Pause },
   pending: { color: "bg-muted text-muted-foreground border-border", icon: Clock },
   running: { color: "bg-primary/10 text-primary border-primary/20", icon: Loader2 },
 };
@@ -385,7 +385,7 @@ const ADAAgentManager = () => {
                                 <li key={i} className="flex items-start gap-1.5">
                                   <Badge variant="outline" className={cn("text-[9px] mt-0.5 flex-shrink-0",
                                     insight.severity === "critical" ? "text-destructive border-destructive/30" :
-                                    insight.severity === "high" ? "text-orange-500 border-orange-500/30" : "text-muted-foreground"
+                                    insight.severity === "high" ? "text-[hsl(var(--primary))] border-[hsl(var(--primary))]/30" : "text-muted-foreground"
                                   )}>
                                     {insight.severity}
                                   </Badge>

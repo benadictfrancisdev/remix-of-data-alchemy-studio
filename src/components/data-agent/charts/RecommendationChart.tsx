@@ -152,18 +152,18 @@ const RecommendationChart = ({ data, columns, columnTypes }: RecommendationChart
 
   const getTypeColor = (type: Recommendation["type"]) => {
     switch (type) {
-      case "insight": return "bg-blue-500/20 text-blue-400 border-blue-500/30";
-      case "action": return "bg-green-500/20 text-green-400 border-green-500/30";
-      case "warning": return "bg-yellow-500/20 text-yellow-400 border-yellow-500/30";
-      case "opportunity": return "bg-purple-500/20 text-purple-400 border-purple-500/30";
+      case "insight": return "bg-[hsl(var(--accent-cool))]/20 text-[hsl(var(--accent-cool))] border-[hsl(var(--accent-cool))]/30";
+      case "action": return "bg-[hsl(var(--success))]/20 text-[hsl(var(--success))] border-[hsl(var(--success))]/30";
+      case "warning": return "bg-[hsl(var(--primary))]/20 text-[hsl(var(--primary))] border-[hsl(var(--primary))]/30";
+      case "opportunity": return "bg-[hsl(var(--accent-cool))]/20 text-[hsl(var(--accent-cool))] border-[hsl(var(--accent-cool))]/30";
     }
   };
 
   const getImpactColor = (impact: Recommendation["impact"]) => {
     switch (impact) {
-      case "high": return "bg-red-500/20 text-red-400";
-      case "medium": return "bg-yellow-500/20 text-yellow-400";
-      case "low": return "bg-green-500/20 text-green-400";
+      case "high": return "bg-[hsl(var(--destructive))]/20 text-[hsl(var(--destructive))]";
+      case "medium": return "bg-[hsl(var(--primary))]/20 text-[hsl(var(--primary))]";
+      case "low": return "bg-[hsl(var(--success))]/20 text-[hsl(var(--success))]";
     }
   };
 
@@ -171,7 +171,7 @@ const RecommendationChart = ({ data, columns, columnTypes }: RecommendationChart
     return (
       <Card className="bg-card/50 border-border/50">
         <CardContent className="p-8 text-center">
-          <CheckCircle2 className="h-12 w-12 mx-auto mb-4 text-green-400" />
+          <CheckCircle2 className="h-12 w-12 mx-auto mb-4 text-[hsl(var(--success))]" />
           <p className="text-muted-foreground">Your data looks clean! Upload more data for AI-powered recommendations.</p>
         </CardContent>
       </Card>

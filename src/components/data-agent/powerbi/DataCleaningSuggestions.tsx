@@ -358,8 +358,8 @@ const DataCleaningSuggestions = ({ data, columns, onDataCleaned }: DataCleaningS
   const getSeverityColor = (severity: string) => {
     switch (severity) {
       case "critical": return "bg-destructive/20 text-destructive border-destructive/30";
-      case "warning": return "bg-yellow-500/20 text-yellow-400 border-yellow-500/30";
-      default: return "bg-blue-500/20 text-blue-400 border-blue-500/30";
+      case "warning": return "bg-[hsl(var(--primary))]/20 text-[hsl(var(--primary))] border-[hsl(var(--primary))]/30";
+      default: return "bg-[hsl(var(--accent-cool))]/20 text-[hsl(var(--accent-cool))] border-[hsl(var(--accent-cool))]/30";
     }
   };
 
@@ -429,16 +429,16 @@ const DataCleaningSuggestions = ({ data, columns, onDataCleaned }: DataCleaningS
             <div className="text-xs text-destructive/80">Critical Issues</div>
           </CardContent>
         </Card>
-        <Card className="bg-yellow-500/10 border-yellow-500/30">
+        <Card className="bg-[hsl(var(--primary))]/10 border-[hsl(var(--primary))]/30">
           <CardContent className="p-3 text-center">
-            <div className="text-2xl font-bold text-yellow-400">{warningCount}</div>
-            <div className="text-xs text-yellow-400/80">Warnings</div>
+            <div className="text-2xl font-bold text-[hsl(var(--primary))]">{warningCount}</div>
+            <div className="text-xs text-[hsl(var(--primary))]/80">Warnings</div>
           </CardContent>
         </Card>
-        <Card className="bg-green-500/10 border-green-500/30">
+        <Card className="bg-[hsl(var(--success))]/10 border-[hsl(var(--success))]/30">
           <CardContent className="p-3 text-center">
-            <div className="text-2xl font-bold text-green-400">{appliedFixes.size}</div>
-            <div className="text-xs text-green-400/80">Fixes Applied</div>
+            <div className="text-2xl font-bold text-[hsl(var(--success))]">{appliedFixes.size}</div>
+            <div className="text-xs text-[hsl(var(--success))]/80">Fixes Applied</div>
           </CardContent>
         </Card>
       </div>
@@ -474,7 +474,7 @@ const DataCleaningSuggestions = ({ data, columns, onDataCleaned }: DataCleaningS
                       className="gap-1.5 text-xs h-7"
                     >
                       {appliedFixes.has(suggestion.id) ? (
-                        <CheckCircle2 className="w-3 h-3 text-green-500" />
+                        <CheckCircle2 className="w-3 h-3 text-[hsl(var(--success))]" />
                       ) : (
                         <Wand2 className="w-3 h-3" />
                       )}
@@ -488,7 +488,7 @@ const DataCleaningSuggestions = ({ data, columns, onDataCleaned }: DataCleaningS
           
           {suggestions.length === 0 && (
             <div className="text-center py-12 text-muted-foreground">
-              <CheckCircle2 className="w-12 h-12 mx-auto mb-3 text-green-500/50" />
+              <CheckCircle2 className="w-12 h-12 mx-auto mb-3 text-[hsl(var(--success))]/50" />
               <p className="font-medium">No issues detected!</p>
               <p className="text-sm">Your data looks clean and ready to use.</p>
             </div>

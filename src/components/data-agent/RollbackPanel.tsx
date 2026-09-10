@@ -46,9 +46,9 @@ const categoryIcon = (cat: string) => {
 
 const categoryColor = (cat: string) => {
   switch (cat) {
-    case "data": return "bg-blue-500/10 text-blue-500 border-blue-500/20";
-    case "dashboard": return "bg-purple-500/10 text-purple-500 border-purple-500/20";
-    case "dataset": return "bg-emerald-500/10 text-emerald-500 border-emerald-500/20";
+    case "data": return "bg-[hsl(var(--accent-cool))]/10 text-[hsl(var(--accent-cool))] border-[hsl(var(--accent-cool))]/20";
+    case "dashboard": return "bg-[hsl(var(--accent-cool))]/10 text-[hsl(var(--accent-cool))] border-[hsl(var(--accent-cool))]/20";
+    case "dataset": return "bg-[hsl(var(--success))]/10 text-[hsl(var(--success))] border-[hsl(var(--success))]/20";
     default: return "bg-muted text-muted-foreground";
   }
 };
@@ -121,7 +121,7 @@ const RollbackPanel = ({
         <Card className="bg-card/50">
           <CardContent className="pt-4 pb-3">
             <div className="flex items-center gap-2">
-              <Redo2 className="h-4 w-4 text-orange-500" />
+              <Redo2 className="h-4 w-4 text-[hsl(var(--primary))]" />
               <span className="text-sm text-muted-foreground">Redoable</span>
             </div>
             <p className="text-2xl font-bold mt-1">{redoStack.length}</p>
@@ -130,7 +130,7 @@ const RollbackPanel = ({
         <Card className="bg-card/50">
           <CardContent className="pt-4 pb-3">
             <div className="flex items-center gap-2">
-              <Camera className="h-4 w-4 text-emerald-500" />
+              <Camera className="h-4 w-4 text-[hsl(var(--success))]" />
               <span className="text-sm text-muted-foreground">Snapshots</span>
             </div>
             <p className="text-2xl font-bold mt-1">{snapshots.length}</p>

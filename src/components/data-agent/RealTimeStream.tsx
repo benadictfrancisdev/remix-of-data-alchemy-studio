@@ -179,11 +179,11 @@ const RealTimeStream = ({ data, columns, columnTypes, datasetName }: RealTimeStr
   return (
     <div className="space-y-6">
       {/* Header */}
-      <Card className="bg-gradient-to-br from-violet-500/10 via-purple-500/5 to-transparent border-violet-500/30">
+      <Card className="bg-gradient-to-br from-[hsl(var(--accent-cool))]/10 via-[hsl(var(--accent-cool))]/5 to-transparent border-[hsl(var(--accent-cool))]/30">
         <CardHeader>
           <div className="flex items-center justify-between flex-wrap gap-4">
             <div className="flex items-center gap-3">
-              <div className="p-3 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 shadow-lg shadow-violet-500/25">
+              <div className="p-3 rounded-xl bg-gradient-to-br from-[hsl(var(--accent-cool))] to-[hsl(var(--accent-cool))] shadow-lg shadow-[hsl(var(--accent-cool))]/25">
                 <Radio className="h-6 w-6 text-white" />
               </div>
               <div>
@@ -191,7 +191,7 @@ const RealTimeStream = ({ data, columns, columnTypes, datasetName }: RealTimeStr
                   Real-Time Data Stream
                   <Badge 
                     variant="outline" 
-                    className={`text-xs ${isStreaming ? "bg-green-500/10 text-green-500 border-green-500/30" : "bg-muted text-muted-foreground"}`}
+                    className={`text-xs ${isStreaming ? "bg-[hsl(var(--success))]/10 text-[hsl(var(--success))] border-[hsl(var(--success))]/30" : "bg-muted text-muted-foreground"}`}
                   >
                     {isStreaming ? (
                       <>
@@ -219,7 +219,7 @@ const RealTimeStream = ({ data, columns, columnTypes, datasetName }: RealTimeStr
                   Pause
                 </Button>
               ) : (
-                <Button onClick={startStream} className="bg-gradient-to-r from-violet-500 to-purple-600">
+                <Button onClick={startStream} className="bg-gradient-to-r from-[hsl(var(--accent-cool))] to-[hsl(var(--accent-cool))]">
                   <Play className="h-4 w-4 mr-2" />
                   Start Stream
                 </Button>
@@ -299,8 +299,8 @@ const RealTimeStream = ({ data, columns, columnTypes, datasetName }: RealTimeStr
                   </p>
                 </div>
                 <div className={`p-2 rounded-full ${
-                  metric.trend === "up" ? "bg-green-500/10 text-green-500" :
-                  metric.trend === "down" ? "bg-red-500/10 text-red-500" :
+                  metric.trend === "up" ? "bg-[hsl(var(--success))]/10 text-[hsl(var(--success))]" :
+                  metric.trend === "down" ? "bg-[hsl(var(--destructive))]/10 text-[hsl(var(--destructive))]" :
                   "bg-muted text-muted-foreground"
                 }`}>
                   {metric.trend === "up" ? <ArrowUpRight className="h-5 w-5" /> :
@@ -311,7 +311,7 @@ const RealTimeStream = ({ data, columns, columnTypes, datasetName }: RealTimeStr
               
               {metric.change !== 0 && (
                 <div className={`mt-2 text-xs ${
-                  metric.change > 0 ? "text-green-500" : "text-red-500"
+                  metric.change > 0 ? "text-[hsl(var(--success))]" : "text-[hsl(var(--destructive))]"
                 }`}>
                   {metric.change > 0 ? "+" : ""}{metric.change.toFixed(2)}% from previous
                 </div>
@@ -320,8 +320,8 @@ const RealTimeStream = ({ data, columns, columnTypes, datasetName }: RealTimeStr
             
             {/* Progress indicator */}
             <div className={`absolute bottom-0 left-0 right-0 h-1 ${
-              metric.trend === "up" ? "bg-green-500" :
-              metric.trend === "down" ? "bg-red-500" :
+              metric.trend === "up" ? "bg-[hsl(var(--success))]" :
+              metric.trend === "down" ? "bg-[hsl(var(--destructive))]" :
               "bg-primary"
             }`} style={{ width: `${Math.min((dataIndex / data.length) * 100, 100)}%` }} />
           </Card>
@@ -402,7 +402,7 @@ const RealTimeStream = ({ data, columns, columnTypes, datasetName }: RealTimeStr
           </div>
           <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
             <div 
-              className="h-full bg-gradient-to-r from-violet-500 to-purple-600 transition-all duration-300"
+              className="h-full bg-gradient-to-r from-[hsl(var(--accent-cool))] to-[hsl(var(--accent-cool))] transition-all duration-300"
               style={{ width: `${(dataIndex / data.length) * 100}%` }}
             />
           </div>

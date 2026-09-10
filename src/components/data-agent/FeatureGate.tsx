@@ -46,7 +46,7 @@ const FeatureGate = ({ feature, creditCost = 1, requiredPlan = "free", children 
   if (creditLocked) {
     return (
       <div className="flex flex-col items-center justify-center p-8 text-center rounded-xl border border-border/50 bg-secondary/20">
-        <Lock className="w-10 h-10 text-yellow-500/40 mb-3" />
+        <Lock className="w-10 h-10 text-[hsl(var(--primary))]/40 mb-3" />
         <p className="text-sm font-medium text-foreground mb-1">Insufficient Credits</p>
         <p className="text-xs text-muted-foreground mb-4">
           {feature} requires {creditCost} credits. You have {credits.balance} remaining.

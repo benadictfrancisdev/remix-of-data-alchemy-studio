@@ -38,11 +38,11 @@ interface VisualizationAIChatProps {
 }
 
 const CHAT_COLORS = [
-  { name: "Cyan", value: "from-cyan-500 to-blue-500", bg: "bg-cyan-500/10", text: "text-cyan-500" },
-  { name: "Purple", value: "from-purple-500 to-pink-500", bg: "bg-purple-500/10", text: "text-purple-500" },
-  { name: "Green", value: "from-green-500 to-emerald-500", bg: "bg-green-500/10", text: "text-green-500" },
-  { name: "Orange", value: "from-orange-500 to-red-500", bg: "bg-orange-500/10", text: "text-orange-500" },
-  { name: "Blue", value: "from-blue-500 to-indigo-500", bg: "bg-blue-500/10", text: "text-blue-500" },
+  { name: "Cyan", value: "from-[hsl(var(--accent-cool))] to-[hsl(var(--accent-cool))]", bg: "bg-[hsl(var(--accent-cool))]/10", text: "text-[hsl(var(--accent-cool))]" },
+  { name: "Purple", value: "from-[hsl(var(--accent-cool))] to-[hsl(var(--accent-cool))]", bg: "bg-[hsl(var(--accent-cool))]/10", text: "text-[hsl(var(--accent-cool))]" },
+  { name: "Green", value: "from-[hsl(var(--success))] to-[hsl(var(--success))]", bg: "bg-[hsl(var(--success))]/10", text: "text-[hsl(var(--success))]" },
+  { name: "Orange", value: "from-[hsl(var(--primary))] to-[hsl(var(--destructive))]", bg: "bg-[hsl(var(--primary))]/10", text: "text-[hsl(var(--primary))]" },
+  { name: "Blue", value: "from-[hsl(var(--accent-cool))] to-[hsl(var(--accent-cool))]", bg: "bg-[hsl(var(--accent-cool))]/10", text: "text-[hsl(var(--accent-cool))]" },
 ];
 
 const VisualizationAIChat = ({ data, columns, columnTypes, datasetName, onChartSuggestion }: VisualizationAIChatProps) => {

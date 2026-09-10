@@ -90,8 +90,8 @@ export function ConnectorHealthCheck({ onClose }: { onClose?: () => void }) {
 
   const icon = (s: ConnectorStatus["status"]) => {
     if (s === "checking") return <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />;
-    if (s === "ok") return <CheckCircle2 className="w-4 h-4 text-green-500" />;
-    if (s === "warning") return <AlertTriangle className="w-4 h-4 text-yellow-500" />;
+    if (s === "ok") return <CheckCircle2 className="w-4 h-4 text-[hsl(var(--success))]" />;
+    if (s === "warning") return <AlertTriangle className="w-4 h-4 text-[hsl(var(--primary))]" />;
     return <XCircle className="w-4 h-4 text-destructive" />;
   };
 

@@ -283,7 +283,7 @@ const PredictionPanel = ({
           {/* Detected type */}
           {targetColumn && targetType && (
             <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 border">
-              <Badge className={targetType === "classification" ? "bg-blue-500/10 text-blue-500" : "bg-green-500/10 text-green-500"}>
+              <Badge className={targetType === "classification" ? "bg-[hsl(var(--accent-cool))]/10 text-[hsl(var(--accent-cool))]" : "bg-[hsl(var(--success))]/10 text-[hsl(var(--success))]"}>
                 {targetType === "classification" ? "Classification" : "Regression"}
               </Badge>
               <span className="text-sm text-muted-foreground">
@@ -337,7 +337,7 @@ const PredictionPanel = ({
                 const isDone = i < currentStage;
                 return (
                   <div key={stage.key} className="flex items-center gap-1">
-                    <div className={`p-1.5 rounded-full ${isDone ? "bg-green-500/20 text-green-500" : isActive ? "bg-primary/20 text-primary animate-pulse" : "bg-muted text-muted-foreground"}`}>
+                    <div className={`p-1.5 rounded-full ${isDone ? "bg-[hsl(var(--success))]/20 text-[hsl(var(--success))]" : isActive ? "bg-primary/20 text-primary animate-pulse" : "bg-muted text-muted-foreground"}`}>
                       {isDone ? <CheckCircle className="h-4 w-4" /> : <Icon className="h-4 w-4" />}
                     </div>
                     <span className={`text-xs hidden sm:inline ${isActive ? "text-primary font-medium" : "text-muted-foreground"}`}>{stage.label}</span>
@@ -356,12 +356,12 @@ const PredictionPanel = ({
       {result && !isTraining && (
         <div className="space-y-6">
           {/* Score Card */}
-          <Card className="bg-gradient-to-br from-green-500/10 to-transparent border-green-500/30">
+          <Card className="bg-gradient-to-br from-[hsl(var(--success))]/10 to-transparent border-[hsl(var(--success))]/30">
             <CardContent className="py-6">
               <div className="flex items-center justify-between flex-wrap gap-4">
                 <div className="flex items-center gap-4">
-                  <div className="p-3 rounded-xl bg-green-500/20">
-                    <CheckCircle2 className="h-8 w-8 text-green-500" />
+                  <div className="p-3 rounded-xl bg-[hsl(var(--success))]/20">
+                    <CheckCircle2 className="h-8 w-8 text-[hsl(var(--success))]" />
                   </div>
                   <div>
                     <h3 className="font-semibold text-lg">{result.algorithmUsed} — {result.type === "classification" ? "Classifier" : "Regressor"}</h3>
@@ -372,12 +372,12 @@ const PredictionPanel = ({
                 <div className="text-right">
                   {result.type === "classification" ? (
                     <>
-                      <p className="text-3xl font-bold text-green-500">{((result.accuracy || 0) * 100).toFixed(1)}%</p>
+                      <p className="text-3xl font-bold text-[hsl(var(--success))]">{((result.accuracy || 0) * 100).toFixed(1)}%</p>
                       <p className="text-sm text-muted-foreground">Accuracy</p>
                     </>
                   ) : (
                     <>
-                      <p className="text-3xl font-bold text-green-500">{(result.rSquared || 0).toFixed(3)}</p>
+                      <p className="text-3xl font-bold text-[hsl(var(--success))]">{(result.rSquared || 0).toFixed(3)}</p>
                       <p className="text-sm text-muted-foreground">R² Score</p>
                     </>
                   )}
@@ -486,7 +486,7 @@ const PredictionPanel = ({
                               {row.map((val, j) => {
                                 const isDiagonal = i === j;
                                 return (
-                                  <td key={j} className={`p-3 text-center font-bold rounded ${isDiagonal ? "bg-green-500/20 text-green-600" : val > 0 ? "bg-red-500/10 text-red-500" : "bg-muted/30 text-muted-foreground"}`}>
+                                  <td key={j} className={`p-3 text-center font-bold rounded ${isDiagonal ? "bg-[hsl(var(--success))]/20 text-[hsl(var(--success))]" : val > 0 ? "bg-[hsl(var(--destructive))]/10 text-[hsl(var(--destructive))]" : "bg-muted/30 text-muted-foreground"}`}>
                                     {val}
                                   </td>
                                 );
@@ -514,11 +514,11 @@ const PredictionPanel = ({
                       {(result.predictions || []).slice(0, 20).map((p, i) => {
                         const isCorrect = p.correct !== undefined ? p.correct : String(p.actual) === String(p.predicted);
                         return (
-                          <div key={i} className={`flex items-center justify-between p-2 rounded border text-sm ${isCorrect ? "border-green-500/30 bg-green-500/5" : "border-red-500/30 bg-red-500/5"}`}>
+                          <div key={i} className={`flex items-center justify-between p-2 rounded border text-sm ${isCorrect ? "border-[hsl(var(--success))]/30 bg-[hsl(var(--success))]/5" : "border-[hsl(var(--destructive))]/30 bg-[hsl(var(--destructive))]/5"}`}>
                             <span className="text-muted-foreground">Actual: <span className="font-medium text-foreground">{String(p.actual)}</span></span>
                             <ArrowRight className="h-3 w-3 text-muted-foreground" />
                             <span className="text-muted-foreground">Pred: <span className="font-medium text-foreground">{String(p.predicted)}</span></span>
-                            {isCorrect ? <CheckCircle className="h-4 w-4 text-green-500" /> : <XCircle className="h-4 w-4 text-red-500" />}
+                            {isCorrect ? <CheckCircle className="h-4 w-4 text-[hsl(var(--success))]" /> : <XCircle className="h-4 w-4 text-[hsl(var(--destructive))]" />}
                           </div>
                         );
                       })}
@@ -530,12 +530,12 @@ const PredictionPanel = ({
 
             {/* Interpretation Tab */}
             <TabsContent value="interpretation" className="mt-4 space-y-4">
-              <Card className="bg-gradient-to-br from-purple-500/10 to-transparent border-purple-500/30">
+              <Card className="bg-gradient-to-br from-[hsl(var(--accent-cool))]/10 to-transparent border-[hsl(var(--accent-cool))]/30">
                 <CardHeader>
                   <CardTitle className="text-lg flex items-center gap-2">
-                    <Lightbulb className="h-5 w-5 text-yellow-500" />
+                    <Lightbulb className="h-5 w-5 text-[hsl(var(--primary))]" />
                     AI Model Interpretation
-                    <Badge variant="secondary" className="text-xs bg-purple-500/10 text-purple-500"><Sparkles className="h-3 w-3 mr-1" />AI</Badge>
+                    <Badge variant="secondary" className="text-xs bg-[hsl(var(--accent-cool))]/10 text-[hsl(var(--accent-cool))]"><Sparkles className="h-3 w-3 mr-1" />AI</Badge>
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -548,7 +548,7 @@ const PredictionPanel = ({
                   <CardContent>
                     <ul className="space-y-2">
                       {result.recommendations.map((rec, i) => (
-                        <li key={i} className="flex items-start gap-2 text-sm"><CheckCircle2 className="h-4 w-4 text-green-500 mt-0.5 shrink-0" /><span className="text-muted-foreground">{rec}</span></li>
+                        <li key={i} className="flex items-start gap-2 text-sm"><CheckCircle2 className="h-4 w-4 text-[hsl(var(--success))] mt-0.5 shrink-0" /><span className="text-muted-foreground">{rec}</span></li>
                       ))}
                     </ul>
                   </CardContent>

@@ -73,7 +73,7 @@ const CausalDiscoveryAgent = ({ data, columns, datasetName, columnTypes }: Causa
     }
   };
 
-  const strengthColor = (s: number) => s > 0.7 ? "text-green-600" : s > 0.4 ? "text-yellow-600" : "text-muted-foreground";
+  const strengthColor = (s: number) => s > 0.7 ? "text-[hsl(var(--success))]" : s > 0.4 ? "text-[hsl(var(--primary))]" : "text-muted-foreground";
 
   return (
     <div className="space-y-4">
@@ -134,11 +134,11 @@ const CausalDiscoveryAgent = ({ data, columns, datasetName, columnTypes }: Causa
                         <Badge variant="outline" className="text-[10px] font-semibold">{e.cause}</Badge>
                         <ArrowRight className="w-3.5 h-3.5 text-primary" />
                         <Badge variant="outline" className="text-[10px] font-semibold">{e.effect}</Badge>
-                        <Badge variant="outline" className={`text-[9px] ${e.type === "direct" ? "bg-green-500/10 text-green-600 border-green-500/20" : e.type === "confounded" ? "bg-yellow-500/10 text-yellow-600 border-yellow-500/20" : "bg-muted"}`}>
+                        <Badge variant="outline" className={`text-[9px] ${e.type === "direct" ? "bg-[hsl(var(--success))]/10 text-[hsl(var(--success))] border-[hsl(var(--success))]/20" : e.type === "confounded" ? "bg-[hsl(var(--primary))]/10 text-[hsl(var(--primary))] border-[hsl(var(--primary))]/20" : "bg-muted"}`}>
                           {e.type}
                         </Badge>
                         {e.lag && (
-                          <Badge variant="outline" className="text-[9px] bg-blue-500/10 text-blue-600 border-blue-500/20">
+                          <Badge variant="outline" className="text-[9px] bg-[hsl(var(--accent-cool))]/10 text-[hsl(var(--accent-cool))] border-[hsl(var(--accent-cool))]/20">
                             <Clock className="w-2.5 h-2.5 mr-0.5" />{e.lag} lag
                           </Badge>
                         )}
@@ -167,7 +167,7 @@ const CausalDiscoveryAgent = ({ data, columns, datasetName, columnTypes }: Causa
               <div className="space-y-2">
                 {result.lead_lag_indicators.map((ll, i) => (
                   <div key={i} className="flex items-center gap-3 p-2 rounded-lg bg-muted/30">
-                    <Badge variant="outline" className={`text-[9px] ${ll.role === "leading" ? "bg-green-500/10 text-green-600 border-green-500/20" : ll.role === "lagging" ? "bg-orange-500/10 text-orange-600 border-orange-500/20" : "bg-muted"}`}>
+                    <Badge variant="outline" className={`text-[9px] ${ll.role === "leading" ? "bg-[hsl(var(--success))]/10 text-[hsl(var(--success))] border-[hsl(var(--success))]/20" : ll.role === "lagging" ? "bg-[hsl(var(--primary))]/10 text-[hsl(var(--primary))] border-[hsl(var(--primary))]/20" : "bg-muted"}`}>
                       {ll.role}
                     </Badge>
                     <span className="text-xs font-medium">{ll.variable}</span>
@@ -184,14 +184,14 @@ const CausalDiscoveryAgent = ({ data, columns, datasetName, columnTypes }: Causa
             <Card className="border-border/50">
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 text-yellow-500" />
+                  <AlertCircle className="w-4 h-4 text-[hsl(var(--primary))]" />
                   Confounders Detected
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-2">
                   {result.confounders.map((c, i) => (
-                    <div key={i} className="p-2 rounded-lg bg-yellow-500/5 border border-yellow-500/10 text-xs">
+                    <div key={i} className="p-2 rounded-lg bg-[hsl(var(--primary))]/5 border border-[hsl(var(--primary))]/10 text-xs">
                       <span className="font-medium">{c.variable}</span> affects {c.affects.join(", ")}
                       <p className="text-muted-foreground mt-0.5">{c.explanation}</p>
                     </div>

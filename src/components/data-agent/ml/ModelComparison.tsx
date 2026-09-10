@@ -33,10 +33,10 @@ const ModelComparison = ({ models }: ModelComparisonProps) => {
 
   const getTypeColor = (type: MLModel["type"]) => {
     switch (type) {
-      case "classification": return "bg-blue-500/10 text-blue-500";
-      case "regression": return "bg-green-500/10 text-green-500";
-      case "clustering": return "bg-purple-500/10 text-purple-500";
-      case "anomaly": return "bg-orange-500/10 text-orange-500";
+      case "classification": return "bg-[hsl(var(--accent-cool))]/10 text-[hsl(var(--accent-cool))]";
+      case "regression": return "bg-[hsl(var(--success))]/10 text-[hsl(var(--success))]";
+      case "clustering": return "bg-[hsl(var(--accent-cool))]/10 text-[hsl(var(--accent-cool))]";
+      case "anomaly": return "bg-[hsl(var(--primary))]/10 text-[hsl(var(--primary))]";
     }
   };
 
@@ -99,14 +99,14 @@ const ModelComparison = ({ models }: ModelComparisonProps) => {
     <div className="space-y-6">
       {/* Best Model Banner */}
       {bestModel && (
-        <Card className="bg-gradient-to-br from-yellow-500/10 to-transparent border-yellow-500/30">
+        <Card className="bg-gradient-to-br from-[hsl(var(--primary))]/10 to-transparent border-[hsl(var(--primary))]/30">
           <CardContent className="py-4">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-xl bg-yellow-500/20"><Trophy className="h-6 w-6 text-yellow-500" /></div>
+              <div className="p-2 rounded-xl bg-[hsl(var(--primary))]/20"><Trophy className="h-6 w-6 text-[hsl(var(--primary))]" /></div>
               <div>
                 <h3 className="font-semibold flex items-center gap-2">
                   Best Model: {bestModel.name}
-                  <Badge className="bg-yellow-500/10 text-yellow-600 border-yellow-500/30"><Sparkles className="h-3 w-3 mr-1" />Top Performer</Badge>
+                  <Badge className="bg-[hsl(var(--primary))]/10 text-[hsl(var(--primary))] border-[hsl(var(--primary))]/30"><Sparkles className="h-3 w-3 mr-1" />Top Performer</Badge>
                 </h3>
                 <p className="text-sm text-muted-foreground">
                   Score: {getScore(bestModel)!.toFixed(1)}% • {bestModel.type} • {bestModel.featureImportance?.length || 0} features
@@ -221,7 +221,7 @@ const ModelComparison = ({ models }: ModelComparisonProps) => {
               <TableBody>
                 {models.map(model => (
                   <TableRow key={model.id}>
-                    <TableCell>{model.id === bestModel?.id ? <Trophy className="h-4 w-4 text-yellow-500" /> : null}</TableCell>
+                    <TableCell>{model.id === bestModel?.id ? <Trophy className="h-4 w-4 text-[hsl(var(--primary))]" /> : null}</TableCell>
                     <TableCell className="font-medium">{model.name}</TableCell>
                     <TableCell>
                       <Badge className={getTypeColor(model.type)}>{getTypeIcon(model.type)}<span className="ml-1 capitalize">{model.type}</span></Badge>

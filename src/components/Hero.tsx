@@ -51,32 +51,31 @@ export default function Hero() {
           <Suspense fallback={null}><SingularityHeroScene active={active} /></Suspense>
         </div>
       )}
+      <p className="singularity-wordmark" aria-hidden="true">Space<br />Forge</p>
       <div className="singularity-hero-shade" aria-hidden="true" />
 
       <div className="container mx-auto px-5 sm:px-6 absolute inset-0 z-10 flex flex-col justify-end pb-14 md:pb-20 pt-28">
-        <div className="max-w-5xl">
-          <p className="singularity-eyebrow animate-fade-in">SpaceForge / Decision intelligence</p>
-          <h1 className="singularity-display animate-slide-up">
-            Every signal.<br />One <span>clear decision.</span>
+        <div className="singularity-hero-copy">
+          <p className="singularity-eyebrow animate-fade-in">SpaceForge / Enterprise intelligence cloud</p>
+          <h1 className="font-display text-[clamp(2rem,4.6vw,3.4rem)] font-light leading-[1.04] text-foreground/92 animate-slide-up">
+            Every signal.<br /><span className="text-foreground/45">One clear decision.</span>
           </h1>
-          <div className="mt-7 md:mt-10 grid md:grid-cols-[minmax(0,38rem)_auto] gap-7 md:items-end">
-            <p className="text-base sm:text-lg md:text-xl leading-relaxed text-foreground/75 font-light max-w-2xl animate-slide-up">
-              Scattered spreadsheets, systems and reports collapse into one coherent AI platform for analysis, forecasting and action.
-            </p>
-            <div className="flex flex-col sm:flex-row md:flex-col lg:flex-row gap-3 md:justify-self-end animate-slide-up">
-              <Button asChild size="lg" className="min-h-12 px-6">
-                <Link to="/data-agent">Try with sample data <ArrowRight /></Link>
-              </Button>
-              <Button variant="outline" size="lg" className="min-h-12 px-6" onClick={() => setDemoOpen(true)}>
-                <Play /> Watch demo
-              </Button>
-            </div>
+          <p className="mt-5 text-sm sm:text-base leading-relaxed text-muted-foreground font-light animate-slide-up">
+            Scattered spreadsheets, systems and reports converge into one coherent platform for analysis, forecasting and action.
+          </p>
+          <div className="mt-8 flex flex-col sm:flex-row gap-3 animate-slide-up">
+            <Button asChild size="lg" className="min-h-12 px-6">
+              <Link to="/data-agent">Try with sample data <ArrowRight /></Link>
+            </Button>
+            <Button variant="ghost" size="lg" className="min-h-12 px-4 text-muted-foreground hover:text-foreground" onClick={() => setDemoOpen(true)}>
+              <Play /> Watch demo
+            </Button>
           </div>
-          <div className="mt-8 pt-5 border-t border-border flex flex-wrap gap-x-6 gap-y-2 font-mono text-[10px] sm:text-xs text-muted-foreground">
-            <span className="inline-flex items-center gap-2"><ShieldCheck className="size-3.5 text-primary" /> RAW DATA STAYS IN-BROWSER</span>
-            <span>CSV · XLSX · JSON · SQL</span>
-            <span>DECISIONS IN ~60 SEC</span>
-          </div>
+        </div>
+        <div className="mt-10 pt-4 border-t border-border flex flex-wrap gap-x-8 gap-y-2 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+          <span className="inline-flex items-center gap-2"><ShieldCheck className="size-3.5 text-primary" aria-hidden="true" /> Raw data stays in-browser</span>
+          <span>CSV · XLSX · JSON · SQL</span>
+          <span>Decisions in ~60 sec</span>
         </div>
       </div>
       <DemoModal open={demoOpen} onOpenChange={setDemoOpen} />

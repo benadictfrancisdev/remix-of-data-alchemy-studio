@@ -583,19 +583,19 @@ export const DataProfilingPanel = ({
 
   const getQualityColor = (quality: ColumnProfile["quality"]) => {
     switch (quality) {
-      case "excellent": return "text-green-500 bg-green-500/10";
-      case "good": return "text-blue-500 bg-blue-500/10";
-      case "fair": return "text-yellow-500 bg-yellow-500/10";
-      case "poor": return "text-red-500 bg-red-500/10";
+      case "excellent": return "text-[hsl(var(--success))] bg-[hsl(var(--success))]/10";
+      case "good": return "text-[hsl(var(--accent-cool))] bg-[hsl(var(--accent-cool))]/10";
+      case "fair": return "text-[hsl(var(--primary))] bg-[hsl(var(--primary))]/10";
+      case "poor": return "text-[hsl(var(--destructive))] bg-[hsl(var(--destructive))]/10";
     }
   };
 
   const getInsightIcon = (type: LLMInsight["type"]) => {
     switch (type) {
-      case "warning": return <AlertTriangle className="h-4 w-4 text-yellow-500" />;
-      case "recommendation": return <Lightbulb className="h-4 w-4 text-blue-500" />;
-      case "pattern": return <TrendingUp className="h-4 w-4 text-green-500" />;
-      default: return <Sparkles className="h-4 w-4 text-purple-500" />;
+      case "warning": return <AlertTriangle className="h-4 w-4 text-[hsl(var(--primary))]" />;
+      case "recommendation": return <Lightbulb className="h-4 w-4 text-[hsl(var(--accent-cool))]" />;
+      case "pattern": return <TrendingUp className="h-4 w-4 text-[hsl(var(--success))]" />;
+      default: return <Sparkles className="h-4 w-4 text-[hsl(var(--accent-cool))]" />;
     }
   };
 
@@ -610,17 +610,17 @@ export const DataProfilingPanel = ({
   };
 
   return (
-    <Card className="bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-transparent border-indigo-500/30">
+    <Card className="bg-gradient-to-br from-[hsl(var(--accent-cool))]/10 via-[hsl(var(--accent-cool))]/5 to-transparent border-[hsl(var(--accent-cool))]/30">
       <CardHeader>
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div className="flex items-center gap-3">
-            <div className="p-3 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg shadow-indigo-500/25">
+            <div className="p-3 rounded-xl bg-gradient-to-br from-[hsl(var(--accent-cool))] to-[hsl(var(--accent-cool))] shadow-lg shadow-[hsl(var(--accent-cool))]/25">
               <Brain className="h-6 w-6 text-white" />
             </div>
             <div>
               <CardTitle className="text-xl flex items-center gap-2">
                 Real-Time Data Profiling
-                <Badge variant="secondary" className="text-xs bg-indigo-500/10 text-indigo-600">
+                <Badge variant="secondary" className="text-xs bg-[hsl(var(--accent-cool))]/10 text-[hsl(var(--accent-cool))]">
                   <Zap className="h-3 w-3 mr-1" />
                   AI-Powered
                 </Badge>
@@ -649,7 +649,7 @@ export const DataProfilingPanel = ({
             <Button
               onClick={runProfiling}
               disabled={isProfileRunning}
-              className="bg-gradient-to-r from-indigo-500 to-purple-600 gap-2"
+              className="bg-gradient-to-r from-[hsl(var(--accent-cool))] to-[hsl(var(--accent-cool))] gap-2"
             >
               {isProfileRunning ? (
                 <>
@@ -786,9 +786,9 @@ export const DataProfilingPanel = ({
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
                             {corr.direction === "positive" ? (
-                              <TrendingUp className="h-4 w-4 text-green-500" />
+                              <TrendingUp className="h-4 w-4 text-[hsl(var(--success))]" />
                             ) : corr.direction === "negative" ? (
-                              <TrendingDown className="h-4 w-4 text-red-500" />
+                              <TrendingDown className="h-4 w-4 text-[hsl(var(--destructive))]" />
                             ) : (
                               <Target className="h-4 w-4 text-muted-foreground" />
                             )}
@@ -801,7 +801,7 @@ export const DataProfilingPanel = ({
                               {corr.strength}
                             </Badge>
                             <span className={`text-sm font-mono ${
-                              corr.coefficient > 0 ? "text-green-500" : corr.coefficient < 0 ? "text-red-500" : "text-muted-foreground"
+                              corr.coefficient > 0 ? "text-[hsl(var(--success))]" : corr.coefficient < 0 ? "text-[hsl(var(--destructive))]" : "text-muted-foreground"
                             }`}>
                               r = {corr.coefficient.toFixed(3)}
                             </span>
@@ -890,7 +890,7 @@ export const DataProfilingPanel = ({
                   <div className="space-y-3">
                     {llmInsights.map((insight, idx) => (
                       <Card key={idx} className={`p-4 ${
-                        insight.priority === "high" ? "border-yellow-500/50 bg-yellow-500/5" : ""
+                        insight.priority === "high" ? "border-[hsl(var(--primary))]/50 bg-[hsl(var(--primary))]/5" : ""
                       }`}>
                         <div className="flex items-start gap-3">
                           {getInsightIcon(insight.type)}
@@ -900,7 +900,7 @@ export const DataProfilingPanel = ({
                                 {insight.type}
                               </Badge>
                               {insight.priority === "high" && (
-                                <Badge variant="outline" className="text-xs text-yellow-600">
+                                <Badge variant="outline" className="text-xs text-[hsl(var(--primary))]">
                                   High Priority
                                 </Badge>
                               )}

@@ -161,8 +161,8 @@ const AutoNarrativeEngine = ({ data, columns, datasetName, columnTypes }: AutoNa
   };
 
   const dirIcon = (d: string) => {
-    if (d === "up") return <TrendingUp className="w-3 h-3 text-green-500" />;
-    if (d === "down") return <TrendingDown className="w-3 h-3 text-red-500" />;
+    if (d === "up") return <TrendingUp className="w-3 h-3 text-[hsl(var(--success))]" />;
+    if (d === "down") return <TrendingDown className="w-3 h-3 text-[hsl(var(--destructive))]" />;
     return <Minus className="w-3 h-3 text-muted-foreground" />;
   };
 
@@ -226,7 +226,7 @@ const AutoNarrativeEngine = ({ data, columns, datasetName, columnTypes }: AutoNa
                   <p className="text-lg font-bold mt-1">{m.value}</p>
                   <div className="flex items-center gap-1 mt-1">
                     {dirIcon(m.direction)}
-                    <span className={`text-xs ${m.direction === "up" ? "text-green-500" : m.direction === "down" ? "text-red-500" : "text-muted-foreground"}`}>{m.change}</span>
+                    <span className={`text-xs ${m.direction === "up" ? "text-[hsl(var(--success))]" : m.direction === "down" ? "text-[hsl(var(--destructive))]" : "text-muted-foreground"}`}>{m.change}</span>
                   </div>
                 </CardContent>
               </Card>
@@ -242,11 +242,11 @@ const AutoNarrativeEngine = ({ data, columns, datasetName, columnTypes }: AutoNa
               <ScrollArea className="max-h-[500px]">
                 <div className="space-y-4">
                   {[
-                    { label: "What Happened", content: result.what_happened, color: "bg-blue-500/10 text-blue-600 border-blue-500/20" },
-                    { label: "Why It Happened", content: result.why_it_happened, color: "bg-orange-500/10 text-orange-600 border-orange-500/20" },
-                    { label: "Where It Happened", content: result.where_it_happened, color: "bg-purple-500/10 text-purple-600 border-purple-500/20" },
-                    { label: "When It Changed", content: result.when_it_changed, color: "bg-cyan-500/10 text-cyan-600 border-cyan-500/20" },
-                    { label: "What Is At Risk", content: result.what_is_at_risk, color: "bg-red-500/10 text-red-600 border-red-500/20" },
+                    { label: "What Happened", content: result.what_happened, color: "bg-[hsl(var(--accent-cool))]/10 text-[hsl(var(--accent-cool))] border-[hsl(var(--accent-cool))]/20" },
+                    { label: "Why It Happened", content: result.why_it_happened, color: "bg-[hsl(var(--primary))]/10 text-[hsl(var(--primary))] border-[hsl(var(--primary))]/20" },
+                    { label: "Where It Happened", content: result.where_it_happened, color: "bg-[hsl(var(--accent-cool))]/10 text-[hsl(var(--accent-cool))] border-[hsl(var(--accent-cool))]/20" },
+                    { label: "When It Changed", content: result.when_it_changed, color: "bg-[hsl(var(--accent-cool))]/10 text-[hsl(var(--accent-cool))] border-[hsl(var(--accent-cool))]/20" },
+                    { label: "What Is At Risk", content: result.what_is_at_risk, color: "bg-[hsl(var(--destructive))]/10 text-[hsl(var(--destructive))] border-[hsl(var(--destructive))]/20" },
                   ].filter(s => s.content).map((section, i) => (
                     <div key={i}>
                       <div className="flex items-center gap-2 mb-2">
@@ -291,7 +291,7 @@ const AutoNarrativeEngine = ({ data, columns, datasetName, columnTypes }: AutoNa
             <Card className="border-border/50">
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 text-yellow-500" />
+                  <AlertTriangle className="w-4 h-4 text-[hsl(var(--primary))]" />
                   Anomaly → Root Cause → Action Chain
                 </CardTitle>
               </CardHeader>
@@ -300,19 +300,19 @@ const AutoNarrativeEngine = ({ data, columns, datasetName, columnTypes }: AutoNa
                   {result.anomaly_chain.map((a, i) => (
                     <div key={i} className="p-3 rounded-lg bg-muted/30 space-y-1.5">
                       <div className="flex items-start gap-2">
-                        <Badge variant="outline" className="text-[9px] bg-red-500/10 text-red-600 border-red-500/20 shrink-0">Anomaly</Badge>
+                        <Badge variant="outline" className="text-[9px] bg-[hsl(var(--destructive))]/10 text-[hsl(var(--destructive))] border-[hsl(var(--destructive))]/20 shrink-0">Anomaly</Badge>
                         <p className="text-xs">{a.anomaly}</p>
                       </div>
                       <div className="flex items-start gap-2 pl-4">
-                        <Badge variant="outline" className="text-[9px] bg-orange-500/10 text-orange-600 border-orange-500/20 shrink-0">Root Cause</Badge>
+                        <Badge variant="outline" className="text-[9px] bg-[hsl(var(--primary))]/10 text-[hsl(var(--primary))] border-[hsl(var(--primary))]/20 shrink-0">Root Cause</Badge>
                         <p className="text-xs text-muted-foreground">{a.root_cause}</p>
                       </div>
                       <div className="flex items-start gap-2 pl-4">
-                        <Badge variant="outline" className="text-[9px] bg-blue-500/10 text-blue-600 border-blue-500/20 shrink-0">Segment</Badge>
+                        <Badge variant="outline" className="text-[9px] bg-[hsl(var(--accent-cool))]/10 text-[hsl(var(--accent-cool))] border-[hsl(var(--accent-cool))]/20 shrink-0">Segment</Badge>
                         <p className="text-xs text-muted-foreground">{a.segment}</p>
                       </div>
                       <div className="flex items-start gap-2 pl-4">
-                        <Badge variant="outline" className="text-[9px] bg-green-500/10 text-green-600 border-green-500/20 shrink-0">Action</Badge>
+                        <Badge variant="outline" className="text-[9px] bg-[hsl(var(--success))]/10 text-[hsl(var(--success))] border-[hsl(var(--success))]/20 shrink-0">Action</Badge>
                         <p className="text-xs text-muted-foreground">{a.recommendation}</p>
                       </div>
                     </div>

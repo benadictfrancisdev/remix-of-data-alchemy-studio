@@ -161,7 +161,7 @@ const HypothesisTestingPanel = ({ data, columns, columnTypes, datasetName }: Hyp
     return (
       <div className="space-y-6">
         <div className="flex flex-col items-center justify-center py-8 space-y-4">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center shadow-lg">
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[hsl(var(--accent-cool))] to-[hsl(var(--accent-cool))] flex items-center justify-center shadow-lg">
             <FlaskConical className="w-8 h-8 text-white" />
           </div>
           <div className="text-center">
@@ -234,7 +234,7 @@ const HypothesisTestingPanel = ({ data, columns, columnTypes, datasetName }: Hyp
             <Button
               onClick={handleRunTest}
               disabled={isRunning || !valueColumn}
-              className="w-full bg-gradient-to-r from-violet-500 to-purple-600 hover:opacity-90"
+              className="w-full bg-gradient-to-r from-[hsl(var(--accent-cool))] to-[hsl(var(--accent-cool))] hover:opacity-90"
             >
               {isRunning ? (
                 <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Running Test...</>
@@ -253,13 +253,13 @@ const HypothesisTestingPanel = ({ data, columns, columnTypes, datasetName }: Hyp
     return Number.isFinite(n) ? n.toFixed(d) : "—";
   };
   const pValNum = Number(results.results?.p_value);
-  const pValueColor = Number.isFinite(pValNum) && pValNum < 0.05 ? "text-green-400" : "text-yellow-400";
-  const decisionIcon = results.decision === "reject" ? <CheckCircle className="w-5 h-5 text-green-400" /> : <XCircle className="w-5 h-5 text-yellow-400" />;
+  const pValueColor = Number.isFinite(pValNum) && pValNum < 0.05 ? "text-[hsl(var(--success))]" : "text-[hsl(var(--primary))]";
+  const decisionIcon = results.decision === "reject" ? <CheckCircle className="w-5 h-5 text-[hsl(var(--success))]" /> : <XCircle className="w-5 h-5 text-[hsl(var(--primary))]" />;
 
   return (
     <div className="space-y-4">
       {/* Decision Banner */}
-      <Card className={`border-2 ${results.decision === "reject" ? "border-green-500/30 bg-green-500/5" : "border-yellow-500/30 bg-yellow-500/5"}`}>
+      <Card className={`border-2 ${results.decision === "reject" ? "border-[hsl(var(--success))]/30 bg-[hsl(var(--success))]/5" : "border-[hsl(var(--primary))]/30 bg-[hsl(var(--primary))]/5"}`}>
         <CardContent className="py-4">
           <div className="flex items-center gap-3">
             {decisionIcon}
@@ -278,7 +278,7 @@ const HypothesisTestingPanel = ({ data, columns, columnTypes, datasetName }: Hyp
 
       {/* Hypotheses */}
       <Card className="bg-card/50 border-border/50">
-        <CardHeader><CardTitle className="text-base flex items-center gap-2"><FlaskConical className="w-4 h-4 text-violet-400" />Hypotheses</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-base flex items-center gap-2"><FlaskConical className="w-4 h-4 text-[hsl(var(--accent-cool))]" />Hypotheses</CardTitle></CardHeader>
         <CardContent className="space-y-3">
           <div className="p-3 bg-muted/30 rounded-lg">
             <p className="text-xs text-muted-foreground mb-1">Null Hypothesis (H₀)</p>
@@ -354,7 +354,7 @@ const HypothesisTestingPanel = ({ data, columns, columnTypes, datasetName }: Hyp
             const text = typeof a === "string" ? a : (a as any)?.text || (a as any)?.description || JSON.stringify(a);
             return (
               <div key={i} className="flex items-center gap-2 text-sm">
-                {text.toLowerCase().includes("met") ? <CheckCircle className="w-4 h-4 text-green-400" /> : <AlertTriangle className="w-4 h-4 text-yellow-400" />}
+                {text.toLowerCase().includes("met") ? <CheckCircle className="w-4 h-4 text-[hsl(var(--success))]" /> : <AlertTriangle className="w-4 h-4 text-[hsl(var(--primary))]" />}
                 <span>{text}</span>
               </div>
             );

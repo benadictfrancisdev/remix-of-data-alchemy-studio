@@ -36,9 +36,9 @@ const segmentIcons: Record<string, any> = {
 };
 
 const segmentColors: Record<string, string> = {
-  "New": "bg-blue-500/10 text-blue-500 border-blue-500/20",
-  "Returning": "bg-amber-500/10 text-amber-500 border-amber-500/20",
-  "Loyal": "bg-emerald-500/10 text-emerald-500 border-emerald-500/20",
+  "New": "bg-[hsl(var(--accent-cool))]/10 text-[hsl(var(--accent-cool))] border-[hsl(var(--accent-cool))]/20",
+  "Returning": "bg-[hsl(var(--primary))]/10 text-[hsl(var(--primary))] border-[hsl(var(--primary))]/20",
+  "Loyal": "bg-[hsl(var(--success))]/10 text-[hsl(var(--success))] border-[hsl(var(--success))]/20",
 };
 
 const BehavioralSegmentation = ({ data, columns, columnTypes, datasetName }: Props) => {

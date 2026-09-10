@@ -97,9 +97,9 @@ const AICostMonitor = () => {
   }, []);
 
   const tierColor = (tier: string) => {
-    if (tier === "PRO") return "bg-purple-500/15 text-purple-400 border-purple-500/30";
-    if (tier === "FLASH") return "bg-blue-500/15 text-blue-400 border-blue-500/30";
-    return "bg-green-500/15 text-green-400 border-green-500/30";
+    if (tier === "PRO") return "bg-[hsl(var(--accent-cool))]/15 text-[hsl(var(--accent-cool))] border-[hsl(var(--accent-cool))]/30";
+    if (tier === "FLASH") return "bg-[hsl(var(--accent-cool))]/15 text-[hsl(var(--accent-cool))] border-[hsl(var(--accent-cool))]/30";
+    return "bg-[hsl(var(--success))]/15 text-[hsl(var(--success))] border-[hsl(var(--success))]/30";
   };
 
   return (
@@ -124,28 +124,28 @@ const AICostMonitor = () => {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               <div className="p-3 rounded-lg border border-border/50 bg-muted/30">
                 <div className="flex items-center gap-1.5 mb-1">
-                  <Zap className="w-3.5 h-3.5 text-yellow-500" />
+                  <Zap className="w-3.5 h-3.5 text-[hsl(var(--primary))]" />
                   <span className="text-[10px] text-muted-foreground uppercase">Credits Used</span>
                 </div>
                 <span className="text-lg font-bold text-foreground">{summary.totalCredits}</span>
               </div>
               <div className="p-3 rounded-lg border border-border/50 bg-muted/30">
                 <div className="flex items-center gap-1.5 mb-1">
-                  <Database className="w-3.5 h-3.5 text-blue-500" />
+                  <Database className="w-3.5 h-3.5 text-[hsl(var(--accent-cool))]" />
                   <span className="text-[10px] text-muted-foreground uppercase">Cache Hits</span>
                 </div>
                 <span className="text-lg font-bold text-foreground">{summary.cacheHits}</span>
               </div>
               <div className="p-3 rounded-lg border border-border/50 bg-muted/30">
                 <div className="flex items-center gap-1.5 mb-1">
-                  <TrendingDown className="w-3.5 h-3.5 text-green-500" />
+                  <TrendingDown className="w-3.5 h-3.5 text-[hsl(var(--success))]" />
                   <span className="text-[10px] text-muted-foreground uppercase">Est. Savings</span>
                 </div>
-                <span className="text-lg font-bold text-green-500">{summary.estimatedSavings}%</span>
+                <span className="text-lg font-bold text-[hsl(var(--success))]">{summary.estimatedSavings}%</span>
               </div>
               <div className="p-3 rounded-lg border border-border/50 bg-muted/30">
                 <div className="flex items-center gap-1.5 mb-1">
-                  <Activity className="w-3.5 h-3.5 text-purple-500" />
+                  <Activity className="w-3.5 h-3.5 text-[hsl(var(--accent-cool))]" />
                   <span className="text-[10px] text-muted-foreground uppercase">Avg Latency</span>
                 </div>
                 <span className="text-lg font-bold text-foreground">{summary.avgLatency}ms</span>
@@ -176,7 +176,7 @@ const AICostMonitor = () => {
                         <Badge variant="outline" className={`text-[9px] py-0 ${tierColor(log.tier)}`}>
                           {log.tier}
                         </Badge>
-                        {log.cached && <Badge variant="outline" className="text-[9px] py-0 bg-green-500/15 text-green-400">CACHED</Badge>}
+                        {log.cached && <Badge variant="outline" className="text-[9px] py-0 bg-[hsl(var(--success))]/15 text-[hsl(var(--success))]">CACHED</Badge>}
                         <span className="text-muted-foreground">{log.credit_cost}cr</span>
                       </div>
                     </div>

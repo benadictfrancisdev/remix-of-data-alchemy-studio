@@ -341,7 +341,7 @@ const MultiSourceJoiner = ({ primaryDataset, onJoinComplete }: MultiSourceJoiner
                 ) : (
                   <div className="flex items-center gap-4 text-xs text-muted-foreground">
                     <span className="flex items-center gap-1">
-                      <Check className="w-3 h-3 text-green-500" />
+                      <Check className="w-3 h-3 text-[hsl(var(--success))]" />
                       {ds.rawData.length.toLocaleString()} rows
                     </span>
                     <span>{ds.columns.length} columns</span>

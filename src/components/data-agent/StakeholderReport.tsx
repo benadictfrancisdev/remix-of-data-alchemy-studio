@@ -72,17 +72,17 @@ interface ReportData {
 }
 
 const iconMap: Record<string, React.ReactNode> = {
-  "trending-up": <TrendingUp className="w-4 h-4 text-green-400" />,
-  "trending-down": <TrendingDown className="w-4 h-4 text-red-400" />,
-  "alert": <AlertTriangle className="w-4 h-4 text-yellow-400" />,
-  "check": <CheckCircle className="w-4 h-4 text-green-400" />,
-  "info": <Info className="w-4 h-4 text-blue-400" />,
+  "trending-up": <TrendingUp className="w-4 h-4 text-[hsl(var(--success))]" />,
+  "trending-down": <TrendingDown className="w-4 h-4 text-[hsl(var(--destructive))]" />,
+  "alert": <AlertTriangle className="w-4 h-4 text-[hsl(var(--primary))]" />,
+  "check": <CheckCircle className="w-4 h-4 text-[hsl(var(--success))]" />,
+  "info": <Info className="w-4 h-4 text-[hsl(var(--accent-cool))]" />,
 };
 
 const statusColor: Record<string, string> = {
-  good: "bg-green-500/20 text-green-400 border-green-500/30",
-  warning: "bg-yellow-500/20 text-yellow-400 border-yellow-500/30",
-  critical: "bg-red-500/20 text-red-400 border-red-500/30",
+  good: "bg-[hsl(var(--success))]/20 text-[hsl(var(--success))] border-[hsl(var(--success))]/30",
+  warning: "bg-[hsl(var(--primary))]/20 text-[hsl(var(--primary))] border-[hsl(var(--primary))]/30",
+  critical: "bg-[hsl(var(--destructive))]/20 text-[hsl(var(--destructive))] border-[hsl(var(--destructive))]/30",
 };
 
 const StakeholderReport = ({ data, columns, datasetName }: StakeholderReportProps) => {
@@ -191,7 +191,7 @@ const StakeholderReport = ({ data, columns, datasetName }: StakeholderReportProp
     return (
       <div className="space-y-6">
         <div className="flex flex-col items-center justify-center py-8 space-y-4">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg">
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--primary))] flex items-center justify-center shadow-lg">
             <FileBarChart className="w-8 h-8 text-white" />
           </div>
           <div className="text-center">
@@ -230,7 +230,7 @@ const StakeholderReport = ({ data, columns, datasetName }: StakeholderReportProp
             <Button
               onClick={handleGenerate}
               disabled={isGenerating}
-              className="w-full bg-gradient-to-r from-amber-500 to-orange-600 hover:opacity-90"
+              className="w-full bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--primary))] hover:opacity-90"
             >
               {isGenerating ? (
                 <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Generating Report...</>
@@ -260,7 +260,7 @@ const StakeholderReport = ({ data, columns, datasetName }: StakeholderReportProp
       )}
 
       {/* Executive Summary */}
-      <Card className="bg-gradient-to-br from-amber-500/10 to-orange-500/10 border-amber-500/20">
+      <Card className="bg-gradient-to-br from-[hsl(var(--primary))]/10 to-[hsl(var(--primary))]/10 border-[hsl(var(--primary))]/20">
         <CardContent className="py-5">
           <p className="text-lg font-semibold mb-2">{report.executiveSummary.headline}</p>
           <p className="text-sm text-muted-foreground leading-relaxed mb-4">{report.executiveSummary.summary}</p>
@@ -270,7 +270,7 @@ const StakeholderReport = ({ data, columns, datasetName }: StakeholderReportProp
             <ul className="space-y-1.5 mb-4">
               {report.executiveSummary.bullets.map((bullet, i) => (
                 <li key={i} className="flex items-start gap-2 text-sm">
-                  <span className="text-amber-400 mt-1">•</span>
+                  <span className="text-[hsl(var(--primary))] mt-1">•</span>
                   <span className="text-foreground/90 leading-snug">{bullet}</span>
                 </li>
               ))}
@@ -343,7 +343,7 @@ const StakeholderReport = ({ data, columns, datasetName }: StakeholderReportProp
             <p className="text-sm text-muted-foreground">{report.trendAnalysis.summary}</p>
             {report.trendAnalysis.trends.map((t, i) => (
               <div key={i} className="flex items-center gap-3 text-sm">
-                {t.direction === "improving" ? <TrendingUp className="w-4 h-4 text-green-400" /> : t.direction === "declining" ? <TrendingDown className="w-4 h-4 text-red-400" /> : <Minus className="w-4 h-4 text-muted-foreground" />}
+                {t.direction === "improving" ? <TrendingUp className="w-4 h-4 text-[hsl(var(--success))]" /> : t.direction === "declining" ? <TrendingDown className="w-4 h-4 text-[hsl(var(--destructive))]" /> : <Minus className="w-4 h-4 text-muted-foreground" />}
                 <div>
                   <span className="font-medium">{t.name}</span>
                   <span className="text-muted-foreground"> — {t.magnitude}. {t.implication}</span>
@@ -357,7 +357,7 @@ const StakeholderReport = ({ data, columns, datasetName }: StakeholderReportProp
       {/* Risks & Opportunities */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Card className="bg-card/50 border-border/50">
-          <CardHeader><CardTitle className="text-base flex items-center gap-2"><AlertTriangle className="w-4 h-4 text-yellow-400" />Risks</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-base flex items-center gap-2"><AlertTriangle className="w-4 h-4 text-[hsl(var(--primary))]" />Risks</CardTitle></CardHeader>
           <CardContent className="space-y-3">
             {report.riskAndOpportunities.risks.map((r, i) => (
               <div key={i} className="p-3 bg-muted/20 rounded-lg">
@@ -371,7 +371,7 @@ const StakeholderReport = ({ data, columns, datasetName }: StakeholderReportProp
           </CardContent>
         </Card>
         <Card className="bg-card/50 border-border/50">
-          <CardHeader><CardTitle className="text-base flex items-center gap-2"><TrendingUp className="w-4 h-4 text-green-400" />Opportunities</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-base flex items-center gap-2"><TrendingUp className="w-4 h-4 text-[hsl(var(--success))]" />Opportunities</CardTitle></CardHeader>
           <CardContent className="space-y-3">
             {report.riskAndOpportunities.opportunities.map((o, i) => (
               <div key={i} className="p-3 bg-muted/20 rounded-lg">

@@ -26,9 +26,9 @@ const features: { name: string; spaceforge: Status; tableau: Status; powerbi: St
 ];
 
 const StatusIcon = ({ status }: { status: Status }) => {
-  if (status === "yes") return <Check className="w-4 h-4 text-emerald-400" />;
-  if (status === "no") return <X className="w-4 h-4 text-rose-400" />;
-  return <Minus className="w-4 h-4 text-amber-400" />;
+  if (status === "yes") return <Check className="w-4 h-4 text-[hsl(var(--success))]" />;
+  if (status === "no") return <X className="w-4 h-4 text-[hsl(var(--destructive))]" />;
+  return <Minus className="w-4 h-4 text-[hsl(var(--primary))]" />;
 };
 
 const Compare = () => {

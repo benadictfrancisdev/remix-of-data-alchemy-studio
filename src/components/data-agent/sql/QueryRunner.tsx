@@ -286,7 +286,7 @@ const QueryRunner = ({ data, columns, columnTypes, datasetName }: QueryRunnerPro
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 {result.success ? (
-                  <CheckCircle2 className="w-4 h-4 text-green-500" />
+                  <CheckCircle2 className="w-4 h-4 text-[hsl(var(--success))]" />
                 ) : (
                   <AlertCircle className="w-4 h-4 text-destructive" />
                 )}
@@ -363,7 +363,7 @@ const QueryRunner = ({ data, columns, columnTypes, datasetName }: QueryRunnerPro
                 >
                   <div className="flex items-center gap-2 flex-1 min-w-0">
                     {h.success ? (
-                      <CheckCircle2 className="w-3.5 h-3.5 text-green-500 shrink-0" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[hsl(var(--success))] shrink-0" />
                     ) : (
                       <AlertCircle className="w-3.5 h-3.5 text-destructive shrink-0" />
                     )}

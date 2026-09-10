@@ -232,7 +232,7 @@ const WorkflowOrchestrator = ({ data, columns, columnTypes, datasetName, onNavig
               <div className="space-y-3">
                 {steps.map((step) => (
                   <div key={step.id} className="flex items-start gap-3 p-3 rounded-lg border bg-card">
-                    <div className={`mt-0.5 ${step.status === "done" ? "text-green-500" : step.status === "running" ? "text-primary animate-pulse" : step.status === "error" ? "text-destructive" : "text-muted-foreground"}`}>
+                    <div className={`mt-0.5 ${step.status === "done" ? "text-[hsl(var(--success))]" : step.status === "running" ? "text-primary animate-pulse" : step.status === "error" ? "text-destructive" : "text-muted-foreground"}`}>
                       {step.status === "running" ? <Loader2 className="w-4 h-4 animate-spin" /> :
                        step.status === "done" ? <CheckCircle2 className="w-4 h-4" /> :
                        step.status === "error" ? <AlertTriangle className="w-4 h-4" /> :

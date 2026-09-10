@@ -51,7 +51,7 @@ const SocialProofBanner = () => {
               <p className="text-sm text-foreground mb-4 leading-relaxed">"{t.text}"</p>
               <div className="flex items-center gap-1 mb-2">
                 {Array.from({ length: t.rating }).map((_, i) => (
-                  <Star key={i} className="w-3.5 h-3.5 fill-yellow-400 text-yellow-400" />
+                  <Star key={i} className="w-3.5 h-3.5 fill-[hsl(var(--primary))] text-[hsl(var(--primary))]" />
                 ))}
               </div>
               <p className="text-sm font-semibold text-foreground">{t.name}</p>

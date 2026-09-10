@@ -47,7 +47,7 @@ interface DecisionResult {
 
 const priorityColors: Record<string, string> = {
   critical: "bg-destructive text-destructive-foreground",
-  high: "bg-orange-500/20 text-orange-700 dark:text-orange-300",
+  high: "bg-[hsl(var(--primary))]/20 text-[hsl(var(--primary))] dark:text-[hsl(var(--primary))]",
   medium: "bg-primary/20 text-primary",
   low: "bg-muted text-muted-foreground",
 };
@@ -205,7 +205,7 @@ const DecisionIntelligence = ({ data, columns, columnTypes, datasetName, autoRun
                           <Badge className={priorityColors[d.priority]}>{d.priority}</Badge>
                           <Badge variant="outline">{d.category}</Badge>
                           {d.roi_estimate && (
-                            <Badge className="bg-green-500/20 text-green-700 dark:text-green-300 text-[10px]">
+                            <Badge className="bg-[hsl(var(--success))]/20 text-[hsl(var(--success))] dark:text-[hsl(var(--success))] text-[10px]">
                               <DollarSign className="w-3 h-3 mr-0.5" />{d.roi_estimate}
                             </Badge>
                           )}
@@ -264,7 +264,7 @@ const DecisionIntelligence = ({ data, columns, columnTypes, datasetName, autoRun
                       </div>
                     )}
 
-                    <div className="flex items-center gap-1 text-xs text-green-600 dark:text-green-400">
+                    <div className="flex items-center gap-1 text-xs text-[hsl(var(--success))] dark:text-[hsl(var(--success))]">
                       <TrendingUp className="w-3 h-3" /> {d.estimated_impact}
                     </div>
                   </CardContent>

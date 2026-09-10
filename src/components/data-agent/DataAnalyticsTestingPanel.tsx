@@ -233,11 +233,11 @@ const DataAnalyticsTestingPanel = ({ data, columns, columnTypes, datasetName }: 
           {/* Score Summary */}
           <div className="grid grid-cols-3 gap-3">
             <Card className="p-3 text-center">
-              <p className="text-2xl font-bold text-green-500">{passCount}</p>
+              <p className="text-2xl font-bold text-[hsl(var(--success))]">{passCount}</p>
               <p className="text-[10px] text-muted-foreground">Passed</p>
             </Card>
             <Card className="p-3 text-center">
-              <p className="text-2xl font-bold text-red-500">{failCount}</p>
+              <p className="text-2xl font-bold text-[hsl(var(--destructive))]">{failCount}</p>
               <p className="text-[10px] text-muted-foreground">Failed</p>
             </Card>
             <Card className="p-3 text-center">
@@ -258,9 +258,9 @@ const DataAnalyticsTestingPanel = ({ data, columns, columnTypes, datasetName }: 
                     {r.category === "Summary" ? (
                       <BarChart3 className="w-4 h-4 text-primary mt-0.5 shrink-0" />
                     ) : r.passed ? (
-                      <CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-[hsl(var(--success))] mt-0.5 shrink-0" />
                     ) : (
-                      <XCircle className="w-4 h-4 text-red-500 mt-0.5 shrink-0" />
+                      <XCircle className="w-4 h-4 text-[hsl(var(--destructive))] mt-0.5 shrink-0" />
                     )}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">

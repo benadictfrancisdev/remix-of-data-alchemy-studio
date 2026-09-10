@@ -370,9 +370,9 @@ const AutoDashboard = ({ data, columns, columnTypes, datasetName, onDashboardCre
 
   const getPriorityColor = (priority: string) => {
     switch (priority) {
-      case "high": return "bg-red-500/10 text-red-500 border-red-500/30";
-      case "medium": return "bg-yellow-500/10 text-yellow-500 border-yellow-500/30";
-      case "low": return "bg-green-500/10 text-green-500 border-green-500/30";
+      case "high": return "bg-[hsl(var(--destructive))]/10 text-[hsl(var(--destructive))] border-[hsl(var(--destructive))]/30";
+      case "medium": return "bg-[hsl(var(--primary))]/10 text-[hsl(var(--primary))] border-[hsl(var(--primary))]/30";
+      case "low": return "bg-[hsl(var(--success))]/10 text-[hsl(var(--success))] border-[hsl(var(--success))]/30";
       default: return "";
     }
   };
@@ -390,7 +390,7 @@ const AutoDashboard = ({ data, columns, columnTypes, datasetName, onDashboardCre
               <div>
                 <CardTitle className="text-xl flex items-center gap-2">
                   Auto Dashboard Generator
-                  <Badge variant="secondary" className="text-xs bg-blue-500/10 text-blue-500">
+                  <Badge variant="secondary" className="text-xs bg-[hsl(var(--accent-cool))]/10 text-[hsl(var(--accent-cool))]">
                     <Sparkles className="h-3 w-3 mr-1" />
                     AI-Powered
                   </Badge>
@@ -403,7 +403,7 @@ const AutoDashboard = ({ data, columns, columnTypes, datasetName, onDashboardCre
             <Button
               onClick={generateSuggestions}
               disabled={isGenerating}
-              className="bg-gradient-to-r from-primary to-blue-500"
+              className="bg-gradient-to-r from-primary to-[hsl(var(--accent-cool))]"
             >
               {isGenerating ? (
                 <>
@@ -528,7 +528,7 @@ const AutoDashboard = ({ data, columns, columnTypes, datasetName, onDashboardCre
                   <Button
                     onClick={createDashboard}
                     disabled={selectedCount === 0}
-                    className="bg-gradient-to-r from-green-500 to-emerald-500"
+                    className="bg-gradient-to-r from-[hsl(var(--success))] to-[hsl(var(--success))]"
                   >
                     <Plus className="h-4 w-4 mr-2" />
                     Create Dashboard ({selectedCount})
@@ -558,12 +558,12 @@ const AutoDashboard = ({ data, columns, columnTypes, datasetName, onDashboardCre
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex items-center gap-2">
                       <div className={`p-2 rounded-lg ${
-                        suggestion.type === "kpi" ? "bg-purple-500/10 text-purple-500" :
-                        suggestion.type === "bar" ? "bg-blue-500/10 text-blue-500" :
-                        suggestion.type === "line" ? "bg-green-500/10 text-green-500" :
-                        suggestion.type === "pie" ? "bg-orange-500/10 text-orange-500" :
-                        suggestion.type === "area" ? "bg-cyan-500/10 text-cyan-500" :
-                        "bg-pink-500/10 text-pink-500"
+                        suggestion.type === "kpi" ? "bg-[hsl(var(--accent-cool))]/10 text-[hsl(var(--accent-cool))]" :
+                        suggestion.type === "bar" ? "bg-[hsl(var(--accent-cool))]/10 text-[hsl(var(--accent-cool))]" :
+                        suggestion.type === "line" ? "bg-[hsl(var(--success))]/10 text-[hsl(var(--success))]" :
+                        suggestion.type === "pie" ? "bg-[hsl(var(--primary))]/10 text-[hsl(var(--primary))]" :
+                        suggestion.type === "area" ? "bg-[hsl(var(--accent-cool))]/10 text-[hsl(var(--accent-cool))]" :
+                        "bg-[hsl(var(--accent-cool))]/10 text-[hsl(var(--accent-cool))]"
                       }`}>
                         {getChartIcon(suggestion.type)}
                       </div>

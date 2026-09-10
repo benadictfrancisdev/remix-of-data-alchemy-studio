@@ -150,8 +150,8 @@ export const CollaborationPanel = ({
         <div className={cn(
           "flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-medium",
           isConnected 
-            ? "bg-green-500/10 text-green-600 dark:text-green-400" 
-            : "bg-red-500/10 text-red-600 dark:text-red-400"
+            ? "bg-[hsl(var(--success))]/10 text-[hsl(var(--success))] dark:text-[hsl(var(--success))]" 
+            : "bg-[hsl(var(--destructive))]/10 text-[hsl(var(--destructive))] dark:text-[hsl(var(--destructive))]"
         )}>
           {isConnected ? <Wifi className="h-3 w-3" /> : <WifiOff className="h-3 w-3" />}
           {isConnected ? "Live" : "Offline"}
@@ -199,8 +199,8 @@ export const CollaborationPanel = ({
             <div className={cn(
               "flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs",
               isConnected 
-                ? "bg-green-500/10 text-green-600 dark:text-green-400" 
-                : "bg-red-500/10 text-red-600 dark:text-red-400"
+                ? "bg-[hsl(var(--success))]/10 text-[hsl(var(--success))] dark:text-[hsl(var(--success))]" 
+                : "bg-[hsl(var(--destructive))]/10 text-[hsl(var(--destructive))] dark:text-[hsl(var(--destructive))]"
             )}>
               <Circle className={cn("h-2 w-2 fill-current", isConnected && "animate-pulse")} />
               {isConnected ? "Live" : "Offline"}
@@ -234,7 +234,7 @@ export const CollaborationPanel = ({
                       </AvatarFallback>
                     </Avatar>
                     {user.isTyping && (
-                      <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 bg-blue-500 rounded-full flex items-center justify-center">
+                      <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 bg-[hsl(var(--accent-cool))] rounded-full flex items-center justify-center">
                         <span className="animate-pulse text-white text-[8px]">...</span>
                       </span>
                     )}
@@ -300,7 +300,7 @@ export const CollaborationPanel = ({
                 )}>
                   <Avatar className="h-7 w-7 flex-shrink-0">
                     {msg.isAI ? (
-                      <AvatarFallback className="bg-violet-500 text-white">
+                      <AvatarFallback className="bg-[hsl(var(--accent-cool))] text-white">
                         <Sparkles className="h-3.5 w-3.5" />
                       </AvatarFallback>
                     ) : (
@@ -327,7 +327,7 @@ export const CollaborationPanel = ({
                     <div className={cn(
                       "px-3 py-2 rounded-lg text-sm",
                       msg.isAI 
-                        ? "bg-violet-500/10 border border-violet-500/20" 
+                        ? "bg-[hsl(var(--accent-cool))]/10 border border-[hsl(var(--accent-cool))]/20" 
                         : msg.userId === currentUser?.id
                           ? "bg-primary text-primary-foreground"
                           : "bg-muted"
@@ -343,15 +343,15 @@ export const CollaborationPanel = ({
             {isAITyping && (
               <div className="flex gap-2">
                 <Avatar className="h-7 w-7 flex-shrink-0">
-                  <AvatarFallback className="bg-violet-500 text-white">
+                  <AvatarFallback className="bg-[hsl(var(--accent-cool))] text-white">
                     <Sparkles className="h-3.5 w-3.5" />
                   </AvatarFallback>
                 </Avatar>
-                <div className="px-3 py-2 rounded-lg bg-violet-500/10 border border-violet-500/20">
+                <div className="px-3 py-2 rounded-lg bg-[hsl(var(--accent-cool))]/10 border border-[hsl(var(--accent-cool))]/20">
                   <div className="flex gap-1">
-                    <span className="w-2 h-2 bg-violet-500 rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
-                    <span className="w-2 h-2 bg-violet-500 rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
-                    <span className="w-2 h-2 bg-violet-500 rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
+                    <span className="w-2 h-2 bg-[hsl(var(--accent-cool))] rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
+                    <span className="w-2 h-2 bg-[hsl(var(--accent-cool))] rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
+                    <span className="w-2 h-2 bg-[hsl(var(--accent-cool))] rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
                   </div>
                 </div>
               </div>
