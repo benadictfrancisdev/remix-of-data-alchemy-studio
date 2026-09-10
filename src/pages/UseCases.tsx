@@ -4,6 +4,7 @@ import SEO from "@/components/SEO";
 import { lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import SpaceBackground from "@/components/SpaceBackground";
 import {
   ArrowRight, TrendingUp, Users, ShoppingCart, Factory, GraduationCap,
   Landmark, Stethoscope, Briefcase, BarChart3
@@ -23,8 +24,8 @@ const useCases = [
       "Inventory optimization with AI recommendations",
     ],
     stat: "32% avg revenue uplift",
-    color: "text-cyan-400",
-    bg: "bg-cyan-500/10",
+    color: "text-accent",
+    bg: "bg-accent/10",
   },
   {
     icon: Landmark,
@@ -37,8 +38,8 @@ const useCases = [
       "Cash flow forecasting with confidence intervals",
     ],
     stat: "10x faster risk analysis",
-    color: "text-emerald-400",
-    bg: "bg-emerald-500/10",
+    color: "text-success",
+    bg: "bg-success/10",
   },
   {
     icon: Factory,
@@ -51,8 +52,8 @@ const useCases = [
       "Production planning with demand forecasts",
     ],
     stat: "22% waste reduction",
-    color: "text-amber-400",
-    bg: "bg-amber-500/10",
+    color: "text-primary",
+    bg: "bg-primary/10",
   },
   {
     icon: Stethoscope,
@@ -65,8 +66,8 @@ const useCases = [
       "Operational KPI dashboards",
     ],
     stat: "40% faster insights",
-    color: "text-rose-400",
-    bg: "bg-rose-500/10",
+    color: "text-destructive",
+    bg: "bg-destructive/10",
   },
   {
     icon: GraduationCap,
@@ -79,8 +80,8 @@ const useCases = [
       "Revenue attribution per channel",
     ],
     stat: "28% retention improvement",
-    color: "text-violet-400",
-    bg: "bg-violet-500/10",
+    color: "text-accent",
+    bg: "bg-accent/10",
   },
   {
     icon: Briefcase,
@@ -93,30 +94,31 @@ const useCases = [
       "Automated investor reporting",
     ],
     stat: "3x faster board decks",
-    color: "text-blue-400",
-    bg: "bg-blue-500/10",
+    color: "text-accent",
+    bg: "bg-accent/10",
   },
 ];
 
 const UseCases = () => {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background relative overflow-hidden">
       <SEO
         title="Use Cases — AI Analytics for E-Commerce, SaaS, Manufacturing & More | SpaceForge AI"
         description="Discover how SpaceForge AI delivers industry-specific analytics — revenue forecasting, churn prediction, anomaly detection and demand planning across E-Commerce, SaaS, Manufacturing, Healthcare, Finance and Education."
       />
+      <SpaceBackground />
       <Navbar />
-      <main className="pt-24 pb-16">
+      <main className="relative z-10 pt-24 pb-16">
         {/* Hero */}
         <section className="container mx-auto px-6 text-center mb-16">
-          <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
+          <h1 className="text-4xl md:text-6xl font-light text-foreground mb-4">
             AI Analytics for <span className="text-primary">Every Industry</span>
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-8">
             From D2C brands in India to global SaaS companies — SpaceForge turns any dataset into actionable decisions in under 10 seconds. No data team required.
           </p>
           <Link to="/data-agent">
-            <Button size="lg" className="rounded-full gap-2 font-bold">
+            <Button size="lg" className="gap-2">
               Try Free Analysis <ArrowRight className="w-4 h-4" />
             </Button>
           </Link>
@@ -128,9 +130,9 @@ const UseCases = () => {
             {useCases.map((uc) => (
               <div
                 key={uc.title}
-                className="rounded-2xl border border-border/50 bg-card/60 backdrop-blur-sm p-6 hover:border-primary/30 transition-all hover:shadow-lg hover:shadow-primary/5"
+                className="rounded-md border border-border bg-card/90 p-6 hover:border-accent/30 transition-colors"
               >
-                <div className={`inline-flex items-center justify-center w-10 h-10 rounded-xl ${uc.bg} mb-4`}>
+                <div className={`inline-flex items-center justify-center w-10 h-10 rounded-full border border-border ${uc.bg} mb-4`}>
                   <uc.icon className={`w-5 h-5 ${uc.color}`} />
                 </div>
                 <h2 className="text-lg font-bold text-foreground mb-1">{uc.title}</h2>
@@ -143,7 +145,7 @@ const UseCases = () => {
                     </li>
                   ))}
                 </ul>
-                <div className={`text-xs font-bold ${uc.color} ${uc.bg} rounded-full px-3 py-1 inline-block`}>
+                <div className={`text-xs font-mono ${uc.color} ${uc.bg} rounded-md px-3 py-1 inline-block`}>
                   {uc.stat}
                 </div>
               </div>
@@ -156,7 +158,7 @@ const UseCases = () => {
           <h2 className="text-2xl font-bold text-foreground mb-3">Don't see your industry?</h2>
           <p className="text-muted-foreground mb-6">SpaceForge works with any tabular data. Upload a CSV and see for yourself.</p>
           <Link to="/data-agent">
-            <Button size="lg" variant="outline" className="rounded-full gap-2">
+            <Button size="lg" variant="outline" className="gap-2">
               Upload Your Data Free <ArrowRight className="w-4 h-4" />
             </Button>
           </Link>

@@ -4,6 +4,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SEO from "@/components/SEO";
 import { Button } from "@/components/ui/button";
+import SpaceBackground from "@/components/SpaceBackground";
 import { analyzeBySlug, analyzeTemplates } from "@/data/analyzeTemplates";
 
 const SITE_ORIGIN = "https://www.spaceforge.in";
@@ -31,6 +32,7 @@ export default function AnalyzeUseCase() {
     <div className="min-h-screen bg-background">
       <SEO title={tpl.title} description={tpl.description} canonicalPath={`/analyze/${tpl.slug}`} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <SpaceBackground />
       <Navbar />
 
       <main className="relative z-10">
@@ -41,14 +43,14 @@ export default function AnalyzeUseCase() {
               <span className="w-1.5 h-1.5 rounded-full bg-primary" />
               For {tpl.audience}
             </div>
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-medium text-foreground mb-6 leading-[1.02] tracking-[-0.035em]">
+            <h1 className="text-4xl sm:text-5xl md:text-6xl font-light text-foreground mb-6 leading-[1.02]">
               {tpl.h1}
             </h1>
             <p className="text-lg md:text-xl text-muted-foreground mb-8 leading-relaxed font-light">{tpl.intent}</p>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-6">
               <Link to="/data-agent" className="w-full sm:w-auto">
-                <Button className="w-full sm:w-auto rounded-full px-7 py-3.5 min-h-[48px] gap-2 text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 shadow-[var(--shadow-glow-strong)]">
+                <Button className="w-full sm:w-auto px-7 py-3.5 min-h-[48px] gap-2 text-sm font-medium">
                   <Upload className="w-4 h-4" /> Try it free with your file
                 </Button>
               </Link>
@@ -106,7 +108,7 @@ export default function AnalyzeUseCase() {
             </div>
             <div className="grid sm:grid-cols-2 gap-4 max-w-4xl">
               {tpl.insights.map((insight, i) => (
-                <div key={insight} className="flex items-start gap-3 p-5 rounded-2xl bg-card border border-border">
+                <div key={insight} className="flex items-start gap-3 p-5 rounded-md bg-card border border-border">
                   <div className="w-7 h-7 rounded-full bg-primary/10 text-primary inline-flex items-center justify-center shrink-0 text-xs font-semibold tabular-nums">{i + 1}</div>
                   <p className="text-sm text-foreground/85 leading-relaxed pt-0.5">{insight}</p>
                 </div>
@@ -124,7 +126,7 @@ export default function AnalyzeUseCase() {
               { i: "2", t: "We analyze", d: "Auto-detected KPIs, clean charts, plain-English insights — under 60 seconds." },
               { i: "3", t: "Share or export", d: "Send a live link, download a PDF, or paste straight into your investor email." },
             ].map((s) => (
-              <div key={s.i} className="p-6 rounded-2xl bg-card border border-border">
+              <div key={s.i} className="p-6 rounded-md bg-card border border-border">
                 <div className="text-[10px] font-medium tracking-[0.24em] uppercase text-primary mb-3">Step {s.i}</div>
                 <h3 className="text-lg font-medium text-foreground mb-2">{s.t}</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">{s.d}</p>
@@ -134,7 +136,7 @@ export default function AnalyzeUseCase() {
         </section>
 
         {/* Final CTA */}
-        <section className="border-y border-border bg-gradient-to-br from-primary/5 to-accent">
+        <section className="border-y border-border bg-card/70">
           <div className="container mx-auto px-4 sm:px-6 py-16 text-center">
             <Sparkles className="w-6 h-6 text-primary mx-auto mb-4" />
             <h2 className="text-3xl sm:text-4xl font-medium text-foreground mb-4 tracking-tight max-w-2xl mx-auto">
@@ -144,7 +146,7 @@ export default function AnalyzeUseCase() {
               No signup. No card. Just your file and answers.
             </p>
             <Link to="/data-agent">
-              <Button className="rounded-full px-8 py-4 min-h-[52px] gap-2 text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 shadow-[var(--shadow-glow-strong)]">
+              <Button className="px-8 py-4 min-h-[52px] gap-2 text-sm font-medium">
                 Analyze my file now <ArrowRight className="w-4 h-4" />
               </Button>
             </Link>
@@ -165,7 +167,7 @@ export default function AnalyzeUseCase() {
                 <Link
                   key={slug}
                   to={`/analyze/${slug}`}
-                  className="group p-5 rounded-2xl bg-card border border-border hover:border-primary/40 hover:shadow-[var(--shadow-md)] transition-all"
+                  className="group p-5 rounded-md bg-card border border-border hover:border-accent/40 transition-colors"
                 >
                   <p className="text-[10px] font-medium tracking-[0.18em] uppercase text-primary mb-2">Use case</p>
                   <p className="text-sm font-medium text-foreground leading-snug group-hover:text-primary transition-colors">{r.h1}</p>

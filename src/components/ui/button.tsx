@@ -15,15 +15,15 @@ const buttonVariants = cva(
         secondary: "rounded-md bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "rounded-md hover:bg-secondary hover:text-secondary-foreground",
         link: "text-primary underline-offset-4 hover:underline",
-        hero: "rounded-full text-primary-foreground font-semibold hover:scale-[1.03] active:scale-[0.98] transition-all duration-500",
-        glass: "rounded-full backdrop-blur-2xl text-foreground hover:border-primary/30 hover:shadow-glow",
+        hero: "rounded-md bg-primary text-primary-foreground font-semibold hover:bg-primary/90 shadow-button",
+        glass: "rounded-md border border-border bg-card/80 text-foreground hover:bg-secondary hover:border-accent-cool/40",
         accent: "rounded-md bg-accent text-accent-foreground hover:bg-accent/90 shadow-button",
-        glow: "rounded-full bg-primary/10 text-primary border border-primary/30 hover:bg-primary/20 hover:border-primary/50 hover:shadow-glow",
+        glow: "rounded-md bg-primary/10 text-primary border border-primary/30 hover:bg-primary/20 hover:border-primary/50",
         // ASTERU variants — 10px radius
-        plasma: "rounded-[10px] text-white font-bold uppercase tracking-wider btn-shimmer hover:translate-y-[-2px]",
-        forge: "rounded-[10px] text-white font-bold uppercase tracking-wider btn-shimmer hover:translate-y-[-2px]",
-        ion: "rounded-[10px] bg-transparent font-bold uppercase tracking-wider btn-shimmer hover:translate-y-[-2px]",
-        "ghost-sf": "rounded-[10px] font-medium",
+        plasma: "rounded-md bg-accent text-accent-foreground font-semibold hover:bg-accent/90",
+        forge: "rounded-md bg-primary text-primary-foreground font-semibold hover:bg-primary/90",
+        ion: "rounded-md border border-accent-cool/35 bg-transparent text-accent hover:bg-accent/10",
+        "ghost-sf": "rounded-md border border-border bg-secondary/40 text-foreground hover:bg-secondary",
       },
       size: {
         default: "h-10 px-5 py-2",
@@ -50,52 +50,11 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, asChild = false, style, ...props }, ref) => {
     const Comp = asChild ? Slot : "button";
 
-    const variantStyles: React.CSSProperties =
-      variant === "hero"
-        ? {
-            background: "hsl(var(--primary))",
-            boxShadow: "var(--shadow-button)",
-            ...style,
-          }
-        : variant === "glass"
-        ? {
-            background: "hsl(var(--glass-bg))",
-            border: "1px solid hsl(var(--glass-border))",
-            ...style,
-          }
-        : variant === "plasma"
-        ? {
-            background: "linear-gradient(135deg, #0066ff 0%, #0044cc 50%, #0033aa 100%)",
-            boxShadow: "0 0 0 1px rgba(0,102,255,.6), 0 4px 20px rgba(0,102,255,.5), 0 1px 0 rgba(255,255,255,.15) inset",
-            ...style,
-          }
-        : variant === "forge"
-        ? {
-            background: "linear-gradient(135deg, #ff6600 0%, #dd4400 50%, #cc3300 100%)",
-            boxShadow: "0 0 0 1px rgba(255,102,0,.6), 0 4px 20px rgba(255,102,0,.45), 0 1px 0 rgba(255,255,255,.12) inset",
-            ...style,
-          }
-        : variant === "ion"
-        ? {
-            color: "#00c8ff",
-            border: "1px solid rgba(0,200,255,.35)",
-            boxShadow: "0 0 12px rgba(0,200,255,.1) inset",
-            ...style,
-          }
-        : variant === "ghost-sf"
-        ? {
-            background: "rgba(255,255,255,.04)",
-            color: "hsl(var(--foreground))",
-            border: "1px solid rgba(255,255,255,.1)",
-            ...style,
-          }
-        : style || {};
-
     return (
       <Comp
         className={cn(buttonVariants({ variant, size, className }))}
         ref={ref}
-        style={variantStyles}
+        style={style}
         {...props}
       />
     );

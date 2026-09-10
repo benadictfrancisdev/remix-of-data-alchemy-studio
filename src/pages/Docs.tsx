@@ -28,9 +28,9 @@ const CodeBlock = ({ code, language = "bash" }: { code: string; language?: strin
     <div className="relative group rounded-lg border border-border bg-muted/50 overflow-hidden my-4">
       <div className="flex items-center justify-between px-4 py-2 border-b border-border bg-muted/30">
         <span className="text-xs font-mono text-muted-foreground">{language}</span>
-        <button onClick={handleCopy} className="text-muted-foreground hover:text-foreground transition-colors">
+        <Button type="button" variant="ghost" size="icon" aria-label="Copy code" onClick={handleCopy} className="min-h-11 min-w-11 text-muted-foreground hover:text-foreground">
           {copied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
-        </button>
+        </Button>
       </div>
       <pre className="p-4 overflow-x-auto text-sm font-mono text-foreground/90">
         <code>{code}</code>
@@ -84,13 +84,15 @@ const Docs = () => {
               </div>
               <nav className="space-y-1">
                 {filteredSections.map(s => (
-                  <button
+                  <Button
                     key={s.id}
+                    type="button"
+                    variant="ghost"
                     onClick={() => {
                       setActiveSection(s.id);
                       document.getElementById(s.id)?.scrollIntoView({ behavior: "smooth" });
                     }}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all duration-200 ${
+                    className={`w-full justify-start gap-3 px-3 py-2.5 text-sm transition-colors ${
                       activeSection === s.id
                         ? "bg-primary/10 text-primary font-medium"
                         : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
@@ -99,7 +101,7 @@ const Docs = () => {
                     <s.icon className="w-4 h-4 flex-shrink-0" />
                     {s.label}
                     {activeSection === s.id && <ChevronRight className="w-3 h-3 ml-auto" />}
-                  </button>
+                  </Button>
                 ))}
               </nav>
             </aside>
@@ -170,9 +172,9 @@ console.log('Dataset ID:', dataset.id);`} />
                   ].map((ep, i) => (
                     <div key={i} className="flex items-start gap-4 p-4 rounded-lg border border-border bg-card/30 hover:bg-card/50 transition-colors">
                       <span className={`px-2 py-0.5 rounded text-xs font-mono font-bold ${
-                        ep.method === "GET" ? "bg-green-500/10 text-green-500" :
-                        ep.method === "POST" ? "bg-blue-500/10 text-blue-500" :
-                        "bg-red-500/10 text-red-500"
+                        ep.method === "GET" ? "bg-success/10 text-success" :
+                        ep.method === "POST" ? "bg-accent/10 text-accent" :
+                        "bg-destructive/10 text-destructive"
                       }`}>{ep.method}</span>
                       <div>
                         <code className="text-sm font-mono text-foreground">{ep.path}</code>
