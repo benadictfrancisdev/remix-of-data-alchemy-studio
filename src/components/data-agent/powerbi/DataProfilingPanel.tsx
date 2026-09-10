@@ -614,7 +614,7 @@ export const DataProfilingPanel = ({
       <CardHeader>
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div className="flex items-center gap-3">
-            <div className="p-3 rounded-xl bg-gradient-to-br from-[hsl(var(--accent-cool))] to-[hsl(var(--accent-cool))] shadow-lg shadow-[hsl(var(--accent-cool))]/25">
+            <div className="p-3 rounded-xl bg-[hsl(var(--accent-cool))] shadow-lg shadow-[hsl(var(--accent-cool))]/25">
               <Brain className="h-6 w-6 text-white" />
             </div>
             <div>
@@ -649,7 +649,7 @@ export const DataProfilingPanel = ({
             <Button
               onClick={runProfiling}
               disabled={isProfileRunning}
-              className="bg-gradient-to-r from-[hsl(var(--accent-cool))] to-[hsl(var(--accent-cool))] gap-2"
+              className="bg-[hsl(var(--accent-cool))] gap-2"
             >
               {isProfileRunning ? (
                 <>

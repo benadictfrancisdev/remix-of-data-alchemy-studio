@@ -161,7 +161,7 @@ const HypothesisTestingPanel = ({ data, columns, columnTypes, datasetName }: Hyp
     return (
       <div className="space-y-6">
         <div className="flex flex-col items-center justify-center py-8 space-y-4">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[hsl(var(--accent-cool))] to-[hsl(var(--accent-cool))] flex items-center justify-center shadow-lg">
+          <div className="w-16 h-16 rounded-2xl bg-[hsl(var(--accent-cool))] flex items-center justify-center shadow-lg">
             <FlaskConical className="w-8 h-8 text-white" />
           </div>
           <div className="text-center">
@@ -234,7 +234,7 @@ const HypothesisTestingPanel = ({ data, columns, columnTypes, datasetName }: Hyp
             <Button
               onClick={handleRunTest}
               disabled={isRunning || !valueColumn}
-              className="w-full bg-gradient-to-r from-[hsl(var(--accent-cool))] to-[hsl(var(--accent-cool))] hover:opacity-90"
+              className="w-full bg-[hsl(var(--accent-cool))] hover:opacity-90"
             >
               {isRunning ? (
                 <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Running Test...</>

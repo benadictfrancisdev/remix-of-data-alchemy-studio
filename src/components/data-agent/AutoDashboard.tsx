@@ -528,7 +528,7 @@ const AutoDashboard = ({ data, columns, columnTypes, datasetName, onDashboardCre
                   <Button
                     onClick={createDashboard}
                     disabled={selectedCount === 0}
-                    className="bg-gradient-to-r from-[hsl(var(--success))] to-[hsl(var(--success))]"
+                    className="bg-[hsl(var(--success))]"
                   >
                     <Plus className="h-4 w-4 mr-2" />
                     Create Dashboard ({selectedCount})

@@ -89,7 +89,7 @@ const PredictiveOverlay = ({ tiles, data, columns, datasetName, onTilesUpdate }:
       size="sm"
       onClick={togglePredictions}
       disabled={isLoading || tiles.length === 0}
-      className={`gap-1.5 shrink-0 ${isActive ? "bg-gradient-to-r from-[hsl(var(--accent-cool))] to-[hsl(var(--accent-cool))]" : ""}`}
+      className={`gap-1.5 shrink-0 ${isActive ? "bg-[hsl(var(--accent-cool))]" : ""}`}
     >
       {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <TrendingUp className="h-4 w-4" />}
       <span className="hidden sm:inline">{isActive ? "Hide Predictions" : "Predictions"}</span>

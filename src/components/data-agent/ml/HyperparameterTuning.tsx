@@ -205,7 +205,7 @@ const HyperparameterTuning = ({
       <Card className="bg-gradient-to-br from-[hsl(var(--primary))]/10 via-[hsl(var(--primary))]/5 to-transparent border-[hsl(var(--primary))]/30">
         <CardHeader>
           <div className="flex items-center gap-3">
-            <div className="p-3 rounded-xl bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--primary))] shadow-lg">
+            <div className="p-3 rounded-xl bg-[hsl(var(--primary))] shadow-lg">
               <Settings2 className="h-6 w-6 text-white" />
             </div>
             <div>

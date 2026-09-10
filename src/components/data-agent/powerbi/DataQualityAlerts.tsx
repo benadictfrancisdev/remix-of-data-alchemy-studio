@@ -247,8 +247,8 @@ export const DataQualityAlerts = ({ columnProfiles, data, onDismiss }: DataQuali
           <div className="flex items-center gap-3">
             <div className={`p-3 rounded-xl shadow-lg ${
               criticalCount > 0 ? "bg-gradient-to-br from-[hsl(var(--destructive))] to-[hsl(var(--primary))] shadow-[hsl(var(--destructive))]/25" :
-              warningCount > 0 ? "bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--primary))] shadow-[hsl(var(--primary))]/25" :
-              "bg-gradient-to-br from-[hsl(var(--success))] to-[hsl(var(--success))] shadow-[hsl(var(--success))]/25"
+              warningCount > 0 ? "bg-[hsl(var(--primary))] shadow-[hsl(var(--primary))]/25" :
+              "bg-[hsl(var(--success))] shadow-[hsl(var(--success))]/25"
             }`}>
               <Shield className="h-6 w-6 text-white" />
             </div>

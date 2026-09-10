@@ -1426,7 +1426,7 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
                   variant={showInsights ? "default" : "outline"}
                   size="sm"
                   onClick={() => setShowInsights(!showInsights)}
-                  className={`shrink-0 text-xs sm:text-sm ${showInsights ? "bg-gradient-to-r from-[hsl(var(--accent-cool))] to-[hsl(var(--accent-cool))]" : ""}`}
+                  className={`shrink-0 text-xs sm:text-sm ${showInsights ? "bg-[hsl(var(--accent-cool))]" : ""}`}
                 >
                   <Brain className="h-4 w-4 sm:mr-1" />
                   <span className="hidden sm:inline">Insights</span>
@@ -1449,7 +1449,7 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
                 variant={showProfiling ? "default" : "outline"}
                 size="sm"
                 onClick={() => setShowProfiling(!showProfiling)}
-                className={`shrink-0 text-xs sm:text-sm ${showProfiling ? "bg-gradient-to-r from-[hsl(var(--accent-cool))] to-[hsl(var(--accent-cool))]" : ""}`}
+                className={`shrink-0 text-xs sm:text-sm ${showProfiling ? "bg-[hsl(var(--accent-cool))]" : ""}`}
               >
                 <Brain className="h-4 w-4 sm:mr-1" />
                 <span className="hidden sm:inline">Profiling</span>
@@ -1458,7 +1458,7 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
                 variant={showDataEditor ? "default" : "outline"}
                 size="sm"
                 onClick={() => setShowDataEditor(!showDataEditor)}
-                className={`shrink-0 text-xs sm:text-sm ${showDataEditor ? "bg-gradient-to-r from-[hsl(var(--accent-cool))] to-[hsl(var(--accent-cool))]" : ""}`}
+                className={`shrink-0 text-xs sm:text-sm ${showDataEditor ? "bg-[hsl(var(--accent-cool))]" : ""}`}
               >
                 <Edit3 className="h-4 w-4 sm:mr-1" />
                 <span className="hidden sm:inline">Edit Data</span>
@@ -1540,7 +1540,7 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
           <CardHeader>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-gradient-to-br from-[hsl(var(--accent-cool))] to-[hsl(var(--accent-cool))]">
+                <div className="p-2 rounded-lg bg-[hsl(var(--accent-cool))]">
                   <Edit3 className="h-5 w-5 text-white" />
                 </div>
                 <div>
@@ -1725,7 +1725,7 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
               <Button
                 onClick={applyTransformations}
                 disabled={isProcessing || selectedColumns.length === 0}
-                className="bg-gradient-to-r from-[hsl(var(--accent-cool))] to-[hsl(var(--accent-cool))] gap-2"
+                className="bg-[hsl(var(--accent-cool))] gap-2"
               >
                 {isProcessing ? (
                   <>

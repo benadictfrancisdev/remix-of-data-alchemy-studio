@@ -183,7 +183,7 @@ const RealTimeStream = ({ data, columns, columnTypes, datasetName }: RealTimeStr
         <CardHeader>
           <div className="flex items-center justify-between flex-wrap gap-4">
             <div className="flex items-center gap-3">
-              <div className="p-3 rounded-xl bg-gradient-to-br from-[hsl(var(--accent-cool))] to-[hsl(var(--accent-cool))] shadow-lg shadow-[hsl(var(--accent-cool))]/25">
+              <div className="p-3 rounded-xl bg-[hsl(var(--accent-cool))] shadow-lg shadow-[hsl(var(--accent-cool))]/25">
                 <Radio className="h-6 w-6 text-white" />
               </div>
               <div>
@@ -219,7 +219,7 @@ const RealTimeStream = ({ data, columns, columnTypes, datasetName }: RealTimeStr
                   Pause
                 </Button>
               ) : (
-                <Button onClick={startStream} className="bg-gradient-to-r from-[hsl(var(--accent-cool))] to-[hsl(var(--accent-cool))]">
+                <Button onClick={startStream} className="bg-[hsl(var(--accent-cool))]">
                   <Play className="h-4 w-4 mr-2" />
                   Start Stream
                 </Button>
@@ -402,7 +402,7 @@ const RealTimeStream = ({ data, columns, columnTypes, datasetName }: RealTimeStr
           </div>
           <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
             <div 
-              className="h-full bg-gradient-to-r from-[hsl(var(--accent-cool))] to-[hsl(var(--accent-cool))] transition-all duration-300"
+              className="h-full bg-[hsl(var(--accent-cool))] transition-all duration-300"
               style={{ width: `${(dataIndex / data.length) * 100}%` }}
             />
           </div>

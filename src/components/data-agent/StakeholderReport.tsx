@@ -191,7 +191,7 @@ const StakeholderReport = ({ data, columns, datasetName }: StakeholderReportProp
     return (
       <div className="space-y-6">
         <div className="flex flex-col items-center justify-center py-8 space-y-4">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--primary))] flex items-center justify-center shadow-lg">
+          <div className="w-16 h-16 rounded-2xl bg-[hsl(var(--primary))] flex items-center justify-center shadow-lg">
             <FileBarChart className="w-8 h-8 text-white" />
           </div>
           <div className="text-center">
@@ -230,7 +230,7 @@ const StakeholderReport = ({ data, columns, datasetName }: StakeholderReportProp
             <Button
               onClick={handleGenerate}
               disabled={isGenerating}
-              className="w-full bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--primary))] hover:opacity-90"
+              className="w-full bg-[hsl(var(--primary))] hover:opacity-90"
             >
               {isGenerating ? (
                 <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Generating Report...</>
@@ -260,7 +260,7 @@ const StakeholderReport = ({ data, columns, datasetName }: StakeholderReportProp
       )}
 
       {/* Executive Summary */}
-      <Card className="bg-gradient-to-br from-[hsl(var(--primary))]/10 to-[hsl(var(--primary))]/10 border-[hsl(var(--primary))]/20">
+      <Card className="bg-[hsl(var(--primary))]/10 border-[hsl(var(--primary))]/20">
         <CardContent className="py-5">
           <p className="text-lg font-semibold mb-2">{report.executiveSummary.headline}</p>
           <p className="text-sm text-muted-foreground leading-relaxed mb-4">{report.executiveSummary.summary}</p>
