@@ -471,7 +471,7 @@
   .benchmark-strip { position: relative; z-index: 2; }
   .cta-orbit { position: absolute; width: min(60rem, 100vw); aspect-ratio: 2; left: 50%; top: 55%; transform: translate(-50%, -50%); border: 1px solid hsl(var(--accent-cool) / 0.12); border-radius: 50%; box-shadow: 0 0 120px hsl(var(--accent-cool) / 0.06); }
 
-  .orbit-pricing-frame { position: relative; }
+  .orbit-pricing-frame { position: relative; overflow: hidden; margin-inline: calc((100vw - 100%) / -2); padding-inline: calc((100vw - 100%) / 2); }
   .pricing-orbits { position: absolute; inset: -7rem -3rem; pointer-events: none; overflow: hidden; }
   .pricing-orbits span { position: absolute; left: 50%; top: 48%; border: 1px solid hsl(var(--accent-cool) / 0.1); border-radius: 50%; transform: translate(-50%, -50%); }
   .pricing-orbits span:nth-child(1) { width: 24%; aspect-ratio: 1; }
@@ -482,7 +482,8 @@
 }
 
 @media (max-width: 767px) {
-  .singularity-hero { min-height: 820px; }
+  .singularity-hero { min-height: 840px; }
+  .singularity-display { font-size: 3.35rem; line-height: 0.96; }
   .singularity-hero-shade { background: linear-gradient(0deg, hsl(var(--background)) 0%, hsl(var(--background) / 0.4) 54%, transparent 100%); }
   .singularity-poster { background-position: 35% center; }
   .singularity-section { padding: 5rem 0; }

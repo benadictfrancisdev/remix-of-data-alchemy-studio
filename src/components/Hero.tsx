@@ -53,7 +53,7 @@ export default function Hero() {
       )}
       <div className="singularity-hero-shade" aria-hidden="true" />
 
-      <div className="container mx-auto px-5 sm:px-6 relative z-10 h-full flex flex-col justify-end pb-14 md:pb-20">
+      <div className="container mx-auto px-5 sm:px-6 absolute inset-0 z-10 flex flex-col justify-end pb-14 md:pb-20 pt-28">
         <div className="max-w-5xl">
           <p className="singularity-eyebrow animate-fade-in">SpaceForge / Decision intelligence</p>
           <h1 className="singularity-display animate-slide-up">
