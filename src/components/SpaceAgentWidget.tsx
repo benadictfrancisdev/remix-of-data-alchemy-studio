@@ -206,20 +206,22 @@ const SpaceAgentWidget = () => {
 
   if (!isOpen) {
     return (
-      <button
+      <Button
+        type="button"
+        size="icon"
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/25 flex items-center justify-center hover:scale-110 transition-transform duration-200 group"
+        className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full group"
         aria-label="Open SpaceAgent"
       >
         <Brain className="w-6 h-6 group-hover:hidden" />
         <MessageSquare className="w-6 h-6 hidden group-hover:block" />
-      </button>
+      </Button>
     );
   }
 
   const widgetSize = isExpanded
     ? "fixed inset-4 sm:inset-8 z-50"
-    : "fixed bottom-6 right-6 z-50 w-[380px] h-[560px] max-h-[80vh]";
+    : "fixed bottom-3 left-3 right-3 sm:bottom-6 sm:left-auto sm:right-6 z-50 h-[560px] max-h-[80vh] sm:w-[380px]";
 
   return (
     <div className={`${widgetSize} rounded-2xl border border-border bg-background shadow-2xl shadow-black/20 flex flex-col overflow-hidden`}>
@@ -237,19 +239,20 @@ const SpaceAgentWidget = () => {
         </div>
         <div className="flex items-center gap-1">
           {messages.length > 0 && (
-            <Button size="icon" variant="ghost" className="h-7 w-7" onClick={clearChat} title="Clear chat">
+            <Button size="icon" variant="ghost" className="min-h-11 min-w-11" onClick={clearChat} aria-label="Clear chat">
               <Trash2 className="w-3.5 h-3.5" />
             </Button>
           )}
           <Button
             size="icon"
             variant="ghost"
-            className="h-7 w-7"
+            className="min-h-11 min-w-11"
             onClick={() => setIsExpanded(!isExpanded)}
+            aria-label={isExpanded ? "Restore assistant window" : "Expand assistant window"}
           >
             {isExpanded ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
           </Button>
-          <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setIsOpen(false)}>
+          <Button size="icon" variant="ghost" className="min-h-11 min-w-11" onClick={() => setIsOpen(false)} aria-label="Close SpaceAgent">
             <X className="w-3.5 h-3.5" />
           </Button>
         </div>
@@ -273,16 +276,18 @@ const SpaceAgentWidget = () => {
                 "Find anomalies in my data",
                 "Compare last two quarters",
               ].map((q) => (
-                <button
+                <Button
+                  type="button"
+                  variant="outline"
                   key={q}
                   onClick={() => {
                     setInput(q);
                     setTimeout(() => textareaRef.current?.focus(), 50);
                   }}
-                  className="w-full text-left px-3 py-2 rounded-lg border border-border bg-card/50 text-xs text-muted-foreground hover:border-primary/30 hover:text-foreground transition-colors"
+                  className="w-full h-auto justify-start whitespace-normal text-left px-3 py-2 text-xs text-muted-foreground hover:border-primary/30 hover:text-foreground"
                 >
                   {q}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -336,6 +341,7 @@ const SpaceAgentWidget = () => {
             size="icon"
             onClick={handleSend}
             disabled={!input.trim() || isLoading}
+            aria-label={isLoading ? "Sending message" : "Send message"}
             className="h-10 w-10 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground flex-shrink-0"
           >
             {isLoading ? (

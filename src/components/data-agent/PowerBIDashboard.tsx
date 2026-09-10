@@ -957,7 +957,7 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
           <div className="flex items-center justify-between">
             <CardTitle className="text-sm font-medium truncate">{tile.title}</CardTitle>
             <div className="flex gap-1">
-              <Button variant="ghost" size="icon" className="h-6 w-6 opacity-0 group-hover:opacity-100">
+              <Button variant="ghost" size="icon" className="min-h-11 min-w-11" aria-label={`Expand ${tile.title}`}>
                 <Maximize2 className="h-3 w-3" />
               </Button>
             </div>
