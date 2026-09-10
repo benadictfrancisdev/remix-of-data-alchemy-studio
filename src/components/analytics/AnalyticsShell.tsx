@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { Loader2, Activity, BarChart3, TrendingUp, AlertTriangle, Users, ArrowLeftRight, Brain, FileText, Heart, LineChart } from "lucide-react";
+import { Activity, BarChart3, TrendingUp, AlertTriangle, Users, ArrowLeftRight, Brain, FileText, Heart, LineChart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState, LoadingState } from "@/components/spaceforge";
