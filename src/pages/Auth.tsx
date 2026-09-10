@@ -11,6 +11,7 @@ import { Loader2, Mail, Lock, User, Sparkles } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { z } from "zod";
+import MarketingBackground from "@/components/singularity/MarketingBackground";
 
 const emailSchema = z.string().email("Please enter a valid email address");
 const passwordSchema = z.string().min(6, "Password must be at least 6 characters");
@@ -113,17 +114,18 @@ const Auth = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <MarketingBackground />
       <Navbar />
       <main className="container mx-auto px-6 py-24 flex items-center justify-center min-h-[calc(100vh-200px)]">
         <Card className="w-full max-w-md bg-card/50 border-border/50 backdrop-blur-sm overflow-hidden">
           {/* Premium Header */}
-          <div className="h-2 bg-gradient-to-r from-primary via-cyan-400 to-primary" />
+          <div className="h-px bg-primary" />
           
           <CardHeader className="text-center pt-8">
-            <div className="mx-auto mb-4 p-3 rounded-2xl bg-gradient-to-br from-primary/20 to-cyan-400/20 w-fit">
+            <div className="mx-auto mb-4 p-3 rounded-md bg-primary/10 border border-primary/20 w-fit">
               <Sparkles className="w-8 h-8 text-primary" />
             </div>
-            <CardTitle className="text-2xl font-bold bg-gradient-to-r from-primary to-cyan-400 bg-clip-text text-transparent">
+            <CardTitle className="text-2xl font-light font-display text-foreground">
               SpaceForge
             </CardTitle>
             <CardDescription className="text-base">
@@ -176,7 +178,7 @@ const Auth = () => {
                 <CardFooter>
                   <Button 
                     type="submit" 
-                    className="w-full bg-gradient-to-r from-primary to-cyan-400 hover:opacity-90"
+                    className="w-full"
                     disabled={isLoading}
                   >
                     {isLoading ? (
@@ -243,7 +245,7 @@ const Auth = () => {
                 <CardFooter>
                   <Button 
                     type="submit" 
-                    className="w-full bg-gradient-to-r from-primary to-cyan-400 hover:opacity-90"
+                    className="w-full"
                     disabled={isLoading}
                   >
                     {isLoading ? (

@@ -235,11 +235,12 @@ const AnalyticsShell = () => {
               const Icon = m.icon;
               const isActive = active === m.id;
               return (
-                <button
+                <Button
+                  variant="ghost"
                   key={m.id}
                   onClick={() => goToModule(m.id)}
                   className={cn(
-                    "flex items-center gap-2 px-3 py-2 rounded-md text-xs text-left whitespace-nowrap lg:whitespace-normal transition-colors w-full",
+                    "flex items-center justify-start gap-2 px-3 py-2 rounded-md text-xs text-left whitespace-nowrap lg:whitespace-normal transition-colors w-full",
                     isActive
                       ? "bg-primary text-primary-foreground"
                       : "hover:bg-muted text-foreground/80",
@@ -252,7 +253,7 @@ const AnalyticsShell = () => {
                       {m.badge}
                     </Badge>
                   )}
-                </button>
+                </Button>
               );
             })}
           </nav>

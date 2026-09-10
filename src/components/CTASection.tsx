@@ -5,15 +5,16 @@ import { Link } from "react-router-dom";
 
 const CTASection = () => {
   return (
-    <section className="py-32 md:py-40 relative border-t border-border">
+    <section className="py-32 md:py-40 relative border-t border-border overflow-hidden">
+      <div className="cta-orbit" aria-hidden="true" />
       <div className="container mx-auto px-6 max-w-4xl text-center">
         <p className="text-[10px] font-medium tracking-[0.24em] uppercase text-muted-foreground mb-6">
           Analyze · Decide · Distribute
         </p>
-        <h2 className="text-4xl md:text-6xl lg:text-7xl font-medium text-foreground tracking-[-0.04em] leading-[1.02] mb-8">
-          Make the next decision
+        <h2 className="text-4xl md:text-6xl lg:text-7xl font-light font-display text-foreground leading-[1.02] mb-8">
+          Bring every signal
           <br />
-          <span className="italic font-light text-foreground/55">with evidence behind it.</span>
+          <span className="text-muted-foreground">into focus.</span>
         </h2>
         <p className="text-lg text-muted-foreground max-w-xl mx-auto leading-[1.6] font-light mb-10">
           Bring in your data and SpaceForge builds the dashboard, writes the executive report and publishes a secure live link — in under a minute, with no implementation project.
