@@ -3,8 +3,9 @@ import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import SpaceBackground from "@/components/SpaceBackground";
 import SEO from "@/components/SEO";
+import ConstellationGrid from "@/components/singularity/ConstellationGrid";
+import BenchmarkTable from "@/components/singularity/BenchmarkTable";
 
-const Features = lazy(() => import("@/components/Features"));
 const PainPoints = lazy(() => import("@/components/PainPoints"));
 const Integrations = lazy(() => import("@/components/Integrations"));
 const CTASection = lazy(() => import("@/components/CTASection"));
@@ -27,7 +28,8 @@ const Index = () => {
         <Hero />
         <Suspense fallback={null}>
           <SocialProofStrip />
-          <Features />
+          <ConstellationGrid />
+          <BenchmarkTable />
           <PainPoints />
           <Integrations />
           <CTASection />
