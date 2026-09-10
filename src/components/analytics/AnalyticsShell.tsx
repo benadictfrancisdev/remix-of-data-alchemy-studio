@@ -45,12 +45,7 @@ export const ANALYTICS_MODULES: AnalyticsModule[] = [
   { id: "ceo", label: "Executive Brief", description: "CEO-grade narrative", icon: FileText },
 ];
 
-const Spinner = () => (
-  <div className="flex items-center gap-2 text-muted-foreground py-10 justify-center">
-    <Loader2 className="w-4 h-4 animate-spin" />
-    <span className="text-xs">Loading module…</span>
-  </div>
-);
+const Spinner = () => <LoadingState label="Loading module" />;
 
 const AnalyticsShell = () => {
   const { module: routeModule } = useParams<{ module?: string }>();
