@@ -497,26 +497,7 @@
   /* Loading primitive: single slow orbital sweep, never a bouncy spinner. */
   .sf-orbit-spin { animation: sf-orbit-spin 1.6s linear infinite; }
 
-  /* Wordmark flanks the galaxy: SPACE left, FORGE right. */
-  .sf-hero-wordmark {
-    position: absolute;
-    inset-inline: 0;
-    top: clamp(6.5rem, 16vh, 11rem);
-    z-index: 1;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-inline: clamp(1rem, 4vw, 5rem);
-    pointer-events: none;
-    font-family: "Space Grotesk", sans-serif;
-    font-size: clamp(1.8rem, 6vw, 5rem);
-    font-weight: 200;
-    letter-spacing: 0.2em;
-    line-height: 1;
-    text-transform: uppercase;
-    color: #8a8f9c;
-    opacity: 0.34;
-  }
+  /* Hero wordmark removed — the galaxy is the anchor. */
 
   .sf-hero-copy {
     position: relative;
