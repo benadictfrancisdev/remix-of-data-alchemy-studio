@@ -1,7 +1,7 @@
-import MarketingBackground from "@/components/singularity/MarketingBackground";
+import MarketingBackground, { type AmbientVariant } from "@/components/singularity/MarketingBackground";
 
-const SpaceBackground = () => {
-  return <MarketingBackground />;
+const SpaceBackground = ({ variant = "horizon" }: { variant?: AmbientVariant }) => {
+  return <MarketingBackground variant={variant} />;
 };
 
 export default SpaceBackground;
