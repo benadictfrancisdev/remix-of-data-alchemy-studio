@@ -555,7 +555,7 @@
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
-  .singularity-webgl { display: none; }
+  .sf-hero-wordmark { opacity: 0.42; }
   .singularity-ambient__stars, .pricing-orbits i { animation: none !important; }
 }
 
