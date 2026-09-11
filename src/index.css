@@ -461,15 +461,15 @@
   .constellation-grid { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid hsl(var(--border)); background: hsl(var(--border)); gap: 1px; }
   .constellation-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.16; }
   .constellation-lines path { fill: none; stroke: hsl(var(--accent-cool)); stroke-width: 1; stroke-dasharray: 4 8; }
-  .constellation-node { position: relative; min-height: 19rem; padding: 2rem; color: hsl(var(--foreground)); background: hsl(var(--card)); transition: background-color 420ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .constellation-node { position: relative; display: flex; flex-direction: column; min-height: 20rem; padding: 2rem; color: hsl(var(--foreground)); background: hsl(var(--card)); transition: background-color 420ms cubic-bezier(0.16, 1, 0.3, 1); }
   .constellation-node:hover { background: hsl(var(--elevated)); }
-  .orbit-icon { position: relative; display: grid; width: 4rem; aspect-ratio: 1; place-items: center; margin-bottom: 3.25rem; border: 1px solid hsl(var(--accent-cool) / 0.24); border-radius: 50%; color: hsl(var(--accent-cool)); }
+  .orbit-icon { position: relative; display: grid; width: 4rem; aspect-ratio: 1; place-items: center; margin-bottom: 2.25rem; border: 1px solid hsl(var(--accent-cool) / 0.24); border-radius: 50%; color: hsl(var(--accent-cool)); flex: none; }
   .orbit-icon::before { content: ""; position: absolute; inset: -0.55rem; border: 1px solid hsl(var(--foreground) / 0.07); border-radius: 50%; }
   .orbit-icon svg { width: 1.15rem; }
   .constellation-code { font: 400 0.63rem/1.5 "JetBrains Mono", monospace; color: hsl(var(--muted-foreground)); }
   .constellation-node h3 { margin-top: 0.55rem; font-size: 1.55rem; font-weight: 400; }
   .constellation-node p { margin-top: 0.75rem; max-width: 19rem; color: hsl(var(--muted-foreground)); font-size: 0.88rem; line-height: 1.65; }
-  .constellation-link { position: absolute; left: 2rem; bottom: 1.7rem; display: inline-flex; align-items: center; gap: 0.4rem; color: hsl(var(--primary)); font-size: 0.75rem; }
+  .constellation-link { margin-top: auto; padding-top: 1.5rem; display: inline-flex; align-items: center; gap: 0.4rem; color: hsl(var(--primary)); font-size: 0.75rem; }
   .constellation-link svg { width: 0.85rem; }
 
   .benchmark-section { background: hsl(var(--background)); }
