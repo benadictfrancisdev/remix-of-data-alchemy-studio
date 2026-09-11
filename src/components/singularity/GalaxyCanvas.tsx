@@ -56,6 +56,8 @@ export default function GalaxyCanvas({ active = true }: { active?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rafRef = useRef(0);
   const pointer = useRef({ x: 0, y: 0, tx: 0, ty: 0 });
+  const activeRef = useRef(active);
+  activeRef.current = active;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -182,6 +184,10 @@ export default function GalaxyCanvas({ active = true }: { active?: boolean }) {
     };
 
     const render = (time: number) => {
+      if (!activeRef.current) {
+        rafRef.current = requestAnimationFrame(render);
+        return;
+      }
       const t = reduced ? 8 : time * 0.001;
       const R = Math.min(W, H) * (mobile ? 0.42 : 0.36);
       pointer.current.x += (pointer.current.tx - pointer.current.x) * 0.05;
@@ -344,11 +350,6 @@ export default function GalaxyCanvas({ active = true }: { active?: boolean }) {
       window.removeEventListener("pointermove", onPointer);
     };
   }, []);
-
-  useEffect(() => {
-    if (active) return;
-    cancelAnimationFrame(rafRef.current);
-  }, [active]);
 
   return <canvas ref={canvasRef} className="sf-galaxy-canvas" aria-hidden="true" />;
 }
