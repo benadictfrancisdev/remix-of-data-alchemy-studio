@@ -87,7 +87,7 @@ export default function GalaxyCanvas({ active = true }: { active?: boolean }) {
       mobile = W < 768;
 
       const dustCount = mobile ? 1100 : 3200;
-      const R = Math.min(W, H) * (mobile ? 0.42 : 0.36);
+      const R = Math.min(W, H) * (mobile ? 0.3 : 0.36);
       dust = Array.from({ length: dustCount }, (_, i) => {
         const arm = i % 3;
         const t = Math.pow(rand(i * 1.7), 0.62);
@@ -189,13 +189,13 @@ export default function GalaxyCanvas({ active = true }: { active?: boolean }) {
         return;
       }
       const t = reduced ? 8 : time * 0.001;
-      const R = Math.min(W, H) * (mobile ? 0.42 : 0.36);
+      const R = Math.min(W, H) * (mobile ? 0.3 : 0.36);
       pointer.current.x += (pointer.current.tx - pointer.current.x) * 0.05;
       pointer.current.y += (pointer.current.ty - pointer.current.y) * 0.05;
       const px = reduced ? 0 : pointer.current.x;
       const py = reduced ? 0 : pointer.current.y;
       const cx = W * 0.5 + px * 6;
-      const cy = H * (mobile ? 0.4 : 0.46) + py * 6;
+      const cy = H * (mobile ? 0.26 : 0.46) + py * 6;
 
       ctx.clearRect(0, 0, W, H);
 
@@ -256,6 +256,14 @@ export default function GalaxyCanvas({ active = true }: { active?: boolean }) {
       core.addColorStop(0, withAlpha(palette.core, 0.95));
       core.addColorStop(0.3, withAlpha(palette.coreWarm, 0.55));
       core.addColorStop(1, withAlpha(palette.coreWarm, 0));
+      ctx.fillStyle = core;
+      ctx.beginPath();
+      ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
+      ctx.fill();
+      const hot = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR * 0.34);
+      hot.addColorStop(0, withAlpha(palette.core, 1));
+      hot.addColorStop(1, withAlpha(palette.core, 0));
+      ctx.fillStyle = hot;
       ctx.fillStyle = core;
       ctx.beginPath();
       ctx.arc(cx, cy, coreR, 0, Math.PI * 2);

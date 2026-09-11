@@ -536,8 +536,8 @@
 @media (max-width: 767px) {
   .singularity-hero { min-height: 100svh; }
   .singularity-display { font-size: 3.35rem; line-height: 0.96; }
-  .sf-hero-wordmark { top: 34%; font-size: clamp(1.6rem, 8.5vw, 3rem); letter-spacing: 0.24em; opacity: 0.42; }
-  .sf-hero-copy { padding-top: 6rem; }
+  .sf-hero-wordmark { top: 26%; font-size: clamp(1.5rem, 7.5vw, 2.6rem); letter-spacing: 0.22em; opacity: 0.4; }
+  .sf-hero-copy { padding-top: 4rem; padding-bottom: 3rem; }
   .singularity-hero-copy { max-width: none; }
   .singularity-section { padding: 5rem 0; }
   .constellation-grid { grid-template-columns: 1fr; }
