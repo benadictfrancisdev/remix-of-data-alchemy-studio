@@ -67,30 +67,35 @@ const VALUES = [
 
 const FAQS = [
   {
-    q: "Who is Benadict Francis?",
-    a: "Benadict Francis is an AI engineer, software developer and technology entrepreneur. He is the founder, designer and lead developer of SpaceForge AI, a decision intelligence platform that helps businesses turn their data into clear, confident decisions.",
+    q: "What is SpaceForge?",
+    a: "SpaceForge is an AI business intelligence and decision intelligence platform at spaceforge.in. You upload a spreadsheet, CSV, JSON or PDF — or connect an existing business system — and SpaceForge returns executive dashboards, forecasts, anomaly alerts and plain-English recommendations, without needing an analyst or a BI implementation.",
   },
   {
-    q: "What does Benadict Francis work on?",
-    a: "He works at the intersection of artificial intelligence, data analytics and enterprise software — designing and engineering AI systems that analyse business data, surface insights and support faster decision-making.",
+    q: "How does SpaceForge turn a spreadsheet into a dashboard?",
+    a: "SpaceForge parses the file in your browser, infers column types, detects dates and currencies, and computes the descriptive and comparative statistics first. AI is then used only to explain what those numbers mean, so you get a dashboard plus a written summary in seconds.",
   },
   {
-    q: "What is SpaceForge AI?",
-    a: "SpaceForge AI is an AI decision intelligence platform. Users upload business data such as spreadsheets or connect their existing systems, and the platform produces executive dashboards, forecasts and plain-English insights and recommendations.",
+    q: "Is SpaceForge secure? Does my data leave my computer?",
+    a: "Raw rows stay in your browser. Only statistical summaries are processed for AI explanations, connected credentials are encrypted, and every workspace is isolated per account.",
   },
   {
-    q: "What technologies does Benadict Francis specialize in?",
-    a: "Artificial intelligence and machine learning, data science and analytics, React, TypeScript, Python, Django, REST APIs, cloud platforms, databases and enterprise SaaS architecture.",
+    q: "Who is SpaceForge for?",
+    a: "Founders, finance and operations leads, agencies and small data teams who work in spreadsheets today. Indian SMBs can bring data straight from Tally, Zoho Books, Busy and Vyapar exports.",
   },
   {
-    q: "What is the mission behind SpaceForge AI?",
-    a: "To make advanced artificial intelligence accessible to organizations of every size by building secure, scalable and reliable platforms that improve decision-making and business productivity.",
+    q: "What can SpaceForge do beyond dashboards?",
+    a: "Revenue, demand and cash forecasting, anomaly and revenue-drop detection, ranked decision recommendations with the reasoning attached, and board-ready PDF executive reports.",
   },
   {
-    q: "How can I contact Benadict Francis?",
-    a: `You can reach him by email at ${EMAIL} or connect on LinkedIn at ${LINKEDIN}.`,
+    q: "How much does SpaceForge cost, and is there a free option?",
+    a: "SpaceForge has a free tier you can start with immediately using sample data, plus paid Starter and Team plans. Full pricing is on the SpaceForge pricing page.",
+  },
+  {
+    q: "Who built SpaceForge?",
+    a: `SpaceForge was founded, designed and developed by Benadict Francis, an AI engineer based in India. You can reach the team at ${EMAIL} or connect on LinkedIn at ${LINKEDIN}.`,
   },
 ];
+
 
 const schema = {
   "@context": "https://schema.org",
