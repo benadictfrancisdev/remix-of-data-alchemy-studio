@@ -501,30 +501,39 @@
   .sf-hero-wordmark {
     position: absolute;
     inset-inline: 0;
-    top: 44%;
+    top: clamp(6.5rem, 16vh, 11rem);
     z-index: 1;
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding-inline: clamp(1rem, 4vw, 5rem);
     pointer-events: none;
-    transform: translateY(-50%);
     font-family: "Space Grotesk", sans-serif;
-    font-size: clamp(2.2rem, 8vw, 7rem);
+    font-size: clamp(1.8rem, 6vw, 5rem);
     font-weight: 200;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.2em;
     line-height: 1;
     text-transform: uppercase;
     color: #8a8f9c;
-    opacity: 0.5;
+    opacity: 0.34;
   }
 
   .sf-hero-copy {
     position: relative;
     z-index: 2;
-    padding-bottom: clamp(3rem, 8vh, 6rem);
-    padding-top: 7rem;
+    padding-bottom: clamp(2.5rem, 7vh, 5rem);
+    padding-top: clamp(11rem, 34vh, 20rem);
     text-align: center;
+  }
+
+  /* Keep the headline legible over the galaxy core. */
+  .sf-hero-copy::before {
+    content: "";
+    position: absolute;
+    inset: -2rem -10vw -3rem;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 62%, rgba(5, 7, 13, 0.86) 0%, rgba(5, 7, 13, 0.6) 45%, transparent 78%);
   }
 
   .sf-hero-copy .singularity-eyebrow { color: #8a8f9c; letter-spacing: 0.16em; }
