@@ -380,12 +380,24 @@
     background: linear-gradient(90deg, hsl(var(--background) / 0.35), transparent 52%, hsl(var(--background) / 0.3));
   }
 
+  /* Deep-space hero palette (tunable without touching animation code). */
   .singularity-hero {
+    --sf-galaxy-core: #fff8e7;
+    --sf-galaxy-core-warm: #ffd9a0;
+    --sf-dust-cool: #5ec8ff;
+    --sf-dust-warm: #ffb066;
+    --sf-planet: #7c8fff;
+    --sf-planet-glow: #b98bff;
+    --sf-data-line: #6ee7ff;
+    --sf-star: #e8e8ec;
+
     position: relative;
-    min-height: min(900px, 92svh);
+    display: flex;
+    align-items: flex-end;
+    min-height: 100svh;
     overflow: hidden;
     border-bottom: 1px solid hsl(var(--border));
-    background: hsl(var(--background));
+    background: #05070d;
   }
 
   .singularity-poster,
@@ -397,28 +409,29 @@
 
   .singularity-poster {
     background:
-      radial-gradient(circle at 70% 48%, transparent 0 5%, hsl(var(--primary) / 0.62) 5.2%, transparent 5.5%),
-      radial-gradient(circle at 70% 48%, hsl(var(--accent-cool) / 0.2), transparent 21%),
-      radial-gradient(ellipse at 70% 48%, hsl(var(--foreground) / 0.13), transparent 1.5%),
-      hsl(var(--background));
+      radial-gradient(circle at 50% 46%, rgba(255, 248, 231, 0.5) 0 0.6%, rgba(255, 217, 160, 0.16) 4%, transparent 26%),
+      radial-gradient(ellipse at 50% 46%, rgba(94, 200, 255, 0.1), transparent 46%),
+      radial-gradient(ellipse at 74% 62%, rgba(124, 143, 255, 0.12), transparent 24%),
+      #05070d;
   }
 
   .singularity-poster::before {
     content: "";
     position: absolute;
     inset: 0;
-    opacity: 0.38;
-    background-image: radial-gradient(circle, hsl(var(--foreground) / 0.6) 0.6px, transparent 0.8px);
-    background-size: 38px 38px;
-    mask-image: radial-gradient(ellipse at 70% 48%, black, transparent 58%);
+    opacity: 0.3;
+    background-image: radial-gradient(circle, rgba(232, 232, 236, 0.55) 0.6px, transparent 0.8px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse at 50% 46%, black, transparent 72%);
   }
 
-  .singularity-webgl canvas { display: block; }
+  .singularity-webgl canvas,
+  .sf-galaxy-canvas { display: block; width: 100%; height: 100%; }
 
   .singularity-hero-shade {
     background:
-      linear-gradient(90deg, hsl(var(--background)) 0%, hsl(var(--background) / 0.66) 44%, transparent 76%),
-      linear-gradient(0deg, hsl(var(--background)) 0%, transparent 38%);
+      radial-gradient(ellipse at 50% 92%, rgba(5, 7, 13, 0.92) 0%, transparent 58%),
+      linear-gradient(0deg, #05070d 0%, rgba(5, 7, 13, 0.55) 26%, transparent 52%);
   }
 
   .singularity-eyebrow {
@@ -484,41 +497,47 @@
   /* Loading primitive: single slow orbital sweep, never a bouncy spinner. */
   .sf-orbit-spin { animation: sf-orbit-spin 1.6s linear infinite; }
 
-  /* Hero wordmark treated as an environmental element behind the scene. */
-  .singularity-wordmark {
+  /* Wordmark flanks the galaxy: SPACE left, FORGE right. */
+  .sf-hero-wordmark {
     position: absolute;
     inset-inline: 0;
-    top: 16%;
+    top: 44%;
     z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-inline: clamp(1rem, 4vw, 5rem);
     pointer-events: none;
-    text-align: center;
+    transform: translateY(-50%);
     font-family: "Space Grotesk", sans-serif;
-    font-size: clamp(4.5rem, 19vw, 17rem);
-    font-weight: 300;
-    line-height: 0.86;
-    letter-spacing: 0.06em;
-    color: hsl(var(--foreground) / 0.055);
+    font-size: clamp(2.2rem, 8vw, 7rem);
+    font-weight: 200;
+    letter-spacing: 0.18em;
+    line-height: 1;
     text-transform: uppercase;
+    color: #8a8f9c;
+    opacity: 0.5;
   }
 
+  .sf-hero-copy {
+    position: relative;
+    z-index: 2;
+    padding-bottom: clamp(3rem, 8vh, 6rem);
+    padding-top: 7rem;
+    text-align: center;
+  }
+
+  .sf-hero-copy .singularity-eyebrow { color: #8a8f9c; letter-spacing: 0.16em; }
   .singularity-hero-copy { max-width: 30rem; }
 }
 
 @keyframes sf-orbit-spin { to { transform: rotate(360deg); } }
 
 @media (max-width: 767px) {
-  .singularity-hero { min-height: 840px; }
+  .singularity-hero { min-height: 100svh; }
   .singularity-display { font-size: 3.35rem; line-height: 0.96; }
-  .singularity-hero-shade { background: linear-gradient(0deg, hsl(var(--background)) 0%, hsl(var(--background) / 0.4) 54%, transparent 100%); }
-  /* Mobile: lift the singularity above the copy so nothing overlaps the headline. */
-  .singularity-poster {
-    background:
-      radial-gradient(circle at 50% 24%, transparent 0 8%, hsl(var(--primary) / 0.55) 8.3%, transparent 8.7%),
-      radial-gradient(circle at 50% 24%, hsl(var(--accent-cool) / 0.18), transparent 30%),
-      hsl(var(--background));
-  }
-  .singularity-poster::before { mask-image: radial-gradient(ellipse at 50% 24%, black, transparent 62%); }
-  .singularity-wordmark { top: 6%; font-size: clamp(3.5rem, 17vw, 6rem); color: hsl(var(--foreground) / 0.045); }
+  .sf-hero-wordmark { top: 26%; font-size: clamp(1.5rem, 7.5vw, 2.6rem); letter-spacing: 0.22em; opacity: 0.4; }
+  .sf-hero-copy { padding-top: 4rem; padding-bottom: 3rem; }
   .singularity-hero-copy { max-width: none; }
   .singularity-section { padding: 5rem 0; }
   .constellation-grid { grid-template-columns: 1fr; }
@@ -536,7 +555,7 @@
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
-  .singularity-webgl { display: none; }
+  .sf-hero-wordmark { opacity: 0.42; }
   .singularity-ambient__stars, .pricing-orbits i { animation: none !important; }
 }
 
