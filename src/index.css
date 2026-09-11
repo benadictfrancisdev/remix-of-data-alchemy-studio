@@ -603,6 +603,7 @@
 }
 
 @keyframes sf-orbit-spin { to { transform: rotate(360deg); } }
+@keyframes sf-ambient-spin { to { rotate: 360deg; } }
 
 @media (max-width: 767px) {
   .singularity-hero { min-height: 100svh; }

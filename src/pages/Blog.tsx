@@ -47,7 +47,7 @@ const Blog = () => (
       title="Blog — AI, Data & Decision Intelligence | SpaceForge AI"
       description="Insights on artificial intelligence, analytics and decision intelligence from the SpaceForge AI team and founder Benadict Francis."
     />
-    <SpaceBackground />
+    <SpaceBackground variant="spiral" />
     <Navbar />
     <main className="relative z-10 pt-24 pb-20">
       <div className="container mx-auto px-6 max-w-3xl">

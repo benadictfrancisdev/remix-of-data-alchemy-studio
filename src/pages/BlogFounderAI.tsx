@@ -79,7 +79,7 @@ const articleSchema = {
 const BlogFounderAI = () => (
   <div className="min-h-screen bg-background relative">
     <SEO title={`${TITLE} | SpaceForge AI`} description={DESCRIPTION} ogImage={PHOTO_URL} />
-    <SpaceBackground />
+    <SpaceBackground variant="spiral" />
     <Navbar />
     <main className="relative z-10 pt-24 pb-20">
       <article className="container mx-auto px-6 max-w-3xl" itemScope itemType="https://schema.org/BlogPosting">

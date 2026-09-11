@@ -29,7 +29,7 @@ const FeaturePage = () => {
     <div className="min-h-screen bg-background relative">
       <SEO title={page.title} description={page.description} canonicalPath={page.path} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }} />
-      <SpaceBackground />
+      <SpaceBackground variant="horizon" />
       <Navbar />
       <main className="relative z-10 pt-24 pb-20">
         <article className="container mx-auto px-6 max-w-3xl">

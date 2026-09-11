@@ -32,7 +32,7 @@ export default function AnalyzeUseCase() {
     <div className="min-h-screen bg-background">
       <SEO title={tpl.title} description={tpl.description} canonicalPath={`/analyze/${tpl.slug}`} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <SpaceBackground />
+      <SpaceBackground variant="lens" />
       <Navbar />
 
       <main className="relative z-10">

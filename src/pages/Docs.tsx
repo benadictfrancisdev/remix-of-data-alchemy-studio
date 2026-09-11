@@ -53,7 +53,7 @@ const Docs = () => {
         title="Documentation — SpaceForge AI Developer Guide & API Reference"
         description="Official SpaceForge AI documentation: getting started, installation, API reference, data upload, AI analysis, and tutorials for the AI-powered analytics platform."
       />
-      <SpaceBackground />
+      <SpaceBackground variant="spiral" />
       <Navbar />
       <main className="relative z-10 pt-20">
         <div className="container mx-auto px-6 py-12">

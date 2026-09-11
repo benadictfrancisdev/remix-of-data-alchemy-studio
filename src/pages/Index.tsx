@@ -22,7 +22,7 @@ const Index = () => {
       />
 
 
-      <SpaceBackground />
+      <SpaceBackground variant="horizon" />
       <Navbar />
       <main className="relative z-10">
         <Hero />

@@ -114,7 +114,7 @@ const Auth = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <MarketingBackground />
+      <MarketingBackground variant="lens" />
       <Navbar />
       <main className="container mx-auto px-6 py-24 flex items-center justify-center min-h-[calc(100vh-200px)]">
         <Card className="w-full max-w-md bg-card/50 border-border/50 backdrop-blur-sm overflow-hidden">

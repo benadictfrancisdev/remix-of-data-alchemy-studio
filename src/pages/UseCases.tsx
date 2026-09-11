@@ -106,7 +106,7 @@ const UseCases = () => {
         title="Use Cases — AI Analytics for E-Commerce, SaaS, Manufacturing & More | SpaceForge AI"
         description="Discover how SpaceForge AI delivers industry-specific analytics — revenue forecasting, churn prediction, anomaly detection and demand planning across E-Commerce, SaaS, Manufacturing, Healthcare, Finance and Education."
       />
-      <SpaceBackground />
+      <SpaceBackground variant="lens" />
       <Navbar />
       <main className="relative z-10 pt-24 pb-16">
         {/* Hero */}
