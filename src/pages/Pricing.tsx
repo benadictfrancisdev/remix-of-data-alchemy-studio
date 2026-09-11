@@ -319,7 +319,7 @@ const Pricing = () => {
         title="Pricing — SpaceForge AI | Free, Starter, Pro & Team Plans"
         description="Transparent pricing for SpaceForge AI. Start free with 50 credits/month. Starter from $3.99/mo and Pro from $11.99/mo unlock advanced AI analytics, forecasting, anomaly detection and CEO Mode."
       />
-      <SpaceBackground />
+      <SpaceBackground variant="core" />
       <Navbar />
       <div className="relative z-10 pt-28 pb-20 px-4">
         <div className="max-w-7xl mx-auto">

@@ -9,7 +9,7 @@ const About = () => (
       title="About SpaceForge AI — Our Mission to Democratize Data Intelligence"
       description="SpaceForge AI is an AI-powered analytics platform built to make advanced data intelligence accessible, instant, and actionable for every team — from startups to enterprises."
     />
-    <SpaceBackground />
+    <SpaceBackground variant="eclipse" />
     <Navbar />
     <main className="relative z-10 pt-24 pb-16">
       <div className="container mx-auto px-6 max-w-3xl">

@@ -380,6 +380,87 @@
     background: linear-gradient(90deg, hsl(var(--background) / 0.35), transparent 52%, hsl(var(--background) / 0.3));
   }
 
+  /* --- Event-horizon ambience: one language, six readings ------------------ */
+  .singularity-ambient__disc {
+    position: absolute;
+    left: 50%;
+    top: 34%;
+    width: min(70rem, 130vw);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    opacity: 0.55;
+    background:
+      radial-gradient(circle at 50% 50%, hsl(var(--background)) 0 16%, transparent 17%),
+      conic-gradient(from 210deg,
+        hsl(var(--primary) / 0.16) 0deg,
+        transparent 70deg,
+        hsl(var(--accent-cool) / 0.16) 160deg,
+        transparent 250deg,
+        hsl(var(--primary) / 0.12) 330deg,
+        transparent 360deg);
+    mask-image: radial-gradient(circle, transparent 15%, black 24%, black 46%, transparent 64%);
+    animation: sf-ambient-spin 140s linear infinite;
+  }
+
+  .singularity-ambient__rings { position: absolute; inset: 0; }
+  .singularity-ambient__rings span {
+    position: absolute;
+    left: 50%;
+    top: 34%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border: 1px solid hsl(var(--foreground) / 0.05);
+    border-radius: 50%;
+  }
+  .singularity-ambient__rings span:nth-child(1) { width: min(28rem, 70vw); border-color: hsl(var(--accent-cool) / 0.12); }
+  .singularity-ambient__rings span:nth-child(2) { width: min(46rem, 100vw); }
+  .singularity-ambient__rings span:nth-child(3) { width: min(66rem, 138vw); border-color: hsl(var(--primary) / 0.07); }
+
+  /* Homepage / feature pages — horizon drifting off to the right. */
+  .singularity-ambient--horizon .singularity-ambient__disc { left: 88%; top: 16%; opacity: 0.42; }
+  .singularity-ambient--horizon .singularity-ambient__rings span { left: 88%; top: 16%; }
+
+  /* Pricing / plans — the core, centred and symmetrical. */
+  .singularity-ambient--core { background:
+      radial-gradient(ellipse at 50% 30%, hsl(var(--primary) / 0.09), transparent 46%),
+      hsl(var(--background)); }
+  .singularity-ambient--core .singularity-ambient__horizon { display: none; }
+  .singularity-ambient--core .singularity-ambient__disc { top: 26%; opacity: 0.6; }
+  .singularity-ambient--core .singularity-ambient__rings span { top: 26%; }
+
+  /* Docs / long reads — quiet spiral pushed to the lower left. */
+  .singularity-ambient--spiral .singularity-ambient__horizon { right: auto; left: -26rem; top: 46%; }
+  .singularity-ambient--spiral .singularity-ambient__disc { left: 6%; top: 70%; opacity: 0.34; animation-duration: 200s; }
+  .singularity-ambient--spiral .singularity-ambient__rings span { left: 6%; top: 70%; }
+
+  /* Story pages — eclipse: dark core with a warm rim. */
+  .singularity-ambient--eclipse { background:
+      radial-gradient(ellipse at 26% 22%, hsl(var(--primary) / 0.1), transparent 40%),
+      hsl(var(--background)); }
+  .singularity-ambient--eclipse .singularity-ambient__horizon {
+    right: auto; left: 4%; top: 10%;
+    width: min(34rem, 78vw);
+    border-color: hsl(var(--primary) / 0.28);
+    box-shadow: 0 0 180px hsl(var(--primary) / 0.1), inset 0 0 120px hsl(var(--background));
+  }
+  .singularity-ambient--eclipse .singularity-ambient__disc { left: 22%; top: 18%; opacity: 0.5; }
+  .singularity-ambient--eclipse .singularity-ambient__rings span { left: 22%; top: 18%; }
+
+  /* Legal / utility — barely-there dust drift. */
+  .singularity-ambient--drift .singularity-ambient__disc { opacity: 0.18; top: 50%; animation-duration: 240s; }
+  .singularity-ambient--drift .singularity-ambient__rings span { top: 50%; opacity: 0.6; }
+  .singularity-ambient--drift .singularity-ambient__stars { opacity: 0.18; }
+
+  /* Auth / focused surfaces — gravitational lens behind the card. */
+  .singularity-ambient--lens .singularity-ambient__horizon { display: none; }
+  .singularity-ambient--lens .singularity-ambient__disc { top: 50%; width: min(50rem, 116vw); opacity: 0.5; }
+  .singularity-ambient--lens .singularity-ambient__rings span { top: 50%; }
+  .singularity-ambient--lens .singularity-ambient__vignette {
+    background: radial-gradient(ellipse at 50% 50%, transparent 24%, hsl(var(--background) / 0.72) 76%);
+  }
+
+
   /* Deep-space hero palette (tunable without touching animation code). */
   .singularity-hero {
     --sf-galaxy-core: #fff8e7;
@@ -497,26 +578,7 @@
   /* Loading primitive: single slow orbital sweep, never a bouncy spinner. */
   .sf-orbit-spin { animation: sf-orbit-spin 1.6s linear infinite; }
 
-  /* Wordmark flanks the galaxy: SPACE left, FORGE right. */
-  .sf-hero-wordmark {
-    position: absolute;
-    inset-inline: 0;
-    top: clamp(6.5rem, 16vh, 11rem);
-    z-index: 1;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-inline: clamp(1rem, 4vw, 5rem);
-    pointer-events: none;
-    font-family: "Space Grotesk", sans-serif;
-    font-size: clamp(1.8rem, 6vw, 5rem);
-    font-weight: 200;
-    letter-spacing: 0.2em;
-    line-height: 1;
-    text-transform: uppercase;
-    color: #8a8f9c;
-    opacity: 0.34;
-  }
+  /* Hero wordmark removed — the galaxy is the anchor. */
 
   .sf-hero-copy {
     position: relative;
@@ -541,11 +603,11 @@
 }
 
 @keyframes sf-orbit-spin { to { transform: rotate(360deg); } }
+@keyframes sf-ambient-spin { to { rotate: 360deg; } }
 
 @media (max-width: 767px) {
   .singularity-hero { min-height: 100svh; }
   .singularity-display { font-size: 3.35rem; line-height: 0.96; }
-  .sf-hero-wordmark { top: 5.5rem; font-size: clamp(1.4rem, 7vw, 2.4rem); letter-spacing: 0.22em; opacity: 0.3; }
   .sf-hero-copy { padding-top: 9rem; padding-bottom: 2.5rem; }
   .singularity-hero-copy { max-width: none; }
   .singularity-section { padding: 5rem 0; }
@@ -564,8 +626,7 @@
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
-  .sf-hero-wordmark { opacity: 0.42; }
-  .singularity-ambient__stars, .pricing-orbits i { animation: none !important; }
+  .singularity-ambient__stars, .pricing-orbits i, .singularity-ambient__rings span, .singularity-ambient__disc { animation: none !important; }
 }
 
 @layer base {

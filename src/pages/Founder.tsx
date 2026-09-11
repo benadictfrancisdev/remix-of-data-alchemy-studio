@@ -218,7 +218,7 @@ const TagList = ({ items, label }: { items: string[]; label: string }) => (
 const Founder = () => (
   <div className="min-h-screen bg-background relative">
     <SEO title={TITLE} description={DESCRIPTION} ogImage={PHOTO_URL} canonicalPath="/founder" />
-    <SpaceBackground />
+    <SpaceBackground variant="eclipse" />
     <a
       href="#founder-main"
       className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"

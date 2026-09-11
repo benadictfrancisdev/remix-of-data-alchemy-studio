@@ -75,7 +75,7 @@ const CognitiveLanding = () => {
         title="Cognitive Modes — Analyst, Scientist, Founder & Organization | SpaceForge AI"
         description="Choose your cognitive lens on SpaceForge AI. Analyst, Scientist, Founder, or Organization mode — tailored AI analytics dashboards for every decision-making style."
       />
-      <SpaceBackground />
+      <SpaceBackground variant="eclipse" />
       <Navbar />
       <div className="relative z-10 pt-28 pb-20 px-4">
         <div className="max-w-5xl mx-auto">

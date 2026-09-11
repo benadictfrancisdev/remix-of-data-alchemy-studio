@@ -56,7 +56,7 @@ const AboutSpaceForge = () => (
       canonicalPath="/about-spaceforge"
     />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
-    <SpaceBackground />
+    <SpaceBackground variant="eclipse" />
     <Navbar />
     <main className="relative z-10 pt-24 pb-20">
       <article className="container mx-auto px-6 max-w-3xl">

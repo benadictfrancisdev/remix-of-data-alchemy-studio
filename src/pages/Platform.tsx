@@ -24,7 +24,7 @@ const Platform = () => (
       canonicalPath="/platform"
     />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }} />
-    <SpaceBackground />
+    <SpaceBackground variant="core" />
     <Navbar />
     <main className="relative z-10 pt-24 pb-20">
       <div className="container mx-auto px-6 max-w-3xl">

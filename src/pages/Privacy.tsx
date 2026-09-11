@@ -9,7 +9,7 @@ const Privacy = () => (
       title="Privacy Policy — SpaceForge AI"
       description="How SpaceForge AI collects, processes, and protects your data. Client-side privacy pipeline, AES-256 encryption, and full transparency on data retention."
     />
-    <SpaceBackground />
+    <SpaceBackground variant="drift" />
     <Navbar />
     <main className="relative z-10 pt-24 pb-16">
       <div className="container mx-auto px-6 max-w-3xl">

@@ -9,7 +9,7 @@ const Terms = () => (
       title="Terms of Service — SpaceForge AI"
       description="Terms of Service for SpaceForge AI, the AI-powered data analytics platform. Acceptance, user responsibilities, and service description."
     />
-    <SpaceBackground />
+    <SpaceBackground variant="drift" />
     <Navbar />
     <main className="relative z-10 pt-24 pb-16">
       <div className="container mx-auto px-6 max-w-3xl">
