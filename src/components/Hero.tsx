@@ -45,10 +45,6 @@ export default function Hero() {
         </div>
       )}
 
-      <div className="sf-hero-wordmark" aria-hidden="true">
-        <span>Space</span>
-        <span>Forge</span>
-      </div>
       <div className="singularity-hero-shade" aria-hidden="true" />
 
       <div className="sf-hero-copy container mx-auto px-5 sm:px-6">
