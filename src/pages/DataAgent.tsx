@@ -25,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import ShareDashboardButton from "@/components/sharing/ShareDashboardButton";
 import { UniversalShareButton } from "@/components/sharing/UniversalShareButton";
 import { buildAnalyticsSnapshot } from "@/lib/buildShareSnapshot";
+import ModelSelector from "@/components/data-agent/ModelSelector";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
@@ -352,6 +353,7 @@ const DataAgent = () => {
 
               {(library.length > 0 || dataset) && (
                 <div className="flex flex-wrap items-center justify-end gap-2 w-full sm:w-auto">
+                  <ModelSelector />
                   <Database className="w-4 h-4 text-muted-foreground shrink-0" />
                   <Select
                     value={dataset?.id ?? ""}
