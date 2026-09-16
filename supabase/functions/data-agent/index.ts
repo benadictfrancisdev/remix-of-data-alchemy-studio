@@ -3148,11 +3148,7 @@ serve(async (req) => {
 
     const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 
-    const modelsToTry = activeModel === "google/gemini-2.5-pro"
-      ? ["google/gemini-2.5-pro", "google/gemini-2.5-flash", "google/gemini-2.5-flash-lite"]
-      : activeModel === "google/gemini-2.5-flash"
-        ? ["google/gemini-2.5-flash", "google/gemini-2.5-flash-lite"]
-        : ["google/gemini-2.5-flash-lite", "google/gemini-2.5-flash"];
+    const modelsToTry = fallbackChain(activeModel);
 
     let aiResponse: Response | null = null;
     let lastStatus = 0;
