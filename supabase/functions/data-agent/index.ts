@@ -52,6 +52,34 @@ function getModel(action: string): string {
   return "google/gemini-2.5-flash-lite";
 }
 
+// ─── User-selectable reasoning modes (white-labelled tiers) ───
+// The UI never exposes vendor names; it sends a mode and we map it here.
+const MODE_MODELS: Record<string, string> = {
+  swift: "google/gemini-2.5-flash-lite",
+  core: "google/gemini-2.5-flash",
+  deep: "google/gemini-3-flash-preview",
+};
+
+function resolveModel(action: string, modelMode?: unknown): string {
+  const mode = typeof modelMode === "string" ? modelMode.toLowerCase() : "auto";
+  if (mode === "auto" || !(mode in MODE_MODELS)) return getModel(action);
+  return MODE_MODELS[mode];
+}
+
+// Degrade to cheaper engines if the chosen one is unavailable.
+function fallbackChain(model: string): string[] {
+  const order = [
+    "google/gemini-3-flash-preview",
+    "google/gemini-2.5-pro",
+    "google/gemini-2.5-flash",
+    "google/gemini-2.5-flash-lite",
+  ];
+  const start = order.indexOf(model);
+  if (start === -1) return [model, "google/gemini-2.5-flash", "google/gemini-2.5-flash-lite"];
+  const chain = order.slice(start).filter((m) => m !== "google/gemini-2.5-pro" || model === "google/gemini-2.5-pro");
+  return chain.length > 1 ? chain : [...chain, "google/gemini-2.5-flash-lite"];
+}
+
 // ─── Smart Data Sampling — send fewer rows for lighter models ───
 function getSampleSize(action: string, totalRows: number): number {
   const model = getModel(action);
@@ -2996,8 +3024,8 @@ serve(async (req) => {
     const adminBypass = isAdmin(userEmail);
     if (adminBypass) console.log(`[ADMIN] Bypassing credit checks for ${userEmail}`);
 
-    const selectedModel = getModel(action);
-    const creditCost = selectedModel.includes("pro") ? 2 : 1;
+    const selectedModel = resolveModel(action, (body as Record<string, unknown>).modelMode);
+    const creditCost = selectedModel.includes("pro") || selectedModel.includes("gemini-3") ? 2 : 1;
 
     if (userId && !adminBypass && !isAnonymousRequest) {
       const { data: credits } = await supabase
@@ -3120,11 +3148,7 @@ serve(async (req) => {
 
     const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 
-    const modelsToTry = activeModel === "google/gemini-2.5-pro"
-      ? ["google/gemini-2.5-pro", "google/gemini-2.5-flash", "google/gemini-2.5-flash-lite"]
-      : activeModel === "google/gemini-2.5-flash"
-        ? ["google/gemini-2.5-flash", "google/gemini-2.5-flash-lite"]
-        : ["google/gemini-2.5-flash-lite", "google/gemini-2.5-flash"];
+    const modelsToTry = fallbackChain(activeModel);
 
     let aiResponse: Response | null = null;
     let lastStatus = 0;

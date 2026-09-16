@@ -10,6 +10,7 @@ import { inferColumnTypes } from "./inferTypes";
 import FilterBar, { FilterState, applyFilter, useDateColumns } from "./FilterBar";
 import SavedViewsMenu from "./SavedViewsMenu";
 import AnalyticsWidget from "./AnalyticsWidget";
+import ModelSelector from "@/components/data-agent/ModelSelector";
 import BusinessHealthHub from "./BusinessHealthHub";
 
 // Lazy-load every panel — Hub stays fast, only the opened module pays the cost
@@ -260,15 +261,18 @@ const AnalyticsShell = () => {
               <h1 className="text-xl font-semibold tracking-tight">{activeModule.label}</h1>
               <p className="text-xs text-muted-foreground">{activeModule.description}</p>
             </div>
-            <SavedViewsMenu
-              currentModule={active}
-              currentFilter={filter}
-              datasetName={dataset.name}
-              onApply={(v) => {
-                setFilter(v.filter);
-                goToModule(v.module);
-              }}
-            />
+            <div className="flex items-center gap-2 flex-wrap justify-end">
+              <ModelSelector />
+              <SavedViewsMenu
+                currentModule={active}
+                currentFilter={filter}
+                datasetName={dataset.name}
+                onApply={(v) => {
+                  setFilter(v.filter);
+                  goToModule(v.module);
+                }}
+              />
+            </div>
           </div>
           <FilterBar
             dateColumns={dateColumns}

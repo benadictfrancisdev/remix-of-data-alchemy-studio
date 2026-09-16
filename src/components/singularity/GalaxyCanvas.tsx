@@ -220,17 +220,25 @@ export default function GalaxyCanvas({ active = true }: { active?: boolean }) {
       ctx.arc(cx, cy, R * 1.5, 0, Math.PI * 2);
       ctx.fill();
 
-      /* Spiral dust */
+      /* Accretion disc dust — relativistic beaming makes the approaching
+         (left) side far brighter than the receding side. */
       const spin = t * 0.05;
+      const tilt = -0.22;
+      const cosT = Math.cos(tilt);
+      const sinT = Math.sin(tilt);
       ctx.globalCompositeOperation = "lighter";
       for (const d of dust) {
         const a = d.a + spin * d.speed;
-        const x = cx + Math.cos(a) * d.r * 1.35;
-        const y = cy + Math.sin(a) * d.r * 0.85;
-        ctx.globalAlpha = d.op;
-        ctx.fillStyle = d.warm > 0.55 ? palette.dustWarm : palette.dustCool;
+        const rx = Math.cos(a) * d.r * 1.35;
+        const ry = Math.sin(a) * d.r * 0.42;
+        const x = cx + rx * cosT - ry * sinT;
+        const y = cy + rx * sinT + ry * cosT;
+        // Doppler boost: brighter and hotter on the approaching limb
+        const beam = 0.35 + Math.pow((1 - Math.cos(a)) * 0.5, 1.6) * 1.55;
+        ctx.globalAlpha = Math.min(1, d.op * beam);
+        ctx.fillStyle = d.warm > 0.55 - beam * 0.12 ? palette.dustWarm : palette.dustCool;
         ctx.beginPath();
-        ctx.arc(x, y, d.size, 0, Math.PI * 2);
+        ctx.arc(x, y, d.size * (0.75 + beam * 0.35), 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.globalAlpha = 1;
@@ -250,23 +258,55 @@ export default function GalaxyCanvas({ active = true }: { active?: boolean }) {
         drawFragment(f, p.x, p.y, 0.22 * fade, f.scale * (1 - p.e * 0.4));
       }
 
-      /* Core */
-      const coreR = R * 0.14;
-      const core = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR);
-      core.addColorStop(0, withAlpha(palette.core, 0.95));
-      core.addColorStop(0.3, withAlpha(palette.coreWarm, 0.55));
-      core.addColorStop(1, withAlpha(palette.coreWarm, 0));
-      ctx.fillStyle = core;
+      /* ── Event horizon ───────────────────────────────────────────
+         Lensed arc over the top, bright photon ring, pure-black shadow. */
+      const coreR = R * 0.15;
+
+      // Gravitationally lensed light bent over the top of the hole
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(tilt);
+      const lens = ctx.createLinearGradient(-coreR * 2, 0, coreR * 2, 0);
+      lens.addColorStop(0, withAlpha(palette.coreWarm, 0.85));
+      lens.addColorStop(0.5, withAlpha(palette.coreWarm, 0.4));
+      lens.addColorStop(1, withAlpha(palette.dustWarm, 0.12));
+      ctx.strokeStyle = lens;
+      ctx.lineWidth = coreR * 0.1;
+      for (let i = 0; i < 3; i += 1) {
+        ctx.globalAlpha = 0.55 - i * 0.15;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, coreR * (1.45 + i * 0.16), coreR * (1.12 + i * 0.14), 0, Math.PI * 1.02, Math.PI * 1.98);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      ctx.restore();
+
+      // Hot inner glow around the photon ring
+      const halo = ctx.createRadialGradient(cx, cy, coreR * 0.85, cx, cy, coreR * 3.1);
+      halo.addColorStop(0, withAlpha(palette.core, 0.5));
+      halo.addColorStop(0.28, withAlpha(palette.coreWarm, 0.22));
+      halo.addColorStop(1, withAlpha(palette.coreWarm, 0));
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(cx, cy, coreR * 3.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // The shadow itself — nothing escapes it
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = "#01020a";
       ctx.beginPath();
       ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
       ctx.fill();
-      const hot = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR * 0.34);
-      hot.addColorStop(0, withAlpha(palette.core, 1));
-      hot.addColorStop(1, withAlpha(palette.core, 0));
-      ctx.fillStyle = hot;
-      ctx.fillStyle = core;
+
+      // Photon ring hugging the shadow edge
+      ctx.globalCompositeOperation = "lighter";
+      const ring = ctx.createRadialGradient(cx, cy, coreR * 0.94, cx, cy, coreR * 1.22);
+      ring.addColorStop(0, withAlpha(palette.core, 0));
+      ring.addColorStop(0.4, withAlpha(palette.core, 0.95));
+      ring.addColorStop(1, withAlpha(palette.coreWarm, 0));
+      ctx.fillStyle = ring;
       ctx.beginPath();
-      ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
+      ctx.arc(cx, cy, coreR * 1.22, 0, Math.PI * 2);
       ctx.fill();
 
       /* Re-emerging clean particles → new planet */
