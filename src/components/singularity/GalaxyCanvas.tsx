@@ -220,17 +220,25 @@ export default function GalaxyCanvas({ active = true }: { active?: boolean }) {
       ctx.arc(cx, cy, R * 1.5, 0, Math.PI * 2);
       ctx.fill();
 
-      /* Spiral dust */
+      /* Accretion disc dust — relativistic beaming makes the approaching
+         (left) side far brighter than the receding side. */
       const spin = t * 0.05;
+      const tilt = -0.22;
+      const cosT = Math.cos(tilt);
+      const sinT = Math.sin(tilt);
       ctx.globalCompositeOperation = "lighter";
       for (const d of dust) {
         const a = d.a + spin * d.speed;
-        const x = cx + Math.cos(a) * d.r * 1.35;
-        const y = cy + Math.sin(a) * d.r * 0.85;
-        ctx.globalAlpha = d.op;
-        ctx.fillStyle = d.warm > 0.55 ? palette.dustWarm : palette.dustCool;
+        const rx = Math.cos(a) * d.r * 1.35;
+        const ry = Math.sin(a) * d.r * 0.42;
+        const x = cx + rx * cosT - ry * sinT;
+        const y = cy + rx * sinT + ry * cosT;
+        // Doppler boost: brighter and hotter on the approaching limb
+        const beam = 0.35 + Math.pow((1 - Math.cos(a)) * 0.5, 1.6) * 1.55;
+        ctx.globalAlpha = Math.min(1, d.op * beam);
+        ctx.fillStyle = d.warm > 0.55 - beam * 0.12 ? palette.dustWarm : palette.dustCool;
         ctx.beginPath();
-        ctx.arc(x, y, d.size, 0, Math.PI * 2);
+        ctx.arc(x, y, d.size * (0.75 + beam * 0.35), 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.globalAlpha = 1;
