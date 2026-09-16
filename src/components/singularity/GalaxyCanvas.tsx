@@ -258,23 +258,51 @@ export default function GalaxyCanvas({ active = true }: { active?: boolean }) {
         drawFragment(f, p.x, p.y, 0.22 * fade, f.scale * (1 - p.e * 0.4));
       }
 
-      /* Core */
-      const coreR = R * 0.14;
-      const core = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR);
-      core.addColorStop(0, withAlpha(palette.core, 0.95));
-      core.addColorStop(0.3, withAlpha(palette.coreWarm, 0.55));
-      core.addColorStop(1, withAlpha(palette.coreWarm, 0));
-      ctx.fillStyle = core;
+      /* ── Event horizon ───────────────────────────────────────────
+         Lensed arc over the top, bright photon ring, pure-black shadow. */
+      const coreR = R * 0.15;
+
+      // Gravitationally lensed light bent over the top of the hole
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(tilt);
+      const lens = ctx.createLinearGradient(0, -coreR * 2.1, 0, -coreR * 0.9);
+      lens.addColorStop(0, withAlpha(palette.coreWarm, 0));
+      lens.addColorStop(0.55, withAlpha(palette.coreWarm, 0.55));
+      lens.addColorStop(1, withAlpha(palette.core, 0.9));
+      ctx.strokeStyle = lens;
+      ctx.lineWidth = coreR * 0.34;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, coreR * 2.05, coreR * 1.55, 0, Math.PI * 1.06, Math.PI * 1.94);
+      ctx.stroke();
+      ctx.restore();
+
+      // Hot inner glow around the photon ring
+      const halo = ctx.createRadialGradient(cx, cy, coreR * 0.85, cx, cy, coreR * 3.1);
+      halo.addColorStop(0, withAlpha(palette.core, 0.5));
+      halo.addColorStop(0.28, withAlpha(palette.coreWarm, 0.22));
+      halo.addColorStop(1, withAlpha(palette.coreWarm, 0));
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(cx, cy, coreR * 3.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // The shadow itself — nothing escapes it
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = "#01020a";
       ctx.beginPath();
       ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
       ctx.fill();
-      const hot = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR * 0.34);
-      hot.addColorStop(0, withAlpha(palette.core, 1));
-      hot.addColorStop(1, withAlpha(palette.core, 0));
-      ctx.fillStyle = hot;
-      ctx.fillStyle = core;
+
+      // Photon ring hugging the shadow edge
+      ctx.globalCompositeOperation = "lighter";
+      const ring = ctx.createRadialGradient(cx, cy, coreR * 0.94, cx, cy, coreR * 1.22);
+      ring.addColorStop(0, withAlpha(palette.core, 0));
+      ring.addColorStop(0.4, withAlpha(palette.core, 0.95));
+      ring.addColorStop(1, withAlpha(palette.coreWarm, 0));
+      ctx.fillStyle = ring;
       ctx.beginPath();
-      ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
+      ctx.arc(cx, cy, coreR * 1.22, 0, Math.PI * 2);
       ctx.fill();
 
       /* Re-emerging clean particles → new planet */
