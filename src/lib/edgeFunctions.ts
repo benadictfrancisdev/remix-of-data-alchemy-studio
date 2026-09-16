@@ -1,5 +1,9 @@
 import { supabase } from "@/integrations/supabase/client";
 import { auth } from "@/lib/firebase";
+import { getModelMode } from "@/lib/aiModels";
+
+// Functions that honour the user's chosen reasoning mode.
+const MODEL_AWARE_FUNCTIONS = new Set(["data-agent", "spacebot", "predictive-forecast", "ada-agent-run"]);
 
 /**
  * Invoke a Supabase edge function with Firebase ID token authentication.
