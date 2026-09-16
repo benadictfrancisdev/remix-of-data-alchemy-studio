@@ -266,15 +266,19 @@ export default function GalaxyCanvas({ active = true }: { active?: boolean }) {
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(tilt);
-      const lens = ctx.createLinearGradient(0, -coreR * 2.1, 0, -coreR * 0.9);
-      lens.addColorStop(0, withAlpha(palette.coreWarm, 0));
-      lens.addColorStop(0.55, withAlpha(palette.coreWarm, 0.55));
-      lens.addColorStop(1, withAlpha(palette.core, 0.9));
+      const lens = ctx.createLinearGradient(-coreR * 2, 0, coreR * 2, 0);
+      lens.addColorStop(0, withAlpha(palette.coreWarm, 0.85));
+      lens.addColorStop(0.5, withAlpha(palette.coreWarm, 0.4));
+      lens.addColorStop(1, withAlpha(palette.dustWarm, 0.12));
       ctx.strokeStyle = lens;
-      ctx.lineWidth = coreR * 0.34;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, coreR * 2.05, coreR * 1.55, 0, Math.PI * 1.06, Math.PI * 1.94);
-      ctx.stroke();
+      ctx.lineWidth = coreR * 0.1;
+      for (let i = 0; i < 3; i += 1) {
+        ctx.globalAlpha = 0.55 - i * 0.15;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, coreR * (1.45 + i * 0.16), coreR * (1.12 + i * 0.14), 0, Math.PI * 1.02, Math.PI * 1.98);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
       ctx.restore();
 
       // Hot inner glow around the photon ring
