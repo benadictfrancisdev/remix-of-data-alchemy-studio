@@ -3024,8 +3024,8 @@ serve(async (req) => {
     const adminBypass = isAdmin(userEmail);
     if (adminBypass) console.log(`[ADMIN] Bypassing credit checks for ${userEmail}`);
 
-    const selectedModel = getModel(action);
-    const creditCost = selectedModel.includes("pro") ? 2 : 1;
+    const selectedModel = resolveModel(action, (body as Record<string, unknown>).modelMode);
+    const creditCost = selectedModel.includes("pro") || selectedModel.includes("gemini-3") ? 2 : 1;
 
     if (userId && !adminBypass && !isAnonymousRequest) {
       const { data: credits } = await supabase
