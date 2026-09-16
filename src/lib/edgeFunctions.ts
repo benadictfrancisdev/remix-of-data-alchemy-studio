@@ -28,8 +28,13 @@ export async function invokeEdgeFunction<T = Record<string, unknown>>(
     }
   }
 
+  const payload =
+    MODEL_AWARE_FUNCTIONS.has(functionName) && body.modelMode === undefined
+      ? { ...body, modelMode: getModelMode() }
+      : body;
+
   const { data, error } = await supabase.functions.invoke(functionName, {
-    body,
+    body: payload,
     headers,
   });
 
