@@ -258,56 +258,132 @@ export default function GalaxyCanvas({ active = true }: { active?: boolean }) {
         drawFragment(f, p.x, p.y, 0.22 * fade, f.scale * (1 - p.e * 0.4));
       }
 
-      /* ── Event horizon ───────────────────────────────────────────
-         Lensed arc over the top, bright photon ring, pure-black shadow. */
-      const coreR = R * 0.15;
+      /* ── Central world ───────────────────────────────────────────
+         A lit planet with atmosphere, dust ring and an orbiting ship. */
+      const coreR = R * 0.19;
 
-      // Gravitationally lensed light bent over the top of the hole
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(tilt);
-      const lens = ctx.createLinearGradient(-coreR * 2, 0, coreR * 2, 0);
-      lens.addColorStop(0, withAlpha(palette.coreWarm, 0.85));
-      lens.addColorStop(0.5, withAlpha(palette.coreWarm, 0.4));
-      lens.addColorStop(1, withAlpha(palette.dustWarm, 0.12));
-      ctx.strokeStyle = lens;
-      ctx.lineWidth = coreR * 0.1;
-      for (let i = 0; i < 3; i += 1) {
-        ctx.globalAlpha = 0.55 - i * 0.15;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, coreR * (1.45 + i * 0.16), coreR * (1.12 + i * 0.14), 0, Math.PI * 1.02, Math.PI * 1.98);
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
-      ctx.restore();
-
-      // Hot inner glow around the photon ring
-      const halo = ctx.createRadialGradient(cx, cy, coreR * 0.85, cx, cy, coreR * 3.1);
-      halo.addColorStop(0, withAlpha(palette.core, 0.5));
-      halo.addColorStop(0.28, withAlpha(palette.coreWarm, 0.22));
-      halo.addColorStop(1, withAlpha(palette.coreWarm, 0));
+      // Soft halo of light around the world
+      ctx.globalCompositeOperation = "lighter";
+      const halo = ctx.createRadialGradient(cx, cy, coreR * 0.9, cx, cy, coreR * 2.7);
+      halo.addColorStop(0, withAlpha(palette.coreWarm, 0.32));
+      halo.addColorStop(0.35, withAlpha(palette.dustCool, 0.12));
+      halo.addColorStop(1, withAlpha(palette.dustCool, 0));
       ctx.fillStyle = halo;
       ctx.beginPath();
-      ctx.arc(cx, cy, coreR * 3.1, 0, Math.PI * 2);
+      ctx.arc(cx, cy, coreR * 2.7, 0, Math.PI * 2);
       ctx.fill();
 
-      // The shadow itself — nothing escapes it
+      // Planet body — lit from the upper left, shadowed on the far limb
       ctx.globalCompositeOperation = "source-over";
-      ctx.fillStyle = "#01020a";
+      const world = ctx.createRadialGradient(
+        cx - coreR * 0.42,
+        cy - coreR * 0.44,
+        coreR * 0.08,
+        cx,
+        cy,
+        coreR * 1.05,
+      );
+      world.addColorStop(0, withAlpha(palette.core, 0.95));
+      world.addColorStop(0.28, withAlpha(palette.coreWarm, 0.82));
+      world.addColorStop(0.62, withAlpha(palette.dustWarm, 0.42));
+      world.addColorStop(1, "rgba(6,9,20,0.98)");
+      ctx.fillStyle = world;
       ctx.beginPath();
       ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
       ctx.fill();
 
-      // Photon ring hugging the shadow edge
-      ctx.globalCompositeOperation = "lighter";
-      const ring = ctx.createRadialGradient(cx, cy, coreR * 0.94, cx, cy, coreR * 1.22);
-      ring.addColorStop(0, withAlpha(palette.core, 0));
-      ring.addColorStop(0.4, withAlpha(palette.core, 0.95));
-      ring.addColorStop(1, withAlpha(palette.coreWarm, 0));
-      ctx.fillStyle = ring;
+      // Banded cloud detail
+      ctx.save();
       ctx.beginPath();
-      ctx.arc(cx, cy, coreR * 1.22, 0, Math.PI * 2);
+      ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
+      ctx.clip();
+      for (let i = 0; i < 5; i += 1) {
+        const by = cy - coreR * 0.72 + i * coreR * 0.34;
+        ctx.globalAlpha = 0.07 + (i % 2) * 0.05;
+        ctx.fillStyle = i % 2 === 0 ? palette.dustWarm : palette.dustCool;
+        ctx.beginPath();
+        ctx.ellipse(cx + Math.sin(t * 0.12 + i) * coreR * 0.1, by, coreR * 1.1, coreR * 0.12, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      ctx.restore();
+
+      // Atmosphere rim light
+      ctx.globalCompositeOperation = "lighter";
+      ctx.strokeStyle = withAlpha(palette.dustCool, 0.55);
+      ctx.lineWidth = Math.max(1, coreR * 0.05);
+      ctx.beginPath();
+      ctx.arc(cx, cy, coreR * 1.01, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Planetary dust ring
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(tilt - 0.12);
+      ctx.strokeStyle = withAlpha(palette.coreWarm, 0.45);
+      ctx.lineWidth = Math.max(1, coreR * 0.07);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, coreR * 1.72, coreR * 0.42, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = withAlpha(palette.dustCool, 0.2);
+      ctx.lineWidth = Math.max(1, coreR * 0.03);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, coreR * 2.02, coreR * 0.5, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      /* Spaceship on a slow orbit around the world */
+      const shipA = reduced ? -0.9 : t * 0.16;
+      const shipRx = coreR * 2.45;
+      const shipRy = coreR * 0.92;
+      const sx = cx + Math.cos(shipA) * shipRx;
+      const sy = cy + Math.sin(shipA) * shipRy - coreR * 0.15;
+      const heading = Math.atan2(Math.cos(shipA) * shipRy, -Math.sin(shipA) * shipRx);
+      const shipS = Math.max(9, coreR * 0.3);
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(heading);
+      // Engine trail
+      const trail = ctx.createLinearGradient(-shipS * 3.4, 0, -shipS * 0.6, 0);
+      trail.addColorStop(0, withAlpha(palette.dustCool, 0));
+      trail.addColorStop(1, withAlpha(palette.dustCool, 0.6));
+      ctx.fillStyle = trail;
+      ctx.beginPath();
+      ctx.moveTo(-shipS * 3.4, 0);
+      ctx.lineTo(-shipS * 0.6, -shipS * 0.17);
+      ctx.lineTo(-shipS * 0.6, shipS * 0.17);
+      ctx.closePath();
       ctx.fill();
+      // Hull
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = withAlpha(palette.star, 0.92);
+      ctx.beginPath();
+      ctx.moveTo(shipS * 1.15, 0);
+      ctx.lineTo(-shipS * 0.5, -shipS * 0.32);
+      ctx.lineTo(-shipS * 0.2, 0);
+      ctx.lineTo(-shipS * 0.5, shipS * 0.32);
+      ctx.closePath();
+      ctx.fill();
+      // Wings
+      ctx.fillStyle = withAlpha(palette.dustCool, 0.75);
+      ctx.beginPath();
+      ctx.moveTo(-shipS * 0.1, -shipS * 0.1);
+      ctx.lineTo(-shipS * 0.85, -shipS * 0.62);
+      ctx.lineTo(-shipS * 0.6, -shipS * 0.06);
+      ctx.closePath();
+      ctx.moveTo(-shipS * 0.1, shipS * 0.1);
+      ctx.lineTo(-shipS * 0.85, shipS * 0.62);
+      ctx.lineTo(-shipS * 0.6, shipS * 0.06);
+      ctx.closePath();
+      ctx.fill();
+      // Cockpit glow
+      ctx.globalCompositeOperation = "lighter";
+      ctx.fillStyle = withAlpha(palette.planetGlow, 0.9);
+      ctx.beginPath();
+      ctx.arc(shipS * 0.35, 0, shipS * 0.14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      ctx.globalCompositeOperation = "lighter";
 
       /* Re-emerging clean particles → new planet */
       const planetX = cx + R * (mobile ? 0.95 : 1.28);
