@@ -11,6 +11,6 @@
 
 # Phase 0.1 — single-document audit
 
-- [ ] Inspect existing product, navigation, integrations, and validation evidence without changing application source
-- [ ] Consolidate inventory, forensic audit, architecture, design system, validation strategy, and implementation roadmap into one document
-- [ ] Deliver the document and stop before redesign implementation
+- [x] Inspect existing product, navigation, integrations, and validation evidence without changing application source
+- [x] Consolidate inventory, forensic audit, architecture, design system, validation strategy, and implementation roadmap into one document
+- [x] Deliver the document and stop before redesign implementation
