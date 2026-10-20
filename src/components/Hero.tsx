@@ -30,10 +30,10 @@ export default function Hero() {
   return (
     <section className="relative pt-32 pb-16 sm:pt-40 sm:pb-24 bg-background">
       <div className="container mx-auto px-5 sm:px-6 max-w-6xl">
-        <div className="grid lg:grid-cols-[1.15fr_1fr] gap-12 items-center">
+        <div className="grid lg:grid-cols-[1.4fr_1fr] gap-12 items-center">
           <div>
-            <h1 className="sf-display text-foreground text-[clamp(2.75rem,7vw,5.25rem)]">
-              Your data.<br />Clearer decisions.
+            <h1 className="sf-display text-foreground text-[clamp(2.5rem,6.2vw,5rem)]">
+              <span className="whitespace-nowrap">Your data.</span><br /><span className="whitespace-nowrap">Clearer decisions.</span>
             </h1>
             <p className="mt-6 text-lg sm:text-xl leading-relaxed text-muted-foreground max-w-xl">
               SpaceForge brings in your spreadsheets, finds the patterns, answers your questions in plain English and turns the findings into dashboards.
