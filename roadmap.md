@@ -1,16 +1,12 @@
-# The Singularity rollout
+# Roadmap — SpaceForge Next Phase 1 (docs only)
 
-- [x] Audit and classify every route
-- [x] Establish shared visual primitives
-- [x] Apply global tokens, typography, controls, and reduced motion
-- [x] Build and connect the homepage WebGL centerpiece
-- [x] Add the six-module constellation and benchmark table
-- [x] Apply orbit framing to pricing without changing checkout
-- [x] Remove ambience from product and report routes
-- [x] Verify desktop, mobile, reduced motion, WebGL fallback, and build health
+- [x] Investigate repo + Phase 0.1/0.2 docs (3 subagents + direct reads)
+- [x] docs/product/PHASE_1_PRODUCT_SCOPE_AND_BUSINESS_REQUIREMENTS.md
+- [x] docs/product/PHASE_1_FUNCTIONAL_REQUIREMENTS.md
+- [x] docs/ai/PHASE_1_QUERY_QUALITY_AND_RESPONSE_CONTRACT.md
+- [x] docs/architecture/PHASE_1_CURRENT_VS_TARGET_ARCHITECTURE.md
+- [x] docs/product/PHASE_1_FEATURE_DISPOSITION_MATRIX.md
+- [x] docs/product/PHASE_1_APPROVAL_AND_ACCEPTANCE_CHECKLIST.md
+- [x] Final report to user
 
-# Phase 0.1 — single-document audit
-
-- [x] Inspect existing product, navigation, integrations, and validation evidence without changing application source
-- [x] Consolidate inventory, forensic audit, architecture, design system, validation strategy, and implementation roadmap into one document
-- [x] Deliver the document and stop before redesign implementation
+**STOPPED per instructions.** Phase 2 (implementation) awaits explicit approval — see docs/product/PHASE_1_APPROVAL_AND_ACCEPTANCE_CHECKLIST.md, decisions D1–D9.
