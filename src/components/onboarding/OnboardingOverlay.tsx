@@ -3,6 +3,7 @@ import { useOnboarding } from "@/hooks/useOnboarding";
 import { Button } from "@/components/ui/button";
 import { X, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useLocation } from "react-router-dom";
 
 interface TooltipPosition {
   top: number;
@@ -21,9 +22,14 @@ const OnboardingOverlay = () => {
     totalSteps 
   } = useOnboarding();
   
+  const { pathname } = useLocation();
   const [targetRect, setTargetRect] = useState<DOMRect | null>(null);
   const [tooltipPosition, setTooltipPosition] = useState<TooltipPosition | null>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (state.isActive && pathname !== "/data-agent") skipOnboarding();
+  }, [pathname, state.isActive, skipOnboarding]);
 
   // Find and highlight target element
   useEffect(() => {
@@ -34,7 +40,9 @@ const OnboardingOverlay = () => {
     }
 
     const findTarget = () => {
-      const target = document.querySelector(currentStepData.target!);
+      const selector = currentStepData?.target;
+      if (!selector) return;
+      const target = document.querySelector(selector);
       if (target) {
         const rect = target.getBoundingClientRect();
         setTargetRect(rect);
