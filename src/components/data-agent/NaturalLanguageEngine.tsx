@@ -469,7 +469,7 @@ const NaturalLanguageEngine = ({
                 Natural Language Engine
                 <Badge variant="secondary" className="text-xs bg-[hsl(var(--accent-cool))]/10 text-[hsl(var(--accent-cool))] border-[hsl(var(--accent-cool))]/30">
                   <Server className="h-3 w-3 mr-1" />
-                  Gemini 2.5
+                  SpaceAgent
                 </Badge>
               </CardTitle>
               <CardDescription className="text-xs">
@@ -478,19 +478,12 @@ const NaturalLanguageEngine = ({
             </div>
           </div>
           
-          {/* Performance Metrics */}
+          {/* Performance Metrics — only real, measured values */}
           <div className="flex items-center gap-4">
-            <div className="text-center px-3 py-1.5 rounded-lg bg-[hsl(var(--success))]/10 border border-[hsl(var(--success))]/20">
-              <div className="flex items-center gap-1 text-[hsl(var(--success))]">
-                <Target className="h-3.5 w-3.5" />
-                <span className="text-sm font-bold">{accuracy.toFixed(1)}%</span>
-              </div>
-              <span className="text-[10px] text-muted-foreground">Accuracy</span>
-            </div>
             <div className="text-center px-3 py-1.5 rounded-lg bg-[hsl(var(--accent-cool))]/10 border border-[hsl(var(--accent-cool))]/20">
               <div className="flex items-center gap-1 text-[hsl(var(--accent-cool))]">
                 <Zap className="h-3.5 w-3.5" />
-                <span className="text-sm font-bold">{avgResponseTime.toFixed(1)}s</span>
+                <span className="text-sm font-bold">{avgResponseTime === null ? "—" : `${avgResponseTime.toFixed(1)}s`}</span>
               </div>
               <span className="text-[10px] text-muted-foreground">Avg Response</span>
             </div>
@@ -761,7 +754,7 @@ const NaturalLanguageEngine = ({
           <span>Press Enter to send • Voice input available</span>
           <span className="flex items-center gap-1">
             <CheckCircle2 className="h-3 w-3 text-[hsl(var(--success))]" />
-            SpaceForge AI • {">"}95% accuracy
+            SpaceAgent
           </span>
         </div>
       </div>
