@@ -1244,7 +1244,13 @@ body .singularity-ambient { display: none; }
 }
 
 @layer components {
-  .sf-display { font-family: "Space Grotesk", Manrope, system-ui, sans-serif; font-weight: 500; letter-spacing: -0.035em; line-height: 0.98; }
+  .sf-display { font-family: "Outfit", Manrope, system-ui, sans-serif; font-weight: 500; letter-spacing: 0; line-height: 1.08; }
+  .sf-home { font-family: "Outfit", Manrope, system-ui, sans-serif; letter-spacing: 0; }
+  .sf-home h1, .sf-home h2, .sf-home h3 { font-family: "Outfit", Manrope, system-ui, sans-serif; letter-spacing: 0; }
+  .sf-hero-brand { font-size: 3.5rem; font-weight: 500; line-height: 1.05; }
+  .sf-brand-blue { color: var(--sf-silver-blue); }
+  @media (min-width: 640px) { .sf-hero-brand { font-size: 5.5rem; } }
+  @media (min-width: 1024px) { .sf-hero-brand { font-size: 6rem; } }
   .sf-btn-silver { background: var(--gradient-primary); color: hsl(var(--primary-foreground)); box-shadow: var(--shadow-button); }
   .sf-btn-silver:hover { filter: brightness(1.06); }
   @keyframes sf-rotate { to { transform: rotate(360deg); } }

@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import logoImage from "@/assets/spaceforge-logo-blue.png";
+import logoImage from "@/assets/spaceforge-logo.png";
 
 interface LogoProps {
   className?: string;
@@ -33,7 +33,7 @@ const Logo = ({ className, size = "md", showText = true, iconOnly = false }: Log
         alt="SpaceForge AI"
         width={s}
         height={s}
-        className="shrink-0 object-contain rounded-[22%]"
+        className="shrink-0 object-contain"
         style={{ width: s, height: s }}
       />
 
@@ -42,10 +42,10 @@ const Logo = ({ className, size = "md", showText = true, iconOnly = false }: Log
         <span
           className={cn(
             textSizes[size],
-            "leading-none flex items-baseline text-foreground"
+            "leading-none flex items-baseline text-foreground font-display"
           )}
           style={{
-            fontFamily: "'Space Grotesk', 'Inter', system-ui, sans-serif",
+            fontFamily: "'Outfit', 'Manrope', system-ui, sans-serif",
             letterSpacing: "0",
           }}
         >

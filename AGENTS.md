@@ -9,3 +9,4 @@
 - Product routes share a route-level workspace shell and authoritative navigation definition; page-local navigation is contextual, preventing duplicate primary navigation and mobile omissions.
 - Data Agent panel destinations share one definition and URL selection state; preserve direct links and browser history while keeping account/context remount guards.
 - Browser UI certification uses isolated account-scoped fixtures and intercepts cloud operations; report live integration verification separately to avoid production mutations.
+- The shared Logo and homepage use the same imported raster logo; browser icons are downscaled from it so brand assets remain consistent.

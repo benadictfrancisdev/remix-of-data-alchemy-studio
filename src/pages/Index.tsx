@@ -9,7 +9,7 @@ const ExitIntentPopup = lazy(() => import("@/components/ExitIntentPopup"));
 
 const Index = () => {
   return (
-    <div className="min-h-screen bg-background relative overflow-hidden">
+    <div className="sf-home min-h-screen bg-background relative overflow-hidden">
       <SEO
         title="SpaceForge — AI Business Intelligence & Decision Intelligence Platform"
         description="SpaceForge turns spreadsheets and business data into dashboards, forecasts, anomaly alerts and board-ready reports. AI business intelligence for finance, operations and data teams."
