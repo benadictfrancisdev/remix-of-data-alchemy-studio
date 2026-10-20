@@ -83,17 +83,17 @@ function fallbackChain(model: string): string[] {
 // ─── Smart Data Sampling — send fewer rows for lighter models ───
 function getSampleSize(action: string, totalRows: number): number {
   const model = getModel(action);
-  if (model === "google/gemini-2.5-flash-lite") return Math.min(totalRows, 5);
-  if (model === "google/gemini-2.5-flash") return Math.min(totalRows, 15);
-  return Math.min(totalRows, 30); // Pro gets more context but still capped
+  if (model === "google/gemini-2.5-flash-lite") return Math.min(totalRows, 50);
+  if (model === "google/gemini-2.5-flash") return Math.min(totalRows, 150);
+  return Math.min(totalRows, 300); // Pro gets more context but still capped
 }
 
 // ─── Max columns to send (truncate wide datasets) ───
 function getMaxColumns(action: string): number {
   const model = getModel(action);
-  if (model === "google/gemini-2.5-flash-lite") return 15;
-  if (model === "google/gemini-2.5-flash") return 30;
-  return 50;
+  if (model === "google/gemini-2.5-flash-lite") return 25;
+  if (model === "google/gemini-2.5-flash") return 60;
+  return 100;
 }
 
 // ─── Cache key generation ───
@@ -730,7 +730,12 @@ function assembleReportFromNarrative(action: string, narrative: unknown, payload
 
 function buildPrompt(action: string, params: Record<string, unknown>): { system: string; user: string } | null {
   const resolvedAction = normalizeAction(action);
-  const { data, columns, query, datasetName, focusAreas, analysisType, analysisResults, dataContext, businessContext, conversationHistory, targetColumn, featureColumns, algorithm, method, privacyPayload, preComputedStats } = params;
+  const { data, columns, query, datasetName, focusAreas, analysisType, analysisResults, dataContext, businessContext, conversationHistory, chatHistory, additionalContext, targetColumn, featureColumns, algorithm, method, privacyPayload, preComputedStats } = params;
+  // Clients have used both field names historically — accept either.
+  const effectiveHistory = (conversationHistory || chatHistory) as Array<{ role: string; content: string }> | undefined;
+  const extraContext = typeof additionalContext === "string" && additionalContext.trim()
+    ? `\n\nAdditional context provided by the app:\n${additionalContext.trim()}\n`
+    : "";
 
   const privacyProcessed = !!privacyPayload;
   const privacyNote = privacyProcessed
@@ -754,13 +759,19 @@ function buildPrompt(action: string, params: Record<string, unknown>): { system:
   const colNote = truncatedCols.length < allColumns.length
     ? ` (showing ${truncatedCols.length} of ${allColumns.length} columns)`
     : "";
+  const sampleNote = sampleData.length > 0 && sampleData.length < totalRows
+    ? `\n\nIMPORTANT: You are seeing a sample of ${sampleData.length} rows out of ${totalRows} total rows. Do NOT claim results describe the full dataset — say "based on a sample of ${sampleData.length} rows" where relevant.`
+    : "";
   const dataSummary = sampleData.length > 0
-    ? `Dataset "${datasetName || "Dataset"}" with ${totalRows} rows and ${allColumns.length} columns${colNote}: ${truncatedCols.join(", ")}.\n\nSample data (first ${sampleData.length} rows):\n${JSON.stringify(sampleData, null, 2)}${privacyNote}`
+    ? `Dataset "${datasetName || "Dataset"}" with ${totalRows} rows and ${allColumns.length} columns${colNote}: ${truncatedCols.join(", ")}.\n\nSample data (first ${sampleData.length} rows):\n${JSON.stringify(sampleData, null, 2)}${sampleNote}${privacyNote}`
     : "No data provided." + privacyNote;
 
-  const hasPreComputed = preComputedStats && typeof preComputedStats === "object";
+  // Accept pre-computed stats as an object OR as a pre-rendered text block.
+  const hasPreComputed = typeof preComputedStats === "string"
+    ? preComputedStats.trim().length > 0
+    : !!(preComputedStats && typeof preComputedStats === "object");
   const preComputedSummary = hasPreComputed
-    ? `\n\nPre-computed local statistics (use these instead of recalculating):\n${JSON.stringify(preComputedStats, null, 1)}`
+    ? `\n\nPre-computed local statistics (trust these exact numbers instead of recalculating):\n${typeof preComputedStats === "string" ? preComputedStats : JSON.stringify(preComputedStats, null, 1)}`
     : "";
 
   const promptModel = getModel(resolvedAction);
@@ -774,7 +785,22 @@ ENTERPRISE OUTPUT RULES (Databricks-grade):
 - Confidence levels are required (0-100), grounded in sample size and effect size — not vibes.
 - Reference cross-module findings if provided in context (e.g., "as Anomaly Watch flagged…").`;
 
-  const chainOfThought = (promptModel.includes("flash-lite")
+  // Conversational Q&A must answer the question asked — concisely — without
+  // the enterprise report scaffolding that forces broad, verbose output.
+  const isConversational = resolvedAction === "query" || resolvedAction === "chat";
+  const conversationalRules = `
+
+ANSWER QUALITY RULES:
+- Answer the specific question asked — nothing more. Do NOT add unsolicited forecasts, full reports, or long recommendation lists.
+- Ground every number in the provided data or pre-computed statistics; cite the source column.
+- If the data provided cannot answer the question, say so plainly and state what is missing.
+- If you only saw a sample of the rows, say so.
+- End with at most one short, relevant follow-up suggestion.
+- Confidence (0-100) is optional: include it only when grounded in sample size and effect size; omit it otherwise.`;
+
+  const chainOfThought = isConversational
+    ? `Be concise and precise. Reference column names and exact values. Respond with valid JSON only.` + conversationalRules
+    : (promptModel.includes("flash-lite")
     ? `Be concise. Reference column names and exact values. Respond with valid JSON only.`
     : `Think step-by-step before answering:
 1. Identify the domain (financial, healthcare, sales, HR, IoT, etc.)
@@ -807,11 +833,11 @@ Focus on: ${(focusAreas as string[])?.join(", ") || "general analysis"}. Be spec
 
 Answer questions about the provided dataset accurately. Include specific numbers, percentages, and references to columns. When relevant, mention statistical significance. Do NOT use any markdown formatting — no asterisks, no hashtags, no backticks, no LaTeX. Use plain text only. Respond with JSON:
 {
-  "answer": "your detailed answer with specific data references",
+  "answer": "your concise answer to the question asked, with specific data references",
   "suggested_charts": [{"type": "bar|line|pie|scatter|area", "suggested": true}],
-  "confidence": 0.0-1.0
+  "confidence": 0-100 (optional — omit when not grounded in the data)
 }`,
-        user: `${dataSummary}\n\n${conversationHistory ? "Conversation history:\n" + (conversationHistory as Array<{role: string; content: string}>).map(m => `${m.role}: ${m.content}`).join("\n") + "\n\n" : ""}User question: ${query}`
+        user: `${dataSummary}${preComputedSummary}${extraContext}\n\n${effectiveHistory ? "Conversation history:\n" + effectiveHistory.map(m => `${m.role}: ${m.content}`).join("\n") + "\n\n" : ""}User question: ${query}`
       };
 
     case "explain":
@@ -986,11 +1012,12 @@ Identify realistic anomalies based on actual data patterns. Group anomalies by r
       return {
         system: `You are a senior ML Engineer performing hyperparameter tuning via grid search with cross-validation. ${chainOfThought}
 
-Given the dataset and parameter grid, simulate exhaustive grid search. You MUST respond with JSON:
+You cannot execute code or train models. Based on the dataset characteristics and parameter grid, provide your best ESTIMATES of likely parameter effects. Every score MUST be clearly framed as an AI estimate, not a measured result — set "estimates_only": true and never present these numbers as executed grid-search output. You MUST respond with JSON:
 {
   "algorithm": "${algorithm || "Random Forest"}",
   "target_column": "${targetColumn || "target"}",
   "model_type": "classification or regression",
+  "estimates_only": true,
   "best_params": {"param1": "value1", ...},
   "best_score": 0.0-1.0,
   "scoring_metric": "accuracy or r2_score",
@@ -1003,7 +1030,7 @@ Given the dataset and parameter grid, simulate exhaustive grid search. You MUST 
   "convergence_analysis": "paragraph analyzing how parameters affect performance, which params matter most, and diminishing returns analysis",
   "recommendations": ["actionable recommendation 1", "recommendation 2", ...]
 }
-Use the actual data patterns to produce realistic, varied scores. Show clear performance differences between parameter configurations.`,
+Base estimates on actual data patterns, but label every score as an estimate — never as a measured result.`,
         user: `${dataSummary}\n\nAlgorithm: ${algorithm || "Random Forest"}\nTarget: ${targetColumn}\nFeatures: ${(featureColumns as string[])?.join(", ") || "all"}\nParameter Grid:\n${JSON.stringify(paramGrid, null, 2)}`
       };
     }
@@ -1017,7 +1044,7 @@ Answer questions about the provided dataset in a helpful, concise way. Reference
   "response": "your detailed answer with specific data references",
   "suggestedVisualization": {"type": "bar|line|pie|scatter|area", "title": "chart title", "columns": ["col1", "col2"]} or null
 }`,
-        user: `${dataSummary}\n\n${conversationHistory ? "Conversation history:\n" + (conversationHistory as Array<{role: string; content: string}>).map(m => `${m.role}: ${m.content}`).join("\n") + "\n\n" : ""}User question: ${query || (params as Record<string, unknown>).question || ""}`
+        user: `${dataSummary}${preComputedSummary}${extraContext}\n\n${effectiveHistory ? "Conversation history:\n" + effectiveHistory.map(m => `${m.role}: ${m.content}`).join("\n") + "\n\n" : ""}User question: ${query || (params as Record<string, unknown>).question || ""}`
       };
 
     case "validate":
@@ -2649,8 +2676,11 @@ function synthesizeEnvelope(
   ).slice(0, 220);
 
   // Confidence
+  // Normalize confidence to a 0-100 scale: some actions prompt for 0-1
+  // fractions, others for 0-100 percentages.
+  const rawConfidence = asNum((obj as any).confidence ?? (obj as any).confidence_score ?? (obj as any).quality_score, 75);
   const confidence = clamp(
-    asNum((obj as any).confidence ?? (obj as any).confidence_score ?? (obj as any).quality_score, 75),
+    rawConfidence > 0 && rawConfidence <= 1 ? rawConfidence * 100 : rawConfidence,
     0, 100
   );
 
@@ -3055,7 +3085,14 @@ serve(async (req) => {
     }
 
     const datasetName = (typeof body.datasetName === "string" ? body.datasetName : "") || "unknown";
-    const cacheExtraKey = (body.query || body.targetColumn || body.method || "").toString().slice(0, 100);
+    // Content-sensitive cache key: include a fingerprint of the data actually
+    // sent so same-name datasets with different contents never share answers.
+    const cacheDataArr = Array.isArray(body.data) ? body.data : [];
+    const cacheCols = Array.isArray(body.columns) ? (body.columns as unknown[]).join(",") : (cacheDataArr.length > 0 ? Object.keys(cacheDataArr[0] as Record<string, unknown>).join(",") : "");
+    const dataFingerprint = cacheDataArr.length > 0
+      ? `${cacheDataArr.length}|${cacheCols}|${JSON.stringify(cacheDataArr[0]).slice(0, 150)}|${JSON.stringify(cacheDataArr[cacheDataArr.length - 1]).slice(0, 150)}`
+      : `nodata|${cacheCols}`;
+    const cacheExtraKey = `${(body.query || body.targetColumn || body.method || "").toString().slice(0, 100)}|${dataFingerprint}`;
     let cacheKey: string | null = null;
 
     if (CACHEABLE_ACTIONS.has(action) && userId) {
@@ -3272,7 +3309,7 @@ serve(async (req) => {
     }
 
 
-    const actualCreditCost = usedModel.includes("pro") ? 2 : 1;
+    const actualCreditCost = usedModel.includes("pro") || usedModel === MODE_MODELS.deep ? 2 : 1;
     // Deduct from the *verified* user — never from an id supplied in the body.
     if (!adminBypass && !isAnonymousRequest) {
       const { data: currentCredits } = await supabase

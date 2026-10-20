@@ -44,9 +44,10 @@ function privacyProcess(
   // 3. Tokenize sensitive columns
   const { tokenizedData, tokenMap } = tokenizeDataset(data, piiColumns);
 
-  // 4. Generate statistical summary (using tokenized data for samples)
+  // 4. Generate statistical summary from the TOKENIZED data so categorical
+  // top-values can never leak original PII into the payload.
   const sampleRows = tokenizedData.slice(0, 5);
-  const dataSummary = summarizeDataset(data, columns, sampleRows);
+  const dataSummary = summarizeDataset(tokenizedData, columns, sampleRows);
 
   return {
     safePayload: {

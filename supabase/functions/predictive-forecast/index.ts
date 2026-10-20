@@ -296,9 +296,13 @@ Sample(${sampleData.length} rows): ${JSON.stringify(sampleData)}`;
       const jsonStr = jsonMatch ? jsonMatch[1].trim() : content.trim();
       parsed = JSON.parse(jsonStr);
     } catch {
-      parsed = { raw_response: content, confidence_score: 50 };
+      parsed = { raw_response: content, parse_failed: true };
     }
-    if (!parsed.confidence_score) parsed.confidence_score = 60;
+    // Never invent a confidence value — leave it null when the model did not
+    // provide a valid number so the UI can show confidence as unavailable.
+    if (typeof parsed.confidence_score !== "number" || !isFinite(parsed.confidence_score)) {
+      parsed.confidence_score = null;
+    }
 
     // Deduct credits (skip admin & anonymous)
     let newBalance = currentBalance;

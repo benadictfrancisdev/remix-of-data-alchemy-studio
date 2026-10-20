@@ -30,7 +30,8 @@ import {
   Server
 } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { invokeEdgeFunction } from "@/lib/edgeFunctions";
+import { pearson, iqrOutliers, linearTrend, numericValues } from "@/lib/localAnalysis";
 import { cleanMarkdown } from "@/lib/cleanMarkdown";
 import { useFeatureHistory } from "@/hooks/useFeatureHistory";
 
@@ -92,8 +93,7 @@ const NaturalLanguageEngine = ({
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [accuracy, setAccuracy] = useState(96.5);
-  const [avgResponseTime, setAvgResponseTime] = useState(1.2);
+  const [avgResponseTime, setAvgResponseTime] = useState<number | null>(null);
   const [isListening, setIsListening] = useState(false);
 
   // Persist & restore conversation per dataset
@@ -173,15 +173,14 @@ const NaturalLanguageEngine = ({
     startTimeRef.current = performance.now();
 
     try {
-      // Use edge function for AI query
-      const { data: responseData, error } = await supabase.functions.invoke('data-agent', {
-        body: {
-          action: 'query',
-          data: data.slice(0, 500),
-          columns,
-          query: query.trim(),
-          conversationHistory: messages.slice(-6).map(m => ({ role: m.role, content: m.content }))
-        }
+      // Use edge function for AI query (auth + user-selected model mode injected)
+      const { data: responseData, error } = await invokeEdgeFunction<Record<string, any>>('data-agent', {
+        action: 'query',
+        data: data.slice(0, 500),
+        columns,
+        datasetName,
+        query: query.trim(),
+        conversationHistory: messages.slice(-6).map(m => ({ role: m.role, content: m.content }))
       });
 
       const responseTime = (performance.now() - startTimeRef.current) / 1000;
@@ -211,23 +210,12 @@ const NaturalLanguageEngine = ({
         throw new Error(responseData?.error || "Query failed");
       }
 
-      // Build the answer text — prefer the most informative field available.
-      // The data-agent envelope can vary, so collect every plausible source
-      // and pick the longest meaningful one (avoids generic "query analysis
-      // for dataset" placeholders surfacing as the whole answer).
-      const candidateAnswers: string[] = [];
-      const pushIf = (s: unknown) => {
-        if (typeof s === "string" && s.trim().length > 0) candidateAnswers.push(s.trim());
-      };
-      pushIf(responseData?.answer);
-      pushIf(responseData?.data?.answer);
-      pushIf(responseData?.data?.summary);
-      pushIf(responseData?.summary);
-      pushIf(envelope?.headline);
-
-      // Pick the longest candidate (most informative); fallback to default
+      // Build the answer text by priority — the direct answer first, never
+      // "whichever field happens to be longest".
       let aiResponse =
-        candidateAnswers.sort((a, b) => b.length - a.length)[0] ||
+        [responseData?.answer, responseData?.data?.answer, envelope?.headline, responseData?.data?.summary, responseData?.summary]
+          .find((s): s is string => typeof s === "string" && s.trim().length > 0)
+          ?.trim() ||
         "I've analyzed your data. Here's what I found...";
 
       // Append findings only when they add new info beyond the headline
@@ -258,8 +246,12 @@ const NaturalLanguageEngine = ({
         description: c.type
       }));
 
-      const confidence =
-        (envelope?.confidence ?? (responseData.confidence ?? 0.95) * 100) || 95;
+      // Confidence is shown only when the backend actually provided one.
+      // Normalize 0-1 fractions to the 0-100 scale; never invent a default.
+      const rawConf = envelope?.confidence ?? responseData.confidence;
+      const confidence = typeof rawConf === "number" && rawConf > 0
+        ? Math.round((rawConf <= 1 ? rawConf * 100 : rawConf) * 10) / 10
+        : undefined;
 
       const insightChips: string[] = (envelope?.insights || [])
         .slice(0, 4)
@@ -283,8 +275,7 @@ const NaturalLanguageEngine = ({
       setMessages(prev => [...prev, assistantMessage]);
 
       // Update metrics
-      setAvgResponseTime(prev => (prev + responseTime) / 2);
-      setAccuracy(prev => Math.min(99, prev + (confidence > 95 ? 0.1 : -0.1)));
+      setAvgResponseTime(prev => (prev === null ? responseTime : (prev + responseTime) / 2));
 
     } catch (error) {
       console.error('NLP Engine error:', error);
@@ -306,75 +297,60 @@ const NaturalLanguageEngine = ({
       };
 
       setMessages(prev => [...prev, assistantMessage]);
-      setAvgResponseTime(prev => (prev + responseTime) / 2);
+      setAvgResponseTime(prev => (prev === null ? responseTime : (prev + responseTime) / 2));
     } finally {
       setIsLoading(false);
     }
   };
 
+  // Honest offline fallback: only locally computed, verifiable statistics.
+  // No fabricated confidence, no random predictions, no invented outliers.
   const generateLocalResponse = (query: string, context: any) => {
     const queryLower = query.toLowerCase();
-    const numericCols = context.numericColumns || [];
-    const categoricalCols = context.categoricalColumns || [];
-    
-    let answer = "";
-    let charts: ChartSuggestion[] = [];
-    let insights: string[] = [];
-    let actions: ActionItem[] = [];
-    let confidence = 96;
+    const numericCols: string[] = context.numericColumns || [];
+    const categoricalCols: string[] = context.categoricalColumns || [];
+
+    let answer = "The AI service is unavailable right now, so here are statistics computed locally in your browser:\n\n";
+    const charts: ChartSuggestion[] = [];
+    const insights: string[] = [];
+    const actions: ActionItem[] = [];
 
     if (queryLower.includes("trend") || queryLower.includes("pattern")) {
-      answer = `I've identified several trends in your ${context.datasetName} dataset:\n\n`;
-      if (numericCols.length > 0) {
-        answer += `📈 **${numericCols[0]}** shows significant variation across your ${context.totalRows} records.\n`;
-        insights.push(`${numericCols[0]} has potential for trend analysis`);
-        charts.push({
-          type: "line",
-          title: `${numericCols[0]} Trend`,
-          xAxis: columns[0],
-          yAxis: numericCols[0],
-          description: "Time-series trend visualization"
-        });
+      const col = numericCols[0];
+      const trend = col ? linearTrend(numericValues(data, col)) : null;
+      if (col && trend) {
+        answer += `${col} shows a ${trend.direction} trend across your ${context.totalRows} records (slope ${trend.slopePerStep.toFixed(2)} per row).\n`;
+        insights.push(`${col}: ${trend.direction} trend`);
+        charts.push({ type: "line", title: `${col} Trend`, xAxis: columns[0], yAxis: col, description: "Row-order trend" });
+      } else {
+        answer += "Not enough numeric data to compute a trend.\n";
       }
-      confidence = 97;
     } else if (queryLower.includes("anomal") || queryLower.includes("outlier")) {
-      answer = `🔍 **Anomaly Detection Results:**\n\nI've scanned ${context.totalRows} records for statistical outliers.\n\n`;
-      if (numericCols.length > 0 && context.sampleStats?.[0]) {
-        const stat = context.sampleStats[0];
-        answer += `• **${stat.column}**: Range ${stat.min} - ${stat.max}, potential outliers detected above ${(parseFloat(stat.max) * 0.9).toFixed(2)}\n`;
-        insights.push(`Outliers detected in ${stat.column}`);
+      const col = numericCols[0];
+      const outliers = col ? iqrOutliers(numericValues(data, col)) : null;
+      if (col && outliers) {
+        answer += `${col}: ${outliers.count} IQR outliers outside [${outliers.lowerBound.toFixed(2)}, ${outliers.upperBound.toFixed(2)}] across ${context.totalRows} records.\n`;
+        insights.push(`${outliers.count} outliers in ${col}`);
+      } else {
+        answer += "Not enough numeric data to detect outliers.\n";
       }
-      confidence = 94;
     } else if (queryLower.includes("correlat")) {
-      answer = `📊 **Correlation Analysis:**\n\n`;
       if (numericCols.length >= 2) {
-        answer += `I found potential correlations between:\n• ${numericCols[0]} and ${numericCols[1]}\n`;
-        charts.push({
-          type: "scatter",
-          title: `${numericCols[0]} vs ${numericCols[1]} Correlation`,
-          xAxis: numericCols[0],
-          yAxis: numericCols[1],
-          description: "Scatter plot showing correlation"
-        });
+        const r = pearson(numericValues(data, numericCols[0]), numericValues(data, numericCols[1]));
+        if (r !== null) {
+          const strength = Math.abs(r) > 0.7 ? "strong" : Math.abs(r) > 0.3 ? "moderate" : "weak";
+          answer += `${numericCols[0]} vs ${numericCols[1]}: Pearson r = ${r.toFixed(2)} (${strength} ${r >= 0 ? "positive" : "negative"}).\n`;
+          charts.push({ type: "scatter", title: `${numericCols[0]} vs ${numericCols[1]}`, xAxis: numericCols[0], yAxis: numericCols[1], description: "Scatter plot" });
+        } else {
+          answer += "Could not compute a correlation (insufficient or constant values).\n";
+        }
+      } else {
+        answer += "Need at least two numeric columns for correlation.\n";
       }
-      confidence = 95;
-    } else if (queryLower.includes("summar") || queryLower.includes("overview") || queryLower.includes("metric")) {
-      answer = `📋 **Dataset Summary:**\n\n`;
-      answer += `• **Records:** ${context.totalRows.toLocaleString()}\n`;
-      answer += `• **Fields:** ${context.totalColumns}\n`;
-      answer += `• **Numeric columns:** ${numericCols.length}\n`;
-      answer += `• **Categorical columns:** ${categoricalCols.length}\n\n`;
-      
-      if (context.sampleStats?.length > 0) {
-        answer += `**Key Metrics:**\n`;
-        context.sampleStats.slice(0, 3).forEach((stat: any) => {
-          answer += `• ${stat.column}: Avg ${stat.avg}, Range [${stat.min} - ${stat.max}]\n`;
-        });
-      }
-      confidence = 98;
+    } else if (queryLower.includes("predict") || queryLower.includes("forecast")) {
+      answer += "Predictions and forecasts require the AI service, which is currently unavailable. Please try again in a moment.";
     } else if (queryLower.includes("dashboard") || queryLower.includes("chart")) {
-      answer = `🎯 **Recommended Dashboard:**\n\nBased on your data structure, I suggest:\n\n`;
-      
+      answer += `Suggested charts based on your data structure:\n\n`;
       if (categoricalCols.length > 0 && numericCols.length > 0) {
         charts.push({
           type: "bar",
@@ -383,20 +359,18 @@ const NaturalLanguageEngine = ({
           yAxis: numericCols[0],
           description: "Category comparison"
         });
-        answer += `1. **Bar Chart**: Compare ${numericCols[0]} across ${categoricalCols[0]} categories\n`;
+        answer += `1. Bar Chart: Compare ${numericCols[0]} across ${categoricalCols[0]} categories\n`;
       }
-      
       if (numericCols.length > 0) {
         charts.push({
           type: "area",
           title: `${numericCols[0]} Trend`,
           xAxis: columns[0],
           yAxis: numericCols[0],
-          description: "Trend over time"
+          description: "Trend over rows"
         });
-        answer += `2. **Area Chart**: Visualize ${numericCols[0]} trends\n`;
+        answer += `2. Area Chart: Visualize ${numericCols[0]} across rows\n`;
       }
-      
       if (categoricalCols.length > 0) {
         charts.push({
           type: "pie",
@@ -405,34 +379,27 @@ const NaturalLanguageEngine = ({
           yAxis: categoricalCols[0],
           description: "Distribution breakdown"
         });
-        answer += `3. **Pie Chart**: Show ${categoricalCols[0]} distribution\n`;
+        answer += `3. Pie Chart: Show ${categoricalCols[0]} distribution\n`;
       }
-      
-      actions = charts.map(c => ({
+
+      actions.push(...charts.map(c => ({
         label: `Create ${c.type} chart`,
         action: JSON.stringify(c),
         type: "chart" as const
-      }));
-      
-      confidence = 97;
-    } else if (queryLower.includes("predict")) {
-      answer = `🔮 **Predictive Analysis:**\n\nBased on the patterns in your data:\n\n`;
-      if (numericCols.length > 0 && context.sampleStats?.[0]) {
-        const stat = context.sampleStats[0];
-        const trend = Math.random() > 0.5 ? "increase" : "decrease";
-        const pct = (5 + Math.random() * 15).toFixed(1);
-        answer += `• **${stat.column}** is predicted to ${trend} by ~${pct}% based on historical patterns\n`;
-        insights.push(`${stat.column} forecast: ${trend} ${pct}%`);
-      }
-      confidence = 89;
+      })));
     } else {
-      answer = `I've analyzed your query against the ${context.datasetName} dataset (${context.totalRows} records).\n\n`;
-      answer += `Your data contains ${numericCols.length} numeric and ${categoricalCols.length} categorical columns.\n\n`;
-      answer += `Try asking about:\n• Trends and patterns\n• Anomalies and outliers\n• Correlations\n• Creating dashboards\n• Predictions`;
-      confidence = 92;
+      answer += `Records: ${context.totalRows.toLocaleString()}\nFields: ${context.totalColumns}\nNumeric columns: ${numericCols.length}\nCategorical columns: ${categoricalCols.length}\n`;
+      if (context.sampleStats?.length > 0) {
+        answer += `\nKey metrics:\n`;
+        context.sampleStats.slice(0, 3).forEach((stat: any) => {
+          answer += `${stat.column}: avg ${stat.avg}, range [${stat.min} - ${stat.max}]\n`;
+        });
+      }
+      answer += `\nTry asking about trends, outliers, or correlations.`;
     }
 
-    return { answer, charts, insights, actions, confidence };
+    // No confidence is reported for local fallbacks — none was calculated.
+    return { answer, charts, insights, actions, confidence: undefined as number | undefined };
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -502,7 +469,7 @@ const NaturalLanguageEngine = ({
                 Natural Language Engine
                 <Badge variant="secondary" className="text-xs bg-[hsl(var(--accent-cool))]/10 text-[hsl(var(--accent-cool))] border-[hsl(var(--accent-cool))]/30">
                   <Server className="h-3 w-3 mr-1" />
-                  Gemini 2.5
+                  SpaceAgent
                 </Badge>
               </CardTitle>
               <CardDescription className="text-xs">
@@ -511,19 +478,12 @@ const NaturalLanguageEngine = ({
             </div>
           </div>
           
-          {/* Performance Metrics */}
+          {/* Performance Metrics — only real, measured values */}
           <div className="flex items-center gap-4">
-            <div className="text-center px-3 py-1.5 rounded-lg bg-[hsl(var(--success))]/10 border border-[hsl(var(--success))]/20">
-              <div className="flex items-center gap-1 text-[hsl(var(--success))]">
-                <Target className="h-3.5 w-3.5" />
-                <span className="text-sm font-bold">{accuracy.toFixed(1)}%</span>
-              </div>
-              <span className="text-[10px] text-muted-foreground">Accuracy</span>
-            </div>
             <div className="text-center px-3 py-1.5 rounded-lg bg-[hsl(var(--accent-cool))]/10 border border-[hsl(var(--accent-cool))]/20">
               <div className="flex items-center gap-1 text-[hsl(var(--accent-cool))]">
                 <Zap className="h-3.5 w-3.5" />
-                <span className="text-sm font-bold">{avgResponseTime.toFixed(1)}s</span>
+                <span className="text-sm font-bold">{avgResponseTime === null ? "—" : `${avgResponseTime.toFixed(1)}s`}</span>
               </div>
               <span className="text-[10px] text-muted-foreground">Avg Response</span>
             </div>
@@ -794,7 +754,7 @@ const NaturalLanguageEngine = ({
           <span>Press Enter to send • Voice input available</span>
           <span className="flex items-center gap-1">
             <CheckCircle2 className="h-3 w-3 text-[hsl(var(--success))]" />
-            SpaceForge AI • {">"}95% accuracy
+            SpaceAgent
           </span>
         </div>
       </div>
