@@ -30,7 +30,8 @@ import {
   Server
 } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { invokeEdgeFunction } from "@/lib/edgeFunctions";
+import { pearson, iqrOutliers, linearTrend, numericValues } from "@/lib/localAnalysis";
 import { cleanMarkdown } from "@/lib/cleanMarkdown";
 import { useFeatureHistory } from "@/hooks/useFeatureHistory";
 
@@ -92,8 +93,7 @@ const NaturalLanguageEngine = ({
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [accuracy, setAccuracy] = useState(96.5);
-  const [avgResponseTime, setAvgResponseTime] = useState(1.2);
+  const [avgResponseTime, setAvgResponseTime] = useState<number | null>(null);
   const [isListening, setIsListening] = useState(false);
 
   // Persist & restore conversation per dataset
@@ -173,15 +173,14 @@ const NaturalLanguageEngine = ({
     startTimeRef.current = performance.now();
 
     try {
-      // Use edge function for AI query
-      const { data: responseData, error } = await supabase.functions.invoke('data-agent', {
-        body: {
-          action: 'query',
-          data: data.slice(0, 500),
-          columns,
-          query: query.trim(),
-          conversationHistory: messages.slice(-6).map(m => ({ role: m.role, content: m.content }))
-        }
+      // Use edge function for AI query (auth + user-selected model mode injected)
+      const { data: responseData, error } = await invokeEdgeFunction<Record<string, any>>('data-agent', {
+        action: 'query',
+        data: data.slice(0, 500),
+        columns,
+        datasetName,
+        query: query.trim(),
+        conversationHistory: messages.slice(-6).map(m => ({ role: m.role, content: m.content }))
       });
 
       const responseTime = (performance.now() - startTimeRef.current) / 1000;
@@ -211,23 +210,12 @@ const NaturalLanguageEngine = ({
         throw new Error(responseData?.error || "Query failed");
       }
 
-      // Build the answer text — prefer the most informative field available.
-      // The data-agent envelope can vary, so collect every plausible source
-      // and pick the longest meaningful one (avoids generic "query analysis
-      // for dataset" placeholders surfacing as the whole answer).
-      const candidateAnswers: string[] = [];
-      const pushIf = (s: unknown) => {
-        if (typeof s === "string" && s.trim().length > 0) candidateAnswers.push(s.trim());
-      };
-      pushIf(responseData?.answer);
-      pushIf(responseData?.data?.answer);
-      pushIf(responseData?.data?.summary);
-      pushIf(responseData?.summary);
-      pushIf(envelope?.headline);
-
-      // Pick the longest candidate (most informative); fallback to default
+      // Build the answer text by priority — the direct answer first, never
+      // "whichever field happens to be longest".
       let aiResponse =
-        candidateAnswers.sort((a, b) => b.length - a.length)[0] ||
+        [responseData?.answer, responseData?.data?.answer, envelope?.headline, responseData?.data?.summary, responseData?.summary]
+          .find((s): s is string => typeof s === "string" && s.trim().length > 0)
+          ?.trim() ||
         "I've analyzed your data. Here's what I found...";
 
       // Append findings only when they add new info beyond the headline
@@ -258,8 +246,12 @@ const NaturalLanguageEngine = ({
         description: c.type
       }));
 
-      const confidence =
-        (envelope?.confidence ?? (responseData.confidence ?? 0.95) * 100) || 95;
+      // Confidence is shown only when the backend actually provided one.
+      // Normalize 0-1 fractions to the 0-100 scale; never invent a default.
+      const rawConf = envelope?.confidence ?? responseData.confidence;
+      const confidence = typeof rawConf === "number" && rawConf > 0
+        ? Math.round((rawConf <= 1 ? rawConf * 100 : rawConf) * 10) / 10
+        : undefined;
 
       const insightChips: string[] = (envelope?.insights || [])
         .slice(0, 4)
@@ -283,8 +275,7 @@ const NaturalLanguageEngine = ({
       setMessages(prev => [...prev, assistantMessage]);
 
       // Update metrics
-      setAvgResponseTime(prev => (prev + responseTime) / 2);
-      setAccuracy(prev => Math.min(99, prev + (confidence > 95 ? 0.1 : -0.1)));
+      setAvgResponseTime(prev => (prev === null ? responseTime : (prev + responseTime) / 2));
 
     } catch (error) {
       console.error('NLP Engine error:', error);
