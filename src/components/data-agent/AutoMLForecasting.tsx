@@ -12,7 +12,7 @@ import { usePdfExport } from "@/hooks/usePdfExport";
 import ForecastChatbot from "./ForecastChatbot";
 import EnterpriseInsightView from "./EnterpriseInsightView";
 import { isUniversalEnvelope, type UniversalEnvelope } from "@/lib/outputEnvelope";
-import { recordFinding } from "@/lib/insightMemory";
+import { recordFinding, captureFindingScope } from "@/lib/insightMemory";
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, ReferenceLine,
@@ -64,6 +64,7 @@ const AutoMLForecasting = ({ data, columns, columnTypes, datasetName }: Props) =
   );
 
   const runForecast = async () => {
+    const findingScope = captureFindingScope(datasetName, columns, data);
     if (!targetCol) { toast.error("Select a target column"); return; }
     setLoading(true);
     try {
@@ -84,7 +85,7 @@ const AutoMLForecasting = ({ data, columns, columnTypes, datasetName }: Props) =
       setResult(res);
       setRawResult(res);
       const env = (res as any)?.enterprise;
-      if (isUniversalEnvelope(env)) { setEnterprise(env); recordFinding(datasetName, "forecast", env); } else { setEnterprise(null); }
+      if (isUniversalEnvelope(env)) { setEnterprise(env); recordFinding(datasetName, "forecast", env, findingScope); } else { setEnterprise(null); }
 
       await saveMemory({
         contextType: "automl_forecast",

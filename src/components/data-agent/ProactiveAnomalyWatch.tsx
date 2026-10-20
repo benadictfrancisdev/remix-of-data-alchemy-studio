@@ -10,7 +10,7 @@ import { summarizeDataset } from "@/lib/statisticalSummarizer";
 import { Eye, Loader2, RefreshCw, AlertTriangle, CheckCircle, Search, XCircle } from "lucide-react";
 import EnterpriseInsightView from "./EnterpriseInsightView";
 import { isUniversalEnvelope, type UniversalEnvelope } from "@/lib/outputEnvelope";
-import { recordFinding } from "@/lib/insightMemory";
+import { recordFinding, captureFindingScope } from "@/lib/insightMemory";
 
 interface ProactiveAnomalyWatchProps {
   data: Record<string, unknown>[];
@@ -67,6 +67,7 @@ const ProactiveAnomalyWatch = ({ data, columns, datasetName, columnTypes }: Proa
   const [filter, setFilter] = useState<string>("all");
 
   const scan = async () => {
+    const findingScope = captureFindingScope(datasetName, columns, data);
     setLoading(true);
     try {
       const summary = summarizeDataset(data, columns);
@@ -94,7 +95,7 @@ const ProactiveAnomalyWatch = ({ data, columns, datasetName, columnTypes }: Proa
       };
       setResult(safe);
       const env = (res as any)?.enterprise;
-      if (isUniversalEnvelope(env)) { setEnterprise(env); recordFinding(datasetName, "anomaly_watch", env); } else { setEnterprise(null); }
+      if (isUniversalEnvelope(env)) { setEnterprise(env); recordFinding(datasetName, "anomaly_watch", env, findingScope); } else { setEnterprise(null); }
       toast.success(`Scan complete: ${safe.total_anomalies} anomalies detected`);
     } catch (e: any) {
       toast.error(e.message || "Failed to scan for anomalies");

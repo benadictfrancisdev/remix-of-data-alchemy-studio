@@ -33,7 +33,7 @@ import HypothesisBlock, {
   type HypothesisItem,
 } from "./HypothesisBlock";
 import { isUniversalEnvelope, type UniversalEnvelope } from "@/lib/outputEnvelope";
-import { recordFinding } from "@/lib/insightMemory";
+import { recordFinding, captureFindingScope } from "@/lib/insightMemory";
 import { buildEvidencePacket } from "@/lib/advancedStats";
 import { createAnalysisContext, describeScope, fingerprintRows } from "@/lib/analysisContext";
 
@@ -385,7 +385,7 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
       const env = (responseData as { enterprise?: unknown })?.enterprise;
       if (isUniversalEnvelope(env)) {
         setEnterprise(env);
-        recordFinding(dataset.name, "full_report", env);
+        recordFinding(dataset.name, "full_report", env, findingScope);
       } else {
         setEnterprise(null);
       }
