@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import PaymentHistory from "@/components/data-agent/PaymentHistory";
 import SEO from "@/components/SEO";
+import { creditUsage } from "@/lib/billingUsage";
 
 interface Status {
   credits: { balance: number | null; monthly_credits: number | null; plan_slug: string | null; credits_reset_at?: string | null } | null;
@@ -14,15 +15,6 @@ interface Status {
 }
 
 const fmtDate = (d?: string | null) => (d ? new Date(d).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "—");
-
-/** Pure helper: usage figures from server-authoritative credit balance. */
-export function creditUsage(balance: number | null | undefined, included: number | null | undefined) {
-  if (included == null || balance == null) return { used: null, remaining: balance ?? null, pct: null, state: "unknown" as const };
-  if (included <= 0) return { used: null, remaining: balance, pct: null, state: "no-limit" as const };
-  const used = Math.max(0, included - balance);
-  const pct = Math.min(100, Math.round((used / included) * 100));
-  return { used, remaining: balance, pct, state: pct >= 90 ? ("critical" as const) : pct >= 75 ? ("warning" as const) : ("ok" as const) };
-}
 
 export default function Billing() {
   const { user } = useAuth();
