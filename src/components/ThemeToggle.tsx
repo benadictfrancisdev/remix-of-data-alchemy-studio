@@ -8,7 +8,9 @@ interface ThemeToggleProps {
   className?: string;
 }
 
-const ThemeToggle = ({ showLabel = false, className }: ThemeToggleProps) => {
+const ThemeToggle = (_props: ThemeToggleProps) => null;
+
+const _LegacyThemeToggle = ({ showLabel = false, className }: ThemeToggleProps) => {
   const { theme, toggleTheme } = useTheme();
 
   return (

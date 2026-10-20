@@ -18,11 +18,8 @@ function applyTheme(theme: Theme) {
 }
 
 function getInitialTheme(): Theme {
-  if (typeof window === "undefined") return "light";
-  const stored = localStorage.getItem("theme") as Theme | null;
-  if (stored === "light" || stored === "dark") return stored;
-  // Light is the default; an explicit saved preference is still respected.
-  return "light";
+  // SpaceForge is dark-only (Obsidian & Silver).
+  return "dark";
 }
 
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
@@ -40,20 +37,15 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     const handler = (e: MediaQueryListEvent) => {
       // Only auto-switch if user hasn't manually set a preference
       if (!localStorage.getItem("theme")) {
-        setThemeState(e.matches ? "dark" : "light");
+        setThemeState("dark");
       }
     };
     mq.addEventListener("change", handler);
     return () => mq.removeEventListener("change", handler);
   }, []);
 
-  const setTheme = (t: Theme) => {
-    setThemeState(t);
-  };
-
-  const toggleTheme = () => {
-    setThemeState(prev => (prev === "dark" ? "light" : "dark"));
-  };
+  const setTheme = (_t: Theme) => setThemeState("dark");
+  const toggleTheme = () => setThemeState("dark");
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme, setTheme }}>
