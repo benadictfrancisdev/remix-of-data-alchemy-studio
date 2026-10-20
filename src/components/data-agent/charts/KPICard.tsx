@@ -49,12 +49,12 @@ const KPICard = ({ title, value, change, changeLabel, icon: Icon, iconElement, c
   return (
     <Card className={cn("linear-card", className)}>
       <CardContent className="p-4">
-        <div className="flex items-start justify-between">
+        <div className="flex items-start justify-between gap-2">
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-medium text-muted-foreground truncate mb-1">
+            <p className="text-xs font-medium text-muted-foreground break-words mb-1">
               {title}
             </p>
-            <p className="text-2xl font-semibold text-foreground tracking-tight">
+            <p className="text-2xl font-semibold text-foreground break-words">
               {typeof value === 'number' ? value.toLocaleString() : value}
             </p>
             

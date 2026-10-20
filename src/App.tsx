@@ -86,6 +86,11 @@ const ProductFrame = ({ children }: { children: React.ReactNode }) => {
   return isWorkspacePath(pathname) ? <WorkspaceShell>{children}</WorkspaceShell> : <>{children}</>;
 };
 
+const ContextualAssistant = () => {
+  const { pathname } = useLocation();
+  return isWorkspacePath(pathname) ? null : <SpaceAgentWidget />;
+};
+
 const App = () => (
   <ErrorBoundary name="App">
     <QueryClientProvider client={queryClient}>
@@ -103,7 +108,7 @@ const App = () => (
                 </ErrorBoundary>
                 <ErrorBoundary name="SpaceAgentWidget">
                   <Suspense fallback={null}>
-                    <SpaceAgentWidget />
+                    <ContextualAssistant />
                   </Suspense>
                 </ErrorBoundary>
                 <ErrorBoundary name="GlobalShareButton">

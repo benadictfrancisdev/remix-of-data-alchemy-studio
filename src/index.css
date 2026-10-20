@@ -1168,3 +1168,8 @@
 .workspace-content [class*="bg-gradient-"] { background-image: none; }
 .workspace-content p, .workspace-content h1, .workspace-content h2 { overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }
+
+/* Shared neutral presentation across legacy public and product routes. */
+body [class*="tracking-"] { letter-spacing: 0; }
+body [class*="rounded-xl"], body [class*="rounded-2xl"] { border-radius: var(--radius); }
+body .singularity-ambient { display: none; }

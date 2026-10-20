@@ -1,5 +1,5 @@
 import { useState, useEffect, lazy, Suspense, useCallback, useMemo } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsMobile } from "@/hooks/use-mobile";
 import Navbar from "@/components/Navbar";
@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ShareDashboardButton from "@/components/sharing/ShareDashboardButton";
-import { UniversalShareButton } from "@/components/sharing/UniversalShareButton";
+
 import { buildAnalyticsSnapshot } from "@/lib/buildShareSnapshot";
 import ModelSelector from "@/components/data-agent/ModelSelector";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -116,8 +116,8 @@ const DataAgent = () => {
   const [library, setLibrary] = useState<StoredDataset[]>([]);
   const requestedTab = searchParams.get("tab");
   const [activeTab, setTabState] = useState(requestedTab && DATA_PANEL_IDS.includes(requestedTab) ? requestedTab : "upload");
-  const setActiveTab = useCallback((next: string | ((current: string) => string)) => {
-    setTabState(current => typeof next === "function" ? next(current) : next);
+  const setActiveTab = useCallback((next: string) => {
+    setTabState(next);
     if (typeof next === "string") {
       setSearchParams(previous => { const params = new URLSearchParams(previous); params.set("tab", next); return params; });
     }
@@ -314,7 +314,7 @@ const DataAgent = () => {
         <main 
           data-share-root
           className={cn(
-            "flex-1 min-h-0 overflow-y-auto transition-all duration-200",
+            "flex-1 min-w-0 min-h-0 overflow-y-auto transition-all duration-200",
             "pb-24 md:pb-6",
             ""
           )}
@@ -381,7 +381,7 @@ const DataAgent = () => {
                       })}
                     />
                   )}
-                  <UniversalShareButton floating={false} />
+
                 </div>
               )}
             </div>
@@ -390,6 +390,7 @@ const DataAgent = () => {
               {[{tab:"upload",label:"Bring in data"},{tab:"preview",label:"Understand"},{tab:"chat",label:"Analyze"},{tab:"decision_intel",label:"Findings"},{tab:"report",label:"Save / share"}].map(step => <Button key={step.tab} variant={activeTab===step.tab ? "secondary" : "ghost"} size="sm" className="shrink-0" disabled={step.tab!=="upload" && !dataset} onClick={() => setActiveTab(step.tab)}>{step.label}</Button>)}
             </nav>
             {analysisContext && <DatasetContextIndicator context={analysisContext} />}
+            {dataset && activeTab === "chat" && <Button asChild variant="ghost" size="sm" className="mb-3"><Link to="/analytics">Metrics, trends & advanced analytics</Link></Button>}
             {!dataset && activeTab !== "upload" && activeTab !== "live_connectors" && activeTab !== "system_status" && activeTab !== "history" && <div className="py-12"><h2 className="text-lg font-semibold">Choose a dataset to begin</h2><Button className="mt-4" onClick={() => setActiveTab("upload")}>Bring in data</Button></div>}
             <div key={`${activeTab}:${analysisContext ? contextKey(analysisContext) : "empty"}:${activeSource.owner}`} className="animate-fade-in tab-content-enter">
               {/* ─── Upload ─── */}
@@ -405,7 +406,7 @@ const DataAgent = () => {
               {/* ─── Preview ─── */}
               {activeTab === "preview" && dataset && (
                 <>
-                  <AutoInsightGenerator dataset={dataset} onNavigateToAnalyze={() => setActiveTab("analyze")} />
+                  <details className="mb-4"><summary className="cursor-pointer text-sm text-muted-foreground py-2">Local findings</summary><AutoInsightGenerator dataset={dataset} onNavigateToAnalyze={() => setActiveTab("analyze")} /></details>
                   <DataPreview dataset={dataset} onDataCleaned={handleDataCleaned} />
                 </>
               )}

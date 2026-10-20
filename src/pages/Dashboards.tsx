@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
@@ -73,6 +73,13 @@ const Dashboards = () => {
   const canvasRef = useRef<HTMLDivElement>(null);
 
   const [doc, setDoc] = useState<DashboardDoc>(emptyDashboard());
+  const [compactEditor, setCompactEditor] = useState(() => window.matchMedia("(max-width: 1023px)").matches);
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 1023px)");
+    const update = () => setCompactEditor(query.matches);
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
   const [selectedTileId, setSelectedTileId] = useState<string | null>(null);
   const [datasets, setDatasets] = useState<DatasetOption[]>([]);
   const [activeDataset, setActiveDatasetState] = useState<DatasetOption | null>(null);
@@ -435,26 +442,27 @@ const Dashboards = () => {
   };
 
   return (
-    <div className="h-screen flex flex-col bg-background text-foreground">
+    <div className="h-full flex flex-col bg-background text-foreground">
       <SEO title="Dashboard Builder · SpaceForge" description="Build interactive Power BI–style dashboards with drag-and-drop charts, filters, and AI suggestions." />
 
       {/* Top toolbar */}
       <header className="border-b bg-card/40 backdrop-blur sticky top-0 z-20">
         <div className="px-3 py-2 flex items-center gap-2 flex-wrap">
-          <Button variant="ghost" size="sm" onClick={() => navigate("/")} className="gap-1">
+          <Button variant="ghost" size="sm" onClick={() => navigate("/overview")} className="gap-1">
             <FolderOpen className="h-3.5 w-3.5" /> Home
           </Button>
           <Separator orientation="vertical" className="h-6" />
           <Input
+            aria-label="Dashboard name"
             value={dashName}
             onChange={e => { setDashName(e.target.value); setDoc(d => ({ ...d, name: e.target.value })); }}
-            className="h-8 w-56 text-sm font-medium"
+            className="h-8 w-56 max-w-full text-sm font-medium"
           />
           <Select
             value={activeDataset?.id || ""}
             onValueChange={id => { const ds = source.library.find(d => d.id === id) || datasets.find(d => d.id === id); if (ds) void selectDataset(ds); }}
           >
-            <SelectTrigger className="h-8 w-44 text-sm">
+            <SelectTrigger aria-label="Dashboard dataset" className="h-8 w-44 text-sm">
               <Database className="h-3 w-3 mr-1" />
               <SelectValue placeholder="Pick dataset" />
             </SelectTrigger>
@@ -593,7 +601,8 @@ const Dashboards = () => {
               <Plus className="h-3.5 w-3.5" /> Add chart
             </Button>
           </SheetTrigger>
-          <SheetContent side="left" className="w-[85vw] max-w-sm p-0">
+          <SheetContent side="left" className="w-[85vw] max-w-sm p-0" aria-describedby={undefined}>
+            <SheetTitle className="sr-only">Dashboard tools</SheetTitle>
             <Tabs defaultValue="visuals" className="h-full flex flex-col">
               <TabsList className="grid grid-cols-3 m-2">
                 <TabsTrigger value="visuals">Charts</TabsTrigger>
@@ -659,9 +668,10 @@ const Dashboards = () => {
         )}
 
         {/* Mobile format sheet */}
-        {selectedTile && (
+        {selectedTile && compactEditor && (
           <Sheet open={!!selectedTileId} onOpenChange={o => !o && setSelectedTileId(null)}>
-            <SheetContent side="bottom" className="lg:hidden h-[80vh] p-0">
+            <SheetContent side="bottom" className="lg:hidden h-[80dvh] overflow-y-auto p-0" aria-describedby={undefined}>
+              <SheetTitle className="sr-only">Format selected chart</SheetTitle>
               <FormatPanel
                 tile={selectedTile}
                 columns={columns}

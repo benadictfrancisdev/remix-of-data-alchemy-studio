@@ -200,7 +200,7 @@ export function UniversalShareButton({
     ctx.font = "500 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif";
     ctx.textBaseline = "middle";
     ctx.textAlign = "left";
-    ctx.fillText("Generated in 60s from a spreadsheet", hx, fy);
+    ctx.fillText("Shared spreadsheet finding", hx, fy);
 
     ctx.fillStyle = ink;
     ctx.font = "700 14px -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif";
@@ -277,7 +277,7 @@ export function UniversalShareButton({
   };
 
   const containerClass = floating
-    ? "fixed top-20 right-4 z-40 flex items-center gap-1.5 rounded-full border border-border bg-background/95 backdrop-blur px-1.5 py-1 shadow-lg"
+    ? "fixed bottom-6 left-4 z-40 flex items-center gap-1.5 rounded-full border border-border bg-background/95 backdrop-blur px-1.5 py-1 shadow-lg"
     : "inline-flex items-center gap-1.5";
 
   return (

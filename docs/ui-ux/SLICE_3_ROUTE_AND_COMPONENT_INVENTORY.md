@@ -6,8 +6,11 @@
 The newly uploaded Slice 3 specification explicitly authorizes complete frontend reconstruction, superseding the older roadmap's Slice 3 numbering. Its six destinations (Overview, Data, Analyze, Decisions, Dashboards & Reports, Events) govern this work. Phase 1 five-domain navigation was a proposal, not implemented behavior. Preserve all existing URLs; Overview may be an additive route. Do not infer that similarly named implementations are interchangeable.
 
 ## Every registered route
+The initial audit counted 40 explicit patterns plus catch-all; the earlier 41-explicit wording was a counting error. The additive `/overview` now brings the registry to 41 explicit patterns plus catch-all (42 total).
+
 | Route | Actual page | Classification / caveat |
 |---|---|---|
+| `/overview` | Overview | Additive browser-library workspace entry |
 | `/` | Index | Public marketing |
 | `/auth` | Auth | Firebase authentication |
 | `/data-agent` | DataAgent | Core workspace; 26 state-selected panels |
@@ -68,3 +71,9 @@ Chat/NLP; predict/forecast chat/Analytics forecast; deterministic feed/AI decisi
 
 ## Baseline and boundaries
 Current harness build OK; 12 Slice 1 and 25 Slice 2 deterministic checks rerun and passed. Seven primary routes captured at 1280×1800 with no page errors or root overflow. This is signed-out rendering, not production certification. Preserve ownership, content identity, cleaning locality, filters, caps, stale-completion guards, privacy, billing, API and sharing semantics. Source evidence of existing raw-row cloud saving conflicts with blanket browser-only claims; no new upload behavior is authorized here.
+## Post-reconstruction disposition
+- All 42 current registry patterns exercised at 1280 and 390 pixels in isolated signed-out contexts; dynamic routes use a real template/module slug and deliberately invalid share/event identifiers.
+- Product routes share WorkspaceShell. Events use contextual tabs; Data panels use shared desktop/mobile IDs and `?tab=`.
+- Homepage uses the neutral presentation and existing product image. Public marketing, biographies, legal, pricing and documentation retain existing content while inheriting the centralized theme, radii, typography and neutral background adapter. This is shared restyling, not individual content recertification.
+- No-data Decisions now has no example findings or fabricated score. Inspect finding expands evidence; alerts report unavailable instead of success.
+- Existing marketing promises, legal/privacy copy and persona example percentages were not substantively audited or rewritten; they are documented exceptions, not verified analytical claims.
