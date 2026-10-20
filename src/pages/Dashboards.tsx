@@ -73,6 +73,13 @@ const Dashboards = () => {
   const canvasRef = useRef<HTMLDivElement>(null);
 
   const [doc, setDoc] = useState<DashboardDoc>(emptyDashboard());
+  const [compactEditor, setCompactEditor] = useState(() => window.matchMedia("(max-width: 1023px)").matches);
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 1023px)");
+    const update = () => setCompactEditor(query.matches);
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
   const [selectedTileId, setSelectedTileId] = useState<string | null>(null);
   const [datasets, setDatasets] = useState<DatasetOption[]>([]);
   const [activeDataset, setActiveDatasetState] = useState<DatasetOption | null>(null);
@@ -661,7 +668,7 @@ const Dashboards = () => {
         )}
 
         {/* Mobile format sheet */}
-        {selectedTile && (
+        {selectedTile && compactEditor && (
           <Sheet open={!!selectedTileId} onOpenChange={o => !o && setSelectedTileId(null)}>
             <SheetContent side="bottom" className="lg:hidden h-[80dvh] overflow-y-auto p-0" aria-describedby={undefined}>
               <SheetTitle className="sr-only">Format selected chart</SheetTitle>

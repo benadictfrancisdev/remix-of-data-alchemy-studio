@@ -1,5 +1,5 @@
 import { useState, useEffect, lazy, Suspense, useCallback, useMemo } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsMobile } from "@/hooks/use-mobile";
 import Navbar from "@/components/Navbar";
@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ShareDashboardButton from "@/components/sharing/ShareDashboardButton";
-import { UniversalShareButton } from "@/components/sharing/UniversalShareButton";
+
 import { buildAnalyticsSnapshot } from "@/lib/buildShareSnapshot";
 import ModelSelector from "@/components/data-agent/ModelSelector";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -390,6 +390,7 @@ const DataAgent = () => {
               {[{tab:"upload",label:"Bring in data"},{tab:"preview",label:"Understand"},{tab:"chat",label:"Analyze"},{tab:"decision_intel",label:"Findings"},{tab:"report",label:"Save / share"}].map(step => <Button key={step.tab} variant={activeTab===step.tab ? "secondary" : "ghost"} size="sm" className="shrink-0" disabled={step.tab!=="upload" && !dataset} onClick={() => setActiveTab(step.tab)}>{step.label}</Button>)}
             </nav>
             {analysisContext && <DatasetContextIndicator context={analysisContext} />}
+            {dataset && activeTab === "chat" && <Button asChild variant="ghost" size="sm" className="mb-3"><Link to="/analytics">Metrics, trends & advanced analytics</Link></Button>}
             {!dataset && activeTab !== "upload" && activeTab !== "live_connectors" && activeTab !== "system_status" && activeTab !== "history" && <div className="py-12"><h2 className="text-lg font-semibold">Choose a dataset to begin</h2><Button className="mt-4" onClick={() => setActiveTab("upload")}>Bring in data</Button></div>}
             <div key={`${activeTab}:${analysisContext ? contextKey(analysisContext) : "empty"}:${activeSource.owner}`} className="animate-fade-in tab-content-enter">
               {/* ─── Upload ─── */}

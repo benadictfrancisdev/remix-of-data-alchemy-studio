@@ -76,6 +76,8 @@ async def workflow(browser,width):
     record(f'{width}: unauthenticated save truthful','Sign in' in await page.locator('body').inner_text())
     await page.get_by_role('button',name='Open',exact=True).click();dialog=page.get_by_role('dialog');box=await dialog.bounding_box()
     record(f'{width}: dialog fit',box is not None and box['x']>=0 and box['x']+box['width']<=width+1);await page.keyboard.press('Escape')
+    await page.wait_for_timeout(300)
+    record(f'{width}: dialog dismissed',await page.get_by_role('dialog').count()==0)
     await page.screenshot(path=str(OUT/f'after-dashboard-{width}.png'))
     if width<768:
         await page.get_by_role('button',name='Add chart',exact=True).click();record(f'{width}: mobile chart tools',await page.get_by_role('dialog').get_by_role('tab',name='Charts',exact=True).count()==1);await page.keyboard.press('Escape')
