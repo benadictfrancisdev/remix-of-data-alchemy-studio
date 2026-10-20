@@ -381,7 +381,7 @@ const DataAgent = () => {
                       })}
                     />
                   )}
-                  <UniversalShareButton floating={false} />
+
                 </div>
               )}
             </div>
@@ -405,7 +405,7 @@ const DataAgent = () => {
               {/* ─── Preview ─── */}
               {activeTab === "preview" && dataset && (
                 <>
-                  <AutoInsightGenerator dataset={dataset} onNavigateToAnalyze={() => setActiveTab("analyze")} />
+                  <details className="mb-4"><summary className="cursor-pointer text-sm text-muted-foreground py-2">Local findings</summary><AutoInsightGenerator dataset={dataset} onNavigateToAnalyze={() => setActiveTab("analyze")} /></details>
                   <DataPreview dataset={dataset} onDataCleaned={handleDataCleaned} />
                 </>
               )}

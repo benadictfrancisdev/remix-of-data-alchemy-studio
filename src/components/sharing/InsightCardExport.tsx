@@ -249,7 +249,7 @@ export function InsightCardExport({
             }}
           >
             <div>
-              Generated in 60 seconds from a spreadsheet ·{" "}
+              Shared finding from a spreadsheet ·{" "}
               <span style={{ color: "#635bff", fontWeight: 600 }}>{footerDomain}</span>
             </div>
             <div style={{ fontWeight: 600, color: "#0a2540" }}>

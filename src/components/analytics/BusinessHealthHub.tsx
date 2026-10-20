@@ -51,10 +51,7 @@ const BusinessHealthHub = ({ data, columns, columnTypes, datasetName }: Props) =
         />
       </div>
 
-      <AnalyticsWidget
-        title="Business Health Score"
-        description="Auto-calculated CAC, LTV, churn, burn rate, runway with an overall health score."
-      >
+      <section className="border-t border-border pt-6">
         <Suspense
           fallback={
             <div className="flex items-center gap-2 text-muted-foreground py-6">
@@ -70,7 +67,7 @@ const BusinessHealthHub = ({ data, columns, columnTypes, datasetName }: Props) =
             datasetName={datasetName}
           />
         </Suspense>
-      </AnalyticsWidget>
+      </section>
     </div>
   );
 };

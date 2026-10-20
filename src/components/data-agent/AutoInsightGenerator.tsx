@@ -94,7 +94,7 @@ const AutoInsightGenerator = ({ dataset, onNavigateToAnalyze }: AutoInsightGener
     }
 
     return {
-      summary: `Local analysis of "${dataset.name}": ${summary.rowCount} rows, ${summary.columnCount} columns (${numericCols.length} numeric, ${catCols.length} categorical). AI-powered insights unavailable.`,
+      summary: `Local analysis of "${dataset.name}": ${summary.rowCount} rows, ${summary.columnCount} columns (${numericCols.length} numeric, ${catCols.length} categorical). Computed locally from available rows.`,
       insights,
       patterns,
       recommendations,
@@ -185,14 +185,14 @@ const AutoInsightGenerator = ({ dataset, onNavigateToAnalyze }: AutoInsightGener
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-2 text-base">
             <Sparkles className="w-5 h-5 text-primary" />
-            Auto Insights
+            Local findings
           </CardTitle>
           <div className="flex items-center gap-2">
             <Button variant="ghost" size="sm" onClick={fetchInsights} disabled={isLoading} title="Fetch AI-powered insights (uses credits)">
               <RefreshCw className="w-4 h-4" />
               <span className="ml-1 text-xs">AI</span>
             </Button>
-            <Button variant="ghost" size="sm" onClick={() => setIsCollapsed(!isCollapsed)}>
+            <Button variant="ghost" size="sm" aria-label={isCollapsed ? "Expand findings" : "Collapse findings"} onClick={() => setIsCollapsed(!isCollapsed)}>
               {isCollapsed ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
             </Button>
           </div>
