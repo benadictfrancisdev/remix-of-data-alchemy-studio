@@ -188,18 +188,20 @@ export function useFeatureHistoryList() {
   const [entries, setEntries] = useState<FeatureHistoryEntry[]>([]);
   const [loading, setLoading] = useState(false);
   const generation = useRef(0);
+  const [loadedUser, setLoadedUser] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     const request = ++generation.current;
     setEntries([]);
     if (!user?.id) {
       setEntries([]);
+      setLoading(false);
       return;
     }
     setLoading(true);
     const res = await callHistory<FeatureHistoryEntry[]>({ action: "list" });
     if (request !== generation.current) return;
-    if (res.ok && Array.isArray(res.data)) setEntries(res.data);
+    if (res.ok && Array.isArray(res.data)) { setEntries(res.data); setLoadedUser(user.id); }
     setLoading(false);
   }, [user?.id]);
 
@@ -210,19 +212,21 @@ export function useFeatureHistoryList() {
 
   const togglePin = useCallback(
     async (id: string, pinned: boolean) => {
+      const request = generation.current;
       await callHistory({ action: "pin", id, pinned });
-      refresh();
+      if (request === generation.current) refresh();
     },
     [refresh],
   );
 
   const remove = useCallback(
     async (id: string) => {
+      const request = generation.current;
       await callHistory({ action: "delete", id });
-      refresh();
+      if (request === generation.current) refresh();
     },
     [refresh],
   );
 
-  return { entries, loading, refresh, togglePin, remove };
+  return { entries: loadedUser === user?.id ? entries : [], loading, refresh, togglePin, remove };
 }
