@@ -16,6 +16,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { isWorkspacePath } from "@/components/workspace/navigation";
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -34,6 +35,8 @@ const Navbar = () => {
   const getInitials = (email: string) => {
     return email.slice(0, 2).toUpperCase();
   };
+
+  if (isWorkspacePath(location.pathname)) return null;
 
   return (
     <nav

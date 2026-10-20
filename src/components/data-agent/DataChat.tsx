@@ -477,17 +477,12 @@ const DataChat = ({ dataset }: DataChatProps) => {
     if (!newValue) stopSpeaking();
   };
 
-  const defaultSuggestions: Suggestion[] = [
-    { label: "What are the key trends?", query: "What are the key trends in this data?", icon: <TrendingUp className="w-3 h-3" /> },
-    { label: "Find anomalies", query: "Are there any anomalies or outliers in this data?", icon: <Lightbulb className="w-3 h-3" /> },
-    { label: "Summarize findings", query: "Summarize the main findings from this dataset", icon: <Brain className="w-3 h-3" /> },
-    { label: "Best visualization", query: "What's the best way to visualize this data?", icon: <BarChart3 className="w-3 h-3" /> },
-  ];
+  const defaultSuggestions: Suggestion[] = dataset.columns.slice(0, 3).map(column => ({label: `Summarize ${column}`, query: `Summarize ${column} in this dataset`, icon: <BarChart3 className="w-3 h-3" />}));
 
   return (
-    <div className="flex flex-col h-[650px] bg-card/50 rounded-xl border border-border/50 overflow-hidden">
+    <div className="flex flex-col min-h-[540px] h-[min(700px,75dvh)] bg-card/50 rounded-xl border border-border/50 overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between p-3 border-b border-border/50 bg-card/80">
+      <div className="flex flex-wrap gap-3 items-center justify-between p-3 border-b border-border/50 bg-card/80">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-[hsl(var(--accent-cool))] flex items-center justify-center">
             <Bot className="w-5 h-5 text-primary-foreground" />
@@ -500,14 +495,14 @@ const DataChat = ({ dataset }: DataChatProps) => {
                 {preferences.expertiseLevel}
               </Badge>
             </div>
-            <p className="text-xs text-muted-foreground">Emotionally intelligent • Voice enabled</p>
+            <p className="text-xs text-muted-foreground">AI interpretation · Current dataset</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           {/* Expertise Level */}
           <Popover>
             <PopoverTrigger asChild>
-              <Button variant="ghost" size="sm" className="gap-1 h-8">
+              <Button variant="ghost" size="sm" aria-label="Answer detail level" className="gap-1 h-8">
                 <Brain className="w-4 h-4" />
                 <ChevronDown className="w-3 h-3" />
               </Button>
@@ -534,6 +529,7 @@ const DataChat = ({ dataset }: DataChatProps) => {
           <Button 
             variant="ghost" 
             size="sm" 
+            aria-label={voiceEnabled ? "Disable spoken answers" : "Enable spoken answers"}
             onClick={toggleVoice}
             className={cn("h-8 w-8 p-0", voiceEnabled && "text-primary")}
           >
@@ -576,7 +572,7 @@ const DataChat = ({ dataset }: DataChatProps) => {
           {/* Color Theme */}
           <Popover>
             <PopoverTrigger asChild>
-              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+              <Button variant="ghost" size="sm" aria-label="Conversation appearance" className="h-8 w-8 p-0">
                 <Palette className="w-4 h-4" />
               </Button>
             </PopoverTrigger>
@@ -616,10 +612,9 @@ const DataChat = ({ dataset }: DataChatProps) => {
               <Bot className="w-10 h-10 text-primary-foreground" />
             </div>
             <div className="text-center max-w-md">
-              <h3 className="text-xl font-bold mb-2 gradient-text">Smart Data Conversations</h3>
+              <h3 className="text-xl font-bold mb-2 gradient-text">What would you like to know?</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                I adapt to your expertise level and understand your emotions. 
-                Use voice or text to explore your data naturally.
+                Ask a focused question about {dataset.name}.
               </p>
             </div>
             
@@ -637,13 +632,7 @@ const DataChat = ({ dataset }: DataChatProps) => {
               ))}
             </div>
 
-            {/* Voice Hint */}
-            {voiceSupported && (
-              <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/30 px-4 py-2 rounded-full">
-                <Mic className="w-3 h-3" />
-                <span>Click the mic button or press and hold to speak</span>
-              </div>
-            )}
+
           </div>
         ) : (
           <div className="space-y-4">
@@ -660,16 +649,16 @@ const DataChat = ({ dataset }: DataChatProps) => {
                     <Bot className="w-4 h-4 text-primary" />
                   </div>
                 )}
-                <div className="max-w-[80%] space-y-2">
+                <div className="max-w-[88%] min-w-0 space-y-2">
                   <div
                     className={cn(
                       "p-3 rounded-2xl",
                       message.role === "user"
-                        ? `${selectedColor.user} text-white`
+                        ? `${selectedColor.user} text-primary-foreground`
                         : `${selectedColor.assistant} text-foreground border border-border/30`
                     )}
                   >
-                    <p className="text-sm whitespace-pre-wrap leading-relaxed">{cleanMarkdown(message.content)}</p>
+                    <p className="text-sm whitespace-pre-wrap break-words leading-relaxed">{cleanMarkdown(message.content)}</p>
                   </div>
                   
                   {/* Sentiment indicator */}
@@ -776,6 +765,7 @@ const DataChat = ({ dataset }: DataChatProps) => {
               type="button"
               variant={isListening ? "default" : "outline"}
               size="icon"
+              aria-label={isListening ? "Stop listening" : "Speak a question"}
               onClick={isListening ? stopListening : startListening}
               className={cn(
                 "shrink-0 transition-all",
@@ -787,6 +777,7 @@ const DataChat = ({ dataset }: DataChatProps) => {
           )}
           
           <Input
+            aria-label="Ask a question about this dataset"
             ref={inputRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}
@@ -795,9 +786,10 @@ const DataChat = ({ dataset }: DataChatProps) => {
             className="flex-1 bg-background/50 border-border/50 focus:border-primary rounded-xl"
           />
           <Button 
-            type="submit" 
+            type="submit"
+            aria-label="Send question"
             disabled={!input.trim() || isLoading}
-            className="bg-gradient-to-r from-primary to-[hsl(var(--accent-cool))] hover:opacity-90 rounded-xl"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-md"
           >
             <Send className="w-4 h-4" />
           </Button>

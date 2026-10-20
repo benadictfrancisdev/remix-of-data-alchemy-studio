@@ -12,11 +12,13 @@ import { lazy, Suspense } from "react";
 import { Loader2 } from "lucide-react";
 import { usePageTracking } from "@/hooks/usePageTracking";
 import { UniversalShareButton } from "@/components/sharing/UniversalShareButton";
+import WorkspaceShell from "@/components/workspace/WorkspaceShell";
+import { isWorkspacePath } from "@/components/workspace/navigation";
 
 const SHARE_BUTTON_HIDDEN_PATHS = ["/auth", "/privacy", "/terms", "/data-agent", "/app"];
 const GlobalShareButton = () => {
   const { pathname } = useLocation();
-  if (SHARE_BUTTON_HIDDEN_PATHS.some((p) => pathname.startsWith(p))) return null;
+  if (isWorkspacePath(pathname) || SHARE_BUTTON_HIDDEN_PATHS.some((p) => pathname.startsWith(p))) return null;
   return <UniversalShareButton floating />;
 };
 
@@ -24,6 +26,7 @@ const GlobalShareButton = () => {
 const SpaceAgentWidget  = lazy(() => import("@/components/SpaceAgentWidget"));
 const Index           = lazy(() => import("./pages/Index"));
 const DataAgent       = lazy(() => import("./pages/DataAgent"));
+const Overview        = lazy(() => import("./pages/Overview"));
 const Auth            = lazy(() => import("./pages/Auth"));
 const Pricing         = lazy(() => import("./pages/Pricing"));
 const CognitiveLanding = lazy(() => import("./pages/CognitiveLanding"));
@@ -78,6 +81,11 @@ const queryClient = new QueryClient({
 
 const PageTracker = () => { usePageTracking(); return null; };
 
+const ProductFrame = ({ children }: { children: React.ReactNode }) => {
+  const { pathname } = useLocation();
+  return isWorkspacePath(pathname) ? <WorkspaceShell>{children}</WorkspaceShell> : <>{children}</>;
+};
+
 const App = () => (
   <ErrorBoundary name="App">
     <QueryClientProvider client={queryClient}>
@@ -101,8 +109,9 @@ const App = () => (
                 <ErrorBoundary name="GlobalShareButton">
                   <GlobalShareButton />
                 </ErrorBoundary>
-                <Suspense fallback={<PageLoader />}>
+                <ProductFrame><Suspense fallback={<PageLoader />}>
                   <Routes>
+                    <Route path="/overview" element={<ErrorBoundary name="Overview"><Overview /></ErrorBoundary>} />
                     <Route path="/"                element={<ErrorBoundary name="Home"><Index /></ErrorBoundary>} />
                     <Route path="/auth"            element={<ErrorBoundary name="Auth"><Auth /></ErrorBoundary>} />
                     <Route path="/data-agent"      element={<ErrorBoundary name="DataAgent"><DataAgent /></ErrorBoundary>} />
@@ -146,7 +155,7 @@ const App = () => (
                     <Route path="/app/events/settings"           element={<ErrorBoundary name="EventSettings"><EventSettings /></ErrorBoundary>} />
                     <Route path="*"               element={<ErrorBoundary name="NotFound"><NotFound /></ErrorBoundary>} />
                   </Routes>
-                </Suspense>
+                </Suspense></ProductFrame>
               </TooltipProvider>
             </OnboardingProvider>
           </AuthProvider>

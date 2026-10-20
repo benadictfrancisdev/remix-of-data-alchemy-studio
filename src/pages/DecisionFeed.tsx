@@ -97,7 +97,7 @@ const DecisionFeed = () => {
   const isConnected = !!stored;
 
   const result: DecisionFeedResult = useMemo(() => {
-    if (!stored) return sampleResult;
+    if (!stored) return { domain: "general", forgeScore: 0, scoreLabel: "Unavailable", scoreSummary: "Select a dataset to inspect findings.", decisions: [] };
     try {
       return generateDecisions(stored.rows, stored.columns);
     } catch (err) {
@@ -120,15 +120,7 @@ const DecisionFeed = () => {
   const filtered = active === "all" ? result.decisions : result.decisions.filter(d => d.category === active);
 
   const handleAct = (d: GeneratedDecision) => {
-    if (!isConnected) {
-      toast.info("Connect your data to enable real actions", {
-        description: "These are example decisions. Upload a CSV or connect Tally/Zoho to see your own.",
-      });
-      return;
-    }
-    toast.success(`Action queued: ${d.actionLabel}`, {
-      description: "We'll trigger this against your live data.",
-    });
+    setExpanded(previous => ({ ...previous, [d.id]: true }));
   };
 
   const scoreColor =
@@ -144,24 +136,23 @@ const DecisionFeed = () => {
       />
       <Navbar />
 
-      <main className="relative z-10 pt-24 pb-16">
+      <main className="relative z-10 py-8 sm:py-10">
         <div className="container mx-auto px-6 max-w-5xl">
-          <div className="mb-12">
+          <div className="mb-6">
             <div className="inline-flex items-center gap-2 text-[10px] font-medium tracking-[0.24em] uppercase text-muted-foreground mb-6">
               <span className="w-1.5 h-1.5 rounded-full bg-primary" />
               Decision Feed · {isConnected ? `${result.domain} mode` : "Demo"}
             </div>
-            <h1 className="text-5xl md:text-7xl lg:text-[5.25rem] font-medium text-foreground tracking-[-0.05em] leading-[0.98] mb-6">
-              Today's decisions,
-              <br />
-              <span className="italic font-light text-foreground/55">ranked by impact.</span>
+            <h1 className="text-2xl font-semibold text-foreground leading-tight mb-3">
+              Decisions & findings
             </h1>
             <p className="text-base md:text-lg text-muted-foreground max-w-xl leading-[1.6] font-light">
-              Every card: <span className="text-foreground">Problem → Impact → Action</span>. Generated from your data, refreshed continuously.
+              Evidence-backed findings from your current dataset.
             </p>
           </div>
 
-          {/* Forge Score banner */}
+          {/* Current dataset findings */}
+          {isConnected && <>
           {dataset && <DatasetContextIndicator context={createAnalysisContext({ ...dataset, rows: getEffectiveRows(dataset), state: dataset.state ?? "raw" })} />}
           <div className="mb-8 rounded-md border border-primary/20 bg-card p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
@@ -191,12 +182,13 @@ const DecisionFeed = () => {
               <Button variant="outline" size="sm" className="gap-1.5 rounded-full" onClick={() => toast.info("Email digest coming soon")}>
                 <Mail className="w-3.5 h-3.5" /> Email
               </Button>
-              <Button variant="outline" size="sm" className="gap-1.5 rounded-full" onClick={() => toast.info("Push alerts enabled")}>
+              <Button variant="outline" size="sm" className="gap-1.5 rounded-full" onClick={() => toast.info("Push alerts are not available yet")}>
                 <Bell className="w-3.5 h-3.5" /> Alerts
               </Button>
             </div>
           </div>
 
+          </>}
           {/* Connection state banner */}
           {!isConnected ? (
             <div className="mb-6 rounded-md border border-warning/30 bg-warning/5 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -205,7 +197,7 @@ const DecisionFeed = () => {
                   <AlertTriangle className="w-5 h-5 text-warning" />
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-foreground">You're viewing example decisions</p>
+                  <p className="text-sm font-bold text-foreground">No dataset selected</p>
                   <p className="text-xs text-muted-foreground mt-0.5">
                     Connect your data (Tally, Zoho, Vyapar, Razorpay or CSV). Decisions adapt to financial, sales, sports, or any dataset you upload.
                   </p>
@@ -289,7 +281,7 @@ const DecisionFeed = () => {
                           <p className="text-sm text-foreground font-medium mb-3">{d.action}</p>
                           <div className="flex flex-wrap gap-2">
                             <Button size="sm" className="rounded-full gap-1.5" onClick={() => handleAct(d)}>
-                              {d.actionLabel} <ArrowRight className="w-3.5 h-3.5" />
+                              Inspect finding <ArrowRight className="w-3.5 h-3.5" />
                             </Button>
                             <Button
                               size="sm"
@@ -334,7 +326,7 @@ const DecisionFeed = () => {
             <div className="mt-12 rounded-2xl border border-primary/20 bg-card/80 p-8 text-center">
               <h3 className="text-xl font-bold text-foreground mb-2">Want this on your real data?</h3>
               <p className="text-sm text-muted-foreground mb-4 max-w-lg mx-auto">
-                Upload any CSV — financial, sales, sports, marketing — the AI CFO adapts and generates decisions in under 60 seconds.
+                Bring in a spreadsheet to inspect its patterns and supporting evidence.
               </p>
               <Link to="/data-agent">
                 <Button size="lg" className="rounded-full gap-2 font-bold">
@@ -346,9 +338,7 @@ const DecisionFeed = () => {
         </div>
       </main>
 
-      <Suspense fallback={null}>
-        <Footer />
-      </Suspense>
+      
     </div>
   );
 };

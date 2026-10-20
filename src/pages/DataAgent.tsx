@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsMobile } from "@/hooks/use-mobile";
 import Navbar from "@/components/Navbar";
+import { DATA_NAV_GROUPS, DATA_PANEL_IDS } from "@/components/workspace/dataNavigation";
 import DataUpload from "@/components/data-agent/DataUpload";
 import CognitiveModeSelector, { CognitiveMode } from "@/components/data-agent/CognitiveModeSelector";
 import RoleOnboardingModal from "@/components/data-agent/RoleOnboardingModal";
@@ -74,60 +75,6 @@ export interface DatasetState {
   rowCount?: number | null;
 }
 
-// ─── NAVIGATION: 4 groups, 14 modules ───
-const getNavGroups = () => [
-  {
-    label: "DATA",
-    items: [
-      { value: "upload", label: "Upload", icon: Upload, tier: "free" as const },
-      { value: "live_connectors", label: "Live Connectors", icon: Plug, tier: "free" as const },
-      { value: "preview", label: "Preview", icon: Table, requiresData: true, tier: "free" as const },
-    ],
-  },
-  {
-    label: "ANALYZE",
-    items: [
-      { value: "analyze", label: "Statistics", icon: BarChart3, requiresData: true, tier: "free" as const },
-      { value: "chat", label: "Chat with Data", icon: MessageSquare, requiresData: true, tier: "free" as const },
-      { value: "predict", label: "Predict", icon: Activity, requiresData: true, tier: "free" as const },
-      { value: "ai_scientist", label: "AI Scientist", icon: Brain, requiresData: true, tier: "free" as const },
-      { value: "hypothesis", label: "Hypothesis", icon: FlaskConical, requiresData: true, tier: "free" as const },
-      { value: "nlp_engine", label: "NLP Engine", icon: Search, requiresData: true, tier: "free" as const },
-      { value: "narrative_full", label: "Full Narrative", icon: FileText, requiresData: true, tier: "free" as const },
-      { value: "anomaly_watch", label: "Anomaly Watch", icon: Activity, requiresData: true, tier: "free" as const },
-      { value: "decision_intel", label: "Decisions", icon: Target, requiresData: true, tier: "free" as const },
-      { value: "forecast_chat", label: "Forecast", icon: TrendingUp, requiresData: true, tier: "free" as const },
-    ],
-  },
-  {
-    label: "INDIAN INTEL",
-    items: [
-      { value: "ibi_churn", label: "Churn Predictor", icon: Users, requiresData: true, tier: "free" as const },
-      { value: "ibi_inventory", label: "Inventory Optimizer", icon: Package, requiresData: true, tier: "free" as const },
-      { value: "ibi_revenue", label: "Revenue Drop", icon: TrendingDown, requiresData: true, tier: "free" as const },
-      { value: "ibi_segments", label: "Segmentation", icon: Target, requiresData: true, tier: "free" as const },
-      { value: "ibi_sales", label: "Sales Performance", icon: BarChart3, requiresData: true, tier: "free" as const },
-    ],
-  },
-  {
-    label: "VISUALIZE",
-    items: [
-      { value: "master_dashboard", label: "Dashboard", icon: LayoutDashboard, requiresData: true, tier: "free" as const },
-      { value: "power_bi", label: "Power BI", icon: Grid3X3, requiresData: true, tier: "free" as const },
-      { value: "kpi_cards", label: "KPI Cards", icon: TrendingUp, requiresData: true, tier: "free" as const },
-      { value: "visualize", label: "Charts", icon: PieChart, requiresData: true, tier: "free" as const },
-    ],
-  },
-  {
-    label: "EXPORT",
-    items: [
-      { value: "stakeholder_report", label: "Stakeholder Report", icon: FileBarChart, requiresData: true, tier: "free" as const },
-      { value: "report", label: "Full Report", icon: FileText, requiresData: true, tier: "free" as const },
-      { value: "history", label: "History", icon: History, requiresData: false, tier: "free" as const },
-      { value: "system_status", label: "System Status", icon: ServerCog, requiresData: false, tier: "free" as const },
-    ],
-  },
-];
 const getPageDescription = (tab: string) => {
   const descriptions: Record<string, string> = {
     upload: "Upload your data files (CSV, Excel, JSON) to get started",
@@ -164,10 +111,18 @@ const DataAgent = () => {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const isMobile = useIsMobile();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [dataset, setDataset] = useState<DatasetState | null>(null);
   const [library, setLibrary] = useState<StoredDataset[]>([]);
-  const [activeTab, setActiveTab] = useState("upload");
+  const requestedTab = searchParams.get("tab");
+  const [activeTab, setTabState] = useState(requestedTab && DATA_PANEL_IDS.includes(requestedTab) ? requestedTab : "upload");
+  const setActiveTab = useCallback((next: string | ((current: string) => string)) => {
+    setTabState(current => typeof next === "function" ? next(current) : next);
+    if (typeof next === "string") {
+      setSearchParams(previous => { const params = new URLSearchParams(previous); params.set("tab", next); return params; });
+    }
+  }, [setSearchParams]);
+  useEffect(() => { setTabState(requestedTab && DATA_PANEL_IDS.includes(requestedTab) ? requestedTab : "upload"); }, [requestedTab]);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [pipelineResults, setPipelineResults] = useState<any>(null);
   const [cognitiveMode, setCognitiveMode] = useState<CognitiveMode>(() => {
@@ -208,8 +163,8 @@ const DataAgent = () => {
         rowCount: active.rowCount,
         status: active.state === "cleaned" ? "cleaned" : "uploaded",
       });
-      setActiveTab((t) => (t === "upload" ? "preview" : t));
-    } else { setDataset(null); setActiveTab("upload"); }
+      if (!requestedTab) setTabState(t => t === "upload" ? "preview" : t);
+    } else { setDataset(null); if (!requestedTab) setTabState("upload"); }
   }, [activeSource]);
 
   const handleDataLoaded = (data: DatasetState) => {
@@ -327,7 +282,7 @@ const DataAgent = () => {
   const isDemoMode = searchParams.get("demo") === "true";
   if (!user && !isDemoMode) return null;
 
-  const navGroups = getNavGroups();
+  const navGroups = DATA_NAV_GROUPS;
 
   const dataProps = {
     data: dataset?.cleanedData || dataset?.rawData || [],
@@ -337,11 +292,11 @@ const DataAgent = () => {
   };
 
   return (
-    <div className="h-screen flex flex-col bg-background overflow-hidden">
+    <div className="h-full flex flex-col bg-background overflow-hidden">
       <RoleOnboardingModal />
       <Navbar />
       
-      <div className="flex-1 flex min-h-0 pt-16">
+      <div className="flex-1 flex min-h-0">
         <ResponsiveSidebar
           navGroups={navGroups}
           activeTab={activeTab}
@@ -361,7 +316,7 @@ const DataAgent = () => {
           className={cn(
             "flex-1 min-h-0 overflow-y-auto transition-all duration-200",
             "pb-24 md:pb-6",
-            sidebarCollapsed ? "md:ml-14" : "md:ml-56"
+            ""
           )}
         >
           <ResponsiveContainer maxWidth="xl" className="py-4 sm:py-6">
@@ -377,13 +332,13 @@ const DataAgent = () => {
 
               {(library.length > 0 || dataset) && (
                 <div className="flex flex-wrap items-center justify-end gap-2 w-full sm:w-auto">
-                  <ModelSelector />
+                  <details className="text-xs"><summary className="cursor-pointer text-muted-foreground">Analysis settings</summary><div className="mt-2"><ModelSelector /></div></details>
                   <Database className="w-4 h-4 text-muted-foreground shrink-0" />
                   <Select
                     value={dataset?.id ?? ""}
                     onValueChange={handleSwitchDataset}
                   >
-                    <SelectTrigger className="h-8 min-w-[120px] max-w-[200px] text-xs rounded-full">
+                    <SelectTrigger aria-label="Active dataset" className="h-9 min-w-[120px] max-w-[200px] text-xs">
                       <SelectValue placeholder="Select dataset" />
                     </SelectTrigger>
                     <SelectContent>
@@ -431,7 +386,11 @@ const DataAgent = () => {
               )}
             </div>
 
+            <nav aria-label="Analysis workflow" className="flex gap-2 overflow-x-auto pb-3 mb-2 text-xs">
+              {[{tab:"upload",label:"Bring in data"},{tab:"preview",label:"Understand"},{tab:"chat",label:"Analyze"},{tab:"decision_intel",label:"Findings"},{tab:"report",label:"Save / share"}].map(step => <Button key={step.tab} variant={activeTab===step.tab ? "secondary" : "ghost"} size="sm" className="shrink-0" disabled={step.tab!=="upload" && !dataset} onClick={() => setActiveTab(step.tab)}>{step.label}</Button>)}
+            </nav>
             {analysisContext && <DatasetContextIndicator context={analysisContext} />}
+            {!dataset && activeTab !== "upload" && activeTab !== "live_connectors" && activeTab !== "system_status" && activeTab !== "history" && <div className="py-12"><h2 className="text-lg font-semibold">Choose a dataset to begin</h2><Button className="mt-4" onClick={() => setActiveTab("upload")}>Bring in data</Button></div>}
             <div key={`${activeTab}:${analysisContext ? contextKey(analysisContext) : "empty"}:${activeSource.owner}`} className="animate-fade-in tab-content-enter">
               {/* ─── Upload ─── */}
               {activeTab === "upload" && <DataUpload onDataLoaded={handleDataLoaded} />}

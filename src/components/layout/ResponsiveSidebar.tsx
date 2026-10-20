@@ -6,6 +6,7 @@ import ThemeToggle from "@/components/ThemeToggle";
 import CreditMeter from "@/components/data-agent/CreditMeter";
 import PrivacyShield from "@/components/data-agent/PrivacyShield";
 import Logo from "@/components/Logo";
+import { Button } from "@/components/ui/button";
 
 interface NavItem {
   value: string;
@@ -49,6 +50,7 @@ const ResponsiveSidebar = memo(({
   const isMobile = useIsMobile();
   const navRef = useRef<HTMLElement>(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const advancedVisible = showAdvanced || navGroups.some(g => g.items.some(i => i.advanced && i.value === activeTab));
 
   const handleItemClick = useCallback((value: string, isDisabled: boolean) => {
     if (!isDisabled) {
@@ -63,7 +65,7 @@ const ResponsiveSidebar = memo(({
       data-onboarding="sidebar"
       style={{ width: collapsed ? "56px" : "224px" }}
       className={cn(
-        "fixed left-0 top-16 h-[calc(100vh-4rem)] z-40",
+        "relative shrink-0 h-full",
         "transition-all duration-300 ease-out flex flex-col min-h-0",
         "hidden md:flex",
         "bg-card/95 backdrop-blur-xl border-r border-border"
@@ -71,7 +73,8 @@ const ResponsiveSidebar = memo(({
     >
       {/* Sidebar Header */}
       <div className="p-3 border-b border-border/50">
-        <button
+        <Button variant="ghost"
+          aria-label="Toggle data tools"
           onClick={() => onCollapsedChange(!collapsed)}
           className={cn(
             "w-full flex items-center gap-2 rounded-xl hover:bg-secondary transition-all duration-200",
@@ -81,14 +84,14 @@ const ResponsiveSidebar = memo(({
           <Logo size="sm" showText={false} iconOnly />
           {!collapsed && (
             <>
-              <span className="text-sm font-semibold text-foreground flex-1 text-left">Data Agent</span>
+              <span className="text-sm font-semibold text-foreground flex-1 text-left">Data tools</span>
               <ChevronRight className={cn(
                 "w-4 h-4 text-muted-foreground transition-transform duration-200",
                 !collapsed && "rotate-180"
               )} />
             </>
           )}
-        </button>
+        </Button>
       </div>
 
       {/* Dataset Badge */}
@@ -138,7 +141,7 @@ const ResponsiveSidebar = memo(({
               {/* Advanced toggle + items */}
               {hasAdvanced && !collapsed && (
                 <>
-                  <button
+                  <Button variant="ghost"
                     onClick={() => setShowAdvanced(!showAdvanced)}
                     className="w-full flex items-center gap-2 px-4 py-1.5 text-[10px] text-muted-foreground/70 hover:text-muted-foreground transition-colors"
                   >
@@ -146,8 +149,8 @@ const ResponsiveSidebar = memo(({
                     <span className="uppercase tracking-wider font-medium">
                       {showAdvanced ? "Less" : `${advancedItems.length} more`}
                     </span>
-                  </button>
-                  {showAdvanced && advancedItems.map((item) => (
+                  </Button>
+                  {advancedVisible && advancedItems.map((item) => (
                     <SidebarItem
                       key={item.value}
                       item={item}
@@ -161,7 +164,7 @@ const ResponsiveSidebar = memo(({
               )}
 
               {/* In collapsed mode, show advanced items as icons */}
-              {hasAdvanced && collapsed && showAdvanced && advancedItems.map((item) => (
+              {hasAdvanced && collapsed && advancedVisible && advancedItems.map((item) => (
                 <SidebarItem
                   key={item.value}
                   item={item}
@@ -221,7 +224,7 @@ const SidebarItem = memo(({ item, isActive, isDisabled, collapsed, onClick }: {
   const tierBadge = item.tier === "pro" ? "PRO" : item.tier === "team" ? "TEAM" : null;
 
   return (
-    <button
+    <Button variant="ghost"
       onClick={() => onClick(item.value, isDisabled)}
       disabled={isDisabled}
       className={cn(
@@ -232,6 +235,8 @@ const SidebarItem = memo(({ item, isActive, isDisabled, collapsed, onClick }: {
           : "text-muted-foreground hover:text-foreground hover:bg-secondary/50",
         isDisabled && "opacity-40 cursor-not-allowed"
       )}
+      aria-label={item.label}
+      aria-current={isActive ? "page" : undefined}
       title={collapsed ? item.label : undefined}
     >
       {isActive && (
@@ -250,7 +255,7 @@ const SidebarItem = memo(({ item, isActive, isDisabled, collapsed, onClick }: {
           )}
         </>
       )}
-    </button>
+    </Button>
   );
 });
 
