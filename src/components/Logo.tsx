@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import logoImage from "@/assets/spaceforge-logo-hd.png";
+import logoImage from "@/assets/spaceforge-emblem-icon.png";
 
 interface LogoProps {
   className?: string;
