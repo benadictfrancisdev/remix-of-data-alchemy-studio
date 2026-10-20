@@ -83,17 +83,17 @@ function fallbackChain(model: string): string[] {
 // ─── Smart Data Sampling — send fewer rows for lighter models ───
 function getSampleSize(action: string, totalRows: number): number {
   const model = getModel(action);
-  if (model === "google/gemini-2.5-flash-lite") return Math.min(totalRows, 5);
-  if (model === "google/gemini-2.5-flash") return Math.min(totalRows, 15);
-  return Math.min(totalRows, 30); // Pro gets more context but still capped
+  if (model === "google/gemini-2.5-flash-lite") return Math.min(totalRows, 50);
+  if (model === "google/gemini-2.5-flash") return Math.min(totalRows, 150);
+  return Math.min(totalRows, 300); // Pro gets more context but still capped
 }
 
 // ─── Max columns to send (truncate wide datasets) ───
 function getMaxColumns(action: string): number {
   const model = getModel(action);
-  if (model === "google/gemini-2.5-flash-lite") return 15;
-  if (model === "google/gemini-2.5-flash") return 30;
-  return 50;
+  if (model === "google/gemini-2.5-flash-lite") return 25;
+  if (model === "google/gemini-2.5-flash") return 60;
+  return 100;
 }
 
 // ─── Cache key generation ───
@@ -730,7 +730,12 @@ function assembleReportFromNarrative(action: string, narrative: unknown, payload
 
 function buildPrompt(action: string, params: Record<string, unknown>): { system: string; user: string } | null {
   const resolvedAction = normalizeAction(action);
-  const { data, columns, query, datasetName, focusAreas, analysisType, analysisResults, dataContext, businessContext, conversationHistory, targetColumn, featureColumns, algorithm, method, privacyPayload, preComputedStats } = params;
+  const { data, columns, query, datasetName, focusAreas, analysisType, analysisResults, dataContext, businessContext, conversationHistory, chatHistory, additionalContext, targetColumn, featureColumns, algorithm, method, privacyPayload, preComputedStats } = params;
+  // Clients have used both field names historically — accept either.
+  const effectiveHistory = (conversationHistory || chatHistory) as Array<{ role: string; content: string }> | undefined;
+  const extraContext = typeof additionalContext === "string" && additionalContext.trim()
+    ? `\n\nAdditional context provided by the app:\n${additionalContext.trim()}\n`
+    : "";
 
   const privacyProcessed = !!privacyPayload;
   const privacyNote = privacyProcessed
@@ -754,13 +759,19 @@ function buildPrompt(action: string, params: Record<string, unknown>): { system:
   const colNote = truncatedCols.length < allColumns.length
     ? ` (showing ${truncatedCols.length} of ${allColumns.length} columns)`
     : "";
+  const sampleNote = sampleData.length > 0 && sampleData.length < totalRows
+    ? `\n\nIMPORTANT: You are seeing a sample of ${sampleData.length} rows out of ${totalRows} total rows. Do NOT claim results describe the full dataset — say "based on a sample of ${sampleData.length} rows" where relevant.`
+    : "";
   const dataSummary = sampleData.length > 0
-    ? `Dataset "${datasetName || "Dataset"}" with ${totalRows} rows and ${allColumns.length} columns${colNote}: ${truncatedCols.join(", ")}.\n\nSample data (first ${sampleData.length} rows):\n${JSON.stringify(sampleData, null, 2)}${privacyNote}`
+    ? `Dataset "${datasetName || "Dataset"}" with ${totalRows} rows and ${allColumns.length} columns${colNote}: ${truncatedCols.join(", ")}.\n\nSample data (first ${sampleData.length} rows):\n${JSON.stringify(sampleData, null, 2)}${sampleNote}${privacyNote}`
     : "No data provided." + privacyNote;
 
-  const hasPreComputed = preComputedStats && typeof preComputedStats === "object";
+  // Accept pre-computed stats as an object OR as a pre-rendered text block.
+  const hasPreComputed = typeof preComputedStats === "string"
+    ? preComputedStats.trim().length > 0
+    : !!(preComputedStats && typeof preComputedStats === "object");
   const preComputedSummary = hasPreComputed
-    ? `\n\nPre-computed local statistics (use these instead of recalculating):\n${JSON.stringify(preComputedStats, null, 1)}`
+    ? `\n\nPre-computed local statistics (trust these exact numbers instead of recalculating):\n${typeof preComputedStats === "string" ? preComputedStats : JSON.stringify(preComputedStats, null, 1)}`
     : "";
 
   const promptModel = getModel(resolvedAction);
