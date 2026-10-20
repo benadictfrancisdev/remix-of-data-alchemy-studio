@@ -8,6 +8,7 @@
  */
 
 import type { UniversalEnvelope } from "./outputEnvelope";
+import { datasetStorageKey, getActiveDataset, getDatasetVersion } from "./datasetLibrary";
 
 export type InsightSource =
   | "stakeholder_report"
@@ -36,7 +37,10 @@ export interface SharedFinding {
 const KEY_PREFIX = "sf_insight_memory_";
 
 function storageKey(datasetName: string): string {
-  return `${KEY_PREFIX}${datasetName || "default"}`;
+  const active = getActiveDataset();
+  // Unversioned findings cannot establish freshness and are not reused.
+  const version = active?.name === datasetName ? getDatasetVersion(active) : "unavailable";
+  return datasetStorageKey(`${KEY_PREFIX}${datasetName || "default"}:${version}`);
 }
 
 export function recordFinding(
@@ -68,6 +72,7 @@ export function recordFinding(
 }
 
 export function readFindings(datasetName: string): SharedFinding[] {
+  if (getActiveDataset()?.name !== datasetName) return [];
   try {
     const raw = localStorage.getItem(storageKey(datasetName));
     if (!raw) return [];

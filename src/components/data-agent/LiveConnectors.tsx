@@ -306,13 +306,15 @@ const LiveConnectors = ({ onDataLoaded }: Props) => {
       toast.error(data?.error || error?.message || "Failed to load");
       return;
     }
-    onDataLoaded?.({
+    try { onDataLoaded?.({
       id: data.data.id,
       name: data.data.name,
       rawData: data.data.raw_data || [],
       columns: data.data.columns || [],
       status: "uploaded",
-    });
+    }); } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Couldn't keep this dataset in your browser. Try loading again."); return;
+    }
     toast.success("Loaded into Data Agent");
   };
 

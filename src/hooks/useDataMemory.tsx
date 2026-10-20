@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "./useAuth";
 
@@ -17,8 +17,13 @@ export const useDataMemory = (datasetName?: string) => {
   const { user } = useAuth();
   const [memories, setMemories] = useState<MemoryEntry[]>([]);
   const [loading, setLoading] = useState(false);
+  const generation = useRef(0);
+  const scopeKey = `${user?.id ?? "guest"}:${datasetName ?? "global"}`;
+  const [loadedScope, setLoadedScope] = useState("");
 
   const fetchMemories = useCallback(async () => {
+    const request = ++generation.current;
+    setMemories([]);
     if (!user) return;
     setLoading(true);
     try {
@@ -30,11 +35,13 @@ export const useDataMemory = (datasetName?: string) => {
         .limit(50);
 
       if (datasetName) {
-        query = query.or(`dataset_name.eq.${datasetName},dataset_name.is.null`);
+        query = query.eq("dataset_name", datasetName);
       }
 
       const { data, error } = await query;
       if (error) throw error;
+      if (request !== generation.current) return;
+      setLoadedScope(scopeKey);
 
       setMemories(
         (data || []).map((m) => ({
@@ -51,11 +58,11 @@ export const useDataMemory = (datasetName?: string) => {
     } catch (err) {
       console.error("Failed to fetch memories:", err);
     } finally {
-      setLoading(false);
+      if (request === generation.current) setLoading(false);
     }
   }, [user, datasetName]);
 
-  useEffect(() => { fetchMemories(); }, [fetchMemories]);
+  useEffect(() => { fetchMemories(); return () => { generation.current++; }; }, [fetchMemories]);
 
   const saveMemory = useCallback(async (entry: {
     contextType: string;
@@ -91,12 +98,12 @@ export const useDataMemory = (datasetName?: string) => {
   }, [user, datasetName, fetchMemories]);
 
   const getContextForPrompt = useCallback(() => {
-    if (memories.length === 0) return "";
+    if (loadedScope !== scopeKey || memories.length === 0) return "";
     const relevant = memories.slice(0, 10);
     return `\n\nPrevious analysis context for this user/dataset:\n${relevant
       .map((m) => `- [${m.contextType}] ${m.title}: ${JSON.stringify(m.content).slice(0, 200)}`)
       .join("\n")}`;
-  }, [memories]);
+  }, [memories, loadedScope, scopeKey]);
 
-  return { memories, loading, saveMemory, fetchMemories, getContextForPrompt };
+  return { memories: loadedScope === scopeKey ? memories : [], loading, saveMemory, fetchMemories, getContextForPrompt };
 };

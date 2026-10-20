@@ -35,6 +35,7 @@ import HypothesisBlock, {
 import { isUniversalEnvelope, type UniversalEnvelope } from "@/lib/outputEnvelope";
 import { recordFinding } from "@/lib/insightMemory";
 import { buildEvidencePacket } from "@/lib/advancedStats";
+import { createAnalysisContext, describeScope, fingerprintRows } from "@/lib/analysisContext";
 
 interface ReportGeneratorProps {
   dataset: DatasetState;
@@ -201,7 +202,7 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
 
   const calculateDataHash = useCallback(() => {
     const dataToHash = dataset.cleanedData || dataset.rawData;
-    return JSON.stringify(dataToHash.slice(0, 50)).length + "-" + dataToHash.length;
+    return fingerprintRows(dataset.columns, dataToHash);
   }, [dataset]);
 
   useEffect(() => {
@@ -230,6 +231,8 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
     try {
       const dataToAnalyze = dataset.cleanedData || dataset.rawData;
       const sampleData = dataToAnalyze.slice(0, 200);
+      const scopeContext = createAnalysisContext({ ...dataset, rows: dataToAnalyze, state: dataset.cleanedData !== undefined ? "cleaned" : "raw" });
+      const scopeDisclosure = `${describeScope(scopeContext)}. Local statistics cover ${dataToAnalyze.length} retained rows; AI examples are limited to ${sampleData.length} rows and may be further truncated by the service.`;
       const authBody = { userId: user.id, userEmail: user.email };
 
       // ─── Stats-First: build evidence packet locally before any AI call ───
@@ -261,6 +264,8 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
         columns: dataset.columns,
         datasetName: dataset.name,
         preComputedStats: evidencePacket,
+        analysisContext: scopeContext,
+        additionalContext: scopeDisclosure,
         ...authBody,
       };
 
@@ -299,6 +304,8 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
           columns: dataset.columns,
           analysisResults,
           preComputedStats: evidencePacket,
+          analysisContext: scopeContext,
+          additionalContext: scopeDisclosure,
           ...authBody,
         }
       });
@@ -359,7 +366,10 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
         opportunities: responseData.opportunities || undefined,
         recommendations: Array.isArray(responseData.recommendations) ? responseData.recommendations.map(extractRecommendationText) : ["Review detailed findings"],
         implementationRoadmap: responseData.implementationRoadmap || undefined,
-        limitationsAndAssumptions: responseData.limitationsAndAssumptions || undefined,
+        limitationsAndAssumptions: {
+          ...(responseData.limitationsAndAssumptions && typeof responseData.limitationsAndAssumptions === "object" ? responseData.limitationsAndAssumptions : {}),
+          sampleSizeNotes: scopeDisclosure,
+        },
         appendix: responseData.appendix || undefined,
         conclusion: responseData.conclusion || "The analysis has been successfully completed.",
         futureScope: Array.isArray(responseData.futureScope) ? responseData.futureScope.map((s: unknown) => String(s)) : ["Continuous monitoring", "Predictive modeling"],
@@ -437,6 +447,11 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
     doc.setFontSize(12);
     doc.text(`Generated: ${new Date(report.generatedAt).toLocaleDateString()}`, pageWidth / 2, 58, { align: "center" });
     yPos = 90;
+    doc.setTextColor(text[0], text[1], text[2]);
+    doc.setFontSize(9);
+    const scopeLines = doc.splitTextToSize(describeScope(createAnalysisContext({ ...dataset, rows: dataset.cleanedData ?? dataset.rawData, state: dataset.cleanedData !== undefined ? "cleaned" : "raw" })), pageWidth - 28);
+    doc.text(scopeLines, 14, yPos);
+    yPos += scopeLines.length * 5 + 8;
 
     const addSectionHeader = (title: string) => {
       checkPageBreak(40);

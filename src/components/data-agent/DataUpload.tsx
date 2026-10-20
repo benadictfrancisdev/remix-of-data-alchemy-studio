@@ -178,11 +178,12 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
         id: savedDataset.id,
         name: datasetName,
         rawData: data,
+        rowCount: totalRows,
         columns,
         status: "uploaded"
       });
 
-      toast.success(`Loaded ${totalRows.toLocaleString()} rows from ${file.name}${totalRows > 2000 ? ' (sampled for display)' : ''}`);
+      toast.success(`Loaded ${data.length.toLocaleString()} of ${totalRows.toLocaleString()} rows from ${file.name}${data.length < totalRows ? ' (sampled for analysis)' : ''}`);
     } catch (error) {
       console.error("File upload error:", error);
       toast.error(error instanceof Error ? error.message : "Failed to upload file");
@@ -200,31 +201,38 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
     try {
       const parsed: NormalizedDataset[] = [];
       let totalSize = 0;
+      let sourceRowCount = 0;
       for (let i = 0; i < files.length; i++) {
         const f = files[i];
         totalSize += f.size;
         const fn = f.name.toLowerCase();
         let rows: Record<string, unknown>[] = [];
         let cols: string[] = [];
+        let fileRowCount = 0;
         if (fn.endsWith(".csv")) {
           const r = await parseCSVStreaming(f, (p) =>
             setProgress({ ...p, percent: Math.min(80, ((i + p.percent / 100) / files.length) * 80) })
           );
           rows = r.sampledData; cols = r.columns;
+          fileRowCount = r.totalRows;
         } else if (fn.endsWith(".xlsx") || fn.endsWith(".xls")) {
           const x = await parseExcelAllSheets(f);
           rows = x.rows; cols = x.columns;
+          fileRowCount = rows.length;
         } else if (fn.endsWith(".json")) {
           const data = parseJSON(await f.text());
           rows = data; cols = data.length ? Object.keys(data[0]) : [];
+          fileRowCount = rows.length;
         } else if (fn.endsWith(".pdf")) {
           const r = await parsePdfFile(f);
           rows = r.rows; cols = r.columns;
+          fileRowCount = r.totalRows;
         } else {
           toast.warning(`Skipping unsupported: ${f.name}`);
           continue;
         }
         if (rows.length === 0) continue;
+        sourceRowCount += fileRowCount;
         parsed.push(profileDataset(rows, cols, f.name));
       }
       if (parsed.length === 0) throw new Error("No usable rows found in selected files");
@@ -246,7 +254,7 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
         original_filename: files.map(f => f.name).join(" + "),
         raw_data: JSON.parse(JSON.stringify(sample)),
         columns: JSON.parse(JSON.stringify(merged.columns)),
-        row_count: merged.rows.length,
+        row_count: sourceRowCount,
         column_count: merged.columns.length,
         file_size: totalSize,
         status: "uploaded",
@@ -256,11 +264,12 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
         id: saved.id,
         name: datasetName,
         rawData: sample,
+        rowCount: sourceRowCount,
         columns: merged.columns,
         status: "uploaded",
       });
       toast.success(
-        `Loaded ${merged.rows.length.toLocaleString()} rows from ${files.length} file${files.length > 1 ? "s" : ""}`,
+        `Loaded ${sample.length.toLocaleString()} of ${sourceRowCount.toLocaleString()} source rows from ${files.length} file${files.length > 1 ? "s" : ""}`,
         { description: `Domain detected: ${merged.domain}` }
       );
     } catch (e) {

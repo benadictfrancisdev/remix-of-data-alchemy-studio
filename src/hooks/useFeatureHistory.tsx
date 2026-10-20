@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { datasetStorageKey, getDatasetVersion } from "@/lib/datasetLibrary";
+import { useActiveDataset } from "./useActiveDataset";
+import { toast } from "sonner";
 
 export type FeatureKey =
   | "predict"
@@ -31,7 +34,7 @@ export interface FeatureHistoryEntry {
 const LS_PREFIX = "spaceforge:fh:";
 
 function lsKey(feature: string, datasetName?: string) {
-  return `${LS_PREFIX}${feature}:${datasetName || "_"}`;
+  return datasetStorageKey(`${LS_PREFIX}${feature}:${datasetName || "_"}`);
 }
 
 function readLatestLocal(feature: string, datasetName?: string): FeatureHistoryEntry | null {
@@ -82,16 +85,21 @@ async function callHistory<T = unknown>(
  */
 export function useFeatureHistory(feature: FeatureKey | string, datasetName?: string) {
   const { user } = useAuth();
+  const { dataset } = useActiveDataset();
+  const version = dataset?.name === datasetName ? getDatasetVersion(dataset) : null;
+  const isCurrent = (entry: FeatureHistoryEntry | null) =>
+    !!entry && !!version && entry.input_summary?.datasetVersion === version && entry.user_id === (user?.id ?? "anon");
   const [latest, setLatest] = useState<FeatureHistoryEntry | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
+    setLatest(null);
 
     // 1) Local cache first (instant)
     const local = readLatestLocal(feature, datasetName);
-    if (local && !cancelled) setLatest(local);
+    if (isCurrent(local) && !cancelled) setLatest(local);
 
     // 2) Server fetch (authoritative)
     if (user?.id) {
@@ -102,7 +110,7 @@ export function useFeatureHistory(feature: FeatureKey | string, datasetName?: st
           dataset_name: datasetName,
         });
         if (!cancelled && res.ok && res.data) {
-          setLatest(res.data);
+          setLatest(isCurrent(res.data) ? res.data : null);
           writeLatestLocal(res.data);
         }
         if (!cancelled) setLoading(false);
@@ -114,7 +122,7 @@ export function useFeatureHistory(feature: FeatureKey | string, datasetName?: st
     return () => {
       cancelled = true;
     };
-  }, [user?.id, feature, datasetName]);
+  }, [user?.id, feature, datasetName, version]);
 
   const save = useCallback(
     async (output: unknown, inputSummary: Record<string, unknown> = {}) => {
@@ -124,7 +132,7 @@ export function useFeatureHistory(feature: FeatureKey | string, datasetName?: st
         user_id: user?.id || "anon",
         feature,
         dataset_name: datasetName || null,
-        input_summary: inputSummary,
+        input_summary: { ...inputSummary, datasetVersion: version },
         output,
         pinned: false,
         created_at: now,
@@ -141,7 +149,7 @@ export function useFeatureHistory(feature: FeatureKey | string, datasetName?: st
           action: "save",
           feature,
           dataset_name: datasetName,
-          input_summary: inputSummary,
+          input_summary: entry.input_summary,
           output,
         });
         if (res.ok && res.data) {
@@ -149,11 +157,12 @@ export function useFeatureHistory(feature: FeatureKey | string, datasetName?: st
           writeLatestLocal(res.data);
         } else if (res.error) {
           console.warn("[useFeatureHistory] save failed:", res.error);
+          toast.error("History saved in this browser only", { description: "Cloud save failed. Run again to retry saving." });
         }
       }
       return entry;
     },
-    [user?.id, feature, datasetName],
+    [user?.id, feature, datasetName, version],
   );
 
   const clear = useCallback(() => {
@@ -165,7 +174,7 @@ export function useFeatureHistory(feature: FeatureKey | string, datasetName?: st
     setLatest(null);
   }, [feature, datasetName]);
 
-  return { latest, loading, save, clear };
+  return { latest: isCurrent(latest) ? latest : null, loading, save, clear };
 }
 
 /**

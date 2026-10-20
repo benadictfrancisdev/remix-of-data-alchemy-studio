@@ -17,9 +17,19 @@ export function usePersistentState<T>(options: UsePersistentStateOptions<T>) {
   const [isSaving, setIsSaving] = useState(false);
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const initialLoadDone = useRef(false);
+  const generationRef = useRef(0);
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const currentKey = `${user?.id ?? "guest"}:${key}`;
+  const defaultRef = useRef(defaultValue);
+  defaultRef.current = defaultValue;
 
   // Load state from database
   useEffect(() => {
+    const generation = ++generationRef.current;
+    let cancelled = false;
+    if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
+    initialLoadDone.current = false;
+    setLoadedKey(null); setState(defaultRef.current); setIsLoading(true); setIsSaving(false);
     const loadState = async () => {
       if (!user) {
         setIsLoading(false);
@@ -36,23 +46,31 @@ export function usePersistentState<T>(options: UsePersistentStateOptions<T>) {
 
         if (error) {
           console.error('Failed to load state:', error);
-        } else if (data) {
+        } else if (data && !cancelled && generation === generationRef.current) {
           setState(data.state_value as T);
         }
       } catch (err) {
         console.error('Error loading persistent state:', err);
       } finally {
+        if (cancelled || generation !== generationRef.current) return;
         setIsLoading(false);
+        setLoadedKey(currentKey);
         initialLoadDone.current = true;
       }
     };
 
     loadState();
+    return () => {
+      cancelled = true;
+      generationRef.current++;
+      if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
+    };
   }, [user, key]);
 
   // Save state to database (debounced)
   const saveState = useCallback(async (newState: T) => {
     if (!user || !initialLoadDone.current) return;
+    const generation = generationRef.current;
 
     // Clear existing timeout
     if (saveTimeoutRef.current) {
@@ -61,6 +79,7 @@ export function usePersistentState<T>(options: UsePersistentStateOptions<T>) {
 
     // Debounce save
     saveTimeoutRef.current = setTimeout(async () => {
+      if (generation !== generationRef.current) return;
       setIsSaving(true);
       try {
         // First try to update existing record
@@ -70,6 +89,7 @@ export function usePersistentState<T>(options: UsePersistentStateOptions<T>) {
           .eq('user_id', user.id)
           .eq('state_key', key)
           .maybeSingle();
+        if (generation !== generationRef.current) return;
 
         if (existing) {
           // Update existing
@@ -120,7 +140,7 @@ export function usePersistentState<T>(options: UsePersistentStateOptions<T>) {
   }, []);
 
   return {
-    state,
+    state: loadedKey === currentKey ? state : defaultValue,
     setState: updateState,
     isLoading,
     isSaving,

@@ -20,6 +20,10 @@ import {
 import { ShareLinkButton } from "@/components/sharing/ShareLinkButton";
 import ShareDashboardButton from "@/components/sharing/ShareDashboardButton";
 import { buildDecisionFeedSnapshot } from "@/lib/buildShareSnapshot";
+import { useActiveDataset } from "@/hooks/useActiveDataset";
+import { getEffectiveRows, getDatasetVersion } from "@/lib/datasetLibrary";
+import { createAnalysisContext } from "@/lib/analysisContext";
+import DatasetContextIndicator from "@/components/analytics/DatasetContextIndicator";
 
 const Footer = lazy(() => import("@/components/Footer"));
 
@@ -85,19 +89,10 @@ const sampleResult: DecisionFeedResult = {
 const DecisionFeed = () => {
   const [active, setActive] = useState<string>("all");
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
-  const [stored, setStored] = useState<StoredDataset | null>(null);
-
-  useEffect(() => {
-    try {
-      const raw =
-        localStorage.getItem("spaceforge-decision-dataset") ||
-        sessionStorage.getItem("spaceforge-decision-dataset");
-      if (raw) {
-        const parsed = JSON.parse(raw) as StoredDataset;
-        if (parsed?.rows?.length) setStored(parsed);
-      }
-    } catch { /* ignore */ }
-  }, []);
+  const { dataset, owner } = useActiveDataset();
+  const version = dataset ? getDatasetVersion(dataset) : "empty";
+  const stored = dataset ? { ...dataset, datasetName: dataset.name, rows: getEffectiveRows(dataset), sampledRowCount: getEffectiveRows(dataset).length } : null;
+  useEffect(() => { setActive("all"); setExpanded({}); }, [version, owner]);
 
   const isConnected = !!stored;
 
@@ -107,8 +102,7 @@ const DecisionFeed = () => {
       return generateDecisions(stored.rows, stored.columns);
     } catch (err) {
       console.error("Decision generation failed", err);
-      toast.error("Could not analyse this dataset", { description: "Falling back to example feed." });
-      return sampleResult;
+      return { domain: "general", forgeScore: 0, scoreLabel: "Unavailable", scoreSummary: "Analysis failed. Reopen your dataset in Data Agent to retry.", decisions: [] };
     }
   }, [stored]);
 
@@ -168,6 +162,7 @@ const DecisionFeed = () => {
           </div>
 
           {/* Forge Score banner */}
+          {dataset && <DatasetContextIndicator context={createAnalysisContext({ ...dataset, rows: getEffectiveRows(dataset), state: dataset.state ?? "raw" })} />}
           <div className="mb-8 rounded-md border border-primary/20 bg-card p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <div className="w-16 h-16 rounded-2xl border border-primary/30 bg-primary/10 flex items-center justify-center">
@@ -226,7 +221,7 @@ const DecisionFeed = () => {
             <div className="mb-6 rounded-2xl border border-primary/30 bg-primary/5 p-4 flex items-center gap-3 flex-wrap">
               <div className="w-2.5 h-2.5 rounded-full bg-primary animate-pulse" />
               <p className="text-sm text-foreground">
-                <span className="font-bold">Live</span> · Connected to{" "}
+                <span className="font-bold">Current browser copy</span> · Connected to{" "}
                 <span className="text-primary font-semibold">{stored.datasetName}</span>
                 <span className="text-muted-foreground"> · {stored.rowCount.toLocaleString()} rows · {stored.columns.length} columns · domain detected: <span className="text-foreground font-semibold capitalize">{result.domain}</span></span>
               </p>

@@ -32,6 +32,10 @@ import ThemePicker from "@/components/data-agent/powerbi/builder/ThemePicker";
 import TemplateGallery from "@/components/data-agent/powerbi/builder/TemplateGallery";
 import SmartSuggestPanel from "@/components/data-agent/powerbi/builder/SmartSuggestPanel";
 import CalculatedFieldEditor from "@/components/data-agent/powerbi/builder/CalculatedFieldEditor";
+import { useActiveDataset } from "@/hooks/useActiveDataset";
+import { getEffectiveRows, getDatasetVersion, setActiveDataset } from "@/lib/datasetLibrary";
+import { createAnalysisContext } from "@/lib/analysisContext";
+import DatasetContextIndicator from "@/components/analytics/DatasetContextIndicator";
 import {
   emptyDashboard, type BuilderTile, type ChartType, type DashboardDoc, type PageFilter,
 } from "@/components/data-agent/powerbi/builder/types";
@@ -54,7 +58,7 @@ const CHART_BUTTONS: { type: ChartType; icon: React.ComponentType<{ className?: 
   { type: "dateSlicer", icon: Calendar, label: "Date" },
 ];
 
-interface DatasetOption { id: string; name: string; columns: string[]; rows: Record<string, unknown>[] }
+interface DatasetOption { id: string; name: string; columns: string[]; rows: Record<string, unknown>[]; rowCount?: number | null; state?: "raw" | "cleaned"; provenance?: "local" | "cloud" }
 
 function defaultLayoutFor(type: ChartType): BuilderTile["layout"] {
   if (type === "kpi") return { x: 0, y: 0, w: 3, h: 2 };
@@ -71,7 +75,7 @@ const Dashboards = () => {
   const [doc, setDoc] = useState<DashboardDoc>(emptyDashboard());
   const [selectedTileId, setSelectedTileId] = useState<string | null>(null);
   const [datasets, setDatasets] = useState<DatasetOption[]>([]);
-  const [activeDataset, setActiveDataset] = useState<DatasetOption | null>(null);
+  const [activeDataset, setActiveDatasetState] = useState<DatasetOption | null>(null);
   const [savedDashboards, setSavedDashboards] = useState<{ id: string; name: string; updated_at: string }[]>([]);
   const [saving, setSaving] = useState(false);
   const [dashName, setDashName] = useState("Untitled Dashboard");
@@ -80,12 +84,35 @@ const Dashboards = () => {
   const [shareLink, setShareLink] = useState<string | null>(null);
   const [collaboratorEmail, setCollaboratorEmail] = useState("");
   const [collaboratorRole, setCollaboratorRole] = useState<"viewer" | "editor">("viewer");
+  const source = useActiveDataset();
+  const requestGeneration = useRef(0);
+  const [datasetLoading, setDatasetLoading] = useState(false);
+  const [datasetError, setDatasetError] = useState<string | null>(null);
+  const sourceVersion = source.dataset ? getDatasetVersion(source.dataset) : "empty";
+
+  useEffect(() => {
+    requestGeneration.current++;
+    setActiveDatasetState(null);
+    setDatasetError(null); setDatasetLoading(false);
+    setDoc(emptyDashboard()); setShareLink(null); setSelectedTileId(null);
+    setDatasets([]); setSavedDashboards([]);
+  }, [source.owner]);
+
+  useEffect(() => {
+    if (!source.dataset) { setActiveDatasetState(null); return; }
+    requestGeneration.current++;
+    const local = source.dataset;
+    setActiveDatasetState({ ...local, rows: getEffectiveRows(local), provenance: "local", state: local.state ?? "raw" });
+    setDoc(d => ({ ...d, datasetId: local.id, filters: [] }));
+    setDatasetLoading(false); setDatasetError(null); setShareLink(null);
+  }, [sourceVersion, source.owner]);
 
   // Load dataset metadata only — row payloads are fetched lazily per selection.
   // Fetching raw_data for every dataset transferred the whole library (12 MB+
   // across 174 rows in production) just to populate a picker.
   useEffect(() => {
     if (!user?.id) return;
+    let cancelled = false;
     (async () => {
       const { data, error } = await supabase
         .from("datasets")
@@ -100,35 +127,43 @@ const Dashboards = () => {
         columns: Array.isArray(d.columns) ? (d.columns as string[]) : [],
         rows: [],
       }));
+      if (cancelled) return;
       setDatasets(opts);
-      if (opts[0] && !activeDataset) {
+      if (opts[0] && !source.dataset) {
         void selectDataset(opts[0]);
       }
     })();
+    return () => { cancelled = true; };
   }, [user?.id]);
 
   // Lazily hydrate a dataset's rows the first time it is selected.
-  const rowCache = useRef<Map<string, Record<string, unknown>[]>>(new Map());
   const selectDataset = useCallback(async (option: DatasetOption) => {
-    setDoc(d => ({ ...d, datasetId: option.id }));
-    const cached = rowCache.current.get(option.id);
-    if (cached) { setActiveDataset({ ...option, rows: cached }); return; }
-    setActiveDataset(option);
+    const generation = ++requestGeneration.current;
+    setShareLink(null); setDatasetError(null);
+    setDoc(d => ({ ...d, datasetId: option.id, filters: [] }));
+    const local = source.library.find(d => d.id === option.id);
+    if (local) {
+      setActiveDataset(local.id);
+      setActiveDatasetState({ ...local, rows: getEffectiveRows(local), state: local.state ?? "raw", provenance: "local" });
+      setDatasetLoading(false); return;
+    }
+    setActiveDatasetState(null); setDatasetLoading(true);
     const { data, error } = await supabase
       .from("datasets")
-      .select("cleaned_data, raw_data, columns")
+      .select("cleaned_data, raw_data, columns, row_count")
       .eq("id", option.id)
       .maybeSingle();
-    if (error || !data) { toast.error("Couldn't load that dataset"); return; }
+    if (generation !== requestGeneration.current) return;
+    setDatasetLoading(false);
+    if (error || !data) { setDatasetError("Couldn't load that dataset. Select it again to retry."); toast.error("Couldn't load that dataset"); return; }
     const raw = (data.cleaned_data || data.raw_data || []) as Record<string, unknown>[];
     const rows = Array.isArray(raw) ? raw : [];
     const columns = Array.isArray(data.columns) && data.columns.length
       ? (data.columns as string[])
       : (rows[0] ? Object.keys(rows[0]) : option.columns);
-    rowCache.current.set(option.id, rows);
     setDatasets(prev => prev.map(d => (d.id === option.id ? { ...d, columns } : d)));
-    setActiveDataset({ ...option, columns, rows });
-  }, []);
+    setActiveDatasetState({ ...option, columns, rows, rowCount: data.row_count, state: data.cleaned_data !== null ? "cleaned" : "raw", provenance: "cloud" });
+  }, [source.library]);
 
   // Load saved dashboards list
   const refreshDashboardList = useCallback(async () => {
@@ -159,11 +194,13 @@ const Dashboards = () => {
     let r = rows;
     for (const f of doc.filters) {
       if (f.type === "multi" && f.values?.length) {
-        r = r.filter(row => f.values!.includes(String(row[f.field])));
+        const values = f.values;
+        r = r.filter(row => values.includes(String(row[f.field])));
       } else if (f.type === "range") {
         r = r.filter(row => {
           const v = Number(row[f.field]);
-          return (!f.min || v >= f.min) && (!f.max || v <= f.max);
+          if (row[f.field] == null || row[f.field] === "" || !Number.isFinite(v)) return false;
+          return (f.min === undefined || v >= f.min) && (f.max === undefined || v <= f.max);
         });
       } else if (f.type === "date" && f.startDate) {
         const start = Date.parse(f.startDate);
@@ -270,8 +307,13 @@ const Dashboards = () => {
     });
     setDashName(d.name);
     if (d.dataset_id) {
-      const ds = datasets.find(x => x.id === d.dataset_id);
+      setActiveDatasetState(null);
+      const ds = source.library.find(x => x.id === d.dataset_id) || datasets.find(x => x.id === d.dataset_id);
       if (ds) void selectDataset(ds);
+      else setDatasetError("The saved dashboard's source dataset is unavailable. Select a source to continue.");
+    } else {
+      requestGeneration.current++;
+      setActiveDatasetState(null);
     }
     setShowOpen(false);
     toast.success(`Opened "${d.name}"`);
@@ -279,6 +321,7 @@ const Dashboards = () => {
 
   // Export
   const exportPNG = async () => {
+    if (!activeDataset || datasetLoading || datasetError) { toast.error("Load a dataset before exporting"); return; }
     if (!canvasRef.current) return;
     const dataUrl = await toPng(canvasRef.current, { cacheBust: true, backgroundColor: "#0a0e1a" });
     const link = document.createElement("a");
@@ -288,6 +331,7 @@ const Dashboards = () => {
   };
 
   const exportPDF = async () => {
+    if (!activeDataset || datasetLoading || datasetError) { toast.error("Load a dataset before exporting"); return; }
     if (!canvasRef.current) return;
     const node = canvasRef.current;
     const w = node.scrollWidth;
@@ -331,10 +375,11 @@ const Dashboards = () => {
         toast.error("No share token returned");
       }
     } catch {
+      if (!user) { toast.error("Sign in to share"); return; }
       // Fallback: insert directly
       const token = Math.random().toString(36).slice(2, 14);
       const { error } = await (supabase.from("shared_dashboards") as unknown as { insert: (p: unknown) => Promise<{ error: Error | null }> }).insert({
-        user_id: user!.id,
+        user_id: user.id,
         title: dashName,
         share_token: token,
         snapshot: doc,
@@ -382,14 +427,15 @@ const Dashboards = () => {
           />
           <Select
             value={activeDataset?.id || ""}
-            onValueChange={id => { const ds = datasets.find(d => d.id === id); if (ds) void selectDataset(ds); }}
+            onValueChange={id => { const ds = source.library.find(d => d.id === id) || datasets.find(d => d.id === id); if (ds) void selectDataset(ds); }}
           >
             <SelectTrigger className="h-8 w-44 text-sm">
               <Database className="h-3 w-3 mr-1" />
               <SelectValue placeholder="Pick dataset" />
             </SelectTrigger>
             <SelectContent>
-              {datasets.map(d => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}
+              {source.library.map(d => <SelectItem key={d.id} value={d.id}>{d.name} · Browser copy</SelectItem>)}
+              {datasets.filter(d => !source.library.some(local => local.id === d.id)).map(d => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}
               {!datasets.length && <SelectItem value="none" disabled>No datasets — upload one in Data Agent</SelectItem>}
             </SelectContent>
           </Select>
@@ -554,7 +600,12 @@ const Dashboards = () => {
         {/* Canvas */}
         <main className="flex-1 min-w-0 overflow-auto">
           <div ref={canvasRef} className="min-h-full p-2 sm:p-4">
+            {datasetLoading && <p role="status" className="text-sm text-muted-foreground p-4">Loading dataset…</p>}
+            {datasetError && <p role="alert" className="text-sm text-destructive p-4">{datasetError}</p>}
+            {activeDataset && <DatasetContextIndicator context={createAnalysisContext({ ...activeDataset, analyzedRowCount: filteredRows.length, filters: doc.filters })} />}
+            {!activeDataset && !datasetLoading && !datasetError && <p className="text-sm text-muted-foreground p-4">Select a dataset to display current results.</p>}
             <DashboardCanvas
+              key={`${source.owner}:${activeDataset?.id}:${sourceVersion}:${JSON.stringify(doc.filters)}`}
               tiles={doc.tiles}
               rows={filteredRows}
               theme={doc.theme}

@@ -10,16 +10,17 @@ import { scanDataset } from "@/lib/piiScanner";
 import { tokenizeDataset, detokenizeInsights } from "@/lib/dataTokenizer";
 import { summarizeDataset } from "@/lib/statisticalSummarizer";
 import type { TokenMap } from "@/lib/dataTokenizer";
+import { fingerprintRows } from "@/lib/analysisContext";
 
 // ============== Privacy Pipeline ==============
 
-let _lastTokenMap: TokenMap = {};
 
 interface PrivacyProcessedPayload {
   dataSummary: ReturnType<typeof summarizeDataset>;
   sampleRows: Record<string, unknown>[];
   privacyReport: { sensitiveColumns: string[]; overallRisk: string };
   isPrivacyProcessed: true;
+  sourceFingerprint: string;
 }
 
 /**
@@ -58,6 +59,7 @@ function privacyProcess(
         overallRisk: piiReport.overallRisk,
       },
       isPrivacyProcessed: true,
+      sourceFingerprint: fingerprintRows(columns, data),
     },
     tokenMap,
   };
@@ -86,6 +88,7 @@ async function edgeFunctionRequest<T>(
   action: string,
   payload: Record<string, unknown>
 ): Promise<APIResponse<T>> {
+  let requestTokenMap: TokenMap = {};
   try {
     // Privacy pipeline for data-bearing actions
     const dataActions = new Set([
@@ -102,7 +105,7 @@ async function edgeFunctionRequest<T>(
         payload.data as Record<string, unknown>[],
         columns
       );
-      _lastTokenMap = tokenMap;
+      requestTokenMap = tokenMap;
 
       // Replace raw data with safe payload
       finalPayload = {
@@ -131,8 +134,8 @@ async function edgeFunctionRequest<T>(
     }
 
     // Detokenize any token references in the response
-    if (privacyMode && Object.keys(_lastTokenMap).length > 0) {
-      const detokenized = detokenizeInsights(JSON.stringify(data), _lastTokenMap);
+    if (privacyMode && Object.keys(requestTokenMap).length > 0) {
+      const detokenized = detokenizeInsights(JSON.stringify(data), requestTokenMap);
       return { success: true, data: JSON.parse(detokenized) as T };
     }
 
@@ -609,6 +612,7 @@ export async function safeInvoke<T = any>(
   action: string,
   body: Record<string, unknown>
 ): Promise<{ data: T | null; error: string | null }> {
+  let requestTokenMap: TokenMap = {};
   try {
     const DATA_ACTIONS = new Set([
       "insights", "query", "eda", "correlations", "forecast",
@@ -635,7 +639,7 @@ export async function safeInvoke<T = any>(
         (body.columns as string[]) || Object.keys(rawData[0]);
 
       const { safePayload, tokenMap } = privacyProcess(rawData, columns);
-      _lastTokenMap = tokenMap;
+      requestTokenMap = tokenMap;
 
       finalBody = {
         ...finalBody,
@@ -660,10 +664,10 @@ export async function safeInvoke<T = any>(
     }
 
     // De-tokenize any token references in the response
-    if (privacyMode && Object.keys(_lastTokenMap).length > 0) {
+    if (privacyMode && Object.keys(requestTokenMap).length > 0) {
       const detokenized = detokenizeInsights(
         JSON.stringify(data),
-        _lastTokenMap
+        requestTokenMap
       );
       return { data: JSON.parse(detokenized) as T, error: null };
     }

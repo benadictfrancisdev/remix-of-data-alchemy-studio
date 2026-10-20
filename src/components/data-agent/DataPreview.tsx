@@ -8,6 +8,8 @@ import { usePdfExport } from "@/hooks/usePdfExport";
 import VirtualTable from "./VirtualTable";
 import { TableSkeleton } from "./skeletons";
 import type { DatasetState } from "@/pages/DataAgent";
+import { createAnalysisContext, describeScope } from "@/lib/analysisContext";
+import { trimDatasetText } from "@/lib/cleanDataset";
 
 interface DataPreviewProps {
   dataset: DatasetState;
@@ -52,6 +54,7 @@ const DataPreview = ({ dataset, onDataCleaned }: DataPreviewProps) => {
   const { exportToCsv, exportToPdf } = usePdfExport();
 
   const displayData = dataset.cleanedData || dataset.rawData;
+  const scope = describeScope(createAnalysisContext({ ...dataset, rows: displayData, state: dataset.cleanedData !== undefined ? "cleaned" : "raw" }));
   const isLargeDataset = displayData.length > 1000;
 
   const handleExportCsv = () => {
@@ -61,10 +64,11 @@ const DataPreview = ({ dataset, onDataCleaned }: DataPreviewProps) => {
   const handleExportPdf = () => {
     exportToPdf({
       title: `Data Preview Report - ${dataset.name}`,
-      subtitle: `${displayData.length} records, ${dataset.columns.length} columns`,
+      subtitle: scope,
       datasetName: dataset.name,
       statistics: {
-        "Total Records": displayData.length,
+        "Analyzed Records": displayData.length,
+        "Original Records": dataset.rowCount ?? "Unavailable",
         "Columns": dataset.columns.length,
         "Status": dataset.status,
       },
@@ -95,8 +99,9 @@ const DataPreview = ({ dataset, onDataCleaned }: DataPreviewProps) => {
       const { data, error } = await supabase.functions.invoke('data-agent', {
         body: { 
           action: 'validate', 
-          data: dataset.rawData.slice(0, 100),
-          datasetName: dataset.name 
+          data: displayData.slice(0, 100),
+          datasetName: dataset.name,
+          additionalContext: `${scope}. Validation is limited to the first ${Math.min(displayData.length, 100)} retained rows.`
         }
       });
 
@@ -115,7 +120,7 @@ const DataPreview = ({ dataset, onDataCleaned }: DataPreviewProps) => {
       };
       
       setValidationReport(normalizedReport);
-      toast.success("Validation complete!");
+      toast.success(`Validation complete for ${Math.min(displayData.length, 100)} retained rows`);
     } catch (error) {
       console.error("Validation error:", error);
       toast.error(error instanceof Error ? error.message : "Validation failed");
@@ -127,34 +132,13 @@ const DataPreview = ({ dataset, onDataCleaned }: DataPreviewProps) => {
   const handleClean = async () => {
     setIsCleaning(true);
     try {
-      const { data, error } = await supabase.functions.invoke('data-agent', {
-        body: { 
-          action: 'clean', 
-          data: dataset.rawData.slice(0, 500),
-          datasetName: dataset.name 
-        }
-      });
-
-      if (error) throw error;
-      if (data?.error) throw new Error(typeof data.error === "string" ? data.error : "AI service error");
-      
-      if (data.cleanedData) {
-        onDataCleaned(data.cleanedData);
-        
-        // Normalize cleaning report
-        const normalizedCleaningReport: CleaningReport = {
-          issuesFound: Array.isArray(data.cleaningReport?.issuesFound) ? data.cleaningReport.issuesFound : [],
-          actionsTaken: Array.isArray(data.cleaningReport?.actionsTaken || data.cleaningReport?.actionsToken) 
-            ? (data.cleaningReport?.actionsTaken || data.cleaningReport?.actionsToken) 
-            : [],
-          rowsAffected: data.cleaningReport?.rowsAffected ?? 0
-        };
-        
-        setCleaningReport(normalizedCleaningReport);
-        toast.success("Data cleaned successfully!");
-      } else {
-        toast.warning("Cleaning completed but no cleaned data returned");
-      }
+      const result = trimDatasetText(displayData);
+      if (result.changedRows === 0) { toast.info("No surrounding whitespace found. Your dataset is unchanged."); return; }
+      onDataCleaned(result.rows);
+      setCleaningReport({ issuesFound: ["Surrounding whitespace in text values"],
+        actionsTaken: ["Trimmed text locally; all rows, nulls, numeric values and duplicates retained"],
+        rowsAffected: result.changedRows });
+      toast.success(`Trimmed text in ${result.changedRows} rows. Saved in this browser only.`);
     } catch (error) {
       console.error("Cleaning error:", error);
       toast.error(error instanceof Error ? error.message : "Cleaning failed");
@@ -170,7 +154,7 @@ const DataPreview = ({ dataset, onDataCleaned }: DataPreviewProps) => {
         <div>
           <h3 className="font-semibold text-base sm:text-lg">{dataset.name}</h3>
           <p className="text-xs sm:text-sm text-muted-foreground">
-            {dataset.rawData.length.toLocaleString()} rows • {dataset.columns.length} columns
+            {scope} · {dataset.columns.length} columns
           </p>
         </div>
         <div className="grid grid-cols-2 sm:flex gap-2">
@@ -217,7 +201,7 @@ const DataPreview = ({ dataset, onDataCleaned }: DataPreviewProps) => {
             ) : (
               <Sparkles className="w-4 h-4 mr-1.5" />
             )}
-            AI Clean
+            Trim text
           </Button>
         </div>
       </div>
