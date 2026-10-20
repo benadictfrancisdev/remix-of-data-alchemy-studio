@@ -297,7 +297,7 @@ const NaturalLanguageEngine = ({
       };
 
       setMessages(prev => [...prev, assistantMessage]);
-      setAvgResponseTime(prev => (prev + responseTime) / 2);
+      setAvgResponseTime(prev => (prev === null ? responseTime : (prev + responseTime) / 2));
     } finally {
       setIsLoading(false);
     }
@@ -379,34 +379,27 @@ const NaturalLanguageEngine = ({
           yAxis: categoricalCols[0],
           description: "Distribution breakdown"
         });
-        answer += `3. **Pie Chart**: Show ${categoricalCols[0]} distribution\n`;
+        answer += `3. Pie Chart: Show ${categoricalCols[0]} distribution\n`;
       }
-      
-      actions = charts.map(c => ({
+
+      actions.push(...charts.map(c => ({
         label: `Create ${c.type} chart`,
         action: JSON.stringify(c),
         type: "chart" as const
-      }));
-      
-      confidence = 97;
-    } else if (queryLower.includes("predict")) {
-      answer = `🔮 **Predictive Analysis:**\n\nBased on the patterns in your data:\n\n`;
-      if (numericCols.length > 0 && context.sampleStats?.[0]) {
-        const stat = context.sampleStats[0];
-        const trend = Math.random() > 0.5 ? "increase" : "decrease";
-        const pct = (5 + Math.random() * 15).toFixed(1);
-        answer += `• **${stat.column}** is predicted to ${trend} by ~${pct}% based on historical patterns\n`;
-        insights.push(`${stat.column} forecast: ${trend} ${pct}%`);
-      }
-      confidence = 89;
+      })));
     } else {
-      answer = `I've analyzed your query against the ${context.datasetName} dataset (${context.totalRows} records).\n\n`;
-      answer += `Your data contains ${numericCols.length} numeric and ${categoricalCols.length} categorical columns.\n\n`;
-      answer += `Try asking about:\n• Trends and patterns\n• Anomalies and outliers\n• Correlations\n• Creating dashboards\n• Predictions`;
-      confidence = 92;
+      answer += `Records: ${context.totalRows.toLocaleString()}\nFields: ${context.totalColumns}\nNumeric columns: ${numericCols.length}\nCategorical columns: ${categoricalCols.length}\n`;
+      if (context.sampleStats?.length > 0) {
+        answer += `\nKey metrics:\n`;
+        context.sampleStats.slice(0, 3).forEach((stat: any) => {
+          answer += `${stat.column}: avg ${stat.avg}, range [${stat.min} - ${stat.max}]\n`;
+        });
+      }
+      answer += `\nTry asking about trends, outliers, or correlations.`;
     }
 
-    return { answer, charts, insights, actions, confidence };
+    // No confidence is reported for local fallbacks — none was calculated.
+    return { answer, charts, insights, actions, confidence: undefined as number | undefined };
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
