@@ -833,9 +833,9 @@ Focus on: ${(focusAreas as string[])?.join(", ") || "general analysis"}. Be spec
 
 Answer questions about the provided dataset accurately. Include specific numbers, percentages, and references to columns. When relevant, mention statistical significance. Do NOT use any markdown formatting — no asterisks, no hashtags, no backticks, no LaTeX. Use plain text only. Respond with JSON:
 {
-  "answer": "your detailed answer with specific data references",
+  "answer": "your concise answer to the question asked, with specific data references",
   "suggested_charts": [{"type": "bar|line|pie|scatter|area", "suggested": true}],
-  "confidence": 0.0-1.0
+  "confidence": 0-100 (optional — omit when not grounded in the data)
 }`,
         user: `${dataSummary}${preComputedSummary}${extraContext}\n\n${effectiveHistory ? "Conversation history:\n" + effectiveHistory.map(m => `${m.role}: ${m.content}`).join("\n") + "\n\n" : ""}User question: ${query}`
       };
@@ -1017,6 +1017,7 @@ You cannot execute code or train models. Based on the dataset characteristics an
   "algorithm": "${algorithm || "Random Forest"}",
   "target_column": "${targetColumn || "target"}",
   "model_type": "classification or regression",
+  "estimates_only": true,
   "best_params": {"param1": "value1", ...},
   "best_score": 0.0-1.0,
   "scoring_metric": "accuracy or r2_score",
@@ -1029,7 +1030,7 @@ You cannot execute code or train models. Based on the dataset characteristics an
   "convergence_analysis": "paragraph analyzing how parameters affect performance, which params matter most, and diminishing returns analysis",
   "recommendations": ["actionable recommendation 1", "recommendation 2", ...]
 }
-Use the actual data patterns to produce realistic, varied scores. Show clear performance differences between parameter configurations.`,
+Base estimates on actual data patterns, but label every score as an estimate — never as a measured result.`,
         user: `${dataSummary}\n\nAlgorithm: ${algorithm || "Random Forest"}\nTarget: ${targetColumn}\nFeatures: ${(featureColumns as string[])?.join(", ") || "all"}\nParameter Grid:\n${JSON.stringify(paramGrid, null, 2)}`
       };
     }
@@ -2675,8 +2676,11 @@ function synthesizeEnvelope(
   ).slice(0, 220);
 
   // Confidence
+  // Normalize confidence to a 0-100 scale: some actions prompt for 0-1
+  // fractions, others for 0-100 percentages.
+  const rawConfidence = asNum((obj as any).confidence ?? (obj as any).confidence_score ?? (obj as any).quality_score, 75);
   const confidence = clamp(
-    asNum((obj as any).confidence ?? (obj as any).confidence_score ?? (obj as any).quality_score, 75),
+    rawConfidence > 0 && rawConfidence <= 1 ? rawConfidence * 100 : rawConfidence,
     0, 100
   );
 
@@ -3081,7 +3085,14 @@ serve(async (req) => {
     }
 
     const datasetName = (typeof body.datasetName === "string" ? body.datasetName : "") || "unknown";
-    const cacheExtraKey = (body.query || body.targetColumn || body.method || "").toString().slice(0, 100);
+    // Content-sensitive cache key: include a fingerprint of the data actually
+    // sent so same-name datasets with different contents never share answers.
+    const cacheDataArr = Array.isArray(body.data) ? body.data : [];
+    const cacheCols = Array.isArray(body.columns) ? (body.columns as unknown[]).join(",") : (cacheDataArr.length > 0 ? Object.keys(cacheDataArr[0] as Record<string, unknown>).join(",") : "");
+    const dataFingerprint = cacheDataArr.length > 0
+      ? `${cacheDataArr.length}|${cacheCols}|${JSON.stringify(cacheDataArr[0]).slice(0, 150)}|${JSON.stringify(cacheDataArr[cacheDataArr.length - 1]).slice(0, 150)}`
+      : `nodata|${cacheCols}`;
+    const cacheExtraKey = `${(body.query || body.targetColumn || body.method || "").toString().slice(0, 100)}|${dataFingerprint}`;
     let cacheKey: string | null = null;
 
     if (CACHEABLE_ACTIONS.has(action) && userId) {
@@ -3298,7 +3309,7 @@ serve(async (req) => {
     }
 
 
-    const actualCreditCost = usedModel.includes("pro") ? 2 : 1;
+    const actualCreditCost = usedModel.includes("pro") || usedModel === MODE_MODELS.deep ? 2 : 1;
     // Deduct from the *verified* user — never from an id supplied in the body.
     if (!adminBypass && !isAnonymousRequest) {
       const { data: currentCredits } = await supabase
