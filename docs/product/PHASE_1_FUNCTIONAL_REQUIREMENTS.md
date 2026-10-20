@@ -95,7 +95,7 @@ States legend: every requirement must define **loading, empty, failure, partial,
 
 - **Preconditions:** Active dataset (for live findings).
 - **Inputs:** Active dataset version; explicit generation action.
-- **Expected behavior:** Live findings generated from the declared dataset; example content always labeled as example; generation failure shows a failure state, never examples under a connected-data heading (UX-07).
+- **Expected behavior:** Live findings generated from the declared dataset; example content always labeled as example; generation failure shows a failure state, never examples under a connected-data heading (UX-07). Action buttons must reflect reality: the current "Act" button only shows a success toast with no queued action (`DecisionFeed.tsx:128–138`) and "refreshed continuously" copy is unsupported by the mount-only read (`:90–100,165–166`) — both must become truthful (real action, disabled state, or honest label).
 - **Outputs:** Ranked decision cards with evidence links, impact, uncertainty; share action.
 - **Validation:** No live card without traceable evidence records/statistics.
 - **States:** Loading; Empty (no dataset → labeled examples); Failure (explicit error + retry); Partial (some analyses failed → marked); Unavailable: N/A.

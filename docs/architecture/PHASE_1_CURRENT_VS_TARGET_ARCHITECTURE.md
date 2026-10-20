@@ -63,7 +63,8 @@
 - Global patch can convert non-2xx JSON into `{data, error: null}` — false-success risk. 🟡
 - No pagination contract for datasets; event query cursor is timestamp-only (equal-timestamp omission defect). 🟡
 - Idempotency: not defined for ingest/save/share. 🟡
-- Known security findings SEC-01…SEC-10 (see Phase 0.1 §5.3) — all 🔒 separate approval.
+- Known security findings SEC-01…SEC-10 (see Phase 0.1 §5.3) — all 🔒 separate approval. Phase 1 adds: `razorpay-payment` action endpoint reads caller-supplied `action,userId` without verified Firebase identity (`razorpay-payment/index.ts:28–55`); admin entitlement is a frontend email allowlist bypassing server credit deduction (`adminConfig.ts`, `useCredits.tsx:14–27`).
+- AI response caching is name-based and content-blind (user + action + datasetName + first 100 chars of query), excluding data content, version, columns and model (`data-agent/index.ts:99–106,3057–3086`). 🟡
 
 ### Target (proposal)
 - Typed response adapter distinguishing network/auth/rate-limit/credit/domain/partial/success. 🔵

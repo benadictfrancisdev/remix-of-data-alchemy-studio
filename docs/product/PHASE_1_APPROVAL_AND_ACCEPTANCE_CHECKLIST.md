@@ -16,7 +16,8 @@
 | D4 | Simulated ML tools | Relabel as illustrative / remove from navigation / implement real estimation (largest effort) | Dispositions §7 |
 | D5 | Scheduled report delivery mock | Remove dormant panel / keep hidden | Dispositions §4 |
 | D6 | Consolidation pairs (forecasting ×3, dashboards ×3, narratives ×2, Q&A ×2) — approve comparison-then-merge approach | Approve / keep separate | Phase 2 consolidation slices |
-| D7 | Security scope SEC-01…SEC-10 scheduling | Bundle with Phase 2 / separate security sprint | Architecture §4 |
+| D7 | Security scope SEC-01…SEC-10 plus new Phase 1 items (razorpay-payment caller identity; frontend admin credit bypass) scheduling | Bundle with Phase 2 / separate security sprint | Architecture §4 |
+| D9 | ForecastChatbot context bug (server never reads `additionalContext`/`chatHistory`) — fix in S3 pipeline work or as a standalone hotfix | S3 / hotfix | AI contract RC-2 |
 | D8 | AI evaluation spend: offline fixtures only, or approved bounded live evaluation | Offline / bounded live | AI contract §6 |
 
 ## 2. Phase 2 entry criteria (all must hold)

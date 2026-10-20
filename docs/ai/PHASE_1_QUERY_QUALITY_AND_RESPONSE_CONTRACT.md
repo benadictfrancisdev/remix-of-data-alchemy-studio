@@ -9,17 +9,34 @@
 
 ## 1. Current execution paths (evidence)
 
-Client entry points: `DataChat.tsx`, `NaturalLanguageEngine.tsx`, `AIDataScientist.tsx`, `SpaceAgentWidget.tsx`, `ForecastChatbot.tsx`, `AutoInsightGenerator.tsx`, `DecisionIntelligence.tsx`, `CEOMode.tsx`.
+### 1.1 Entry-point inventory (verified by Phase 1 trace)
 
-Orchestration layers:
-- `src/lib/edgeFunctions.ts` — injects Firebase token; injects `modelMode` **only** for `data-agent`, `spacebot`, `predictive-forecast`, `ada-agent-run` (`edgeFunctions.ts:5–6,31–34`).
-- `src/services/api.ts` — shared service that invokes functions **directly**, bypassing mode injection (`services/api.ts:114–115`) — *(verified inconsistency)*.
-- Stats-first pattern: `statisticsEngine.ts` / `statisticalSummarizer.ts` compute summaries client-side before AI calls *(verified pattern; coverage varies by surface)*.
+| Entry point | Actual request | Context sent | Response handling |
+|---|---|---|---|
+| NaturalLanguageEngine | Direct `data-agent` invoke, action `query` | First 500 rows, columns, question, 6 prior messages; **no datasetName, no stats, no privacy payload, no modelMode** | Picks the **longest** answer candidate; appends up to 3 findings; local fallback fabricates analysis on failure |
+| AIDataScientist | Direct `data-agent`, action `data_scientist_agent` | First 200 rows, columns/types/name, 10 prior messages | Direct cast to result; no structural validation |
+| SpaceAgentWidget | Direct HTTP POST to `spacebot` (publishable key, not Firebase wrapper) | sessionStorage context: 20 column names + first raw row + 20 messages | Hand-rolled SSE parsing |
+| ForecastChatbot | Direct `data-agent`, action `chat` | First 100 rows, forecast summary in `additionalContext`, history in `chatHistory` — **both fields unread by server** | `response`/`answer`/`explanation` fallback chain |
+| VisualizationAIChat | Direct `data-agent`, action `query` | First 500 rows, columns, 6 messages; no name/summary | Auto-applies first suggested chart |
+| AutoInsightGenerator | Local-only on dataset change; explicit refresh → `safeInvoke("analyze")` | First 50 rows / 30 columns | Falls back to local stats with toast |
+| DecisionIntelligence | Direct `data-agent`, action `decision_intelligence` | First 200 rows + memory + cross-module context | Normalizes decisions; optional auto-run |
+| CEOMode | Direct `data-agent`, action `ceo_mode` | First 200 rows + memory | Direct cast; saves summary to memory |
+| IndianBusinessIntel | Via `invokeEdgeFunction` (mode injection works here) | First 500 rows | `success: true` even on parse failure |
 
-Backend:
-- `supabase/functions/data-agent/index.ts` (~156 KB monolith) — action-based dispatcher; prompt construction per action; includes simulated ML training/clustering/tuning prompts (`:883–1006`) *(verified mock)*.
-- `spacebot`, `predictive-forecast`, `ada-agent-run`, `indian-business-intel` — separate functions, verified-identity hardened (Sprint A).
-- Response handling: `outputEnvelope.ts` (optional enterprise envelope), `cleanMarkdown.ts`, `streamingParser.ts`; global patch can convert non-2xx JSON into apparent success (`patchSupabaseFunctions.ts:83–105`) *(verified)*.
+### 1.2 Orchestration layers
+
+- `src/lib/edgeFunctions.ts` — Firebase token + `modelMode` injection, but **only** for `data-agent`, `spacebot`, `predictive-forecast`, `ada-agent-run`, and only when callers use this helper. Most chat surfaces do not.
+- `src/services/api.ts` — privacy pipeline (PII scan → tokenize → 5 sample rows + summary) and `safeInvoke` allowlist; invokes directly without mode injection.
+- Direct component calls — bypass both layers entirely.
+
+### 1.3 Backend functions
+
+- `data-agent/index.ts` (~156 KB) — prompt-template dispatcher over ~8 action families; common gateway call; **no per-action computational engine**; server re-samples to 5/15/30 rows by action tier; simulated ML prompts at `:883–1006`.
+- `spacebot` — fixed models, 1 sample row + 30 columns + 20 messages, 1,024-token cap, SSE streaming, no modelMode handling.
+- `predictive-forecast` — first 80 rows, no time-series fitting; forecast values/intervals from the LLM; parse failure → confidence 50; falsy confidence → 60.
+- `ada-agent-run` — forced `generate_agent_report` tool schema (not an iterative agent loop); malformed output → confidence-50 "stable" report logged as successful.
+- `indian-business-intel` — local aggregates + 50 raw rows; JSON parse failure still returns `success: true`.
+- Response handling: `outputEnvelope.ts` (nominal type guard), `cleanMarkdown.ts` (formatting, not validation), `patchSupabaseFunctions.ts` (can mask non-2xx as success).
 
 ## 2. Root-cause analysis of poor AI answers (verified by Phase 1 pipeline trace)
 
