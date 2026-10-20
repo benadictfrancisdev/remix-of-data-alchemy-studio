@@ -100,5 +100,15 @@ check("removal clears current decision and assistant mirrors", () => {
   library.setDatasetOwner("user-a"); library.clearAllDatasets();
   assert.equal(library.getActiveDataset(), null); assert.equal(session.getItem("spacebot-data-context"), null);
 });
+check("browser library retains at most eight datasets", () => {
+  for (let i = 0; i < 9; i++) library.saveDataset({ id: `limit-${i}`, name: `limit-${i}`, columns, rows, rowCount: 3 });
+  assert.equal(library.listDatasets().length, 8);
+  assert.equal(library.listDatasets().some(d => d.id === "limit-0"), false);
+});
+check("browser row cap retains 5000 rows and discloses original 5001", () => {
+  const large = library.saveDataset({ id: "large", name: "large", columns, rows: Array.from({ length: 5001 }, (_, amount) => ({ amount, label: "x" })), rowCount: 5001 });
+  assert.equal(large.rows.length, 5000); assert.equal(large.rowCount, 5001);
+  assert.equal(createAnalysisContext(large).sampled, true);
+});
 unsubscribe();
 console.log(`All ${count} dataset-continuity checks passed`);
