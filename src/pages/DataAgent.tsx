@@ -116,8 +116,8 @@ const DataAgent = () => {
   const [library, setLibrary] = useState<StoredDataset[]>([]);
   const requestedTab = searchParams.get("tab");
   const [activeTab, setTabState] = useState(requestedTab && DATA_PANEL_IDS.includes(requestedTab) ? requestedTab : "upload");
-  const setActiveTab = useCallback((next: string | ((current: string) => string)) => {
-    setTabState(current => typeof next === "function" ? next(current) : next);
+  const setActiveTab = useCallback((next: string) => {
+    setTabState(next);
     if (typeof next === "string") {
       setSearchParams(previous => { const params = new URLSearchParams(previous); params.set("tab", next); return params; });
     }
@@ -314,7 +314,7 @@ const DataAgent = () => {
         <main 
           data-share-root
           className={cn(
-            "flex-1 min-h-0 overflow-y-auto transition-all duration-200",
+            "flex-1 min-w-0 min-h-0 overflow-y-auto transition-all duration-200",
             "pb-24 md:pb-6",
             ""
           )}

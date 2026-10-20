@@ -47,7 +47,7 @@ const FilterBar = ({ dateColumns, value, onChange, rightSlot }: Props) => {
         }
         disabled={!hasDate}
       >
-        <SelectTrigger className="h-8 w-[180px] text-xs">
+        <SelectTrigger aria-label="Date column" className="h-8 w-[180px] text-xs">
           <SelectValue placeholder={hasDate ? "Select date column" : "No date column"} />
         </SelectTrigger>
         <SelectContent>
@@ -59,7 +59,7 @@ const FilterBar = ({ dateColumns, value, onChange, rightSlot }: Props) => {
           ))}
         </SelectContent>
       </Select>
-      <div className="flex items-center gap-1">
+      <div className="flex flex-wrap items-center gap-1">
         {PRESETS.map((p) => (
           <Button
             key={p.key}

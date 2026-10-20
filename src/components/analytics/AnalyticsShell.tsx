@@ -231,7 +231,7 @@ const AnalyticsShell = () => {
                   key={m.id}
                   onClick={() => goToModule(m.id)}
                   className={cn(
-                    "flex items-center justify-start gap-2 px-3 py-2 rounded-md text-xs text-left whitespace-nowrap lg:whitespace-normal transition-colors w-full",
+                    "flex items-center justify-start gap-2 px-3 py-2 rounded-md text-xs text-left whitespace-nowrap lg:whitespace-normal transition-colors w-auto shrink-0 lg:w-full",
                     isActive
                       ? "bg-primary text-primary-foreground"
                       : "hover:bg-muted text-foreground/80",
@@ -260,7 +260,7 @@ const AnalyticsShell = () => {
               <p className="text-xs text-muted-foreground">{activeModule.description}</p>
             </div>
             <div className="flex items-center gap-2 flex-wrap justify-end">
-              <ModelSelector />
+              <details><summary className="text-xs text-muted-foreground cursor-pointer">Analysis settings</summary><ModelSelector /></details>
               <SavedViewsMenu
                 currentModule={active}
                 currentFilter={filter}
