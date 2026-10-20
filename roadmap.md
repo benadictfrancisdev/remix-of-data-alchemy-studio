@@ -2,7 +2,7 @@
 
 Phase 1 (docs) complete. Executing implementation slices per approved plan.
 
-- [ ] Slice 1 — Correctness & context: fix confirmed AI pipeline defects (RC-1..RC-9, RC-12) + regression tests
+- [x] Slice 1 — Correctness & context: fixed RC-1..RC-9, RC-12 (sampling, forecast context, stats mismatch, concise Q&A, honest ML estimates, cache fingerprint, deep-mode credits, confidence scale, PII leak, fabricated fallbacks) + bun regression checks; edge functions deployed
 - [ ] Slice 2 — Dataset continuity: consistent dataset identity/version/scope across workflows
 - [ ] Slice 3 — AI query pipeline: bounded analysis + concise evidence-grounded responses
 - [ ] Slice 4 — Navigation & shared shell: consolidate sidebar, fix mobile/Event Engine nav
