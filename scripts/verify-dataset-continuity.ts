@@ -65,6 +65,11 @@ check("sampling disclosure reports actual scope", () => {
   assert.equal(context.sampled, true); assert.equal(context.analyzedRowCount, 2); assert.match(describeScope(context), /Sample/);
 });
 check("unknown original count remains unavailable", () => assert.equal(createAnalysisContext({ name: "unknown", columns, rows }).originalRowCount, null));
+check("library does not invent total for a connector without row count", () => {
+  const connector = library.saveDataset({ id: "connector", name: "connector", columns, rows });
+  assert.equal(connector.rowCount, null);
+  library.setActiveDataset("a");
+});
 check("empty cleaned data is not replaced with raw rows", () => {
   const empty = library.saveDataset({ ...first, cleanedRows: [] });
   assert.equal(library.getEffectiveRows(empty).length, 0); assert.equal(empty.state, "cleaned");

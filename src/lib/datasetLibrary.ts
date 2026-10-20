@@ -119,7 +119,7 @@ export const saveDataset = (input: {
   name: string;
   columns: string[];
   rows: Record<string, unknown>[];
-  rowCount?: number;
+  rowCount?: number | null;
   cleanedRows?: Record<string, unknown>[];
 }): StoredDataset => {
   const sampled = input.rows.length > MAX_ROWS ? input.rows.slice(0, MAX_ROWS) : input.rows;
