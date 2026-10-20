@@ -11,7 +11,7 @@
 
 ## 1. Core workflow — Data Agent (`/data-agent`)
 
-Current: 24 navigation entries in 5 groups (`src/pages/DataAgent.tsx:72–125`).
+Current: **26 navigation entries in 5 groups** (`src/pages/DataAgent.tsx:72–125`; the adjacent "4 groups, 14 modules" comment is stale).
 
 | Capability | Status (audit) | User problem | Core journey? | Disposition | Rationale / risk |
 |---|---|---|---|---|---|
@@ -39,7 +39,7 @@ Current: 24 navigation entries in 5 groups (`src/pages/DataAgent.tsx:72–125`).
 | History | Implemented, unverified | Past AI runs | Supporting | **MAKE CONTEXTUAL** | Accessible from AI surfaces, not a primary destination. |
 | System Status | Implemented, unverified | Diagnostics | Supporting | **MAKE CONTEXTUAL** | Move to settings/footer-level diagnostics. |
 
-**Result:** 24 entries → **7 core** (Upload, Connectors*, Preview, Statistics, Chat, Decisions, Report) + grouped advanced sections. *Connectors visible but not on the default path.
+**Result:** 26 entries → **7 core** (Upload, Connectors*, Preview, Statistics, Chat, Decisions, Report) + grouped advanced sections. *Connectors visible but not on the default path.
 
 ## 2. Analytics Hub (`/analytics/:module`)
 
@@ -134,4 +134,15 @@ All public routes (`/`, `/platform`, feature pages, `/pricing`, `/founder`, blog
 | DEFER | 8 |
 | DEPRECATE | 2 (scheduled-report mock, simulated-ML-as-real) |
 
-**Scope reduction calculation:** visible decision points drop from ~44 (24 Data Agent + 10 Analytics + Feed + Dashboards + 8 Event routes) to ~20 (5 primary domains; 7 core Data Agent entries; 7 core Analytics modules; advanced groups collapsed). **≈ 55% reduction in visible workflow complexity** with zero feature deletions in this phase. All CONSOLIDATE items require implementation comparison before any merge (per audit §4.2).
+**Scope reduction calculation:** visible decision points drop from ~46 (26 Data Agent + 10 Analytics + Feed + Dashboards + 8 Event routes) to ~20 (5 primary domains; 7 core Data Agent entries; 7 core Analytics modules; advanced groups collapsed). **≈ 57% reduction in visible workflow complexity** with zero feature deletions in this phase. All CONSOLIDATE items require implementation comparison before any merge (per audit §4.2).
+
+## 11. Additional findings from Phase 1 investigation (20 Oct 2026)
+
+Verified during this phase, feeding the dispositions above:
+
+- **Decision Feed "Act" button** only shows a success toast; no backend action is queued (`DecisionFeed.tsx:128–138`). "Refreshed continuously" copy is unsupported by the mount-only storage read (`:90–100,165–166`). → Reinforces FIX disposition; add "truthful action states" to FR-6.
+- **Team Hub** invitations/roles/comments mutate component state only; "Invitation sent" is a toast (`TeamCollaborationHub.tsx:78–160`). The separate `useCollaboration` realtime hook is a different, real implementation. → Team Hub downgraded to **UI only**; DEFER stands.
+- **Admin entitlement** is a frontend email allowlist granting 999,999 credits and bypassing server deduction (`adminConfig.ts`, `useCredits.tsx:14–27`). → Noted as a testing backdoor, not tenant RBAC; flag for security scope.
+- **razorpay-payment** action endpoint reads caller-supplied `action,userId` without verified Firebase identity (`razorpay-payment/index.ts:28–55`). → Added to security scope (joins SEC list).
+- **Live Connectors adapters are real code** (Sheets CSV export, Postgres/MySQL clients, S3 SigV4, Tally XML, Zoho OAuth, Vyapar/Busy exports) but runtime-unverified; Google Sheets is CSV-export, not full OAuth. → KEEP+FIX stands; per-connector verification (R-CON01) required before marketing claims.
+- **Report Forge** has no confirmed mounted caller; PersonaReports is a static catalogue, not a report viewer. → DEFER stands for ReportForge/AutoReportEngine.

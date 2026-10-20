@@ -22,7 +22,7 @@ It is **not** (for this release scope): an enterprise event-operations platform,
 | P1 | A business user has a spreadsheet and cannot quickly answer "what is happening in my business?" without a data analyst. | Product positioning *(verified in marketing copy)*; no customer research exists *(assumption: this is the primary job)*. |
 | P2 | Existing BI tools require setup, modeling, and expertise before the first answer. | *(Assumption — no competitive research on file.)* |
 | P3 | Users cannot tell whether an AI answer is measured from their data, estimated, or invented. | Audit findings UX-03/UX-07, simulated ML paths *(verified)*. |
-| P4 | The product presents too many overlapping entry points; new users cannot find the end-to-end path. | 24 Data Agent nav items + 10 Analytics modules + separate Decision Feed, Dashboards, Events *(verified)*. |
+| P4 | The product presents too many overlapping entry points; new users cannot find the end-to-end path. | 26 Data Agent nav items + 10 Analytics modules + separate Decision Feed, Dashboards, Events *(verified: `DataAgent.tsx:72–125`)*. |
 
 ### 1.2 Primary use cases
 
@@ -86,7 +86,7 @@ Every first-run experience, empty state, and navigation treatment should point a
 | BR-AC2 | Every visible destination in navigation opens a working panel or a truthful unavailable state. | 100% of nav entries; zero silent blanks. |
 | BR-AC3 | Every AI answer shows provenance and scope. | 100% of responses in the evaluation set (see AI contract doc). |
 | BR-AC4 | No simulated output is presented as measured. | Zero occurrences in evaluation set and code review. |
-| BR-AC5 | Visible workflow complexity reduced ~50%. | Count of default-path destinations: from 24 Data Agent entries + 10 Analytics modules to a target of ≤ 8 core + advanced groupings (see Disposition Matrix §methodology). |
+| BR-AC5 | Visible workflow complexity reduced ~50%. | Count of default-path destinations: from 26 Data Agent entries + 10 Analytics modules to a target of ≤ 8 core + advanced groupings (see Disposition Matrix §methodology). |
 | BR-AC6 | No regression in auth, credits, connectors, export, or existing routes. | Phase 0.2 regression matrix executed. |
 
 ---
@@ -106,7 +106,7 @@ This program separates concerns that were previously bundled:
 
 ## 3. Verified facts vs assumptions
 
-**Verified (source/browser evidence):** route inventory (41 routes), Data Agent 24-entry navigation, Analytics 10 modules, simulated ML prompts, mocked scheduled reports, placeholder Event screens, dataset store fragmentation, privacy-claim mismatch, mobile nav ID mismatches.
+**Verified (source/browser evidence):** route inventory (41 routes), Data Agent 26-entry navigation in 5 groups (the adjacent code comment claiming "4 groups, 14 modules" is stale), Analytics 10 modules, simulated ML prompts, mocked scheduled reports, placeholder Event screens, dataset store fragmentation, privacy-claim mismatch, mobile nav ID mismatches, server-side AI context truncated to as few as 5 rows/15 columns for ordinary chat.
 
 **Assumptions requiring owner confirmation:** primary user persona and frequency of use; which advanced tools are actually used; the ~50% complexity-reduction target's acceptable form; whether privacy marketing or persistence behavior changes; whether the Event Engine remains in the product at all.
 
@@ -114,6 +114,6 @@ This program separates concerns that were previously bundled:
 
 Counted units are **visible workflow destinations** (navigation entries a user must choose between), not lines of code:
 
-- Current: 24 Data Agent entries + 10 Analytics modules + Decision Feed + Dashboards + 8 Event routes ≈ **44 product destinations** across overlapping shells.
+- Current: 26 Data Agent entries + 10 Analytics modules + Decision Feed + Dashboards + 8 Event routes ≈ **46 product destinations** across overlapping shells.
 - Proposed: 5 primary destinations (Data, Analyze, Decide, Dashboards, Events) with advanced tools grouped contextually inside them ≈ **~20 visible choices** at any decision point.
-- Estimated reduction: **~55% of visible decision points**, with zero feature deletions in this phase. Calculation detail in the Disposition Matrix §7.
+- Estimated reduction: **~57% of visible decision points**, with zero feature deletions in this phase. Calculation detail in the Disposition Matrix §10.
