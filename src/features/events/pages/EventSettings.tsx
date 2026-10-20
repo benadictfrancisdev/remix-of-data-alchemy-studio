@@ -4,7 +4,7 @@ import { StateView } from "@/components/enterprise/feedback/StateView";
 export default function EventSettings() {
   return (
     <AppShell breadcrumbs={[{ label: "Event Engine", to: "/app/events" }, { label: "Settings" }]} title="Workspace Settings">
-      <StateView kind="empty" title="Settings coming online" description="Tenant, organization, RBAC, retention, API keys, and webhooks." />
+      <StateView kind="empty" title="Workspace settings are planned" description="Retention, API keys and workspace settings are not configurable on this page yet." />
     </AppShell>
   );
 }
