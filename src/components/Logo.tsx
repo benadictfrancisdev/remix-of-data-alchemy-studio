@@ -33,7 +33,7 @@ const Logo = ({ className, size = "md", showText = true, iconOnly = false }: Log
         alt="SpaceForge AI"
         width={s}
         height={s}
-        className="shrink-0 object-contain"
+        className="shrink-0 object-contain grayscale brightness-[1.35] contrast-[1.1]"
         style={{ width: s, height: s }}
       />
 
@@ -49,8 +49,8 @@ const Logo = ({ className, size = "md", showText = true, iconOnly = false }: Log
             letterSpacing: "0",
           }}
         >
-          <span className="font-light">Space</span>
-          <span className="font-medium text-primary">Forge</span>
+          <span className="font-medium text-muted-foreground">Space</span>
+          <span className="font-medium text-foreground">Forge</span>
         </span>
       )}
     </div>
