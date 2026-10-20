@@ -45,7 +45,7 @@ const Logo = ({ className, size = "md", showText = true, iconOnly = false }: Log
             "leading-none flex items-baseline text-foreground font-display"
           )}
           style={{
-            fontFamily: "'Outfit', 'Manrope', system-ui, sans-serif",
+            fontFamily: "'Sora', 'DM Sans', system-ui, sans-serif",
             letterSpacing: "0",
           }}
         >
