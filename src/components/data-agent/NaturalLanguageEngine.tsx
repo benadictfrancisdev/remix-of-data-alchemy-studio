@@ -303,69 +303,54 @@ const NaturalLanguageEngine = ({
     }
   };
 
+  // Honest offline fallback: only locally computed, verifiable statistics.
+  // No fabricated confidence, no random predictions, no invented outliers.
   const generateLocalResponse = (query: string, context: any) => {
     const queryLower = query.toLowerCase();
-    const numericCols = context.numericColumns || [];
-    const categoricalCols = context.categoricalColumns || [];
-    
-    let answer = "";
-    let charts: ChartSuggestion[] = [];
-    let insights: string[] = [];
-    let actions: ActionItem[] = [];
-    let confidence = 96;
+    const numericCols: string[] = context.numericColumns || [];
+    const categoricalCols: string[] = context.categoricalColumns || [];
+
+    let answer = "The AI service is unavailable right now, so here are statistics computed locally in your browser:\n\n";
+    const charts: ChartSuggestion[] = [];
+    const insights: string[] = [];
+    const actions: ActionItem[] = [];
 
     if (queryLower.includes("trend") || queryLower.includes("pattern")) {
-      answer = `I've identified several trends in your ${context.datasetName} dataset:\n\n`;
-      if (numericCols.length > 0) {
-        answer += `📈 **${numericCols[0]}** shows significant variation across your ${context.totalRows} records.\n`;
-        insights.push(`${numericCols[0]} has potential for trend analysis`);
-        charts.push({
-          type: "line",
-          title: `${numericCols[0]} Trend`,
-          xAxis: columns[0],
-          yAxis: numericCols[0],
-          description: "Time-series trend visualization"
-        });
+      const col = numericCols[0];
+      const trend = col ? linearTrend(numericValues(data, col)) : null;
+      if (col && trend) {
+        answer += `${col} shows a ${trend.direction} trend across your ${context.totalRows} records (slope ${trend.slopePerStep.toFixed(2)} per row).\n`;
+        insights.push(`${col}: ${trend.direction} trend`);
+        charts.push({ type: "line", title: `${col} Trend`, xAxis: columns[0], yAxis: col, description: "Row-order trend" });
+      } else {
+        answer += "Not enough numeric data to compute a trend.\n";
       }
-      confidence = 97;
     } else if (queryLower.includes("anomal") || queryLower.includes("outlier")) {
-      answer = `🔍 **Anomaly Detection Results:**\n\nI've scanned ${context.totalRows} records for statistical outliers.\n\n`;
-      if (numericCols.length > 0 && context.sampleStats?.[0]) {
-        const stat = context.sampleStats[0];
-        answer += `• **${stat.column}**: Range ${stat.min} - ${stat.max}, potential outliers detected above ${(parseFloat(stat.max) * 0.9).toFixed(2)}\n`;
-        insights.push(`Outliers detected in ${stat.column}`);
+      const col = numericCols[0];
+      const outliers = col ? iqrOutliers(numericValues(data, col)) : null;
+      if (col && outliers) {
+        answer += `${col}: ${outliers.count} IQR outliers outside [${outliers.lowerBound.toFixed(2)}, ${outliers.upperBound.toFixed(2)}] across ${context.totalRows} records.\n`;
+        insights.push(`${outliers.count} outliers in ${col}`);
+      } else {
+        answer += "Not enough numeric data to detect outliers.\n";
       }
-      confidence = 94;
     } else if (queryLower.includes("correlat")) {
-      answer = `📊 **Correlation Analysis:**\n\n`;
       if (numericCols.length >= 2) {
-        answer += `I found potential correlations between:\n• ${numericCols[0]} and ${numericCols[1]}\n`;
-        charts.push({
-          type: "scatter",
-          title: `${numericCols[0]} vs ${numericCols[1]} Correlation`,
-          xAxis: numericCols[0],
-          yAxis: numericCols[1],
-          description: "Scatter plot showing correlation"
-        });
+        const r = pearson(numericValues(data, numericCols[0]), numericValues(data, numericCols[1]));
+        if (r !== null) {
+          const strength = Math.abs(r) > 0.7 ? "strong" : Math.abs(r) > 0.3 ? "moderate" : "weak";
+          answer += `${numericCols[0]} vs ${numericCols[1]}: Pearson r = ${r.toFixed(2)} (${strength} ${r >= 0 ? "positive" : "negative"}).\n`;
+          charts.push({ type: "scatter", title: `${numericCols[0]} vs ${numericCols[1]}`, xAxis: numericCols[0], yAxis: numericCols[1], description: "Scatter plot" });
+        } else {
+          answer += "Could not compute a correlation (insufficient or constant values).\n";
+        }
+      } else {
+        answer += "Need at least two numeric columns for correlation.\n";
       }
-      confidence = 95;
-    } else if (queryLower.includes("summar") || queryLower.includes("overview") || queryLower.includes("metric")) {
-      answer = `📋 **Dataset Summary:**\n\n`;
-      answer += `• **Records:** ${context.totalRows.toLocaleString()}\n`;
-      answer += `• **Fields:** ${context.totalColumns}\n`;
-      answer += `• **Numeric columns:** ${numericCols.length}\n`;
-      answer += `• **Categorical columns:** ${categoricalCols.length}\n\n`;
-      
-      if (context.sampleStats?.length > 0) {
-        answer += `**Key Metrics:**\n`;
-        context.sampleStats.slice(0, 3).forEach((stat: any) => {
-          answer += `• ${stat.column}: Avg ${stat.avg}, Range [${stat.min} - ${stat.max}]\n`;
-        });
-      }
-      confidence = 98;
+    } else if (queryLower.includes("predict") || queryLower.includes("forecast")) {
+      answer += "Predictions and forecasts require the AI service, which is currently unavailable. Please try again in a moment.";
     } else if (queryLower.includes("dashboard") || queryLower.includes("chart")) {
-      answer = `🎯 **Recommended Dashboard:**\n\nBased on your data structure, I suggest:\n\n`;
-      
+      answer += `Suggested charts based on your data structure:\n\n`;
       if (categoricalCols.length > 0 && numericCols.length > 0) {
         charts.push({
           type: "bar",
@@ -374,20 +359,18 @@ const NaturalLanguageEngine = ({
           yAxis: numericCols[0],
           description: "Category comparison"
         });
-        answer += `1. **Bar Chart**: Compare ${numericCols[0]} across ${categoricalCols[0]} categories\n`;
+        answer += `1. Bar Chart: Compare ${numericCols[0]} across ${categoricalCols[0]} categories\n`;
       }
-      
       if (numericCols.length > 0) {
         charts.push({
           type: "area",
           title: `${numericCols[0]} Trend`,
           xAxis: columns[0],
           yAxis: numericCols[0],
-          description: "Trend over time"
+          description: "Trend over rows"
         });
-        answer += `2. **Area Chart**: Visualize ${numericCols[0]} trends\n`;
+        answer += `2. Area Chart: Visualize ${numericCols[0]} across rows\n`;
       }
-      
       if (categoricalCols.length > 0) {
         charts.push({
           type: "pie",
