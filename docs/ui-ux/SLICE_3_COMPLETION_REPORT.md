@@ -46,3 +46,11 @@ Light-first theme; simplified homepage; no empty-data example decisions; action 
 
 ## Acceptance decision
 Bounded local frontend verification passed. **Do not label Slice 3 fully production-certified** until the authenticated/live gates and comprehensive deep-route review above are completed. Slice 4/5 navigation/module objectives are folded into this reconstruction; security/business changes remain out of scope.
+
+## Obsidian & Silver reconstruction (2026-10-20)
+- Dark-only tokens (index.css final block); theme toggle removed; silver logo.
+- Landing rebuilt: Hero + LandingSections (capabilities, product, workflow, AI, analytics/decisions/dashboards, privacy, CTA). No fabricated logos, testimonials or metrics.
+- Analytics: AnalysisComposer with column-derived suggestions; hands question to Chat prefilled, never auto-sent.
+- New /billing (Usage & Billing) in workspace nav: plan, credits usage (server `subscription-status`), existing PaymentHistory with cancel/refund confirmations. No billing logic changed.
+- Verified locally: build OK, 5 billing-usage checks, Slice 1 (12) and Slice 2 (25) checks, no page errors/overflow at 1280/390 on overview, data, analytics, billing, decisions (signed out).
+- Not verified: signed-in billing data, payment flows, live AI answers.
