@@ -269,12 +269,12 @@
 
   body {
     background: hsl(var(--background));
-    font-family: Manrope, system-ui, sans-serif;
+    font-family: "DM Sans", system-ui, sans-serif;
     line-height: 1.65;
   }
 
   h1, h2, h3, h4 {
-    font-family: "Space Grotesk", Manrope, system-ui, sans-serif;
+    font-family: "Sora", "DM Sans", system-ui, sans-serif;
     letter-spacing: 0;
   }
 
@@ -468,7 +468,7 @@
   .singularity-display {
     max-width: 58rem;
     color: hsl(var(--foreground) / 0.92);
-    font-family: "Space Grotesk", sans-serif;
+    font-family: "Sora", sans-serif;
     font-size: clamp(3.25rem, 8.2vw, 7.75rem);
     font-weight: 300;
     line-height: 0.93;
@@ -597,7 +597,7 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    font-family: Manrope, system-ui, sans-serif;
+    font-family: "DM Sans", system-ui, sans-serif;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -613,7 +613,7 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: "Space Grotesk", Manrope, system-ui, sans-serif;
+    font-family: "Sora", "DM Sans", system-ui, sans-serif;
     letter-spacing: 0;
   }
 
@@ -1244,9 +1244,9 @@ body .singularity-ambient { display: none; }
 }
 
 @layer components {
-  .sf-display { font-family: "Outfit", Manrope, system-ui, sans-serif; font-weight: 500; letter-spacing: 0; line-height: 1.08; }
-  .sf-home { font-family: "Outfit", Manrope, system-ui, sans-serif; letter-spacing: 0; }
-  .sf-home h1, .sf-home h2, .sf-home h3 { font-family: "Outfit", Manrope, system-ui, sans-serif; letter-spacing: 0; }
+  .sf-display { font-family: "Sora", "DM Sans", system-ui, sans-serif; font-weight: 500; letter-spacing: 0; line-height: 1.08; }
+  .sf-home { font-family: "Sora", "DM Sans", system-ui, sans-serif; letter-spacing: 0; }
+  .sf-home h1, .sf-home h2, .sf-home h3 { font-family: "Sora", "DM Sans", system-ui, sans-serif; letter-spacing: 0; }
   .sf-hero-brand { font-size: 3.5rem; font-weight: 500; line-height: 1.05; }
   .sf-brand-blue { color: var(--sf-silver-blue); }
   @media (min-width: 640px) { .sf-hero-brand { font-size: 5.5rem; } }
