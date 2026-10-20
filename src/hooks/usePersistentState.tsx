@@ -33,6 +33,7 @@ export function usePersistentState<T>(options: UsePersistentStateOptions<T>) {
     const loadState = async () => {
       if (!user) {
         setIsLoading(false);
+        setLoadedKey(currentKey);
         return;
       }
 
@@ -114,7 +115,7 @@ export function usePersistentState<T>(options: UsePersistentStateOptions<T>) {
       } catch (err) {
         console.error('Error saving persistent state:', err);
       } finally {
-        setIsSaving(false);
+        if (generation === generationRef.current) setIsSaving(false);
       }
     }, debounceMs);
   }, [user, key, debounceMs]);

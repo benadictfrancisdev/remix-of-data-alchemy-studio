@@ -86,12 +86,16 @@ const Dashboards = () => {
   const [collaboratorRole, setCollaboratorRole] = useState<"viewer" | "editor">("viewer");
   const source = useActiveDataset();
   const requestGeneration = useRef(0);
+  const dashboardLoadGeneration = useRef(0);
+  const restoredSourceId = useRef<string | null>(null);
   const [datasetLoading, setDatasetLoading] = useState(false);
   const [datasetError, setDatasetError] = useState<string | null>(null);
   const sourceVersion = source.dataset ? getDatasetVersion(source.dataset) : "empty";
 
   useEffect(() => {
     requestGeneration.current++;
+    dashboardLoadGeneration.current++;
+    restoredSourceId.current = null;
     setActiveDatasetState(null);
     setDatasetError(null); setDatasetLoading(false);
     setDoc(emptyDashboard()); setShareLink(null); setSelectedTileId(null);
@@ -103,7 +107,9 @@ const Dashboards = () => {
     requestGeneration.current++;
     const local = source.dataset;
     setActiveDatasetState({ ...local, rows: getEffectiveRows(local), provenance: "local", state: local.state ?? "raw" });
-    setDoc(d => ({ ...d, datasetId: local.id, filters: [] }));
+    const preserveFilters = restoredSourceId.current === local.id;
+    restoredSourceId.current = null;
+    setDoc(d => ({ ...d, datasetId: local.id, filters: preserveFilters ? d.filters : [] }));
     setDatasetLoading(false); setDatasetError(null); setShareLink(null);
   }, [sourceVersion, source.owner]);
 
@@ -137,12 +143,13 @@ const Dashboards = () => {
   }, [user?.id]);
 
   // Lazily hydrate a dataset's rows the first time it is selected.
-  const selectDataset = useCallback(async (option: DatasetOption) => {
+  const selectDataset = useCallback(async (option: DatasetOption, preserveFilters = false) => {
     const generation = ++requestGeneration.current;
     setShareLink(null); setDatasetError(null);
-    setDoc(d => ({ ...d, datasetId: option.id, filters: [] }));
+    setDoc(d => ({ ...d, datasetId: option.id, filters: preserveFilters ? d.filters : [] }));
     const local = source.library.find(d => d.id === option.id);
     if (local) {
+      restoredSourceId.current = preserveFilters ? local.id : null;
       setActiveDataset(local.id);
       setActiveDatasetState({ ...local, rows: getEffectiveRows(local), state: local.state ?? "raw", provenance: "local" });
       setDatasetLoading(false); return;
@@ -168,10 +175,11 @@ const Dashboards = () => {
   // Load saved dashboards list
   const refreshDashboardList = useCallback(async () => {
     if (!user?.id) return;
+    const generation = dashboardLoadGeneration.current;
     const { data } = await supabase.from("dashboards")
       .select("id, name, updated_at")
       .order("updated_at", { ascending: false }) as { data: { id: string; name: string; updated_at: string }[] | null };
-    setSavedDashboards(data || []);
+    if (generation === dashboardLoadGeneration.current) setSavedDashboards(data || []);
   }, [user?.id]);
 
   useEffect(() => { refreshDashboardList(); }, [refreshDashboardList]);
@@ -294,7 +302,9 @@ const Dashboards = () => {
   };
 
   const loadDashboard = async (id: string) => {
+    const generation = ++dashboardLoadGeneration.current;
     const { data, error } = await supabase.from("dashboards").select("*").eq("id", id).single();
+    if (generation !== dashboardLoadGeneration.current) return;
     if (error) { toast.error("Load failed"); return; }
     const d = data as unknown as { id: string; name: string; description: string; dataset_id: string; tiles: BuilderTile[]; filters: PageFilter[]; theme: DashboardDoc["theme"]; calculated_fields: DashboardDoc["calculatedFields"] };
     setDoc({
@@ -309,7 +319,7 @@ const Dashboards = () => {
     if (d.dataset_id) {
       setActiveDatasetState(null);
       const ds = source.library.find(x => x.id === d.dataset_id) || datasets.find(x => x.id === d.dataset_id);
-      if (ds) void selectDataset(ds);
+      if (ds) void selectDataset(ds, true);
       else setDatasetError("The saved dashboard's source dataset is unavailable. Select a source to continue.");
     } else {
       requestGeneration.current++;
