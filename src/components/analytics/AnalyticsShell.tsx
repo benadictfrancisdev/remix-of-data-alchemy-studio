@@ -15,6 +15,7 @@ import SavedViewsMenu from "./SavedViewsMenu";
 import AnalyticsWidget from "./AnalyticsWidget";
 import ModelSelector from "@/components/data-agent/ModelSelector";
 import BusinessHealthHub from "./BusinessHealthHub";
+import AnalysisComposer from "./AnalysisComposer";
 
 // Lazy-load every panel — Hub stays fast, only the opened module pays the cost
 const AutoInsightGenerator = lazy(() => import("@/components/data-agent/AutoInsightGenerator"));
@@ -256,8 +257,8 @@ const AnalyticsShell = () => {
         <div className="flex flex-col gap-3">
           <div className="flex items-start justify-between gap-3 flex-wrap">
             <div className="min-w-0">
-              <h1 className="text-xl font-semibold tracking-tight">{activeModule.label}</h1>
-              <p className="text-xs text-muted-foreground">{activeModule.description}</p>
+              <h1 className="sf-display text-3xl text-foreground">{activeModule.label}</h1>
+              <p className="mt-1 text-sm text-muted-foreground">{activeModule.description}</p>
             </div>
             <div className="flex items-center gap-2 flex-wrap justify-end">
               <details><summary className="text-xs text-muted-foreground cursor-pointer">Analysis settings</summary><ModelSelector /></details>
@@ -272,6 +273,7 @@ const AnalyticsShell = () => {
               />
             </div>
           </div>
+          <AnalysisComposer columns={dataset.columns} columnTypes={columnTypes} />
           <FilterBar
             dateColumns={dateColumns}
             value={filter}

@@ -91,7 +91,10 @@ const DataChat = ({ dataset }: DataChatProps) => {
   const sessionTitle = `Chat with ${dataset.name} [${dataset.id ?? "local"}:${context.fingerprint}:${context.state}]`;
   const { user } = useAuth();
   const [messages, setMessages] = useState<Message[]>([]);
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(() => {
+    // Question handed over from the Analytics composer; prefilled, never auto-sent (no surprise AI cost).
+    try { const q = sessionStorage.getItem("sf:pendingQuestion") || ""; sessionStorage.removeItem("sf:pendingQuestion"); return q; } catch { return ""; }
+  });
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingHistory, setIsLoadingHistory] = useState(true);
   const [selectedColor, setSelectedColor] = useState(CHAT_COLORS[0]);
