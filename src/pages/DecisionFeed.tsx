@@ -48,44 +48,6 @@ const categoryIcons: Record<DecisionCategory, typeof Wallet> = {
   correlation: GitBranch,
 };
 
-interface StoredDataset {
-  datasetName: string;
-  columns: string[];
-  rowCount: number;
-  sampledRowCount: number;
-  rows: Record<string, unknown>[];
-}
-
-// ─── Sample fallback decisions (only when no data is connected) ─────
-const sampleResult: DecisionFeedResult = {
-  domain: "general",
-  forgeScore: 71,
-  scoreLabel: "Watch",
-  scoreSummary: "These are example decisions — connect your data to see your own.",
-  decisions: [
-    {
-      id: "demo-1", category: "cashflow", severity: "critical",
-      problem: "Cash will run out in 47 days at current burn rate",
-      impact: "Payroll for next month at risk",
-      impactValue: "47d",
-      action: "Collect overdue receivables — 8 invoices > 30 days late",
-      actionLabel: "See Live Decisions",
-      source: "Example data",
-      evidence: ["Sample insight only", "Connect Tally / Zoho / CSV", "Real numbers will appear here"],
-    },
-    {
-      id: "demo-2", category: "revenue", severity: "high",
-      problem: "Revenue projected to drop 12% next month",
-      impact: "South region driving the dip",
-      impactValue: "−12%",
-      action: "Re-engage top 5 accounts that reduced order frequency",
-      actionLabel: "See Live Decisions",
-      source: "Example data",
-      evidence: ["Demo only", "Upload data to personalise"],
-    },
-  ],
-};
-
 const DecisionFeed = () => {
   const [active, setActive] = useState<string>("all");
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});

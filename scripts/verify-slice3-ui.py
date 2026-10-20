@@ -62,6 +62,10 @@ async def workflow(browser,width):
     await visit(page,'/data-agent?demo=true&tab=upload');await page.get_by_role('button',name='Understand',exact=True).click();await page.go_back();await page.wait_for_timeout(250)
     record(f'{width}: browser back','tab=upload' in page.url and await page.get_by_role('heading',name='Upload',exact=True).count()==1)
     await page.go_forward();await page.wait_for_timeout(250);record(f'{width}: browser forward','tab=preview' in page.url)
+    if width<768:
+        await page.get_by_role('button',name='Tools',exact=True).click()
+        record(f'{width}: all mobile tools',await page.get_by_role('dialog').get_by_role('button',name='Live Connectors',exact=True).count()==1)
+        await page.keyboard.press('Escape')
     if width<1280:
         await page.get_by_role('button',name='Open workspace navigation').click()
         nav=page.get_by_role('navigation',name='Mobile workspace');record(f'{width}: six destinations',await nav.get_by_role('link').count()==8)
@@ -91,15 +95,27 @@ async def route_coverage(browser):
             text=await page.locator('body').inner_text()
             overflow=await page.evaluate('document.documentElement.scrollWidth>innerWidth+1')
             record(f'route {width}: {pattern}',not overflow and 'failed to load' not in text.lower() and len(text)>10, 'overflow' if overflow else page.url.removeprefix(BASE))
-            slug=re.sub(r'[^a-zA-Z0-9]+','-',pattern).strip('-') or 'home'
+            slug='not-found' if pattern=='*' else (re.sub(r'[^a-zA-Z0-9]+','-',pattern).strip('-') or 'home')
             await page.screenshot(path=str(OUT/f'route-{width}-{slug}.png'))
         await context.close()
+
+async def sample_workflow(browser):
+    context=await browser.new_context(viewport={'width':1280,'height':1800});page=await setup(context)
+    await visit(page,'/data-agent?demo=true&tab=upload')
+    await page.get_by_role('button').filter(has_text='Sales Analytics').click();await page.wait_for_timeout(600)
+    record('sample: actual rows loaded',await page.get_by_role('button',name='Trim text',exact=True).count()==1 and '500' in await page.locator('body').inner_text())
+    await visit(page,'/data-agent?demo=true&tab=chat')
+    record('question composer named',await page.get_by_role('textbox',name='Ask a question about this dataset').count()==1 and await page.get_by_role('button',name='Send question').count()==1)
+    await visit(page,'/data-agent?demo=true&tab=live_connectors');await page.wait_for_timeout(1000)
+    record('connectors retain honest catalogue', 'Tally' in await page.locator('body').inner_text())
+    await context.close()
 
 async def main():
     async with async_playwright() as p:
         browser=await p.chromium.launch(headless=True)
         for width in WIDTHS: await workflow(browser,width)
         await route_coverage(browser)
+        await sample_workflow(browser)
         context=await browser.new_context(viewport={'width':1280,'height':1800},reduced_motion='reduce');page=await setup(context);await visit(page,'/overview');await page.get_by_role('button',name='Switch to dark mode').click();await page.reload();await page.wait_for_timeout(250)
         record('dark preference retained','dark' in (await page.locator('html').get_attribute('class') or ''))
         await page.screenshot(path=str(OUT/'after-dark-overview.png'));await context.close();await browser.close()
