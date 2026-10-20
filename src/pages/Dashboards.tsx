@@ -98,6 +98,7 @@ const Dashboards = () => {
     restoredSourceId.current = null;
     setActiveDatasetState(null);
     setDatasetError(null); setDatasetLoading(false);
+    setSaving(false);
     setDoc(emptyDashboard()); setShareLink(null); setSelectedTileId(null);
     setDatasets([]); setSavedDashboards([]);
   }, [source.owner]);
@@ -296,6 +297,7 @@ const Dashboards = () => {
       }
       if (generation !== dashboardLoadGeneration.current || selection !== requestGeneration.current) return;
       await refreshDashboardList();
+      if (generation !== dashboardLoadGeneration.current || selection !== requestGeneration.current) return;
       toast.success("Dashboard saved");
     } catch (e) {
       toast.error("Save failed: " + (e as Error).message);
@@ -314,6 +316,8 @@ const Dashboards = () => {
 
   const loadDashboard = async (id: string) => {
     const generation = ++dashboardLoadGeneration.current;
+    requestGeneration.current++;
+    setSaving(false);
     const { data, error } = await supabase.from("dashboards").select("*").eq("id", id).single();
     if (generation !== dashboardLoadGeneration.current) return;
     if (error) { toast.error("Load failed"); return; }

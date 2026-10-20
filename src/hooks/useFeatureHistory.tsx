@@ -91,8 +91,10 @@ export function useFeatureHistory(feature: FeatureKey | string, datasetName?: st
     !!entry && !!version && entry.input_summary?.datasetVersion === version && entry.user_id === (user?.id ?? "anon");
   const [latest, setLatest] = useState<FeatureHistoryEntry | null>(null);
   const [loading, setLoading] = useState(true);
+  const saveGeneration = useRef(0);
 
   useEffect(() => {
+    saveGeneration.current++;
     let cancelled = false;
     setLoading(true);
     setLatest(null);
@@ -121,12 +123,14 @@ export function useFeatureHistory(feature: FeatureKey | string, datasetName?: st
 
     return () => {
       cancelled = true;
+      saveGeneration.current++;
     };
   }, [user?.id, feature, datasetName, version]);
 
   const save = useCallback(
     async (output: unknown, inputSummary: Record<string, unknown> = {}) => {
       const ownerAtStart = getDatasetOwner();
+      const generation = saveGeneration.current;
       if (ownerAtStart !== (user?.id ?? "guest")) return null;
       const now = new Date().toISOString();
       const entry: FeatureHistoryEntry = {
@@ -154,7 +158,7 @@ export function useFeatureHistory(feature: FeatureKey | string, datasetName?: st
           input_summary: entry.input_summary,
           output,
         });
-        if (getDatasetOwner() !== ownerAtStart) return entry;
+        if (getDatasetOwner() !== ownerAtStart || generation !== saveGeneration.current) return entry;
         if (res.ok && res.data) {
           setLatest(res.data);
           writeLatestLocal(res.data);
