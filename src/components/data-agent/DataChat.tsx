@@ -103,6 +103,7 @@ const DataChat = ({ dataset }: DataChatProps) => {
   const [sessionId, setSessionId] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const scopeGeneration = useRef(0);
   
   const { preferences, trackInteraction, trackQuery, setExpertiseLevel, updateUIPreferences } = useUserPreferences();
   const { exportChatToPdf, generateShareableLink } = usePdfExport();
@@ -132,6 +133,9 @@ const DataChat = ({ dataset }: DataChatProps) => {
 
   // Load or create session and messages on mount
   useEffect(() => {
+    const generation = ++scopeGeneration.current;
+    const current = () => generation === scopeGeneration.current;
+    setMessages([]); setSessionId(null); setIsLoading(false); setIsLoadingHistory(true);
     const loadChatHistory = async () => {
       if (!user || !dataset.name) {
         setIsLoadingHistory(false);
@@ -150,6 +154,7 @@ const DataChat = ({ dataset }: DataChatProps) => {
           .order('created_at', { ascending: false })
           .limit(1)
           .maybeSingle();
+        if (!current()) return;
 
         if (existingSession) {
           setSessionId(existingSession.id);
@@ -160,6 +165,7 @@ const DataChat = ({ dataset }: DataChatProps) => {
             .select('*')
             .eq('session_id', existingSession.id)
             .order('created_at', { ascending: true });
+          if (!current()) return;
 
           if (savedMessages && savedMessages.length > 0) {
             const loadedMessages: Message[] = savedMessages.map(m => ({
@@ -183,6 +189,7 @@ const DataChat = ({ dataset }: DataChatProps) => {
             }])
             .select()
             .single();
+          if (!current()) return;
 
           if (newSession) {
             setSessionId(newSession.id);
@@ -191,11 +198,12 @@ const DataChat = ({ dataset }: DataChatProps) => {
       } catch (error) {
         console.error('Failed to load chat history:', error);
       } finally {
-        setIsLoadingHistory(false);
+        if (current()) setIsLoadingHistory(false);
       }
     };
 
     loadChatHistory();
+    return () => { scopeGeneration.current++; };
   }, [user, dataset.name, sessionTitle]);
 
   // Save message to database
@@ -359,6 +367,8 @@ const DataChat = ({ dataset }: DataChatProps) => {
 
   const handleSend = async () => {
     if (!input.trim() || isLoading) return;
+    const generation = scopeGeneration.current;
+    const current = () => generation === scopeGeneration.current;
 
     // Track interaction
     trackInteraction('message', input.length);
@@ -366,6 +376,7 @@ const DataChat = ({ dataset }: DataChatProps) => {
     trackQuery(input);
 
     const userSentiment = await analyzeSentiment(input);
+    if (!current()) return;
     
     const userMessage: Message = { 
       role: "user", 
@@ -395,10 +406,12 @@ const DataChat = ({ dataset }: DataChatProps) => {
         }
       });
 
+      if (!current()) return;
       if (error) throw error;
 
       // Adapt response based on user context
       const adaptedContent = await adaptResponse(data.response, userSentiment);
+      if (!current()) return;
       
       // Get chart recommendation if relevant
       let chartSuggestion = null;
@@ -408,6 +421,7 @@ const DataChat = ({ dataset }: DataChatProps) => {
           input.toLowerCase().includes('show me')) {
         trackInteraction('visualization');
         const chartRec = await getChartRecommendation();
+        if (!current()) return;
         if (chartRec?.recommendedChart) {
           chartSuggestion = {
             type: chartRec.recommendedChart.type,
@@ -437,10 +451,11 @@ const DataChat = ({ dataset }: DataChatProps) => {
         speakText(adaptedContent);
       }
     } catch (error) {
+      if (!current()) return;
       toast.error(error instanceof Error ? error.message : "Failed to get response");
       setMessages(prev => prev.slice(0, -1));
     } finally {
-      setIsLoading(false);
+      if (current()) setIsLoading(false);
     }
   };
 

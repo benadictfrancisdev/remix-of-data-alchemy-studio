@@ -223,7 +223,7 @@ const DecisionFeed = () => {
               <p className="text-sm text-foreground">
                 <span className="font-bold">Current browser copy</span> · Connected to{" "}
                 <span className="text-primary font-semibold">{stored.datasetName}</span>
-                <span className="text-muted-foreground"> · {stored.rowCount.toLocaleString()} rows · {stored.columns.length} columns · domain detected: <span className="text-foreground font-semibold capitalize">{result.domain}</span></span>
+                <span className="text-muted-foreground"> · {stored.rows.length.toLocaleString()} analyzed rows · {stored.columns.length} columns · domain detected: <span className="text-foreground font-semibold capitalize">{result.domain}</span></span>
               </p>
             </div>
           )}

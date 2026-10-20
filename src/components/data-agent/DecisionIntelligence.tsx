@@ -13,7 +13,7 @@ import { useDataMemory } from "@/hooks/useDataMemory";
 import { usePdfExport } from "@/hooks/usePdfExport";
 import EnterpriseInsightView from "./EnterpriseInsightView";
 import { isUniversalEnvelope } from "@/lib/outputEnvelope";
-import { recordFinding, getCrossModuleContext } from "@/lib/insightMemory";
+import { recordFinding, getCrossModuleContext, captureFindingScope } from "@/lib/insightMemory";
 
 interface Props {
   data: Record<string, unknown>[];
@@ -69,6 +69,7 @@ const DecisionIntelligence = ({ data, columns, columnTypes, datasetName, autoRun
   };
 
   const analyze = async () => {
+    const findingScope = captureFindingScope(datasetName, columns, data);
     setLoading(true);
     try {
       const memoryContext = getContextForPrompt() + getCrossModuleContext(datasetName, "decision_intelligence");
@@ -102,7 +103,7 @@ const DecisionIntelligence = ({ data, columns, columnTypes, datasetName, autoRun
       }
       setResult(safe);
       if (safe.enterprise && isUniversalEnvelope(safe.enterprise)) {
-        recordFinding(datasetName, "decision_intelligence", safe.enterprise);
+        recordFinding(datasetName, "decision_intelligence", safe.enterprise, findingScope);
       }
       if (safe.decisions.length > 0) {
         await saveMemory({

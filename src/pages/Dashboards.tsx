@@ -98,6 +98,7 @@ const Dashboards = () => {
     restoredSourceId.current = null;
     setActiveDatasetState(null);
     setDatasetError(null); setDatasetLoading(false);
+    setSaving(false);
     setDoc(emptyDashboard()); setShareLink(null); setSelectedTileId(null);
     setDatasets([]); setSavedDashboards([]);
   }, [source.owner]);
@@ -264,6 +265,13 @@ const Dashboards = () => {
   // Save dashboard
   const saveDashboard = async () => {
     if (!user?.id) { toast.error("Sign in to save"); return; }
+    if (activeDataset && !datasets.some(d => d.id === activeDataset.id)) {
+      toast.error("This source is browser-only", { description: "Cloud dashboard saving needs an existing saved dataset. No rows were uploaded." });
+      return;
+    }
+    const generation = dashboardLoadGeneration.current;
+    const selection = requestGeneration.current;
+    const snapshot = doc;
     setSaving(true);
     try {
       const payload = {
@@ -284,18 +292,23 @@ const Dashboards = () => {
       } else {
         const { data, error } = await client.from("dashboards").insert(payload).select("id").single();
         if (error) throw error;
-        setDoc(d => ({ ...d, id: data.id }));
+        if (generation !== dashboardLoadGeneration.current || selection !== requestGeneration.current) return;
+        setDoc(d => d === snapshot ? { ...d, id: data.id } : d);
       }
+      if (generation !== dashboardLoadGeneration.current || selection !== requestGeneration.current) return;
       await refreshDashboardList();
+      if (generation !== dashboardLoadGeneration.current || selection !== requestGeneration.current) return;
       toast.success("Dashboard saved");
     } catch (e) {
       toast.error("Save failed: " + (e as Error).message);
     } finally {
-      setSaving(false);
+      if (generation === dashboardLoadGeneration.current) setSaving(false);
     }
   };
 
   const duplicateDashboard = async () => {
+    dashboardLoadGeneration.current++;
+    setSaving(false);
     setDoc(d => ({ ...d, id: undefined, name: `${dashName} (copy)` }));
     setDashName(`${dashName} (copy)`);
     toast.success("Duplicated — click Save to persist");
@@ -303,6 +316,8 @@ const Dashboards = () => {
 
   const loadDashboard = async (id: string) => {
     const generation = ++dashboardLoadGeneration.current;
+    requestGeneration.current++;
+    setSaving(false);
     const { data, error } = await supabase.from("dashboards").select("*").eq("id", id).single();
     if (generation !== dashboardLoadGeneration.current) return;
     if (error) { toast.error("Load failed"); return; }

@@ -13,6 +13,7 @@ const local = new StorageMock();
 const session = new StorageMock();
 Object.assign(globalThis, { localStorage: local, sessionStorage: session, window: new EventTarget() });
 const library = await import("../src/lib/datasetLibrary");
+const memory = await import("../src/lib/insightMemory");
 let count = 0;
 const check = (name: string, fn: () => void) => { fn(); count++; console.log(`ok - ${name}`); };
 const columns = ["amount", "label"];
@@ -25,6 +26,17 @@ check("original and retained counts remain distinct", () => { assert.equal(first
 check("same-tab change notification", () => assert.equal(notifications, 1));
 const second = library.saveDataset({ id: "b", name: "same", columns, rows: [{ amount: 99, label: "different" }] });
 check("same-name distinct identities preserved", () => assert.equal(library.listDatasets().length, 2));
+check("stale report completion cannot write into new dataset findings", () => {
+  library.setActiveDataset("a");
+  const scope = memory.captureFindingScope("same", columns, rows);
+  library.setActiveDataset("b");
+  memory.recordFinding("same", "full_report", { headline: "Old report", confidence: 0.5 } as any, scope);
+  assert.equal(memory.readFindings("same").length, 0);
+});
+check("filtered result cannot become whole-dataset memory", () => {
+  library.setActiveDataset("a");
+  assert.equal(memory.captureFindingScope("same", columns, rows.slice(0, 1)), null);
+});
 check("dataset switching changes active source", () => { library.setActiveDataset("a"); assert.equal(library.getActiveDataset()?.id, "a"); });
 check("content change in middle row invalidates version", () => {
   const changed = rows.map((row, i) => i === 1 ? { ...row, amount: 200 } : row);
@@ -53,6 +65,11 @@ check("sampling disclosure reports actual scope", () => {
   assert.equal(context.sampled, true); assert.equal(context.analyzedRowCount, 2); assert.match(describeScope(context), /Sample/);
 });
 check("unknown original count remains unavailable", () => assert.equal(createAnalysisContext({ name: "unknown", columns, rows }).originalRowCount, null));
+check("library does not invent total for a connector without row count", () => {
+  const connector = library.saveDataset({ id: "connector", name: "connector", columns, rows });
+  assert.equal(connector.rowCount, null);
+  library.setActiveDataset("a");
+});
 check("empty cleaned data is not replaced with raw rows", () => {
   const empty = library.saveDataset({ ...first, cleanedRows: [] });
   assert.equal(library.getEffectiveRows(empty).length, 0); assert.equal(empty.state, "cleaned");
@@ -82,6 +99,16 @@ check("filters invalidate result scope", () => {
 check("removal clears current decision and assistant mirrors", () => {
   library.setDatasetOwner("user-a"); library.clearAllDatasets();
   assert.equal(library.getActiveDataset(), null); assert.equal(session.getItem("spacebot-data-context"), null);
+});
+check("browser library retains at most eight datasets", () => {
+  for (let i = 0; i < 9; i++) library.saveDataset({ id: `limit-${i}`, name: `limit-${i}`, columns, rows, rowCount: 3 });
+  assert.equal(library.listDatasets().length, 8);
+  assert.equal(library.listDatasets().some(d => d.id === "limit-0"), false);
+});
+check("browser row cap retains 5000 rows and discloses original 5001", () => {
+  const large = library.saveDataset({ id: "large", name: "large", columns, rows: Array.from({ length: 5001 }, (_, amount) => ({ amount, label: "x" })), rowCount: 5001 });
+  assert.equal(large.rows.length, 5000); assert.equal(large.rowCount, 5001);
+  assert.equal(createAnalysisContext(large).sampled, true);
 });
 unsubscribe();
 console.log(`All ${count} dataset-continuity checks passed`);

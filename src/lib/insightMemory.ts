@@ -8,7 +8,14 @@
  */
 
 import type { UniversalEnvelope } from "./outputEnvelope";
-import { datasetStorageKey, getActiveDataset, getDatasetVersion } from "./datasetLibrary";
+import { datasetStorageKey, getActiveDataset, getDatasetVersion, getDatasetOwner, getEffectiveRows } from "./datasetLibrary";
+import { fingerprintRows } from "./analysisContext";
+
+export function captureFindingScope(name: string, columns: string[], rows: Record<string, unknown>[]) {
+  const active = getActiveDataset();
+  if (!active || active.name !== name || fingerprintRows(columns, rows) !== fingerprintRows(active.columns, getEffectiveRows(active))) return null;
+  return { owner: getDatasetOwner(), version: getDatasetVersion(active) };
+}
 
 export type InsightSource =
   | "stakeholder_report"
@@ -47,6 +54,7 @@ export function recordFinding(
   datasetName: string,
   source: InsightSource,
   envelope: UniversalEnvelope,
+  scope: ReturnType<typeof captureFindingScope>,
 ): SharedFinding {
   const finding: SharedFinding = {
     id: `${source}-${Date.now()}`,
@@ -61,6 +69,8 @@ export function recordFinding(
   };
 
   try {
+    const active = getActiveDataset();
+    if (!scope || scope.owner !== getDatasetOwner() || !active || scope.version !== getDatasetVersion(active)) return finding;
     const existing = readFindings(datasetName);
     const next = [finding, ...existing].slice(0, 50);
     localStorage.setItem(storageKey(datasetName), JSON.stringify(next));

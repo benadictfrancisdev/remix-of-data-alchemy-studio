@@ -91,8 +91,10 @@ export function useFeatureHistory(feature: FeatureKey | string, datasetName?: st
     !!entry && !!version && entry.input_summary?.datasetVersion === version && entry.user_id === (user?.id ?? "anon");
   const [latest, setLatest] = useState<FeatureHistoryEntry | null>(null);
   const [loading, setLoading] = useState(true);
+  const saveGeneration = useRef(0);
 
   useEffect(() => {
+    saveGeneration.current++;
     let cancelled = false;
     setLoading(true);
     setLatest(null);
@@ -121,12 +123,14 @@ export function useFeatureHistory(feature: FeatureKey | string, datasetName?: st
 
     return () => {
       cancelled = true;
+      saveGeneration.current++;
     };
   }, [user?.id, feature, datasetName, version]);
 
   const save = useCallback(
     async (output: unknown, inputSummary: Record<string, unknown> = {}) => {
       const ownerAtStart = getDatasetOwner();
+      const generation = saveGeneration.current;
       if (ownerAtStart !== (user?.id ?? "guest")) return null;
       const now = new Date().toISOString();
       const entry: FeatureHistoryEntry = {
@@ -154,7 +158,7 @@ export function useFeatureHistory(feature: FeatureKey | string, datasetName?: st
           input_summary: entry.input_summary,
           output,
         });
-        if (getDatasetOwner() !== ownerAtStart) return entry;
+        if (getDatasetOwner() !== ownerAtStart || generation !== saveGeneration.current) return entry;
         if (res.ok && res.data) {
           setLatest(res.data);
           writeLatestLocal(res.data);
@@ -188,18 +192,20 @@ export function useFeatureHistoryList() {
   const [entries, setEntries] = useState<FeatureHistoryEntry[]>([]);
   const [loading, setLoading] = useState(false);
   const generation = useRef(0);
+  const [loadedUser, setLoadedUser] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     const request = ++generation.current;
     setEntries([]);
     if (!user?.id) {
       setEntries([]);
+      setLoading(false);
       return;
     }
     setLoading(true);
     const res = await callHistory<FeatureHistoryEntry[]>({ action: "list" });
     if (request !== generation.current) return;
-    if (res.ok && Array.isArray(res.data)) setEntries(res.data);
+    if (res.ok && Array.isArray(res.data)) { setEntries(res.data); setLoadedUser(user.id); }
     setLoading(false);
   }, [user?.id]);
 
@@ -210,19 +216,21 @@ export function useFeatureHistoryList() {
 
   const togglePin = useCallback(
     async (id: string, pinned: boolean) => {
+      const request = generation.current;
       await callHistory({ action: "pin", id, pinned });
-      refresh();
+      if (request === generation.current) refresh();
     },
     [refresh],
   );
 
   const remove = useCallback(
     async (id: string) => {
+      const request = generation.current;
       await callHistory({ action: "delete", id });
-      refresh();
+      if (request === generation.current) refresh();
     },
     [refresh],
   );
 
-  return { entries, loading, refresh, togglePin, remove };
+  return { entries: loadedUser === user?.id ? entries : [], loading, refresh, togglePin, remove };
 }
