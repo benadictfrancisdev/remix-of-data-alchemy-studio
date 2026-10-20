@@ -72,8 +72,10 @@ Columns: ${columns.join(", ")}`
 
       if (error) throw error;
 
-      const reply = res?.response || res?.answer || res?.explanation || 
-                    (typeof res === "string" ? res : "I couldn't generate a response. Please try rephrasing.");
+      const replyField = res?.response ?? res?.answer ?? res?.explanation;
+      const reply = typeof replyField === "string" && replyField.trim()
+        ? replyField
+        : "I couldn't generate a response. Please try rephrasing.";
 
       setMessages(prev => [...prev, { role: "assistant", content: reply }]);
     } catch (err: any) {
