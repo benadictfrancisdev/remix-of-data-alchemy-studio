@@ -139,6 +139,7 @@
 
   .dark {
     color-scheme: dark;
+    --sf-silver-blue: #aecdf2;
     --accent-cool: 206 65% 68%;
     --elevated: 220 8% 14%;
     /* Dark — premium graphite obsidian, warm-white accent */
