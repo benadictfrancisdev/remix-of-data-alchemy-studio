@@ -1,8 +1,8 @@
 # SpaceForge Next — Phase 0.2
 ## Capability Evidence Ledger
 
-**Audit date:** 20 October 2026  
-**Baseline:** `4e75ec7`; current source plus bounded localhost observations.  
+**Audit date:** 20 October 2026
+**Baseline:** `4e75ec7`; current source plus bounded localhost observations.
 **Legend:** S = inspected source; B = browser observed; L = executed local diagnostic; U = unverified. See [baseline](PHASE_0_2_BASELINE_AND_RISK_ASSESSMENT.md) for commands, request blocking and risk boundaries.
 
 ## Classification rules
@@ -15,7 +15,7 @@ Use exactly: **Implemented and verified**, **Implemented but unverified**, **Par
 |---|---|---|---|
 | Public homepage rendering — **Implemented and verified** (render only) | `pages/Index.tsx:25–40`, Hero/Navbar/Footer; `/` via `App.tsx:106` | Canvas/DOM, theme, public content/SEO | B desktop/mobile render, zero page errors/overflow; planet visible. Ranking, conversion, metrics and full route family U. |
 | Public/company/SEO routes — **Implemented but unverified** | `App.tsx:106–136`; shared `components/SEO.tsx`; Founder/blog/FeaturePage | Metadata, schemas, canonical/sitemap files | Source inspected; homepage and auth B only; indexing/search authority and hosted assets U. Explanation routes are not analytical tools. |
-| Authentication — **Implemented but unverified** | `hooks/useAuth.tsx:70–104`; `pages/Auth.tsx`; `/auth` | Firebase email/password and popup provider; profile sync function | B form/render and empty native-required validation only; sign-up/login/provider settings/session renewal U. |
+| Authentication — **Implemented but unverified** | `hooks/useAuth.tsx:70–104`; `pages/Auth.tsx`; `/auth` | Firebase email/password and popup provider; profile sync function | B form/render and empty-field validation only; sign-up/login/provider settings/session renewal U. |
 | Session/account context — **Partially implemented** | `useAuth.tsx:33–65,108–115`; global provider `App.tsx:88` | Lightweight React user/session, Firebase sign-out, silent profile sync | No explicit selected domain-wide workspace; local dataset keys survive logout. Account switch/isolation U; SEC-08. |
 | Function auth adapter — **Implemented but unverified** | `lib/edgeFunctions.ts:20–39`; `patchSupabaseFunctions.ts:44–46,83–105` | Firebase bearer injection; non-2xx JSON can become data/error-null | Calls blocked, so transport/HTTP/business failure handling U; direct database calls not covered by token adapter. |
 | Onboarding — **Partially implemented** | `useOnboarding.tsx:78–116,118–169`; global overlay `App.tsx:93–95` | Origin-local completion plus remote session-state reads/writes | B tour remains over auth after Data Agent redirect; direct auth starts clear. Completion durability and authenticated targets U. |

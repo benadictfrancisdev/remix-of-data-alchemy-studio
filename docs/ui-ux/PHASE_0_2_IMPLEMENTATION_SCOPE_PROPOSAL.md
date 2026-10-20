@@ -1,9 +1,9 @@
 # SpaceForge Next — Phase 0.2
 ## First Bounded Implementation Scope Proposal
 
-**Prepared for:** Benadict Francis / SpaceForge  
-**Date:** 20 October 2026  
-**Status:** Proposal only; **not implemented**.  
+**Prepared for:** Benadict Francis / SpaceForge
+**Date:** 20 October 2026
+**Status:** Proposal only; **not implemented**.
 **Baseline:** `4e75ec7`. See [assessment](PHASE_0_2_BASELINE_AND_RISK_ASSESSMENT.md), [ledger](PHASE_0_2_CAPABILITY_EVIDENCE_LEDGER.md) and [regression matrix](PHASE_0_2_USER_JOURNEYS_AND_REGRESSION_MATRIX.md).
 
 ## 1. Recommended slice: Data Agent mobile destination correctness

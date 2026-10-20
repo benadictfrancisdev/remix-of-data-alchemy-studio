@@ -1,10 +1,10 @@
 # SpaceForge Next — Phase 0.2
 ## Verified Baseline and Risk Assessment
 
-**Prepared for:** Benadict Francis / SpaceForge  
-**Audit date:** 20 October 2026 (UTC)  
-**Disposition:** Read-only assessment; implementation approval pending.  
-**Baseline commit:** `4e75ec7` — “Combined audit sections to one”.  
+**Prepared for:** Benadict Francis / SpaceForge
+**Audit date:** 20 October 2026 (UTC)
+**Disposition:** Read-only assessment; implementation approval pending.
+**Baseline commit:** `4e75ec7` — “Combined audit sections to one”.
 **Branch:** `edit/edt-5b1fbc85-779a-49fd-a686-94c425fa23cc`.
 
 ## 1. Executive assessment
@@ -68,7 +68,7 @@ No manual build/typecheck or package installation was run; the preview harness o
 | V03 | Read `/tmp/observability/build-errors.log` and runtime log when present | Preview recorded `build OK` at `2026-10-20T06:51:34Z`; historical/current harness evidence, **not an executed manual build**. No runtime-log finding was available from that read. |
 | V04 | `python3 /tmp/browser/phase02/check_baseline.py` | Completed: 18 desktop visits (1280×1800), seven mobile visits (390×844), empty auth submit, local fixture Analytics render. Zero uncaught page errors/document-level horizontal overflow on those route visits. 28 requests deliberately blocked in this run. |
 | V05 | `python3 /tmp/browser/phase02/check_local.py` | Completed: synthetic statistics probes, loaded invalid-module/KPI navigation, collapsed-link names, Escape recovery, mobile loaded KPI. Assertions mean(x)=2, sum(y)=12, Pearson=1 passed. Date placeholders, 110% outlier rate, missing link names and non-closing Escape reproduced. |
-| V06 | Screenshot inspection | Reviewed auth-tour obstruction, Events mobile navigation loss, static monitoring, empty and loaded Analytics, mobile builder toolbar, mobile hero, blocked-share error and search palette. Loaded desktop Analytics header sits under fixed marketing navigation; floating Share overlaps mobile module controls. |
+| V06 | `python3 /tmp/browser/phase02/check_auth_validation.py`; screenshot inspection | Empty-submit email/password messages were asserted visible and inspected; native `:invalid` count was zero (validation is Zod-based, `Auth.tsx:16–17,37–57`). Reviewed auth-tour obstruction, Events mobile navigation loss, static monitoring, empty and loaded Analytics, mobile builder toolbar, mobile hero, blocked-share error and search palette. Loaded desktop Analytics header sits under fixed marketing navigation; floating Share overlaps mobile module controls. |
 
 ### Browser safety and interpretation
 

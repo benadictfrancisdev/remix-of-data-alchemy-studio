@@ -1,8 +1,8 @@
 # SpaceForge Next — Phase 0.2
 ## User Journeys and Regression Matrix
 
-**Audit date:** 20 October 2026  
-**Scope:** Actual source contracts plus safe localhost observations; not full authenticated certification.  
+**Audit date:** 20 October 2026
+**Scope:** Actual source contracts plus safe localhost observations; not full authenticated certification.
 **Evidence:** Source references below; executed commands and blocking boundaries in [baseline](PHASE_0_2_BASELINE_AND_RISK_ASSESSMENT.md). Future tests are explicitly unexecuted.
 
 ## Journey A — Data analysis
@@ -68,7 +68,7 @@
 
 | Step | Dependencies / source | State/failure boundary | Current validation |
 |---|---|---|---|
-| Authenticate | `useAuth.tsx:70–104`; Auth UI | Hosted provider settings/session refresh are unknown | B form required validation only; no credential entry or account creation. |
+| Authenticate | `useAuth.tsx:70–104`; Auth UI | Hosted provider settings/session refresh are unknown | B form empty-field validation only; no credential entry or account creation. |
 | Establish context | `useAuth.tsx:43–65`; bootstrap migration `:400–431` | Silent sync failure; bootstrap selects owned tenant/earliest org, not selected membership | Source inspected; backend bootstrap not invoked. |
 | Access local/remote data | `datasetLibrary.ts:15–105`; `edgeFunctions.ts:20–39`; `EventDetails.tsx:13–20` | Fixed local keys; direct reads have different identity path | L local fixture readable signed out; not cross-user proof. Hosted permissions U. |
 | Sign out/isolate | `useAuth.tsx:108–110`; Query client `App.tsx:69–77` | Firebase-only sign-out; no shown local library/cache account cleanup | Account switch/sign-out journey not exercised. SEC-08 retained. |
