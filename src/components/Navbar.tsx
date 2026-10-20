@@ -5,9 +5,6 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import Logo from "@/components/Logo";
 import ThemeToggle from "@/components/ThemeToggle";
-import { ConnectorHealthCheck } from "@/components/data-agent/ConnectorHealthCheck";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Activity } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
