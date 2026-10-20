@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 import { Briefcase, LineChart, Code2 } from "lucide-react";
 
 export type UserRole = "business" | "analyst" | "developer";
@@ -35,10 +36,10 @@ const RoleOnboardingModal = () => {
         </DialogHeader>
         <div className="space-y-2 mt-2">
           {roles.map(r => (
-            <button
+            <Button variant="ghost"
               key={r.id}
               onClick={() => choose(r.id)}
-              className="w-full text-left flex items-center gap-4 p-4 rounded-xl border border-border hover:border-primary/40 hover:bg-muted/30 transition-all group"
+              className="h-auto whitespace-normal w-full text-left flex items-center gap-4 p-4 rounded-xl border border-border hover:border-primary/40 hover:bg-muted/30 transition-all group"
             >
               <div className="w-10 h-10 rounded-lg bg-muted flex items-center justify-center group-hover:bg-primary/10 transition-colors">
                 <r.icon className="w-5 h-5 text-foreground/70" />
@@ -47,7 +48,7 @@ const RoleOnboardingModal = () => {
                 <p className="text-sm font-medium text-foreground">{r.label}</p>
                 <p className="text-xs text-muted-foreground mt-0.5">{r.tagline}</p>
               </div>
-            </button>
+            </Button>
           ))}
         </div>
       </DialogContent>
