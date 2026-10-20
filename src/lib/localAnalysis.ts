@@ -85,7 +85,9 @@ export function numericValues(
 ): number[] {
   const out: number[] = [];
   for (const row of data) {
-    const v = Number(row[column]);
+    const raw = row[column];
+    if (raw === null || raw === undefined || raw === "") continue; // missing, not zero
+    const v = Number(raw);
     if (Number.isFinite(v)) out.push(v);
   }
   return out;
