@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import logoAsset from "@/assets/spaceforge-logo-blue.png.asset.json";
+import logoImage from "@/assets/spaceforge-logo-blue.png";
 
 interface LogoProps {
   className?: string;
@@ -29,7 +29,7 @@ const Logo = ({ className, size = "md", showText = true, iconOnly = false }: Log
     <div className={cn("flex items-center gap-2", className)}>
       {/* Official Logo Image */}
       <img
-        src={logoAsset.url}
+        src={logoImage}
         alt="SpaceForge AI"
         width={s}
         height={s}
