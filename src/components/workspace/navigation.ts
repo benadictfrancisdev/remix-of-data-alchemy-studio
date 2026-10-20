@@ -1,4 +1,4 @@
-import { LayoutDashboard, Database, MessageSquare, Target, PanelsTopLeft, Activity } from "lucide-react";
+import { LayoutDashboard, Database, MessageSquare, Target, PanelsTopLeft, Activity, CreditCard } from "lucide-react";
 
 export const WORKSPACE_NAV = [
   { label: "Overview", shortLabel: "Overview", to: "/overview", icon: LayoutDashboard },
@@ -6,11 +6,11 @@ export const WORKSPACE_NAV = [
   { label: "Analyze", shortLabel: "Analyze", to: "/data-agent?tab=chat", icon: MessageSquare },
   { label: "Decisions", shortLabel: "Decisions", to: "/decisions", icon: Target },
   { label: "Dashboards & Reports", shortLabel: "Reports", to: "/dashboards", icon: PanelsTopLeft },
-  { label: "Events", shortLabel: "Events", to: "/app/events", icon: Activity },
+  { label: "Events", shortLabel: "Events", to: "/app/events", icon: Activity, CreditCard },
 ];
 
 export function isWorkspacePath(path: string) {
-  return ["/overview", "/data-agent", "/analytics", "/decisions", "/dashboards", "/app/events"].some(p => path === p || path.startsWith(`${p}/`));
+  return ["/overview", "/data-agent", "/analytics", "/decisions", "/dashboards", "/app/events", "/billing"].some(p => path === p || path.startsWith(`${p}/`));
 }
 
 export function activeWorkspaceDestination(path: string, tab: string | null) {

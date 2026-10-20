@@ -27,6 +27,7 @@ const SpaceAgentWidget  = lazy(() => import("@/components/SpaceAgentWidget"));
 const Index           = lazy(() => import("./pages/Index"));
 const DataAgent       = lazy(() => import("./pages/DataAgent"));
 const Overview        = lazy(() => import("./pages/Overview"));
+const Billing         = lazy(() => import("./pages/Billing"));
 const Auth            = lazy(() => import("./pages/Auth"));
 const Pricing         = lazy(() => import("./pages/Pricing"));
 const CognitiveLanding = lazy(() => import("./pages/CognitiveLanding"));
@@ -117,6 +118,7 @@ const App = () => (
                 <ProductFrame><Suspense fallback={<PageLoader />}>
                   <Routes>
                     <Route path="/overview" element={<ErrorBoundary name="Overview"><Overview /></ErrorBoundary>} />
+                    <Route path="/billing" element={<ErrorBoundary name="Billing"><Billing /></ErrorBoundary>} />
                     <Route path="/"                element={<ErrorBoundary name="Home"><Index /></ErrorBoundary>} />
                     <Route path="/auth"            element={<ErrorBoundary name="Auth"><Auth /></ErrorBoundary>} />
                     <Route path="/data-agent"      element={<ErrorBoundary name="DataAgent"><DataAgent /></ErrorBoundary>} />
