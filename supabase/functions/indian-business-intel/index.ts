@@ -77,7 +77,9 @@ Deno.serve(async (req) => {
     const json = await aiResp.json();
     const raw = json?.choices?.[0]?.message?.content ?? "{}";
     let parsed: unknown = {};
-    try { parsed = JSON.parse(raw); } catch { parsed = { headline: "Could not parse AI response", insights: [], raw }; }
+    try { parsed = JSON.parse(raw); } catch {
+      return new Response(JSON.stringify({ success: false, error: "AI returned an unreadable response. Please retry.", code: "AI_PARSE_FAILED" }), { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
     return new Response(JSON.stringify({ success: true, data: parsed, summary: { rows: summary.rows } }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
   } catch (e) {
     console.error("indian-business-intel error", e);

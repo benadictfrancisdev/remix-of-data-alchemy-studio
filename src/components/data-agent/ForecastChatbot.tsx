@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { MessageCircle, Send, Loader2, Bot, User, Sparkles } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { invokeEdgeFunction } from "@/lib/edgeFunctions";
 import { toast } from "sonner";
 
 interface Message {
@@ -60,16 +60,14 @@ Columns: ${columns.join(", ")}`
 
       const chatHistory = [...messages, userMsg].slice(-6); // keep last 6 messages for context
 
-      const { data: res, error } = await supabase.functions.invoke("data-agent", {
-        body: {
-          action: "chat",
-          query: question,
-          datasetName,
-          columns,
-          data: data.slice(0, 100), // sample for context
-          additionalContext: context,
-          chatHistory: chatHistory.map(m => ({ role: m.role, content: m.content })),
-        },
+      const { data: res, error } = await invokeEdgeFunction<Record<string, unknown>>("data-agent", {
+        action: "chat",
+        query: question,
+        datasetName,
+        columns,
+        data: data.slice(0, 100), // sample for context
+        additionalContext: context,
+        conversationHistory: chatHistory.map(m => ({ role: m.role, content: m.content })),
       });
 
       if (error) throw error;

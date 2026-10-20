@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { invokeEdgeFunction } from "@/lib/edgeFunctions";
 import { useAuth } from "@/hooks/useAuth";
 import { Activity, Loader2, RefreshCw, TrendingUp, TrendingDown, AlertTriangle, CheckCircle2, ArrowRight } from "lucide-react";
 import { computeDatasetProfile, profileToAIContext, type DatasetProfile, type KPI } from "@/lib/statisticsEngine";
@@ -68,15 +68,23 @@ const KPIIntelligenceLayer = ({ data, columns, columnTypes, datasetName }: Props
     setLoading(true);
     try {
       const compactContext = profileToAIContext(profile);
-      const { data: res, error } = await supabase.functions.invoke("data-agent", {
-        body: {
-          action: "kpi_intelligence",
-          data: data.slice(0, 10),
-          columns,
-          columnTypes,
-          datasetName,
-          userId: user?.id,
-          preComputedStats: compactContext,
+      const { data: res, error } = await invokeEdgeFunction<Record<string, any>>("data-agent", {
+        action: "kpi_intelligence",
+        data: data.slice(0, 10),
+        columns,
+        columnTypes,
+        datasetName,
+        // Structured object — the server trusts these exact numbers.
+        preComputedStats: {
+          context: compactContext,
+          domain: profile.domainGuess,
+          dataQualityScore: profile.dataQualityScore,
+          kpis: profile.kpis.slice(0, 10).map(k => ({
+            name: k.name, value: k.formattedValue, trend: k.trend,
+            changePct: k.changePct, health: k.health,
+          })),
+          anomalySummary: profile.anomalySummary,
+          topCorrelations: profile.correlations.slice(0, 5),
         },
       });
       if (error) throw error;
