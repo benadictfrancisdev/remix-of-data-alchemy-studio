@@ -5,7 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState, LoadingState } from "@/components/spaceforge";
 import { cn } from "@/lib/utils";
-import { getActiveDataset } from "@/lib/datasetLibrary";
+import { getEffectiveRows, getDatasetVersion } from "@/lib/datasetLibrary";
+import { useActiveDataset } from "@/hooks/useActiveDataset";
+import { createAnalysisContext } from "@/lib/analysisContext";
+import DatasetContextIndicator from "./DatasetContextIndicator";
 import { inferColumnTypes } from "./inferTypes";
 import FilterBar, { FilterState, applyFilter, useDateColumns } from "./FilterBar";
 import SavedViewsMenu from "./SavedViewsMenu";
@@ -53,21 +56,16 @@ const AnalyticsShell = () => {
   const navigate = useNavigate();
   const [active, setActive] = useState(routeModule || "overview");
   const [filter, setFilter] = useState<FilterState>({ dateColumn: null, preset: "all" });
-  const [tick, setTick] = useState(0); // forces re-read when dataset changes via storage
+  const { dataset, owner } = useActiveDataset();
+  const version = dataset ? getDatasetVersion(dataset) : "empty";
 
   useEffect(() => {
     setActive(routeModule || "overview");
   }, [routeModule]);
 
-  useEffect(() => {
-    const onStorage = () => setTick((t) => t + 1);
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, []);
-
-  const dataset = useMemo(() => getActiveDataset(), [tick]);
+  useEffect(() => { setFilter({ dateColumn: null, preset: "all" }); }, [version, owner]);
   const columnTypes = useMemo(
-    () => (dataset ? inferColumnTypes(dataset.rows, dataset.columns) : {}),
+    () => (dataset ? inferColumnTypes(getEffectiveRows(dataset), dataset.columns) : {}),
     [dataset],
   );
   const dateColumns = useDateColumns(columnTypes);
@@ -80,7 +78,7 @@ const AnalyticsShell = () => {
   }, [dateColumns, filter.dateColumn]);
 
   const filteredRows = useMemo(
-    () => (dataset ? applyFilter(dataset.rows, filter) : []),
+    () => (dataset ? applyFilter(getEffectiveRows(dataset), filter) : []),
     [dataset, filter],
   );
 
@@ -284,8 +282,12 @@ const AnalyticsShell = () => {
               </span>
             }
           />
+          <DatasetContextIndicator context={createAnalysisContext({
+            ...dataset, rows: getEffectiveRows(dataset), state: dataset.state ?? "raw",
+            analyzedRowCount: filteredRows.length, filters: filter,
+          })} />
         </div>
-        {renderPanel()}
+        <div key={`${owner}:${version}:${JSON.stringify(filter)}`}>{renderPanel()}</div>
       </main>
     </div>
   );

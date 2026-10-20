@@ -152,7 +152,7 @@ const StakeholderReport = ({ data, columns, datasetName }: StakeholderReportProp
     if (!report) return;
     exportToPdf({
       title: report.reportTitle,
-      subtitle: `Stakeholder Report — ${audience}`,
+      subtitle: `Stakeholder Report — ${audience} · ${data.length.toLocaleString()} retained rows; AI input limited to ${Math.min(data.length, 500)} before service truncation`,
       datasetName,
       sections: [
         { title: "Executive Summary", content: `${report.executiveSummary.headline}\n\n${report.executiveSummary.summary}\n\nKey Metric: ${report.executiveSummary.keyMetric.name} = ${report.executiveSummary.keyMetric.value} (${report.executiveSummary.keyMetric.change})`, type: "text" },

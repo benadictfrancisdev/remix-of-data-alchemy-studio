@@ -21,6 +21,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { cleanMarkdown } from "@/lib/cleanMarkdown";
 import type { Json } from "@/integrations/supabase/types";
+import { fingerprintRows, createAnalysisContext, describeScope } from "@/lib/analysisContext";
 
 interface DataChatProps {
   dataset: DatasetState;
@@ -85,6 +86,9 @@ const getChartIcon = (type: string) => {
 };
 
 const DataChat = ({ dataset }: DataChatProps) => {
+  const context = createAnalysisContext({ ...dataset, rows: dataset.cleanedData ?? dataset.rawData, state: dataset.cleanedData !== undefined ? "cleaned" : "raw" });
+  // Existing title column can hold version attribution; legacy name-only sessions are not current.
+  const sessionTitle = `Chat with ${dataset.name} [${dataset.id ?? "local"}:${context.fingerprint}:${context.state}]`;
   const { user } = useAuth();
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -115,7 +119,7 @@ const DataChat = ({ dataset }: DataChatProps) => {
       toast.error("No messages to export");
       return;
     }
-    exportChatToPdf(messages, dataset.name, `Chat with ${dataset.name}`);
+    exportChatToPdf(messages, dataset.name, `${dataset.name} — ${describeScope(context)}`);
   };
 
   const handleShareChat = () => {
@@ -141,6 +145,7 @@ const DataChat = ({ dataset }: DataChatProps) => {
           .select('id')
           .eq('user_id', user.id)
           .eq('dataset_name', dataset.name)
+          .eq('title', sessionTitle)
           .eq('is_active', true)
           .order('created_at', { ascending: false })
           .limit(1)
@@ -174,7 +179,7 @@ const DataChat = ({ dataset }: DataChatProps) => {
             .insert([{
               user_id: user.id,
               dataset_name: dataset.name,
-              title: `Chat with ${dataset.name}`,
+              title: sessionTitle,
             }])
             .select()
             .single();
@@ -191,7 +196,7 @@ const DataChat = ({ dataset }: DataChatProps) => {
     };
 
     loadChatHistory();
-  }, [user, dataset.name]);
+  }, [user, dataset.name, sessionTitle]);
 
   // Save message to database
   const saveMessage = async (message: Message) => {
@@ -384,6 +389,7 @@ const DataChat = ({ dataset }: DataChatProps) => {
           action: 'chat', 
           data: dataToChat.slice(0, 200),
           datasetName: dataset.name,
+          analysisContext: { ...context, analyzedRowCount: Math.min(dataToChat.length, 200) },
           question: input,
           conversationHistory: messages.slice(-10).map(m => ({ role: m.role, content: m.content }))
         }

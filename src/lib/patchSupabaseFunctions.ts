@@ -13,6 +13,8 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 import { auth } from "@/lib/firebase";
+import { getActiveDataset, getEffectiveRows } from "@/lib/datasetLibrary";
+import { createAnalysisContext, describeScope } from "@/lib/analysisContext";
 
 // Capture a single FunctionsClient and pin it (the prototype getter would
 // otherwise hand out a fresh, unpatched client on every property access).
@@ -43,6 +45,19 @@ function waitForAuthReady(timeoutMs = 1500): Promise<void> {
 
 functionsClient.invoke = (async (functionName: string, options?: any) => {
   const opts = options ?? {};
+  if (functionName === "data-agent" && opts.body && Array.isArray(opts.body.data) && !opts.body.analysisContext) {
+    const active = getActiveDataset();
+    const rows = active ? getEffectiveRows(active) : [];
+    const provided = opts.body.data as Record<string, unknown>[];
+    // Only attach canonical scope if this input is demonstrably its retained prefix.
+    const matches = active?.name === opts.body.datasetName && provided.length <= rows.length &&
+      provided.every((row, index) => JSON.stringify(row) === JSON.stringify(rows[index]));
+    if (active && matches) {
+      const context = createAnalysisContext({ ...active, rows, state: active.state ?? "raw" });
+      opts.body = { ...opts.body, analysisContext: context,
+        additionalContext: `${opts.body.additionalContext ?? ""}\nSource scope: ${describeScope(context)}. Request includes ${provided.length} example rows, which may be further limited by the service.` };
+    }
+  }
   const headers: Record<string, string> = { ...(opts.headers ?? {}) };
 
   // Request tracing: every call carries an id the backend echoes back, so a

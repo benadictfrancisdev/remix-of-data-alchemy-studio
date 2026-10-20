@@ -14,6 +14,7 @@ import {
   Maximize2,
 } from "lucide-react";
 import { toast } from "sonner";
+import { subscribeDatasets, getDatasetVersion, getActiveDataset, getDatasetOwner } from "@/lib/datasetLibrary";
 
 interface Message {
   id: string;
@@ -39,6 +40,22 @@ const SpaceAgentWidget = () => {
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const scopeRef = useRef("");
+  const requestRef = useRef<AbortController | null>(null);
+  useEffect(() => {
+    const reset = () => {
+      const current = getActiveDataset();
+      const key = `${getDatasetOwner()}:${current ? getDatasetVersion(current) : "empty"}`;
+      if (scopeRef.current !== key) {
+        scopeRef.current = key;
+        requestRef.current?.abort();
+        setMessages([]); setInput(""); setIsLoading(false);
+      }
+    };
+    reset();
+    const unsubscribe = subscribeDatasets(reset);
+    return () => { unsubscribe(); requestRef.current?.abort(); };
+  }, []);
 
   // Try to load data context from sessionStorage (set by DataAgent page)
   const getDataContext = (): DataContext | null => {
@@ -59,7 +76,10 @@ const SpaceAgentWidget = () => {
   const streamChat = useCallback(
     async (userMessages: { role: string; content: string }[]) => {
       const dataContext = getDataContext();
+      const controller = new AbortController();
+      requestRef.current = controller;
       const resp = await fetch(SPACEBOT_URL, {
+        signal: controller.signal,
         method: "POST",
         headers: {
           "Content-Type": "application/json",

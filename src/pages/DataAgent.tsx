@@ -34,7 +34,11 @@ import { toast } from "sonner";
 import {
   listDatasets, saveDataset as libSaveDataset, setActiveDataset as libSetActive,
   removeDataset as libRemoveDataset, getActiveDataset, type StoredDataset,
+  getEffectiveRows, getDatasetVersion,
 } from "@/lib/datasetLibrary";
+import { useActiveDataset } from "@/hooks/useActiveDataset";
+import { createAnalysisContext, contextKey } from "@/lib/analysisContext";
+import DatasetContextIndicator from "@/components/analytics/DatasetContextIndicator";
 
 // ─── Lazy imports ───
 const AnalysisPanel = lazy(() => import("@/components/data-agent/AnalysisPanel"));
@@ -67,6 +71,7 @@ export interface DatasetState {
   cleanedData?: Record<string, unknown>[];
   columns: string[];
   status: string;
+  rowCount?: number;
 }
 
 // ─── NAVIGATION: 4 groups, 14 modules ───
@@ -173,6 +178,12 @@ const DataAgent = () => {
     try { localStorage.setItem("spaceforge-cognitive-mode", cognitiveMode); } catch {}
   }, [cognitiveMode]);
   const rollback = useRollback();
+  const activeSource = useActiveDataset();
+  const analysisContext = useMemo(() => dataset ? createAnalysisContext({
+    id: dataset.id, name: dataset.name, columns: dataset.columns,
+    rows: dataset.cleanedData ?? dataset.rawData, rowCount: dataset.rowCount,
+    state: dataset.cleanedData !== undefined ? "cleaned" : "raw",
+  }) : null, [dataset]);
 
   useEffect(() => {
     const isDemoMode = searchParams.get("demo") === "true";
@@ -182,52 +193,53 @@ const DataAgent = () => {
 
   const refreshLibrary = useCallback(() => setLibrary(listDatasets()), []);
 
-  // Rehydrate active dataset from the persistent dataset library on mount.
-  // Survives page refreshes and tab switches (localStorage-backed).
+  // Subscribe to account-scoped dataset changes, including same-tab writes.
   useEffect(() => {
-    refreshLibrary();
-    if (dataset) return;
-    const active = getActiveDataset();
-    if (active?.rows?.length && Array.isArray(active.columns)) {
+    setLibrary(activeSource.library);
+    const active = activeSource.dataset;
+    setPipelineResults(null);
+    if (active) {
       setDataset({
         id: active.id,
         name: active.name,
         columns: active.columns,
         rawData: active.rows,
-        status: "uploaded",
+        cleanedData: active.cleanedRows,
+        rowCount: active.rowCount,
+        status: active.state === "cleaned" ? "cleaned" : "uploaded",
       });
       setActiveTab((t) => (t === "upload" ? "preview" : t));
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    } else { setDataset(null); setActiveTab("upload"); }
+  }, [activeSource]);
 
   const handleDataLoaded = (data: DatasetState) => {
     if (dataset) {
       rollback.createSnapshot(`Before loading ${data.name}`, "dataset", dataset, "Auto-saved before new dataset load");
     }
-    const saved = libSaveDataset({
+    let saved: StoredDataset;
+    try {
+      saved = libSaveDataset({
       id: data.id,
       name: data.name,
       columns: data.columns,
       rows: data.rawData,
-    });
-    setDataset({ ...data, id: saved.id });
+      rowCount: data.rowCount,
+      cleanedRows: data.cleanedData,
+      });
+    } catch {
+      throw new Error("Couldn't keep this dataset in your browser. Remove an older dataset, then load it again. An existing cloud save is unchanged.");
+    }
+    setDataset({ ...data, id: saved.id, rawData: saved.rows, rowCount: saved.rowCount });
+    setPipelineResults(null);
     setActiveTab("preview");
     refreshLibrary();
-    try {
-      sessionStorage.setItem("spacebot-data-context", JSON.stringify({
-        datasetName: data.name,
-        rowCount: data.rawData.length,
-        columnCount: data.columns.length,
-        columns: data.columns.slice(0, 20),
-        sampleRow: data.rawData[0] ?? {},
-      }));
-    } catch { /* ignore quota */ }
   };
 
   const handleSwitchDataset = (id: string) => {
     if (!id || id === dataset?.id) return;
-    libSetActive(id);
+    try { libSetActive(id); } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Switch failed"); return;
+    }
     const next = listDatasets().find(d => d.id === id);
     if (next) {
       setDataset({
@@ -235,7 +247,9 @@ const DataAgent = () => {
         name: next.name,
         columns: next.columns,
         rawData: next.rows,
-        status: "uploaded",
+        cleanedData: next.cleanedRows,
+        rowCount: next.rowCount,
+        status: next.state === "cleaned" ? "cleaned" : "uploaded",
       });
       setPipelineResults(null);
       setActiveTab("preview");
@@ -246,7 +260,9 @@ const DataAgent = () => {
   const handleClearDataset = () => {
     if (!dataset) return;
     const removed = dataset.name;
-    const fallback = dataset.id ? libRemoveDataset(dataset.id) : null;
+    let fallback: StoredDataset | null;
+    try { fallback = dataset.id ? libRemoveDataset(dataset.id) : null; }
+    catch { toast.error("Couldn't remove this dataset. Try again."); return; }
     refreshLibrary();
     setPipelineResults(null);
     if (fallback) {
@@ -255,7 +271,9 @@ const DataAgent = () => {
         name: fallback.name,
         columns: fallback.columns,
         rawData: fallback.rows,
-        status: "uploaded",
+        cleanedData: fallback.cleanedRows,
+        rowCount: fallback.rowCount,
+        status: fallback.state === "cleaned" ? "cleaned" : "uploaded",
       });
       setActiveTab("preview");
       toast.success(`Removed ${removed}`, { description: `Switched to ${fallback.name}` });
@@ -273,12 +291,18 @@ const DataAgent = () => {
   const handleDataCleaned = (cleanedData: Record<string, unknown>[]) => {
     if (dataset) {
       const prevData = dataset.cleanedData || dataset.rawData;
+      const applyCleaning = (rows: Record<string, unknown>[] | undefined) => {
+        if (getActiveDataset()?.id !== dataset.id) throw new Error("Select the original dataset before restoring its cleaning.");
+        libSaveDataset({ id: dataset.id, name: dataset.name, columns: dataset.columns,
+          rows: dataset.rawData, rowCount: dataset.rowCount, cleanedRows: rows });
+      };
+      applyCleaning(cleanedData);
       rollback.pushAction({
         type: "clean",
         label: `Cleaned ${dataset.name}`,
         category: "data",
-        undoFn: () => setDataset(d => d ? { ...d, cleanedData: prevData === dataset.rawData ? undefined : prevData, status: prevData === dataset.rawData ? "uploaded" : "cleaned" } : d),
-        redoFn: () => setDataset(d => d ? { ...d, cleanedData, status: "cleaned" } : d),
+        undoFn: () => applyCleaning(prevData === dataset.rawData ? undefined : prevData),
+        redoFn: () => applyCleaning(cleanedData),
       });
       setDataset({ ...dataset, cleanedData, status: "cleaned" });
     }
@@ -407,7 +431,8 @@ const DataAgent = () => {
               )}
             </div>
 
-            <div key={activeTab} className="animate-fade-in tab-content-enter">
+            {analysisContext && <DatasetContextIndicator context={analysisContext} />}
+            <div key={`${activeTab}:${analysisContext ? contextKey(analysisContext) : "empty"}:${activeSource.owner}`} className="animate-fade-in tab-content-enter">
               {/* ─── Upload ─── */}
               {activeTab === "upload" && <DataUpload onDataLoaded={handleDataLoaded} />}
 

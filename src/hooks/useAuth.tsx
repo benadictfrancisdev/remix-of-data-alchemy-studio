@@ -11,6 +11,7 @@ import {
 } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { supabase } from "@/integrations/supabase/client";
+import { setDatasetOwner } from "@/lib/datasetLibrary";
 
 interface AuthUser {
   id: string;
@@ -57,6 +58,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (fbUser) => {
       const mapped = mapFirebaseUser(fbUser);
+      setDatasetOwner(fbUser?.uid ?? null);
       setUser(mapped);
       setLoading(false);
 

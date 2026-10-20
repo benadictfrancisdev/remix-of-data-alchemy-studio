@@ -742,8 +742,11 @@ function buildPrompt(action: string, params: Record<string, unknown>): { system:
     ? "\n\nIMPORTANT: This data has been pre-processed for privacy. PII columns have been tokenized (e.g., PERSON_1234, EMAIL_5678). Work with the statistical summary and anonymised samples provided. Do NOT attempt to infer or reconstruct original PII values.\n\nStatistical Summary:\n" + JSON.stringify((privacyPayload as Record<string, unknown>)?.dataSummary || {}, null, 2) + "\n"
     : "";
 
-  const totalRows = Array.isArray(data) ? data.length : 0;
-  const sampleRows = getSampleSize(resolvedAction, totalRows);
+  const suppliedRows = Array.isArray(data) ? data.length : 0;
+  const privacySummary = (privacyPayload as { dataSummary?: { rowCount?: unknown } } | undefined)?.dataSummary;
+  const summarizedRows = typeof privacySummary?.rowCount === "number" && Number.isFinite(privacySummary.rowCount) ? privacySummary.rowCount : suppliedRows;
+  const totalRows = Math.max(suppliedRows, summarizedRows);
+  const sampleRows = getSampleSize(resolvedAction, suppliedRows);
   const maxCols = getMaxColumns(resolvedAction);
   const allColumns = columns as string[] || Object.keys((Array.isArray(data) ? data[0] : {}) || {});
   const truncatedCols = allColumns.slice(0, maxCols);
@@ -3085,14 +3088,16 @@ serve(async (req) => {
     }
 
     const datasetName = (typeof body.datasetName === "string" ? body.datasetName : "") || "unknown";
-    // Content-sensitive cache key: include a fingerprint of the data actually
-    // sent so same-name datasets with different contents never share answers.
+    // Hash all retained request evidence and context. Endpoint samples are not content identity.
     const cacheDataArr = Array.isArray(body.data) ? body.data : [];
     const cacheCols = Array.isArray(body.columns) ? (body.columns as unknown[]).join(",") : (cacheDataArr.length > 0 ? Object.keys(cacheDataArr[0] as Record<string, unknown>).join(",") : "");
-    const dataFingerprint = cacheDataArr.length > 0
-      ? `${cacheDataArr.length}|${cacheCols}|${JSON.stringify(cacheDataArr[0]).slice(0, 150)}|${JSON.stringify(cacheDataArr[cacheDataArr.length - 1]).slice(0, 150)}`
-      : `nodata|${cacheCols}`;
-    const cacheExtraKey = `${(body.query || body.targetColumn || body.method || "").toString().slice(0, 100)}|${dataFingerprint}`;
+    const cacheExtraKey = JSON.stringify({
+      data: cacheDataArr, columns: cacheCols, privacy: body.privacyPayload,
+      statistics: body.preComputedStats, context: body.analysisContext,
+      query: body.query ?? body.question, target: body.targetColumn, method: body.method,
+      mode: body.modelMode, history: body.conversationHistory ?? body.chatHistory,
+      additionalContext: body.additionalContext, parameters: body,
+    });
     let cacheKey: string | null = null;
 
     if (CACHEABLE_ACTIONS.has(action) && userId) {
