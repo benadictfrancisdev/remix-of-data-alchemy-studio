@@ -45,7 +45,7 @@ async def workflow(browser,width):
     record(f'{width}: actual rows',await page.get_by_role('cell',name='12',exact=True).count()==1)
     record(f'{width}: sampled disclosed','20 original' in await page.locator('body').inner_text())
     await page.get_by_role('button',name='Trim text',exact=True).click();await page.reload();await page.wait_for_timeout(450)
-    state=await page.evaluate("JSON.parse(localStorage.getItem('spaceforge-dataset-library:guest'))[0]")
+    state=await page.evaluate("JSON.parse(localStorage.getItem('spaceforge-dataset-library:guest')).find(d=>d.id==='fixture-a')")
     record(f'{width}: clean reload',state['cleanedRows'][0]['label']=='Alpha' and state['rows'][0]['label']=='  Alpha  ')
     await page.screenshot(path=str(OUT/f'after-data-{width}.png'))
     async with page.expect_download() as d: await page.get_by_role('button',name='CSV',exact=True).click()
