@@ -14,7 +14,7 @@ export interface OnboardingStep {
 export const ONBOARDING_STEPS: OnboardingStep[] = [
   {
     id: 'welcome',
-    title: 'Welcome to SpaceForge AI! 🎉',
+    title: 'Welcome to SpaceForge',
     description: 'Let\'s take a quick 1-minute tour to help you get started with powerful data analytics.',
     target: null,
     position: 'center'
