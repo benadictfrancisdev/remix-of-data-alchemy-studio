@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { datasetStorageKey, getDatasetVersion } from "@/lib/datasetLibrary";
+import { datasetStorageKey, getDatasetVersion, getDatasetOwner } from "@/lib/datasetLibrary";
 import { useActiveDataset } from "./useActiveDataset";
 import { toast } from "sonner";
 
@@ -126,6 +126,8 @@ export function useFeatureHistory(feature: FeatureKey | string, datasetName?: st
 
   const save = useCallback(
     async (output: unknown, inputSummary: Record<string, unknown> = {}) => {
+      const ownerAtStart = getDatasetOwner();
+      if (ownerAtStart !== (user?.id ?? "guest")) return null;
       const now = new Date().toISOString();
       const entry: FeatureHistoryEntry = {
         id: crypto.randomUUID(),
@@ -152,6 +154,7 @@ export function useFeatureHistory(feature: FeatureKey | string, datasetName?: st
           input_summary: entry.input_summary,
           output,
         });
+        if (getDatasetOwner() !== ownerAtStart) return entry;
         if (res.ok && res.data) {
           setLatest(res.data);
           writeLatestLocal(res.data);
@@ -184,20 +187,25 @@ export function useFeatureHistoryList() {
   const { user } = useAuth();
   const [entries, setEntries] = useState<FeatureHistoryEntry[]>([]);
   const [loading, setLoading] = useState(false);
+  const generation = useRef(0);
 
   const refresh = useCallback(async () => {
+    const request = ++generation.current;
+    setEntries([]);
     if (!user?.id) {
       setEntries([]);
       return;
     }
     setLoading(true);
     const res = await callHistory<FeatureHistoryEntry[]>({ action: "list" });
+    if (request !== generation.current) return;
     if (res.ok && Array.isArray(res.data)) setEntries(res.data);
     setLoading(false);
   }, [user?.id]);
 
   useEffect(() => {
     refresh();
+    return () => { generation.current++; };
   }, [refresh]);
 
   const togglePin = useCallback(

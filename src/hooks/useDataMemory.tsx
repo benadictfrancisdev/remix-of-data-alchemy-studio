@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "./useAuth";
+import { useActiveDataset } from "./useActiveDataset";
+import { getDatasetOwner, getDatasetVersion } from "@/lib/datasetLibrary";
 
 export interface MemoryEntry {
   id: string;
@@ -15,10 +17,12 @@ export interface MemoryEntry {
 
 export const useDataMemory = (datasetName?: string) => {
   const { user } = useAuth();
+  const { dataset } = useActiveDataset();
+  const version = datasetName && dataset?.name === datasetName ? getDatasetVersion(dataset) : null;
   const [memories, setMemories] = useState<MemoryEntry[]>([]);
   const [loading, setLoading] = useState(false);
   const generation = useRef(0);
-  const scopeKey = `${user?.id ?? "guest"}:${datasetName ?? "global"}`;
+  const scopeKey = `${user?.id ?? "guest"}:${datasetName ?? "global"}:${version ?? "unverified"}`;
   const [loadedScope, setLoadedScope] = useState("");
 
   const fetchMemories = useCallback(async () => {
@@ -44,7 +48,7 @@ export const useDataMemory = (datasetName?: string) => {
       setLoadedScope(scopeKey);
 
       setMemories(
-        (data || []).map((m) => ({
+        (data || []).filter(m => !datasetName || (version && (m.content as Record<string, unknown> | null)?.datasetVersion === version)).map((m) => ({
           id: m.id,
           contextType: m.context_type,
           title: m.title,
@@ -60,7 +64,7 @@ export const useDataMemory = (datasetName?: string) => {
     } finally {
       if (request === generation.current) setLoading(false);
     }
-  }, [user, datasetName]);
+  }, [user, datasetName, version]);
 
   useEffect(() => { fetchMemories(); return () => { generation.current++; }; }, [fetchMemories]);
 
@@ -72,7 +76,8 @@ export const useDataMemory = (datasetName?: string) => {
     tags?: string[];
     importance?: string;
   }) => {
-    if (!user) return null;
+    if (!user || getDatasetOwner() !== user.id || (datasetName && !version)) return null;
+    const request = generation.current;
     try {
       const { data, error } = await supabase
         .from("business_context_memory")
@@ -80,7 +85,7 @@ export const useDataMemory = (datasetName?: string) => {
           user_id: user.id,
           context_type: entry.contextType,
           title: entry.title,
-          content: entry.content as any,
+          content: { ...entry.content, ...(version ? { datasetVersion: version } : {}) } as any,
           dataset_name: entry.datasetName || datasetName || null,
           tags: entry.tags || [],
           importance: entry.importance || "medium",
@@ -89,13 +94,14 @@ export const useDataMemory = (datasetName?: string) => {
         .single();
 
       if (error) throw error;
+      if (request !== generation.current || getDatasetOwner() !== user.id) return null;
       await fetchMemories();
       return data;
     } catch (err) {
       console.error("Failed to save memory:", err);
       return null;
     }
-  }, [user, datasetName, fetchMemories]);
+  }, [user, datasetName, version, fetchMemories]);
 
   const getContextForPrompt = useCallback(() => {
     if (loadedScope !== scopeKey || memories.length === 0) return "";
