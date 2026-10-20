@@ -13,6 +13,7 @@ const local = new StorageMock();
 const session = new StorageMock();
 Object.assign(globalThis, { localStorage: local, sessionStorage: session, window: new EventTarget() });
 const library = await import("../src/lib/datasetLibrary");
+const memory = await import("../src/lib/insightMemory");
 let count = 0;
 const check = (name: string, fn: () => void) => { fn(); count++; console.log(`ok - ${name}`); };
 const columns = ["amount", "label"];
@@ -25,6 +26,17 @@ check("original and retained counts remain distinct", () => { assert.equal(first
 check("same-tab change notification", () => assert.equal(notifications, 1));
 const second = library.saveDataset({ id: "b", name: "same", columns, rows: [{ amount: 99, label: "different" }] });
 check("same-name distinct identities preserved", () => assert.equal(library.listDatasets().length, 2));
+check("stale report completion cannot write into new dataset findings", () => {
+  library.setActiveDataset("a");
+  const scope = memory.captureFindingScope("same", columns, rows);
+  library.setActiveDataset("b");
+  memory.recordFinding("same", "full_report", { headline: "Old report", confidence: 0.5 } as any, scope);
+  assert.equal(memory.readFindings("same").length, 0);
+});
+check("filtered result cannot become whole-dataset memory", () => {
+  library.setActiveDataset("a");
+  assert.equal(memory.captureFindingScope("same", columns, rows.slice(0, 1)), null);
+});
 check("dataset switching changes active source", () => { library.setActiveDataset("a"); assert.equal(library.getActiveDataset()?.id, "a"); });
 check("content change in middle row invalidates version", () => {
   const changed = rows.map((row, i) => i === 1 ? { ...row, amount: 200 } : row);

@@ -230,6 +230,7 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
 
     try {
       const dataToAnalyze = dataset.cleanedData || dataset.rawData;
+      const findingScope = captureFindingScope(dataset.name, dataset.columns, dataToAnalyze);
       const sampleData = dataToAnalyze.slice(0, 200);
       const scopeContext = createAnalysisContext({ ...dataset, rows: dataToAnalyze, state: dataset.cleanedData !== undefined ? "cleaned" : "raw" });
       const scopeDisclosure = `${describeScope(scopeContext)}. Local statistics cover ${dataToAnalyze.length} retained rows; AI examples are limited to ${sampleData.length} rows and may be further truncated by the service.`;
