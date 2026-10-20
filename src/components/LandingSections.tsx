@@ -43,7 +43,7 @@ export default function LandingSections() {
               src="/spaceforge-spreadsheet-to-insights.jpg"
               alt="SpaceForge turning a spreadsheet into a dashboard"
               loading="lazy"
-              className="w-full rounded-md aspect-[16/10] object-cover object-top grayscale"
+              className="w-full rounded-md aspect-[16/10] object-cover object-top grayscale invert opacity-90"
             />
           </figure>
         </div>

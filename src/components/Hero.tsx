@@ -53,14 +53,6 @@ export default function Hero() {
           </div>
         </div>
 
-        <div className="mt-20 pt-8 border-t border-border grid grid-cols-2 md:grid-cols-5 gap-6 text-sm">
-          {["Bring in data", "Understand", "Analyze", "Inspect findings", "Save & share"].map((s, i) => (
-            <div key={s}>
-              <span className="font-mono text-xs text-muted-foreground">0{i + 1}</span>
-              <p className="mt-1 text-foreground font-medium">{s}</p>
-            </div>
-          ))}
-        </div>
       </div>
     </section>
   );
