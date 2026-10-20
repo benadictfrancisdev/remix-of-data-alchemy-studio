@@ -785,7 +785,22 @@ ENTERPRISE OUTPUT RULES (Databricks-grade):
 - Confidence levels are required (0-100), grounded in sample size and effect size — not vibes.
 - Reference cross-module findings if provided in context (e.g., "as Anomaly Watch flagged…").`;
 
-  const chainOfThought = (promptModel.includes("flash-lite")
+  // Conversational Q&A must answer the question asked — concisely — without
+  // the enterprise report scaffolding that forces broad, verbose output.
+  const isConversational = resolvedAction === "query" || resolvedAction === "chat";
+  const conversationalRules = `
+
+ANSWER QUALITY RULES:
+- Answer the specific question asked — nothing more. Do NOT add unsolicited forecasts, full reports, or long recommendation lists.
+- Ground every number in the provided data or pre-computed statistics; cite the source column.
+- If the data provided cannot answer the question, say so plainly and state what is missing.
+- If you only saw a sample of the rows, say so.
+- End with at most one short, relevant follow-up suggestion.
+- Confidence (0-100) is optional: include it only when grounded in sample size and effect size; omit it otherwise.`;
+
+  const chainOfThought = isConversational
+    ? `Be concise and precise. Reference column names and exact values. Respond with valid JSON only.` + conversationalRules
+    : (promptModel.includes("flash-lite")
     ? `Be concise. Reference column names and exact values. Respond with valid JSON only.`
     : `Think step-by-step before answering:
 1. Identify the domain (financial, healthcare, sales, HR, IoT, etc.)
@@ -822,7 +837,7 @@ Answer questions about the provided dataset accurately. Include specific numbers
   "suggested_charts": [{"type": "bar|line|pie|scatter|area", "suggested": true}],
   "confidence": 0.0-1.0
 }`,
-        user: `${dataSummary}\n\n${conversationHistory ? "Conversation history:\n" + (conversationHistory as Array<{role: string; content: string}>).map(m => `${m.role}: ${m.content}`).join("\n") + "\n\n" : ""}User question: ${query}`
+        user: `${dataSummary}${preComputedSummary}${extraContext}\n\n${effectiveHistory ? "Conversation history:\n" + effectiveHistory.map(m => `${m.role}: ${m.content}`).join("\n") + "\n\n" : ""}User question: ${query}`
       };
 
     case "explain":
@@ -997,7 +1012,7 @@ Identify realistic anomalies based on actual data patterns. Group anomalies by r
       return {
         system: `You are a senior ML Engineer performing hyperparameter tuning via grid search with cross-validation. ${chainOfThought}
 
-Given the dataset and parameter grid, simulate exhaustive grid search. You MUST respond with JSON:
+You cannot execute code or train models. Based on the dataset characteristics and parameter grid, provide your best ESTIMATES of likely parameter effects. Every score MUST be clearly framed as an AI estimate, not a measured result — set "estimates_only": true and never present these numbers as executed grid-search output. You MUST respond with JSON:
 {
   "algorithm": "${algorithm || "Random Forest"}",
   "target_column": "${targetColumn || "target"}",
@@ -1028,7 +1043,7 @@ Answer questions about the provided dataset in a helpful, concise way. Reference
   "response": "your detailed answer with specific data references",
   "suggestedVisualization": {"type": "bar|line|pie|scatter|area", "title": "chart title", "columns": ["col1", "col2"]} or null
 }`,
-        user: `${dataSummary}\n\n${conversationHistory ? "Conversation history:\n" + (conversationHistory as Array<{role: string; content: string}>).map(m => `${m.role}: ${m.content}`).join("\n") + "\n\n" : ""}User question: ${query || (params as Record<string, unknown>).question || ""}`
+        user: `${dataSummary}${preComputedSummary}${extraContext}\n\n${effectiveHistory ? "Conversation history:\n" + effectiveHistory.map(m => `${m.role}: ${m.content}`).join("\n") + "\n\n" : ""}User question: ${query || (params as Record<string, unknown>).question || ""}`
       };
 
     case "validate":
