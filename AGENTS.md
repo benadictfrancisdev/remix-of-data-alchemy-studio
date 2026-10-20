@@ -8,3 +8,4 @@
 - Use pure analysis-context helpers and deterministic Bun checks for dataset ownership/scope rules; no paid AI or production mutations in regression tests.
 - Product routes share a route-level workspace shell and authoritative navigation definition; page-local navigation is contextual, preventing duplicate primary navigation and mobile omissions.
 - Data Agent panel destinations share one definition and URL selection state; preserve direct links and browser history while keeping account/context remount guards.
+- Browser UI certification uses isolated account-scoped fixtures and intercepts cloud operations; report live integration verification separately to avoid production mutations.

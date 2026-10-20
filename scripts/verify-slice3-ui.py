@@ -107,7 +107,9 @@ async def sample_workflow(browser):
     await visit(page,'/data-agent?demo=true&tab=chat')
     record('question composer named',await page.get_by_role('textbox',name='Ask a question about this dataset').count()==1 and await page.get_by_role('button',name='Send question').count()==1)
     await visit(page,'/data-agent?demo=true&tab=live_connectors');await page.wait_for_timeout(1000)
-    record('connectors retain honest catalogue', 'Tally' in await page.locator('body').inner_text())
+    record('connectors sign-in state', 'Sign in to manage connections' in await page.locator('body').inner_text())
+    await page.get_by_role('button',name='New Connection',exact=True).click()
+    record('connectors retain honest catalogue', 'Tally' in await page.get_by_role('dialog').inner_text())
     await context.close()
 
 async def main():

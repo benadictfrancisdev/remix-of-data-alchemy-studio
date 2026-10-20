@@ -262,7 +262,7 @@ interface Props {
 const LiveConnectors = ({ onDataLoaded }: Props) => {
   const { user } = useAuth();
   const [connectors, setConnectors] = useState<LiveConnector[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [editing, setEditing] = useState<{ source: SourceDef; existing?: LiveConnector } | null>(null);
   const [runsFor, setRunsFor] = useState<LiveConnector | null>(null);
@@ -339,14 +339,14 @@ const LiveConnectors = ({ onDataLoaded }: Props) => {
     <div className="space-y-4">
       <Card className="premium-card">
         <CardHeader>
-          <div className="flex items-start justify-between gap-4">
+          <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <CardTitle className="flex items-center gap-2 text-lg">
                 <Cloud className="h-5 w-5 text-primary" />
                 Live Data Connectors
               </CardTitle>
               <CardDescription>
-                Connect live data sources — SpaceForge will pull fresh data and analyze it automatically
+                Connect a source, sync its data, then choose an analysis.
               </CardDescription>
             </div>
             <Button onClick={() => setPickerOpen(true)} className="gap-2">
@@ -355,7 +355,7 @@ const LiveConnectors = ({ onDataLoaded }: Props) => {
           </div>
         </CardHeader>
         <CardContent>
-          {loading ? (
+          {!user ? <p role="status" className="text-sm text-muted-foreground py-6">Sign in to manage connections. You can inspect available source types below.</p> : loading ? (
             <div className="flex justify-center py-12 text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" /></div>
           ) : connectors.length === 0 ? (
             <div className="text-center py-12">
