@@ -12,3 +12,4 @@ Phase 1 (docs) complete. Executing implementation slices per approved plan.
 - [ ] Slice 7 — Full production certification pending live gates; local regression/responsive checks passed, comprehensive contrast/performance audit remains.
 - [x] Slice 3 implementation report — docs/ui-ux/SLICE_3_COMPLETION_REPORT.md; full-reconstruction certification not claimed.
 - [x] Obsidian & Silver: landing, app theme, Analytics composer, Usage & Billing (signed-in billing unverified)
+- [x] Logo and homepage refresh — silver-blue orbital logo, centered branded opening, Outfit typography, matching browser icons.
