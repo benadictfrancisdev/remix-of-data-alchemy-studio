@@ -6,7 +6,8 @@ export const WORKSPACE_NAV = [
   { label: "Analyze", shortLabel: "Analyze", to: "/data-agent?tab=chat", icon: MessageSquare },
   { label: "Decisions", shortLabel: "Decisions", to: "/decisions", icon: Target },
   { label: "Dashboards & Reports", shortLabel: "Reports", to: "/dashboards", icon: PanelsTopLeft },
-  { label: "Events", shortLabel: "Events", to: "/app/events", icon: Activity, CreditCard },
+  { label: "Events", shortLabel: "Events", to: "/app/events", icon: Activity },
+  { label: "Usage & Billing", shortLabel: "Billing", to: "/billing", icon: CreditCard },
 ];
 
 export function isWorkspacePath(path: string) {
