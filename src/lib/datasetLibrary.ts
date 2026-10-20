@@ -9,7 +9,7 @@ export interface StoredDataset {
   name: string;
   columns: string[];
   rows: Record<string, unknown>[];
-  rowCount: number;       // original row count (before sampling)
+  rowCount: number | null; // original row count; null when the source does not establish it
   sampledRowCount: number;
   savedAt: number;
   cleanedRows?: Record<string, unknown>[];
@@ -129,7 +129,7 @@ export const saveDataset = (input: {
     name: input.name,
     columns: input.columns,
     rows: sampled,
-    rowCount: input.rowCount ?? input.rows.length,
+    rowCount: input.rowCount ?? null,
     sampledRowCount: sampled.length,
     savedAt: Date.now(),
     cleanedRows: input.cleanedRows,

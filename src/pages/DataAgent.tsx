@@ -71,7 +71,7 @@ export interface DatasetState {
   cleanedData?: Record<string, unknown>[];
   columns: string[];
   status: string;
-  rowCount?: number;
+  rowCount?: number | null;
 }
 
 // ─── NAVIGATION: 4 groups, 14 modules ───
