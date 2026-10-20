@@ -46,6 +46,7 @@
     --ring: 244 70% 55%;
 
     --radius: 0.5rem;
+    --sf-silver-blue: #9fc2ea;
 
     /* Glass tokens — neutral grayscale */
     --glass-bg: 0 0% 100% / 0.85;
@@ -138,6 +139,7 @@
 
   .dark {
     color-scheme: dark;
+    --sf-silver-blue: #aecdf2;
     --accent-cool: 206 65% 68%;
     --elevated: 220 8% 14%;
     /* Dark — premium graphite obsidian, warm-white accent */
