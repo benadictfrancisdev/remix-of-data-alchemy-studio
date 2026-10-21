@@ -1322,3 +1322,29 @@ body .singularity-ambient { display: none; }
   .sf-dial-sweep, .sf-bar, .sf-blink { animation: none; }
   .sf-mark-pulse { display: none; }
 }
+
+/* Planets, rocket, floating dashboards */
+.sf-orbit { position: absolute; left: 50%; top: 14rem; border-radius: 9999px; border: 1px solid hsl(var(--foreground) / 0.06); transform: translate(-50%, -50%); }
+.sf-orbit-1 { width: 22rem; height: 22rem; animation: sf-orbit 28s linear infinite; }
+.sf-orbit-2 { width: 32rem; height: 32rem; animation: sf-orbit 46s linear infinite reverse; border-style: dashed; }
+.sf-orbit-3 { width: 44rem; height: 44rem; animation: sf-orbit 70s linear infinite; }
+@keyframes sf-orbit { from { transform: translate(-50%, -50%) rotate(0); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+.sf-planet { position: absolute; left: 50%; top: 0; transform: translate(-50%, -50%); border-radius: 9999px; }
+.sf-planet-a { width: 14px; height: 14px; background: radial-gradient(circle at 30% 30%, #E6EEF8, #6F93BD 60%, #1B2433); box-shadow: 0 0 16px #AECDF266; }
+.sf-planet-b { width: 26px; height: 26px; background: radial-gradient(circle at 30% 30%, #C9D2DD, #5A6472 60%, #15191F); }
+.sf-planet-ring { position: absolute; inset: 40% -45%; border: 1.5px solid #AECDF299; border-radius: 9999px; transform: rotate(-20deg); }
+.sf-planet-c { width: 9px; height: 9px; background: #AECDF2; box-shadow: 0 0 10px #AECDF2; }
+.sf-rocket { position: absolute; left: 0; top: 0; offset-path: path("M -40 520 C 260 380, 520 120, 1400 -60"); offset-rotate: auto 90deg; animation: sf-rocket 9s cubic-bezier(.5,0,.6,1) infinite; }
+.sf-rocket-trail { position: absolute; left: 50%; top: 100%; width: 2px; height: 60px; transform: translateX(-50%); background: linear-gradient(#AECDF2, transparent); }
+.sf-flame { animation: sf-blink .18s steps(2) infinite; }
+@keyframes sf-rocket { 0% { offset-distance: 0%; opacity: 0; } 8% { opacity: 1; } 70% { offset-distance: 100%; opacity: 1; } 71%, 100% { offset-distance: 100%; opacity: 0; } }
+.sf-float-card { position: absolute; border: 1px solid hsl(var(--border)); background: hsl(var(--card) / 0.75); backdrop-filter: blur(6px); border-radius: 6px; padding: 10px 12px; text-align: left; animation: sf-hover 6s steps(12) infinite; }
+@keyframes sf-hover { 50% { transform: translateY(-8px); } }
+.sf-draw-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: sf-draw 2.4s steps(16) infinite alternate; }
+.sf-progress { background: var(--sf-silver-blue); animation: sf-progress 3s steps(20) infinite; }
+@keyframes sf-progress { from { width: 0; } to { width: 100%; } }
+.sf-still .sf-draw-line { stroke-dashoffset: 0 !important; }
+.sf-still .sf-progress { width: 100%; }
+.sf-still .sf-rocket { display: none; }
+@media (max-width: 640px) { .sf-orbit { top: 12rem; } .sf-orbit-3 { display: none; } }
+@media (prefers-reduced-motion: reduce) { .sf-orbit, .sf-rocket, .sf-float-card, .sf-draw-line, .sf-progress, .sf-flame { animation: none; } .sf-rocket { display: none; } .sf-draw-line { stroke-dashoffset: 0; } .sf-progress { width: 100%; } }
