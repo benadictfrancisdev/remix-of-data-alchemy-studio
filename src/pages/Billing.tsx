@@ -35,6 +35,7 @@ export default function Billing() {
   const sub = data?.subscription;
   const planName = sub?.plan?.name || (data?.credits?.plan_slug ? data.credits.plan_slug.charAt(0).toUpperCase() + data.credits.plan_slug.slice(1) : null);
   const usage = creditUsage(data?.credits?.balance, data?.credits?.monthly_credits);
+  const isAdmin = data?.credits?.plan_slug === "admin";
 
   return (
     <div className="mx-auto w-full max-w-5xl px-5 py-10 sm:px-8">
@@ -75,7 +76,12 @@ export default function Billing() {
             </div>
             <div className="bg-card p-6">
               <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">AI credits</p>
-              {loading && !data ? <Loader2 className="mt-4 h-5 w-5 animate-spin text-muted-foreground" /> : (
+              {loading && !data ? <Loader2 className="mt-4 h-5 w-5 animate-spin text-muted-foreground" /> : isAdmin ? (
+                <>
+                  <p className="mt-3 text-3xl font-semibold text-foreground">Unlimited</p>
+                  <p className="mt-3 text-sm text-muted-foreground">Admin accounts are never charged credits. All features are unlocked.</p>
+                </>
+              ) : (
                 <>
                   <p className="mt-3 text-3xl font-semibold text-foreground tabular">
                     {usage.remaining ?? "—"}<span className="text-base font-normal text-muted-foreground"> remaining</span>
