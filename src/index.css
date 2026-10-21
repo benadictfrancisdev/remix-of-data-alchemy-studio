@@ -269,12 +269,12 @@
 
   body {
     background: hsl(var(--background));
-    font-family: "Geist", system-ui, sans-serif;
+    font-family: "Inter Tight", system-ui, sans-serif;
     line-height: 1.65;
   }
 
   h1, h2, h3, h4 {
-    font-family: "Geist", system-ui, sans-serif;
+    font-family: "Inter Tight", system-ui, sans-serif;
     letter-spacing: 0;
   }
 
@@ -468,7 +468,7 @@
   .singularity-display {
     max-width: 58rem;
     color: hsl(var(--foreground) / 0.92);
-    font-family: "Geist", sans-serif;
+    font-family: "Inter Tight", sans-serif;
     font-size: clamp(3.25rem, 8.2vw, 7.75rem);
     font-weight: 300;
     line-height: 0.93;
@@ -597,7 +597,7 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    font-family: "Geist", system-ui, sans-serif;
+    font-family: "Inter Tight", system-ui, sans-serif;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -613,7 +613,7 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: "Geist", system-ui, sans-serif;
+    font-family: "Inter Tight", system-ui, sans-serif;
     letter-spacing: 0;
   }
 
@@ -1244,9 +1244,9 @@ body .singularity-ambient { display: none; }
 }
 
 @layer components {
-  .sf-display { font-family: "Geist", system-ui, sans-serif; font-weight: 500; letter-spacing: 0; line-height: 1.08; }
-  .sf-home { font-family: "Geist", system-ui, sans-serif; letter-spacing: 0; }
-  .sf-home h1, .sf-home h2, .sf-home h3 { font-family: "Geist", system-ui, sans-serif; letter-spacing: 0; }
+  .sf-display { font-family: "Inter Tight", system-ui, sans-serif; font-weight: 500; letter-spacing: 0; line-height: 1.08; }
+  .sf-home { font-family: "Inter Tight", system-ui, sans-serif; letter-spacing: 0; }
+  .sf-home h1, .sf-home h2, .sf-home h3 { font-family: "Inter Tight", system-ui, sans-serif; letter-spacing: 0; }
   .sf-hero-brand { font-size: 3.5rem; font-weight: 500; line-height: 1.05; }
   .sf-brand-blue { color: var(--sf-silver-blue); }
   @media (min-width: 640px) { .sf-hero-brand { font-size: 5.5rem; } }
@@ -1279,3 +1279,19 @@ body .singularity-ambient { display: none; }
 @keyframes sf-float { 50% { transform: translateY(-6px); } }
 @media (min-width: 640px) { .sf-halo { width: 18rem; height: 18rem; } }
 @media (prefers-reduced-motion: reduce) { .sf-halo::before, .sf-halo::after, .sf-halo-ring, .sf-halo img { animation: none; } }
+
+/* Robotic motion system */
+.sf-grid-bg { position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(hsl(var(--foreground) / 0.04) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--foreground) / 0.04) 1px, transparent 1px);
+  background-size: 48px 48px; -webkit-mask: radial-gradient(ellipse at 50% 30%, #000 20%, transparent 70%); mask: radial-gradient(ellipse at 50% 30%, #000 20%, transparent 70%); }
+.sf-dial { position: relative; display: grid; place-items: center; width: 13rem; height: 13rem; margin: 0 auto; color: hsl(var(--foreground) / 0.5); overflow: hidden; border-radius: 9999px; }
+.sf-dial > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sf-dial-ticks { animation: sf-spin 60s steps(60) infinite; }
+.sf-dial-arm { animation: sf-spin 12s steps(12) infinite reverse; }
+.sf-scan { position: absolute; left: 0; right: 0; top: 0; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--sf-silver-blue), transparent); opacity: .7; animation: sf-scanline 3.2s steps(40) infinite; }
+@keyframes sf-scanline { from { transform: translateY(0); } to { transform: translateY(13rem); } }
+.sf-snap { animation: sf-snap-in 520ms steps(6, end) both; }
+@keyframes sf-snap-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@media (min-width: 640px) { .sf-dial { width: 16rem; height: 16rem; } }
+@media (prefers-reduced-motion: reduce) { .sf-dial-ticks, .sf-dial-arm, .sf-scan, .sf-snap { animation: none; } }
