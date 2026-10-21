@@ -7,8 +7,11 @@ export default function Hero() {
   return (
     <section className="relative pt-28 pb-14 sm:pt-32 sm:pb-16 bg-background">
       <div className="container mx-auto px-5 sm:px-6 max-w-5xl text-center">
-        <img src={logoImage} alt="" width={160} height={160} className="mx-auto h-28 w-28 sm:h-36 sm:w-36 object-contain" />
-        <h1 className="sf-hero-brand mt-5 text-foreground">Space<span className="sf-brand-blue">Forge</span></h1>
+        <div className="sf-halo" aria-hidden="true">
+          <span className="sf-halo-ring" />
+          <img src={logoImage} alt="" width={160} height={160} className="h-28 w-28 sm:h-36 sm:w-36 object-contain" />
+        </div>
+        <h1 className="sf-hero-brand mt-2 font-semibold tracking-tight text-foreground">Space<span className="sf-brand-blue">Forge</span></h1>
         <h2 className="mt-5 text-2xl sm:text-3xl lg:text-4xl font-medium text-foreground leading-tight">Turn spreadsheets into clearer decisions.</h2>
         <p className="mx-auto mt-5 max-w-xl text-base sm:text-lg leading-relaxed text-muted-foreground">
           Find what changed, understand why, and share the numbers that matter — with dashboards and answers in plain English.
