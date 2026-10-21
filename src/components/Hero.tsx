@@ -9,6 +9,7 @@ function StepCounter({ to, suffix = "" }: { to: number; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setN(to); return; }
+    if (to <= 0) { setN(0); return; }
     let v = 0;
     const t: ReturnType<typeof setInterval> = setInterval(() => {
       v += 1; setN(v); if (v >= to) clearInterval(t);
@@ -42,7 +43,7 @@ export default function Hero() {
             <circle cx="100" cy="100" r="78" fill="none" stroke="currentColor" strokeOpacity="0.15" />
             <rect x="97" y="18" width="6" height="6" fill="var(--sf-silver-blue)" />
           </svg>
-          <BrandMark size={112} className="relative z-10" />
+          <BrandMark size={84} className="relative z-10" />
           <span className="sf-scan" />
         </div>
         <h1 className="sf-hero-brand sf-snap mt-4 font-semibold tracking-tight text-foreground" style={{ animationDelay: "120ms" }}>Space<span className="sf-brand-blue">Forge</span></h1>
