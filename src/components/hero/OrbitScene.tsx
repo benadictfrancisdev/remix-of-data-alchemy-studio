@@ -1,4 +1,4 @@
-/** Decorative planets, rocket and floating mini dashboards around the hero dial. Sample figures are labelled. */
+/** Floating mini dashboards around the hero dial. Sample figures are labelled. */
 const spark = [12, 18, 14, 22, 19, 27, 25, 33];
 
 function Sparkline() {
@@ -14,22 +14,6 @@ function Sparkline() {
 export default function OrbitScene() {
   return (
     <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-      {/* Orbits with planets */}
-      <div className="sf-orbit sf-orbit-1"><span className="sf-planet sf-planet-a" /></div>
-      <div className="sf-orbit sf-orbit-2"><span className="sf-planet sf-planet-b"><span className="sf-planet-ring" /></span></div>
-      <div className="sf-orbit sf-orbit-3"><span className="sf-planet sf-planet-c" /></div>
-
-      {/* Rocket on a launch arc */}
-      <div className="sf-rocket">
-        <svg viewBox="0 0 24 48" width="14" height="28">
-          <path d="M12 2 C17 8 18 18 17 30 H7 C6 18 7 8 12 2 Z" fill="#D9E3EF" />
-          <circle cx="12" cy="14" r="2.5" fill="#0E1116" stroke="#AECDF2" />
-          <path d="M7 24 L3 34 L7 31 Z M17 24 L21 34 L17 31 Z" fill="#6F93BD" />
-          <path className="sf-flame" d="M9 31 L12 44 L15 31 Z" fill="#AECDF2" />
-        </svg>
-        <span className="sf-rocket-trail" />
-      </div>
-
       {/* Floating mini dashboards (desktop) */}
       <div className="sf-float-card left-[2%] top-[18%] hidden lg:block w-44">
         <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground">Sample · Weekly orders</p>
