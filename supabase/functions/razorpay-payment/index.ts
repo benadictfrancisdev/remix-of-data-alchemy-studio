@@ -1,4 +1,8 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { getVerifiedUserId } from "../_shared/firebaseAuth.ts";
+
+// Server-side admin list (mirrors src/utils/adminConfig.ts); admins are never charged.
+const ADMIN_EMAILS = ["benadictfrancis.dev@gmail.com"];
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -37,10 +41,26 @@ Deno.serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     const body = await req.json();
-    const { action, userId } = body;
+    const { action } = body;
 
     if (!action) return errRes("Missing action", "MISSING_ACTION");
-    if (!userId) return errRes("Missing userId", "AUTH_REQUIRED", 401);
+    // Identity comes only from the verified sign-in token, never from the request body.
+    const verified = await getVerifiedUserId(req);
+    if (!verified) return errRes("Sign in required", "AUTH_REQUIRED", 401);
+    if (body.userId && body.userId !== verified.userId) return errRes("Account mismatch", "FORBIDDEN", 403);
+    const userId = verified.userId;
+    const isAdmin = ADMIN_EMAILS.includes((verified.email || "").toLowerCase());
+
+    if (isAdmin && action === "subscription-status") {
+      return jsonRes({
+        credits: { user_id: userId, balance: null, monthly_credits: null, plan_slug: "admin", credits_reset_at: null },
+        subscription: { status: "active", starts_at: null, expires_at: null, plan: { name: "Admin", slug: "admin" } },
+        is_admin: true,
+      });
+    }
+    if (isAdmin && action === "deduct-credits") {
+      return jsonRes({ success: true, balance: null, is_admin: true });
+    }
 
     // Verify user exists in profiles table
     const { data: profile } = await supabase
