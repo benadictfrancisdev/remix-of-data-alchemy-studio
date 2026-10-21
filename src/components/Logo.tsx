@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import logoImage from "@/assets/spaceforge-logo.png";
+import BrandMark from "@/components/BrandMark";
 
 interface LogoProps {
   className?: string;
@@ -9,48 +9,16 @@ interface LogoProps {
 }
 
 const Logo = ({ className, size = "md", showText = true, iconOnly = false }: LogoProps) => {
-  const iconSizes = {
-    sm: 28,
-    md: 34,
-    lg: 44,
-    xl: 56,
-  };
-
-  const textSizes = {
-    sm: "text-[15px]",
-    md: "text-[18px]",
-    lg: "text-[22px]",
-    xl: "text-[28px]",
-  };
-
-  const s = iconSizes[size];
+  const iconSizes = { sm: 26, md: 30, lg: 40, xl: 52 };
+  const textSizes = { sm: "text-[15px]", md: "text-[18px]", lg: "text-[22px]", xl: "text-[28px]" };
 
   return (
     <div className={cn("flex items-center gap-2", className)}>
-      {/* Official Logo Image */}
-      <img
-        src={logoImage}
-        alt="SpaceForge AI"
-        width={s}
-        height={s}
-        className="shrink-0 object-contain"
-        style={{ width: s, height: s }}
-      />
-
-      {/* Singularity wordmark */}
+      <BrandMark size={iconSizes[size]} className="shrink-0" />
       {showText && !iconOnly && (
-        <span
-          className={cn(
-            textSizes[size],
-            "leading-none flex items-baseline text-foreground font-display"
-          )}
-          style={{
-            fontFamily: "'Geist', system-ui, sans-serif",
-            letterSpacing: "0",
-          }}
-        >
-          <span className="font-medium text-muted-foreground">Space</span>
-          <span className="font-medium" style={{ color: "var(--sf-silver-blue)" }}>Forge</span>
+        <span className={cn(textSizes[size], "leading-none flex items-baseline text-foreground font-display font-semibold tracking-tight")}>
+          <span>Space</span>
+          <span style={{ color: "var(--sf-silver-blue)" }}>Forge</span>
         </span>
       )}
     </div>
