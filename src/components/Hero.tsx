@@ -43,7 +43,7 @@ export default function Hero() {
             <circle cx="100" cy="100" r="78" fill="none" stroke="currentColor" strokeOpacity="0.15" />
             <rect x="97" y="18" width="6" height="6" fill="var(--sf-silver-blue)" />
           </svg>
-          <span className="relative z-10"><BrandMark size={84} /></span>
+          <span className="relative z-10"><BrandMark size={104} /></span>
           <span className="sf-scan" />
         </div>
         <h1 className="sf-hero-brand sf-snap mt-4 font-semibold tracking-tight text-foreground" style={{ animationDelay: "120ms" }}>Space<span className="sf-brand-blue">Forge</span></h1>
