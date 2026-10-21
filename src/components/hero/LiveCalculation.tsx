@@ -38,14 +38,14 @@ export default function LiveCalculation({ still }: { still: boolean }) {
     <div className="relative mx-auto mt-12 max-w-3xl rounded-md border border-border bg-card/80 backdrop-blur text-left overflow-hidden">
       <div className="flex items-center justify-between border-b border-border px-4 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
         <span>Live calculation · sample revenue</span>
-        <span className="flex items-center gap-2"><span className={`h-1.5 w-1.5 bg-[var(--sf-silver-blue)] ${still ? "" : "sf-blink"}`} />computed in browser</span>
+        <span className="flex items-center gap-2"><span style={{ background: "var(--sf-silver-blue)" }} className={`h-1.5 w-1.5 ${still ? "" : "sf-blink"}`} />computed in browser</span>
       </div>
       <div className="grid sm:grid-cols-[1.1fr_1fr]">
         <div className="relative p-4 border-b sm:border-b-0 sm:border-r border-border">
           <div className="flex h-28 items-end gap-1.5">
             {SAMPLE.map((v, i) => (
               <div key={i} className="relative flex-1 h-full bg-secondary/40">
-                <div className="sf-bar w-full bg-[var(--sf-silver-blue)]/70" style={{ height: `${20 + ((v - min) / (max - min)) * 80}%`, animationDelay: `${i * 60}ms` }} />
+                <div className="sf-bar w-full" style={{ background: "linear-gradient(to top, color-mix(in srgb, var(--sf-silver-blue) 35%, transparent), var(--sf-silver-blue))", height: `${20 + ((v - min) / (max - min)) * 80}%`, animationDelay: `${i * 60}ms` }} />
               </div>
             ))}
           </div>
