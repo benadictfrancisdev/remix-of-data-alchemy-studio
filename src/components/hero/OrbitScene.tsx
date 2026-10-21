@@ -50,12 +50,12 @@ export default function OrbitScene() {
         </div>
       </div>
       <div className="sf-float-card left-[5%] top-[52%] hidden xl:block w-48 font-mono text-[10px]" style={{ animationDelay: "-4s" }}>
-        <p className="uppercase tracking-[0.14em] text-muted-foreground text-[9px]">Correlation check</p>
+        <p className="uppercase tracking-[0.14em] text-muted-foreground text-[9px]">Sample · Correlation</p>
         <p className="mt-1 text-foreground">r(price, units) = −0.72</p>
         <p className="text-muted-foreground">p &lt; 0.01 · n = 240</p>
       </div>
       <div className="sf-float-card right-[5%] top-[50%] hidden xl:block w-48 font-mono text-[10px]" style={{ animationDelay: "-1s" }}>
-        <p className="uppercase tracking-[0.14em] text-muted-foreground text-[9px]">Anomaly scan</p>
+        <p className="uppercase tracking-[0.14em] text-muted-foreground text-[9px]">Sample · Anomaly scan</p>
         <p className="mt-1 text-foreground">z = 3.4 · Week 37</p>
         <div className="mt-1.5 h-1 bg-secondary"><div className="sf-progress h-full" /></div>
       </div>

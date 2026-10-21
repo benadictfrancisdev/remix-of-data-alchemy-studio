@@ -1324,7 +1324,7 @@ body .singularity-ambient { display: none; }
 }
 
 /* Planets, rocket, floating dashboards */
-.sf-orbit { position: absolute; left: 50%; top: 14rem; border-radius: 9999px; border: 1px solid hsl(var(--foreground) / 0.06); transform: translate(-50%, -50%); }
+.sf-orbit { position: absolute; left: 50%; top: 16rem; border-radius: 9999px; border: 1px solid hsl(var(--foreground) / 0.06); transform: translate(-50%, -50%); }
 .sf-orbit-1 { width: 22rem; height: 22rem; animation: sf-orbit 28s linear infinite; }
 .sf-orbit-2 { width: 32rem; height: 32rem; animation: sf-orbit 46s linear infinite reverse; border-style: dashed; }
 .sf-orbit-3 { width: 44rem; height: 44rem; animation: sf-orbit 70s linear infinite; }
@@ -1346,5 +1346,5 @@ body .singularity-ambient { display: none; }
 .sf-still .sf-draw-line { stroke-dashoffset: 0 !important; }
 .sf-still .sf-progress { width: 100%; }
 .sf-still .sf-rocket { display: none; }
-@media (max-width: 640px) { .sf-orbit { top: 12rem; } .sf-orbit-3 { display: none; } }
+@media (max-width: 639px) { .sf-orbit { top: 13.5rem; } .sf-orbit-3 { display: none; } }
 @media (prefers-reduced-motion: reduce) { .sf-orbit, .sf-rocket, .sf-float-card, .sf-draw-line, .sf-progress, .sf-flame { animation: none; } .sf-rocket { display: none; } .sf-draw-line { stroke-dashoffset: 0; } .sf-progress { width: 100%; } }
