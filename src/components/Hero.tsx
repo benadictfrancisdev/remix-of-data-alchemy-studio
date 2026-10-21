@@ -68,7 +68,7 @@ export default function Hero() {
             <rect x="98" y="177" width="4" height="4" fill="currentColor" />
           </svg>
           <svg viewBox="0 0 200 200" className="sf-dial-readout">
-            <text x="100" y="196" textAnchor="middle" fontSize="7" fill="currentColor" fontFamily="'Geist Mono', monospace">SF-01 · ANALYSIS CORE</text>
+            <text x="100" y="140" textAnchor="middle" fontSize="6" opacity="0.6" fill="currentColor" fontFamily="'Geist Mono', monospace">SF-01 · CORE</text>
           </svg>
           <span className="relative z-10"><BrandMark size={104} animated /></span>
           <span className="sf-scan sf-scan-dial" />

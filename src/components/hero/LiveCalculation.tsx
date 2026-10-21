@@ -44,7 +44,7 @@ export default function LiveCalculation({ still }: { still: boolean }) {
         <div className="relative p-4 border-b sm:border-b-0 sm:border-r border-border">
           <div className="flex h-28 items-end gap-1.5">
             {SAMPLE.map((v, i) => (
-              <div key={i} className="relative flex-1 bg-secondary">
+              <div key={i} className="relative flex-1 h-full bg-secondary/40">
                 <div className="sf-bar w-full bg-[var(--sf-silver-blue)]/70" style={{ height: `${20 + ((v - min) / (max - min)) * 80}%`, animationDelay: `${i * 60}ms` }} />
               </div>
             ))}
