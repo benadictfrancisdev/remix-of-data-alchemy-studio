@@ -1295,3 +1295,30 @@ body .singularity-ambient { display: none; }
 @keyframes sf-snap-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 @media (min-width: 640px) { .sf-dial { width: 16rem; height: 16rem; } }
 @media (prefers-reduced-motion: reduce) { .sf-dial-ticks, .sf-dial-arm, .sf-scan, .sf-snap { animation: none; } }
+
+/* Dial v2, S draw-in, calculation panel */
+.sf-dial-sweep { animation: sf-spin 4s linear infinite; }
+.sf-dial-readout { animation: none; }
+.sf-scan-dial { animation-duration: 2.6s; }
+.sf-mark-anim .sf-mark-path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: sf-draw 1.4s steps(28, end) 200ms forwards; }
+.sf-mark-anim .sf-mark-node-a, .sf-mark-anim .sf-mark-node-b { opacity: 0; animation: sf-node 240ms steps(3) forwards; }
+.sf-mark-anim .sf-mark-node-a { animation-delay: 150ms; }
+.sf-mark-anim .sf-mark-node-b { animation-delay: 1.6s; }
+@keyframes sf-draw { to { stroke-dashoffset: 0; } }
+@keyframes sf-node { to { opacity: 1; } }
+.sf-bar { position: absolute; bottom: 0; transform-origin: bottom; animation: sf-bar-grow 900ms steps(9) both; }
+@keyframes sf-bar-grow { from { transform: scaleY(0); } }
+.sf-blink { animation: sf-blink 1s steps(2) infinite; }
+@keyframes sf-blink { 50% { opacity: 0; } }
+
+/* Paused or reduced motion: everything freezes in its finished state */
+.sf-still *, .sf-still *::before, .sf-still *::after { animation: none !important; }
+.sf-still .sf-mark-path { stroke-dashoffset: 0 !important; }
+.sf-still .sf-mark-node-a, .sf-still .sf-mark-node-b { opacity: 1 !important; }
+.sf-still .sf-scan, .sf-still .sf-mark-pulse { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .sf-mark-anim .sf-mark-path { animation: none; stroke-dashoffset: 0; }
+  .sf-mark-anim .sf-mark-node-a, .sf-mark-anim .sf-mark-node-b { animation: none; opacity: 1; }
+  .sf-dial-sweep, .sf-bar, .sf-blink { animation: none; }
+  .sf-mark-pulse { display: none; }
+}
