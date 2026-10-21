@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import BrandMark from "@/components/BrandMark";
 import ScienceField from "@/components/hero/ScienceField";
 import LiveCalculation from "@/components/hero/LiveCalculation";
+import OrbitScene from "@/components/hero/OrbitScene";
 import { useHeroMotion } from "@/hooks/useHeroMotion";
 
 function StepCounter({ to, still }: { to: number; still: boolean }) {
@@ -31,6 +32,7 @@ export default function Hero() {
     <section className={`sf-hero relative pt-28 pb-14 sm:pt-32 sm:pb-16 bg-background overflow-hidden ${still ? "sf-still" : ""}`}>
       <ScienceField still={still} />
       <div className="sf-grid-bg" aria-hidden="true" />
+      <OrbitScene />
       <button
         type="button"
         onClick={toggle}
