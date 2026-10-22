@@ -1379,6 +1379,7 @@ body .singularity-ambient { display: none; }
   .sf-hero-promise { font-size: 3.25rem; }
 }
 @media (max-width: 639px) {
+  .sf-hero-eyebrow { padding-top: 24px; }
   .sf-data-dial { height: 220px; }
   .sf-data-core { width: 220px; height: 220px; }
   .sf-data-connections { display: none; }
