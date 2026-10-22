@@ -22,7 +22,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
     </Button>
   ));
   return (
-    <div className="h-dvh flex bg-background text-foreground overflow-hidden">
+    <div className="sf-workspace-shell h-dvh flex bg-background text-foreground overflow-hidden">
       <aside className="hidden xl:flex w-56 shrink-0 flex-col border-r border-border bg-card">
         <Link to="/overview" className="h-16 flex items-center px-5 border-b border-border"><Logo size="sm" /></Link>
         <nav aria-label="Workspace" className="p-3 space-y-1 flex-1 overflow-y-auto">{links()}</nav>

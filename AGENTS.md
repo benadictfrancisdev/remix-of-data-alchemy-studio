@@ -10,3 +10,4 @@
 - Data Agent panel destinations share one definition and URL selection state; preserve direct links and browser history while keeping account/context remount guards.
 - Browser UI certification uses isolated account-scoped fixtures and intercepts cloud operations; report live integration verification separately to avoid production mutations.
 - The shared Logo and homepage render the same BrandMark SVG component; browser icons are rasterized from public/favicon.svg so brand assets stay consistent.
+- Homepage data propagation is decorative CSS/SVG, scoped to DataDial and the shared motion preference; product tables/charts use workspace-scoped presentation to avoid altering data or credit behavior.

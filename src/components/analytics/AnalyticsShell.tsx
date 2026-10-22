@@ -214,7 +214,7 @@ const AnalyticsShell = () => {
   const activeModule = ANALYTICS_MODULES.find((m) => m.id === active) ?? ANALYTICS_MODULES[0];
 
   return (
-    <div className="flex flex-col lg:flex-row min-h-[80vh] gap-4 p-4 lg:p-6 max-w-screen-2xl mx-auto w-full">
+    <div className="sf-analytics-workspace flex flex-col lg:flex-row min-h-[80vh] gap-4 p-4 lg:p-6 max-w-screen-2xl mx-auto w-full">
       {/* Left rail */}
       <aside className="lg:w-64 shrink-0">
         <div className="lg:sticky lg:top-20 space-y-1">
