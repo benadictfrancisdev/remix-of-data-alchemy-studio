@@ -2,7 +2,7 @@
 
 Phase 1 (docs) complete. Executing implementation slices per approved plan.
 
-- [ ] Editorial homepage typography, data-propagation S dial and shared analytics presentation; preserve billing and account logic.
+- [x] Editorial homepage typography, data-propagation S dial and shared analytics presentation; desktop/mobile, pause persistence, reduced motion and sample navigation checked; billing/account logic unchanged.
 
 - [x] Slice 1 — Correctness & context: fixed RC-1..RC-9, RC-12 (sampling, forecast context, stats mismatch, concise Q&A, honest ML estimates, cache fingerprint, deep-mode credits, confidence scale, PII leak, fabricated fallbacks) + bun regression checks; edge functions deployed
 - [x] Slice 2 — Dataset continuity implementation and bounded verification; report in docs/architecture/SLICE_2_COMPLETION_REPORT.md. Authenticated cloud save/reload and paid AI evaluation remain unverified; stopped before Slice 3.
