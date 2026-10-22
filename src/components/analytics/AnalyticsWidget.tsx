@@ -27,7 +27,7 @@ const AnalyticsWidget = ({
   children,
 }: Props) => {
   return (
-    <Card className={cn("border border-border/60 shadow-sm", className)}>
+    <Card className={cn("sf-analytics-widget border border-border", className)}>
       <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0 p-4 pb-2">
         <div className="min-w-0">
           <CardTitle className="text-sm font-semibold tracking-tight">{title}</CardTitle>
