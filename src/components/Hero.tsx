@@ -26,14 +26,6 @@ const metrics: [number, string][] = [
 
 export default function Hero() {
   const { still, paused, reduced, toggle } = useHeroMotion();
-  useEffect(() => {
-    if (document.getElementById("sf-editorial-font")) return;
-    const link = document.createElement("link");
-    link.id = "sf-editorial-font";
-    link.rel = "stylesheet";
-    link.href = "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap";
-    document.head.appendChild(link);
-  }, []);
   return (
     <section className={`sf-hero sf-analytics-hero relative pt-28 pb-14 sm:pt-32 sm:pb-16 bg-background overflow-hidden ${still ? "sf-still" : ""}`}>
       <ScienceField still={still} />
@@ -54,8 +46,8 @@ export default function Hero() {
         <p className="sf-hero-eyebrow text-xs font-mono text-muted-foreground">AI BUSINESS REPORTING ASSISTANT</p>
         <DataDial still={still} />
 
-        <h1 className="sf-hero-brand sf-editorial sf-snap mt-2 text-foreground" style={{ animationDelay: "120ms" }}>Space<span className="sf-brand-blue">Forge</span></h1>
-        <h2 className="sf-editorial sf-hero-promise sf-snap mt-4 text-foreground" style={{ animationDelay: "240ms" }}>A clearer view of your data.</h2>
+        <h1 className="sf-hero-brand sf-snap mt-6 text-foreground" style={{ animationDelay: "120ms" }}>Space<span className="sf-brand-blue">Forge</span></h1>
+        <h2 className="sf-hero-promise sf-snap mt-4 text-foreground" style={{ animationDelay: "240ms" }}>A clearer view of your data.</h2>
         <p className="sf-snap mx-auto mt-5 max-w-xl text-base sm:text-lg leading-relaxed text-muted-foreground" style={{ animationDelay: "360ms" }}>
           Turn your spreadsheets into executive dashboards, meaningful trends, and answers in plain English.
         </p>
