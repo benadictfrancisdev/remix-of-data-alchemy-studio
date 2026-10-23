@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import BrandMark from "@/components/BrandMark";
+import brandMark from "@/assets/spaceforge-s-mark-tile.png";
 
 interface LogoProps {
   className?: string;
@@ -14,7 +14,14 @@ const Logo = ({ className, size = "md", showText = true, iconOnly = false }: Log
 
   return (
     <div className={cn("flex items-center gap-2", className)}>
-      <BrandMark size={iconSizes[size]} className="shrink-0" />
+      <img
+        src={brandMark}
+        width={iconSizes[size]}
+        height={iconSizes[size]}
+        alt="SpaceForge"
+        draggable={false}
+        className="shrink-0"
+      />
       {showText && !iconOnly && (
         <span className={cn(textSizes[size], "leading-none flex items-baseline text-foreground font-display font-semibold tracking-tight")}>
           <span>Space</span>

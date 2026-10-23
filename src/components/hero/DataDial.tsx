@@ -1,4 +1,6 @@
-import BrandMark from "@/components/BrandMark";
+import sMark from "@/assets/spaceforge-s-mark.png";
+
+const S_PATH = "M34 13 H19 L13 19 V21 L18 26 H30 L35 31 V33 L29 39 H14";
 
 /** Decorative measurement dial, not a live analysis or progress indicator. */
 export default function DataDial({ still }: { still: boolean }) {
@@ -17,7 +19,14 @@ export default function DataDial({ still }: { still: boolean }) {
           </g>
           <circle cx="140" cy="140" r="76" className="sf-data-inner" />
         </svg>
-        <BrandMark size={104} animated={!still} className="sf-data-monogram" />
+        <div className="sf-data-monogram">
+          <img src={sMark} width={104} height={104} alt="SpaceForge" draggable={false} className="sf-data-monogram-img" />
+          {!still && (
+            <svg viewBox="0 0 48 48" className="sf-data-monogram-flow" aria-hidden="true">
+              <path className="sf-mark-flow" pathLength={1} d={S_PATH} fill="none" stroke="hsl(var(--foreground))" strokeWidth="4.5" strokeLinejoin="miter" />
+            </svg>
+          )}
+        </div>
       </div>
     </div>
   );
