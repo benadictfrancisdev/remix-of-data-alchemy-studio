@@ -1346,7 +1346,9 @@ body .singularity-ambient { display: none; }
 .sf-data-core { position: absolute; inset: 0; display: grid; place-items: center; }
 .sf-data-rings { position: absolute; inset: 0; width: 100%; height: 100%; }
 .sf-data-monogram { position: relative; z-index: 1; transform: translateY(-4px); }
-.sf-data-monogram .sf-mark-tile { fill: none; stroke: none; }
+.sf-data-monogram-img { display: block; animation: sf-mark-in 700ms steps(14) both; }
+.sf-data-monogram-flow { position: absolute; inset: 0; width: 100%; height: 100%; }
+@keyframes sf-mark-in { from { opacity: 0; transform: scale(0.92); } }
 .sf-data-guide { fill: none; stroke: hsl(var(--data-guide) / 0.55); stroke-width: 0.8; }
 .sf-data-ticks { stroke: hsl(var(--muted-foreground) / 0.4); stroke-width: 0.8; }
 .sf-data-tick-major { stroke: hsl(var(--muted-foreground) / 0.8); stroke-width: 1.2; }
@@ -1360,6 +1362,7 @@ body .singularity-ambient { display: none; }
 .sf-analytics-hero .sf-grid-bg { opacity: 0.6; }
 .sf-analytics-hero canvas { opacity: 0.2; }
 .sf-still .sf-mark-flow { display: none; }
+.sf-still .sf-data-monogram-img { animation: none; }
 .workspace-content, .sf-analytics-workspace { font-variant-numeric: tabular-nums; }
 .workspace-content table, .sf-analytics-workspace table { border-collapse: collapse; }
 .workspace-content th, .sf-analytics-workspace th { font-family: "Geist Mono", monospace; font-size: 11px; font-weight: 500; }
@@ -1383,4 +1386,5 @@ body .singularity-ambient { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .sf-data-turn, .sf-mark-flow { animation: none; }
   .sf-mark-flow { display: none; }
+  .sf-data-monogram-img { animation: none; }
 }
