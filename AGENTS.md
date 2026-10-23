@@ -9,5 +9,5 @@
 - Product routes share a route-level workspace shell and authoritative navigation definition; page-local navigation is contextual, preventing duplicate primary navigation and mobile omissions.
 - Data Agent panel destinations share one definition and URL selection state; preserve direct links and browser history while keeping account/context remount guards.
 - Browser UI certification uses isolated account-scoped fixtures and intercepts cloud operations; report live integration verification separately to avoid production mutations.
-- The shared Logo and homepage render the same BrandMark SVG component; browser icons are rasterized from public/favicon.svg so brand assets stay consistent.
+- The shared Logo and homepage render the same "S" brand mark supplied as a rasterized image asset (not an inline SVG component); browser icons come from the same artwork so brand assets stay consistent.
 - Homepage measurement motion is decorative CSS/SVG, scoped to DataDial and the shared motion preference; keep the monogram stationary and product tables/charts workspace-scoped to avoid altering data or credit behavior.
