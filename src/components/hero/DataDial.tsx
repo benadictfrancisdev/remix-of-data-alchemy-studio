@@ -58,7 +58,7 @@ export default function DataDial({ still }: { still: boolean }) {
                 points={pentagon(ring.r, ring.rot)}
                 className="sf-data-penta"
                 pathLength={1}
-                style={{ animationDelay: `${i * 140}ms`, opacity: 1 - i * 0.09 }}
+                style={{ animationDelay: `${i * 140}ms`, opacity: 1 - i * 0.06 }}
               />
             ))}
           </g>

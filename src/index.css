@@ -1354,17 +1354,17 @@ body .singularity-ambient { display: none; }
 .sf-data-pentas.is-still { animation: none; }
 .sf-data-penta {
   fill: none;
-  stroke: hsl(var(--foreground) / 0.85);
-  stroke-width: 1.4;
+  stroke: hsl(var(--foreground));
+  stroke-width: 1.8;
   stroke-linejoin: round;
-  filter: drop-shadow(0 0 5px hsl(var(--foreground) / 0.45)) drop-shadow(0 0 14px hsl(var(--data-signal) / 0.18));
+  filter: drop-shadow(0 0 4px hsl(var(--foreground) / 0.6)) drop-shadow(0 0 12px hsl(var(--foreground) / 0.35)) drop-shadow(0 0 26px hsl(var(--data-signal) / 0.22));
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   animation: sf-penta-load 900ms steps(18, end) forwards, sf-penta-glow 5s ease-in-out 1.2s infinite alternate;
 }
 .sf-data-pentas.is-still .sf-data-penta { animation: none; stroke-dashoffset: 0; }
 @keyframes sf-penta-load { to { stroke-dashoffset: 0; } }
-@keyframes sf-penta-glow { to { filter: drop-shadow(0 0 8px hsl(var(--foreground) / 0.7)) drop-shadow(0 0 22px hsl(var(--data-signal) / 0.3)); } }
+@keyframes sf-penta-glow { to { filter: drop-shadow(0 0 6px hsl(var(--foreground) / 0.8)) drop-shadow(0 0 18px hsl(var(--foreground) / 0.5)) drop-shadow(0 0 34px hsl(var(--data-signal) / 0.32)); } }
 .sf-mark-flow { stroke-dasharray: 0.1 0.9; stroke-opacity: 0.6; animation: sf-data-propagate 6s linear infinite; }
 @keyframes sf-data-propagate { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 .sf-analytics-hero .sf-grid-bg { opacity: 0.6; }
