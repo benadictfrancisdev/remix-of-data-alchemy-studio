@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import DataDial from "@/components/hero/DataDial";
 import ScienceField from "@/components/hero/ScienceField";
 import LiveCalculation from "@/components/hero/LiveCalculation";
+import SideRails from "@/components/hero/SideRails";
 import { useHeroMotion } from "@/hooks/useHeroMotion";
 
 function StepCounter({ to, still }: { to: number; still: boolean }) {
@@ -29,6 +30,7 @@ export default function Hero() {
   return (
     <section className={`sf-hero sf-analytics-hero relative pt-28 pb-14 sm:pt-32 sm:pb-16 bg-background overflow-hidden ${still ? "sf-still" : ""}`}>
       <ScienceField still={still} />
+      <SideRails still={still} />
       <div className="sf-grid-bg" aria-hidden="true" />
       <Button variant="outline" size="sm"
         type="button"
