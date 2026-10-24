@@ -30,6 +30,7 @@ export default function Hero() {
   return (
     <section className={`sf-hero sf-analytics-hero relative pt-28 pb-14 sm:pt-32 sm:pb-16 bg-background overflow-hidden ${still ? "sf-still" : ""}`}>
       <ScienceField still={still} />
+      <SideRails still={still} />
       <div className="sf-grid-bg" aria-hidden="true" />
       <Button variant="outline" size="sm"
         type="button"
