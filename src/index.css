@@ -1392,7 +1392,8 @@ body .singularity-ambient { display: none; }
   .sf-analytics-workspace > aside { border-right: 0; padding-right: 0; border-bottom: 1px solid hsl(var(--border)); padding-bottom: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sf-data-turn, .sf-mark-flow { animation: none; }
+  .sf-data-pentas, .sf-data-penta, .sf-mark-flow { animation: none; }
+  .sf-data-penta { stroke-dashoffset: 0; }
   .sf-mark-flow { display: none; }
   .sf-data-monogram-img { animation: none; }
 }
