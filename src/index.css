@@ -1406,6 +1406,7 @@ body .singularity-ambient { display: none; }
   background: linear-gradient(180deg, hsl(var(--sf-silver-blue) / 0.85), hsl(var(--muted-foreground) / 0.25));
   transform-origin: bottom; animation: sf-rail-grow 0.7s steps(8) both; }
 @keyframes sf-rail-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes sf-mark-draw { from { stroke-dashoffset: 240; } to { stroke-dashoffset: 0; } }
 .sf-rail-labels { display: flex; flex-direction: column; gap: 0.55rem; }
 .sf-rail-left .sf-rail-labels { margin-left: 1rem; align-items: flex-start; }
 .sf-rail-right .sf-rail-labels { margin-right: 1rem; align-items: flex-end; }
