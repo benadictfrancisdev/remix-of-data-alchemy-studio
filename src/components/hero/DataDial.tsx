@@ -25,9 +25,11 @@ const COORDS = Array.from({ length: 12 }, (_, i) => {
   };
 });
 
-/* Concentric pentagons spiralling inward, outermost first. */
+/* Concentric pentagons spiralling inward, outermost first.
+   The innermost ring stops well clear of the monogram so the "S"
+   sits in open space, like a marker at the centre of a scope. */
 const RINGS = Array.from({ length: 8 }, (_, i) => ({
-  r: 116 - i * 10,
+  r: 118 - i * 7.5,
   rot: i * -9,
 }));
 
@@ -37,6 +39,13 @@ export default function DataDial({ still }: { still: boolean }) {
     <div className="sf-data-dial" aria-hidden="true">
       <div className="sf-data-core">
         <svg viewBox="0 0 280 280" className="sf-data-rings">
+          <defs>
+            <linearGradient id="sf-penta-grad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" style={{ stopColor: "hsl(var(--foreground))" }} />
+              <stop offset="55%" style={{ stopColor: "hsl(var(--foreground))" }} />
+              <stop offset="100%" style={{ stopColor: "hsl(var(--data-signal))" }} />
+            </linearGradient>
+          </defs>
           <g className="sf-data-coords">
             {COORDS.map((c) => (
               <text
@@ -57,6 +66,7 @@ export default function DataDial({ still }: { still: boolean }) {
                 key={i}
                 points={pentagon(ring.r, ring.rot)}
                 className="sf-data-penta"
+                stroke="url(#sf-penta-grad)"
                 pathLength={1}
                 style={{ animationDelay: `${i * 140}ms`, opacity: 1 - i * 0.06 }}
               />
@@ -64,7 +74,7 @@ export default function DataDial({ still }: { still: boolean }) {
           </g>
         </svg>
         <div className="sf-data-monogram">
-          <img src={sMark} width={104} height={104} alt="SpaceForge" draggable={false} className="sf-data-monogram-img" />
+          <img src={sMark} width={84} height={84} alt="SpaceForge" draggable={false} className="sf-data-monogram-img" />
           {!still && (
             <svg viewBox="0 0 48 48" className="sf-data-monogram-flow" aria-hidden="true">
               <path className="sf-mark-flow" pathLength={1} d={S_PATH} fill="none" stroke="hsl(var(--foreground))" strokeWidth="4.5" strokeLinejoin="miter" />
