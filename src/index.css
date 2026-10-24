@@ -1349,14 +1349,22 @@ body .singularity-ambient { display: none; }
 .sf-data-monogram-img { display: block; animation: sf-mark-in 700ms steps(14) both; }
 .sf-data-monogram-flow { position: absolute; inset: 0; width: 100%; height: 100%; }
 @keyframes sf-mark-in { from { opacity: 0; transform: scale(0.92); } }
-.sf-data-guide { fill: none; stroke: hsl(var(--data-guide) / 0.55); stroke-width: 0.8; }
-.sf-data-ticks { stroke: hsl(var(--muted-foreground) / 0.4); stroke-width: 0.8; }
-.sf-data-tick-major { stroke: hsl(var(--muted-foreground) / 0.8); stroke-width: 1.2; }
-.sf-data-track { fill: none; stroke: hsl(var(--data-guide) / 0.45); stroke-width: 1; }
-.sf-data-inner { fill: hsl(var(--card) / 0.3); stroke: hsl(var(--border) / 0.5); stroke-width: 0.8; }
-.sf-data-arc { fill: none; stroke: hsl(var(--data-signal)); stroke-width: 2; stroke-linecap: round; }
-.sf-data-tip { fill: hsl(var(--foreground)); }
-.sf-data-turn { animation: sf-spin 12s linear infinite; transform-origin: 140px 140px; }
+.sf-data-coord { font-family: "Geist Mono", monospace; font-size: 7.5px; letter-spacing: 0.12em; fill: hsl(var(--muted-foreground) / 0.7); }
+.sf-data-pentas { transform-origin: 140px 140px; animation: sf-spin 48s linear infinite; }
+.sf-data-pentas.is-still { animation: none; }
+.sf-data-penta {
+  fill: none;
+  stroke: hsl(var(--foreground));
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 4px hsl(var(--foreground) / 0.6)) drop-shadow(0 0 12px hsl(var(--foreground) / 0.35)) drop-shadow(0 0 26px hsl(var(--data-signal) / 0.22));
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: sf-penta-load 900ms steps(18, end) forwards, sf-penta-glow 5s ease-in-out 1.2s infinite alternate;
+}
+.sf-data-pentas.is-still .sf-data-penta { animation: none; stroke-dashoffset: 0; }
+@keyframes sf-penta-load { to { stroke-dashoffset: 0; } }
+@keyframes sf-penta-glow { to { filter: drop-shadow(0 0 6px hsl(var(--foreground) / 0.8)) drop-shadow(0 0 18px hsl(var(--foreground) / 0.5)) drop-shadow(0 0 34px hsl(var(--data-signal) / 0.32)); } }
 .sf-mark-flow { stroke-dasharray: 0.1 0.9; stroke-opacity: 0.6; animation: sf-data-propagate 6s linear infinite; }
 @keyframes sf-data-propagate { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 .sf-analytics-hero .sf-grid-bg { opacity: 0.6; }
@@ -1384,7 +1392,8 @@ body .singularity-ambient { display: none; }
   .sf-analytics-workspace > aside { border-right: 0; padding-right: 0; border-bottom: 1px solid hsl(var(--border)); padding-bottom: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sf-data-turn, .sf-mark-flow { animation: none; }
+  .sf-data-pentas, .sf-data-penta, .sf-mark-flow { animation: none; }
+  .sf-data-penta { stroke-dashoffset: 0; }
   .sf-mark-flow { display: none; }
   .sf-data-monogram-img { animation: none; }
 }
