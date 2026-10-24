@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import DataDial from "@/components/hero/DataDial";
 import ScienceField from "@/components/hero/ScienceField";
 import LiveCalculation from "@/components/hero/LiveCalculation";
+import SideRails from "@/components/hero/SideRails";
 import { useHeroMotion } from "@/hooks/useHeroMotion";
 
 function StepCounter({ to, still }: { to: number; still: boolean }) {
