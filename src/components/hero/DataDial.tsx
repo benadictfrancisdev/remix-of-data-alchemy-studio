@@ -1,6 +1,35 @@
 import sMark from "@/assets/spaceforge-s-mark.png";
 
 const S_PATH = "M34 13 H19 L13 19 V21 L18 26 H30 L35 31 V33 L29 39 H14";
+const CX = 140;
+const CY = 140;
+
+/** Rounded-ish pentagon points at radius r, rotated by `deg`. */
+function pentagon(r: number, deg: number): string {
+  return Array.from({ length: 5 }, (_, i) => {
+    const a = ((deg - 90 + i * 72) * Math.PI) / 180;
+    return `${(CX + r * Math.cos(a)).toFixed(1)},${(CY + r * Math.sin(a)).toFixed(1)}`;
+  }).join(" ");
+}
+
+/* Coordinate labels around the dial, like a compass ring. */
+const COORDS = Array.from({ length: 12 }, (_, i) => {
+  const deg = i * 30;
+  const a = ((deg - 90) * Math.PI) / 180;
+  const r = 132;
+  return {
+    deg,
+    label: `${String(deg).padStart(3, "0")}°`,
+    x: CX + r * Math.cos(a),
+    y: CY + r * Math.sin(a),
+  };
+});
+
+/* Concentric pentagons spiralling inward, outermost first. */
+const RINGS = Array.from({ length: 8 }, (_, i) => ({
+  r: 116 - i * 10,
+  rot: i * -9,
+}));
 
 /** Decorative measurement dial, not a live analysis or progress indicator. */
 export default function DataDial({ still }: { still: boolean }) {
@@ -8,16 +37,31 @@ export default function DataDial({ still }: { still: boolean }) {
     <div className="sf-data-dial" aria-hidden="true">
       <div className="sf-data-core">
         <svg viewBox="0 0 280 280" className="sf-data-rings">
-          <circle className="sf-data-guide" cx="140" cy="140" r="126" />
-          <g className="sf-data-ticks">
-            {Array.from({ length: 48 }, (_, i) => <line key={i} className={i % 4 === 0 ? "sf-data-tick-major" : undefined} x1="140" y1="21" x2="140" y2={i % 4 === 0 ? "30" : "25"} transform={`rotate(${i * 7.5} 140 140)`} />)}
+          <g className="sf-data-coords">
+            {COORDS.map((c) => (
+              <text
+                key={c.deg}
+                x={c.x}
+                y={c.y}
+                className="sf-data-coord"
+                textAnchor="middle"
+                dominantBaseline="middle"
+              >
+                {c.label}
+              </text>
+            ))}
           </g>
-          <circle cx="140" cy="140" r="101" className="sf-data-track" />
-          <g className="sf-data-turn">
-            <circle cx="140" cy="140" r="101" className="sf-data-arc" pathLength="1" strokeDasharray="0.22 0.78" />
-            <circle cx="241" cy="140" r="2.5" className="sf-data-tip" />
+          <g className={still ? "sf-data-pentas is-still" : "sf-data-pentas"}>
+            {RINGS.map((ring, i) => (
+              <polygon
+                key={i}
+                points={pentagon(ring.r, ring.rot)}
+                className="sf-data-penta"
+                pathLength={1}
+                style={{ animationDelay: `${i * 140}ms`, opacity: 1 - i * 0.09 }}
+              />
+            ))}
           </g>
-          <circle cx="140" cy="140" r="76" className="sf-data-inner" />
         </svg>
         <div className="sf-data-monogram">
           <img src={sMark} width={104} height={104} alt="SpaceForge" draggable={false} className="sf-data-monogram-img" />
