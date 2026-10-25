@@ -1,7 +1,8 @@
 import { useEffect, useState, useRef } from "react";
 import { useOnboarding } from "@/hooks/useOnboarding";
 import { Button } from "@/components/ui/button";
-import { X, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
+import { X, ChevronLeft, ChevronRight } from "lucide-react";
+import Logo from "@/components/Logo";
 import { cn } from "@/lib/utils";
 import { useLocation } from "react-router-dom";
 
@@ -183,9 +184,7 @@ const OnboardingOverlay = () => {
         <div className="mb-6">
           {isCenterStep && (
             <div className="flex justify-center mb-4">
-              <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center">
-                <Sparkles className="w-6 h-6 text-primary" />
-              </div>
+              <Logo size="xl" iconOnly />
             </div>
           )}
           <h3 className="text-lg font-semibold text-foreground mb-2 pr-6">
