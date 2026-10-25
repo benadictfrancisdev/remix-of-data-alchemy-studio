@@ -2,6 +2,8 @@
 
 Phase 1 (docs) complete. Executing implementation slices per approved plan.
 
+- [ ] Current request — replace generic authentication branding with the S logo; finish understandable animated homepage side panels and verify pause/reduced motion.
+
 - [x] Approved homepage refinement — restored Inter Tight, removed external dial connectors, simplified rotation and centred S; verified 1280/604/390 layouts, pause persistence, reduced motion and sample navigation; preview build OK.
 
 - [x] Slice 1 — Correctness & context: fixed RC-1..RC-9, RC-12 (sampling, forecast context, stats mismatch, concise Q&A, honest ML estimates, cache fingerprint, deep-mode credits, confidence scale, PII leak, fabricated fallbacks) + bun regression checks; edge functions deployed
