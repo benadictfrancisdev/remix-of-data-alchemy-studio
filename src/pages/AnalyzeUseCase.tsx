@@ -1,6 +1,7 @@
 import { useParams, Link, Navigate } from "react-router-dom";
 import { ArrowRight, CheckCircle2, FileSpreadsheet, ShieldCheck, Sparkles, Upload } from "lucide-react";
 import Navbar from "@/components/Navbar";
+import Logo from "@/components/Logo";
 import Footer from "@/components/Footer";
 import SEO from "@/components/SEO";
 import { Button } from "@/components/ui/button";
@@ -138,7 +139,7 @@ export default function AnalyzeUseCase() {
         {/* Final CTA */}
         <section className="border-y border-border bg-card/70">
           <div className="container mx-auto px-4 sm:px-6 py-16 text-center">
-            <Sparkles className="w-6 h-6 text-primary mx-auto mb-4" />
+            <Logo size="lg" iconOnly className="justify-center mb-4" />
             <h2 className="text-3xl sm:text-4xl font-medium text-foreground mb-4 tracking-tight max-w-2xl mx-auto">
               Ready in 60 seconds. Free to try.
             </h2>

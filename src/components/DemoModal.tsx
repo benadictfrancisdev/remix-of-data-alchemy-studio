@@ -1,6 +1,7 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import Logo from "@/components/Logo";
 import { Upload, Table, Sparkles, BarChart3, MessageSquare, FileText, Zap, Layers, Radio, Activity, LayoutDashboard, ArrowRight, CheckCircle2 } from "lucide-react";
 
 interface DemoModalProps {
@@ -65,9 +66,7 @@ const DemoModal = ({ open, onOpenChange }: DemoModalProps) => {
       <DialogContent className="max-w-4xl max-h-[85vh] overflow-y-auto">
         <DialogHeader className="text-center pb-4 border-b border-border">
           <div className="flex justify-center mb-4">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-glow">
-              <Sparkles className="w-8 h-8 text-primary-foreground" />
-            </div>
+            <Logo size="xl" iconOnly />
           </div>
           <DialogTitle className="text-2xl sm:text-3xl font-bold">
             How to Use <span className="gradient-text">SpaceForge AI</span>

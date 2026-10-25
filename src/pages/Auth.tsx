@@ -7,7 +7,8 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
-import { Loader2, Mail, Lock, User, Sparkles } from "lucide-react";
+import { Loader2, Mail, Lock, User } from "lucide-react";
+import Logo from "@/components/Logo";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { z } from "zod";
@@ -122,11 +123,11 @@ const Auth = () => {
           <div className="h-px bg-primary" />
           
           <CardHeader className="text-center pt-8">
-            <div className="mx-auto mb-4 p-3 rounded-md bg-primary/10 border border-primary/20 w-fit">
-              <Sparkles className="w-8 h-8 text-primary" />
+            <div className="mx-auto mb-4 w-fit">
+              <Logo size="xl" iconOnly />
             </div>
-            <CardTitle className="text-2xl font-light font-display text-foreground">
-              SpaceForge
+            <CardTitle className="flex justify-center">
+              <Logo size="lg" className="[&>img]:hidden" />
             </CardTitle>
             <CardDescription className="text-base">
               {activeTab === "login" 
