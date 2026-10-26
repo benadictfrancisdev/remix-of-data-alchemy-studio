@@ -4,7 +4,7 @@ import { ArrowDown, FileSpreadsheet, ChartNoAxesCombined, TrendingUp, ShieldChec
 function Rail({ side }: { side: "left" | "right" }) {
   const input = side === "left";
   return (
-    <aside className={`sf-rail sf-rail-${side}`} aria-label={input ? "Sample spreadsheet" : "Sample revenue insight"}>
+    <aside className={`sf-rail sf-rail-${side}`} aria-label={input ? "Monthly sales spreadsheet" : "Revenue insight"}>
       <div className="sf-rail-line" />
       <div className="sf-rail-ticks" aria-hidden="true">
         {Array.from({ length: 21 }, (_, i) => (
@@ -13,7 +13,7 @@ function Rail({ side }: { side: "left" | "right" }) {
       </div>
       <div className="sf-rail-panel">
         <div className="sf-rail-heading">{input ? <FileSpreadsheet /> : <ChartNoAxesCombined />}<span>{input ? "Monthly sales" : "Revenue trend"}</span></div>
-        <span className="sf-rail-caption">Sample · ₹ thousands</span>
+        <span className="sf-rail-caption">₹ thousands</span>
         {input ? (
           <div className="sf-rail-sheet">
             <div className="sf-rail-sheet-head"><span>Month</span><span>Revenue</span></div>
@@ -23,7 +23,7 @@ function Rail({ side }: { side: "left" | "right" }) {
           </div>
         ) : (
           <div className="sf-rail-spark">
-            <svg viewBox="0 0 160 80" role="img" aria-label="Sample revenue rises from 412 to 601">
+            <svg viewBox="0 0 160 80" role="img" aria-label="Revenue rises from 412 to 601">
               <path className="sf-rail-chart-grid" d="M0 20H160 M0 40H160 M0 60H160" />
               <polyline points="0,70 14,61 29,66 43,54 58,44 72,50 87,39 101,30 116,35 130,23 145,14 160,6" fill="none" className="sf-rail-spark-line" pathLength="1" />
             </svg>
@@ -34,7 +34,7 @@ function Rail({ side }: { side: "left" | "right" }) {
       <ArrowDown className="sf-rail-arrow" aria-hidden="true" />
       <div className="sf-rail-panel sf-rail-result">
         <div className="sf-rail-heading">{input ? <ShieldCheck /> : <TrendingUp />}<span>{input ? "Browser-only rows" : "Sales growth"}</span></div>
-        {input ? <p className="sf-rail-note">Raw data stays private.</p> : <><p className="sf-rail-value">+{((601 - 412) / 412 * 100).toFixed(1)}%</p><p className="sf-rail-note">Jan → Dec · sample</p></>}
+        {input ? <p className="sf-rail-note">Raw data stays private.</p> : <><p className="sf-rail-value">+{((601 - 412) / 412 * 100).toFixed(1)}%</p><p className="sf-rail-note">Jan → Dec</p></>}
       </div>
     </aside>
   );

@@ -38,7 +38,7 @@ export default function DataDial({ still }: { still: boolean }) {
   return (
     <div className="sf-data-dial" aria-hidden="true">
       <div className="sf-data-core">
-        <svg viewBox="0 0 280 280" className="sf-data-rings">
+        <svg viewBox="-14 -6 308 292" className="sf-data-rings" overflow="visible">
           <defs>
             <linearGradient id="sf-penta-grad" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" style={{ stopColor: "hsl(var(--foreground))" }} />

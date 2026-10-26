@@ -1359,7 +1359,7 @@ body .singularity-ambient { display: none; }
 .sf-data-monogram-img { display: block; animation: sf-mark-in 700ms steps(14) both; }
 .sf-data-monogram-flow { position: absolute; inset: 0; width: 100%; height: 100%; }
 @keyframes sf-mark-in { from { opacity: 0; transform: scale(0.92); } }
-.sf-data-coord { font-family: "Geist Mono", monospace; font-size: 7.5px; letter-spacing: 0.12em; fill: hsl(var(--muted-foreground) / 0.7); }
+.sf-data-coord { font-family: "Geist Mono", monospace; font-size: 9px; font-weight: 500; letter-spacing: 0.08em; fill: hsl(var(--foreground) / 0.85); }
 .sf-data-pentas { transform-origin: 140px 140px; animation: sf-spin 48s linear infinite; }
 .sf-data-pentas.is-still { animation: none; }
 .sf-data-penta {
@@ -1399,10 +1399,10 @@ body .singularity-ambient { display: none; }
   border-radius: 6px; background: hsl(var(--card) / 0.85); overflow: hidden; }
 .sf-rail-heading { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: hsl(var(--foreground)); }
 .sf-rail-heading svg { width: 15px; height: 15px; color: var(--sf-silver-blue); flex-shrink: 0; }
-.sf-rail-caption { display: block; font-size: 10px; letter-spacing: 0; color: hsl(var(--muted-foreground)); margin: 6px 0 12px; }
+.sf-rail-caption { display: block; font-size: 11px; letter-spacing: 0; color: hsl(var(--muted-foreground)); margin: 6px 0 12px; }
 .sf-rail-sheet { font-family: "Inter Tight", sans-serif; font-size: 11px; font-variant-numeric: tabular-nums; }
 .sf-rail-sheet-head, .sf-rail-row { display: flex; justify-content: space-between; padding: 6px 4px; border-bottom: 1px solid hsl(var(--border) / 0.6); }
-.sf-rail-sheet-head { color: hsl(var(--muted-foreground)); font-size: 10px; }
+.sf-rail-sheet-head { color: hsl(var(--foreground) / 0.75); font-size: 11px; }
 .sf-rail-row { color: hsl(var(--foreground)); animation: sf-rail-read 7s ease-in-out infinite; }
 @keyframes sf-rail-read { 0%, 12%, 65%, 100% { background: transparent; } 25%, 40% { background: color-mix(in srgb, var(--sf-silver-blue) 16%, transparent); } }
 .sf-rail-arrow { width: 16px; height: 22px; color: hsl(var(--muted-foreground)); animation: sf-rail-transfer 3.5s ease-in-out infinite; }
@@ -1413,8 +1413,8 @@ body .singularity-ambient { display: none; }
 .sf-rail-spark-line { stroke: var(--sf-silver-blue); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round;
   stroke-dasharray: 1; stroke-dashoffset: 0; animation: sf-rail-trend 7s ease-in-out infinite; }
 @keyframes sf-rail-trend { 0% { stroke-dashoffset: 1; opacity: .4; } 45%, 92%, 100% { stroke-dashoffset: 0; opacity: 1; } }
-.sf-rail-axis { display: flex; justify-content: space-between; font-size: 10px; color: hsl(var(--muted-foreground)); }
-.sf-rail-note { margin: 8px 0 0; font-size: 11px; color: hsl(var(--muted-foreground)); }
+.sf-rail-axis { display: flex; justify-content: space-between; font-size: 11px; color: hsl(var(--foreground) / 0.75); }
+.sf-rail-note { margin: 8px 0 0; font-size: 12px; color: hsl(var(--foreground) / 0.8); }
 .sf-rail-value { margin: 9px 0 0; font-size: 26px; font-weight: 600; line-height: 1; color: hsl(var(--foreground)); font-variant-numeric: tabular-nums; }
 .sf-still .sf-rail-row, .sf-still .sf-rail-arrow, .sf-still .sf-rail-spark-line { animation: none; opacity: 1; stroke-dashoffset: 0; transform: none; }
 @media (prefers-reduced-motion: reduce) {
