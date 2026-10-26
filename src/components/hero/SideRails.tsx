@@ -4,7 +4,7 @@ import { ArrowDown, FileSpreadsheet, ChartNoAxesCombined, TrendingUp, ShieldChec
 function Rail({ side }: { side: "left" | "right" }) {
   const input = side === "left";
   return (
-    <aside className={`sf-rail sf-rail-${side}`} aria-label={input ? "Sample spreadsheet" : "Sample revenue insight"}>
+    <aside className={`sf-rail sf-rail-${side}`} aria-label={input ? "Monthly sales spreadsheet" : "Revenue insight"}>
       <div className="sf-rail-line" />
       <div className="sf-rail-ticks" aria-hidden="true">
         {Array.from({ length: 21 }, (_, i) => (
@@ -23,7 +23,7 @@ function Rail({ side }: { side: "left" | "right" }) {
           </div>
         ) : (
           <div className="sf-rail-spark">
-            <svg viewBox="0 0 160 80" role="img" aria-label="Sample revenue rises from 412 to 601">
+            <svg viewBox="0 0 160 80" role="img" aria-label="Revenue rises from 412 to 601">
               <path className="sf-rail-chart-grid" d="M0 20H160 M0 40H160 M0 60H160" />
               <polyline points="0,70 14,61 29,66 43,54 58,44 72,50 87,39 101,30 116,35 130,23 145,14 160,6" fill="none" className="sf-rail-spark-line" pathLength="1" />
             </svg>
