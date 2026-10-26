@@ -13,7 +13,7 @@ function Rail({ side }: { side: "left" | "right" }) {
       </div>
       <div className="sf-rail-panel">
         <div className="sf-rail-heading">{input ? <FileSpreadsheet /> : <ChartNoAxesCombined />}<span>{input ? "Monthly sales" : "Revenue trend"}</span></div>
-        <span className="sf-rail-caption">Sample · ₹ thousands</span>
+        <span className="sf-rail-caption">₹ thousands</span>
         {input ? (
           <div className="sf-rail-sheet">
             <div className="sf-rail-sheet-head"><span>Month</span><span>Revenue</span></div>
@@ -34,7 +34,7 @@ function Rail({ side }: { side: "left" | "right" }) {
       <ArrowDown className="sf-rail-arrow" aria-hidden="true" />
       <div className="sf-rail-panel sf-rail-result">
         <div className="sf-rail-heading">{input ? <ShieldCheck /> : <TrendingUp />}<span>{input ? "Browser-only rows" : "Sales growth"}</span></div>
-        {input ? <p className="sf-rail-note">Raw data stays private.</p> : <><p className="sf-rail-value">+{((601 - 412) / 412 * 100).toFixed(1)}%</p><p className="sf-rail-note">Jan → Dec · sample</p></>}
+        {input ? <p className="sf-rail-note">Raw data stays private.</p> : <><p className="sf-rail-value">+{((601 - 412) / 412 * 100).toFixed(1)}%</p><p className="sf-rail-note">Jan → Dec</p></>}
       </div>
     </aside>
   );
