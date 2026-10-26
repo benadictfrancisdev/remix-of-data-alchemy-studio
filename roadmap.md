@@ -2,7 +2,7 @@
 
 Phase 1 (docs) complete. Executing implementation slices per approved plan.
 
-- [ ] Current upload defect — reproduce file-selection failure, fix the blocker, verify data preview and regression checks.
+- [x] Current upload defect — reproduced signed-out demo blocking real files; enabled browser-only demo imports, explicit chooser, same-file retries and visible errors. CSV/JSON/all-sheet Excel/merged CSV → preview → reload verified, no cloud writes; 25 continuity and 12 analysis checks pass. Signed-in cloud save remains under the live acceptance gate below.
 
 - [x] Current request — S logo on authentication and brand introductions; sample spreadsheet-to-revenue side motion verified at 1280/986/390, pause persistence and reduced motion checked; no account creation or live AI calls tested.
 
