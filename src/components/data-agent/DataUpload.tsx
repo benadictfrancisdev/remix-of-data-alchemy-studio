@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useRef } from "react";
 import { Upload, FileSpreadsheet, AlertCircle, Database, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
@@ -28,7 +28,16 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const [loadingSample, setLoadingSample] = useState<string | null>(null);
   const [progress, setProgress] = useState<ParseProgress | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const busy = useRef(false);
   const { user } = useAuth();
+  const isDemoMode = new URLSearchParams(window.location.search).get("demo") === "true";
+
+  const reportError = (message: string) => {
+    setUploadError(message);
+    toast.error(message);
+  };
 
   const parseJSON = (text: string): Record<string, unknown>[] => {
     const parsed = JSON.parse(text);
@@ -69,6 +78,11 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
     file_size: number;
     status?: string;
   }) => {
+    // Demo files follow the existing browser-only sample workflow. Never upload
+    // guest content or reuse it as a signed-in account's cloud dataset.
+    if (isDemoMode) {
+      return { id: `local-${crypto.randomUUID()}`, name: payload.name, status: "uploaded" };
+    }
     const { data, error } = await invokeEdgeFunction<{ success: boolean; data?: SavedDatasetResponse; error?: string; step?: string }>("save-dataset", payload);
 
     if (error) {
@@ -90,15 +104,18 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
   };
 
   const processFile = async (file: File) => {
-    if (!user) {
-      toast.error("Please sign in to upload data");
+    if (busy.current) return;
+    setUploadError(null);
+    if (!user && !isDemoMode) {
+      reportError("Please sign in to upload data");
       return;
     }
     if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
-      toast.error(`File too large (${(file.size / 1024 / 1024).toFixed(1)} MB). Maximum is ${MAX_FILE_SIZE_MB} MB.`);
+      reportError(`File too large (${(file.size / 1024 / 1024).toFixed(1)} MB). Maximum is ${MAX_FILE_SIZE_MB} MB.`);
       return;
     }
 
+    busy.current = true;
     setIsLoading(true);
     setProgress({ rowsParsed: 0, phase: "parsing", percent: 0 });
 
@@ -157,7 +174,7 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
         throw new Error("No data found in file");
       }
 
-      const datasetName = file.name.replace(/\.(csv|json|xlsx|xls)$/i, '');
+      const datasetName = file.name.replace(/\.(csv|json|xlsx|xls|pdf)$/i, '');
 
       // ── Save to database (sampled data only for large files) ──
       setProgress({ rowsParsed: totalRows, phase: "saving", percent: 90 });
@@ -186,8 +203,9 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
       toast.success(`Loaded ${data.length.toLocaleString()} of ${totalRows.toLocaleString()} rows from ${file.name}${data.length < totalRows ? ' (sampled for analysis)' : ''}`);
     } catch (error) {
       console.error("File upload error:", error);
-      toast.error(error instanceof Error ? error.message : "Failed to upload file");
+      reportError(error instanceof Error ? error.message : "Failed to upload file");
     } finally {
+      busy.current = false;
       setIsLoading(false);
       setTimeout(() => setProgress(null), 2000);
     }
@@ -195,7 +213,12 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
 
   // ── Multi-file: parse each, normalize schema, merge into one dataset ──
   const processMultipleFiles = async (files: File[]) => {
-    if (!user) { toast.error("Please sign in to upload data"); return; }
+    if (busy.current) return;
+    setUploadError(null);
+    if (!user && !isDemoMode) { reportError("Please sign in to upload data"); return; }
+    const oversized = files.find(f => f.size > MAX_FILE_SIZE_MB * 1024 * 1024);
+    if (oversized) { reportError(`${oversized.name} exceeds the ${MAX_FILE_SIZE_MB} MB limit.`); return; }
+    busy.current = true;
     setIsLoading(true);
     setProgress({ rowsParsed: 0, phase: "parsing", percent: 5 });
     try {
@@ -274,23 +297,26 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
       );
     } catch (e) {
       console.error(e);
-      toast.error(e instanceof Error ? e.message : "Failed to process files");
+      reportError(e instanceof Error ? e.message : "Failed to process files");
     } finally {
+      busy.current = false;
       setIsLoading(false);
       setTimeout(() => setProgress(null), 2000);
     }
   };
 
-  const handleDrop = useCallback((e: React.DragEvent) => {
+  const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setIsDragging(false);
     const files = Array.from(e.dataTransfer.files);
     if (files.length > 1) processMultipleFiles(files);
     else if (files[0]) processFile(files[0]);
-  }, [user]);
+  };
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
+    // Browsers otherwise suppress change when the same file is selected again.
+    e.target.value = "";
     if (files.length > 1) processMultipleFiles(files);
     else if (files[0]) processFile(files[0]);
   };
@@ -354,6 +380,7 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
         onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
         onDragLeave={() => setIsDragging(false)}
         onDrop={handleDrop}
+        onClick={() => { if (!busy.current) fileInput.current?.click(); }}
         className={`
           relative border-2 border-dashed rounded-xl p-6 sm:p-12
           transition-all duration-300 cursor-pointer
@@ -364,12 +391,15 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
         `}
       >
         <input
+          ref={fileInput}
+          aria-label="Upload data files"
           type="file"
           accept=".csv,.json,.xlsx,.xls,.pdf"
           multiple
           onChange={handleFileSelect}
-          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-          disabled={isLoading}
+          className="hidden"
+          onClick={e => e.stopPropagation()}
+          disabled={isLoading || loadingSample !== null}
         />
 
         <div className="flex flex-col items-center text-center space-y-3 sm:space-y-4">
@@ -384,6 +414,11 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
               <Upload className="w-6 h-6 sm:w-8 sm:h-8" />
             )}
           </div>
+
+          <Button type="button" disabled={isLoading || loadingSample !== null} onClick={e => { e.stopPropagation(); fileInput.current?.click(); }}>
+            <Upload className="h-4 w-4" /> {isLoading ? "Loading files…" : "Browse files"}
+          </Button>
+          {isDemoMode && <p className="text-xs text-muted-foreground">Files stay in this browser in sample mode.</p>}
 
           <div>
             <h3 className="text-lg sm:text-xl font-semibold mb-1 sm:mb-2">
@@ -413,6 +448,7 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
           </div>
         </div>
       </div>
+      {uploadError && <div role="alert" className="flex items-start gap-2 border border-destructive/40 rounded-lg p-3 text-sm text-destructive"><AlertCircle className="h-4 w-4 shrink-0 mt-0.5" /><span>{uploadError}</span></div>}
 
       {/* Sample Datasets */}
       <div data-onboarding="sample-button" className="bg-card/50 border border-border/50 rounded-xl p-4 sm:p-6">
@@ -433,7 +469,7 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
               variant="outline"
               className="justify-start h-auto py-2.5 sm:py-3 px-3 sm:px-4"
               onClick={() => handleLoadSampleData(sample.id)}
-              disabled={loadingSample !== null}
+              disabled={loadingSample !== null || isLoading}
             >
               <div className="flex items-center gap-2 sm:gap-3 w-full">
                 {loadingSample === sample.id ? (
@@ -459,10 +495,10 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
             <h4 className="font-medium mb-1">Tips for best results</h4>
             <ul className="text-sm text-muted-foreground space-y-1">
               <li>• Ensure your CSV has headers in the first row</li>
-              <li>• Excel files: First sheet will be imported</li>
+              <li>• Excel files: All sheets will be imported</li>
               <li>• JSON should be an array of objects with consistent keys</li>
               <li>• Large files (300K+ rows) are streamed &amp; sampled automatically</li>
-              <li>• Your data is saved securely and linked to your account</li>
+              <li>• {isDemoMode ? "Files are kept only in this browser in sample mode" : "Your data is saved securely and linked to your account"}</li>
             </ul>
           </div>
         </div>

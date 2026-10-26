@@ -3,6 +3,7 @@
 - Dataset continuity uses the existing browser library, scoped to the Firebase account and a same-tab change subscription; this prevents cross-user reuse without introducing another state store.
 - Dataset identity includes a retained-content fingerprint and raw/cleaned scope; name-only history is historical, not proof of current analytical context.
 - Cleaning persists only in the account's browser copy; existing cloud upload and sharing semantics remain unchanged until privacy compatibility is approved.
+- Demo-mode file imports follow the browser-only sample path with local identifiers; signed-in normal-mode cloud saves remain unchanged, preventing guest uploads and incompatible cloud references.
 - Cloud dashboard datasets are lazy-loaded without an ID-only row cache and guarded by selection generation; this prevents stale out-of-order results.
 - Dashboard restoration preserves saved filters; browser-only sources cannot be saved as cloud dataset references, avoiding new uploads or incompatible identifiers.
 - Use pure analysis-context helpers and deterministic Bun checks for dataset ownership/scope rules; no paid AI or production mutations in regression tests.
