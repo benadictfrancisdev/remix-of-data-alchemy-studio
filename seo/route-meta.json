@@ -1,0 +1,112 @@
+{
+  "/": {
+    "title": "SpaceForge — AI Business Intelligence & Decision Intelligence Platform",
+    "description": "SpaceForge turns spreadsheets and business data into dashboards, forecasts, anomaly alerts and board-ready reports. AI business intelligence for finance, operations and data teams."
+  },
+  "/platform": {
+    "title": "SpaceForge Platform — AI Business Intelligence & Decision Intelligence",
+    "description": "The SpaceForge platform turns business files and connected systems into dashboards, forecasts, anomaly alerts, executive reports and ranked decisions."
+  },
+  "/about-spaceforge": {
+    "title": "What is SpaceForge? — AI Business Intelligence Platform",
+    "description": "SpaceForge is an AI business intelligence and decision intelligence platform at spaceforge.in. Learn what it does, who it is for, and who built it."
+  },
+  "/ai-data-analysis": {
+    "title": "AI Data Analysis — SpaceForge",
+    "description": "Upload a spreadsheet, CSV, JSON or PDF and SpaceForge profiles it in your browser, runs the statistics and explains the result in plain English."
+  },
+  "/forecasting": {
+    "title": "Forecasting — SpaceForge",
+    "description": "Project revenue, demand and cash trends from your own historical data with SpaceForge's time-series forecasting and scenario views."
+  },
+  "/anomaly-detection": {
+    "title": "Anomaly Detection — SpaceForge",
+    "description": "SpaceForge flags outliers, sudden drops and data-quality problems in business data, then explains the likely cause in plain English."
+  },
+  "/decision-intelligence": {
+    "title": "Decision Intelligence — SpaceForge",
+    "description": "SpaceForge turns analysis into ranked, explainable recommendations so teams can act on data instead of only reading it."
+  },
+  "/ai-cfo": {
+    "title": "AI CFO Reporting — SpaceForge",
+    "description": "SpaceForge's executive reporting turns finance and operations data into board-ready summaries, KPI statements and PDF reports."
+  },
+  "/pricing": {
+    "title": "Pricing — SpaceForge AI | Free, Starter, Pro & Team Plans",
+    "description": "Transparent pricing for SpaceForge AI. Start free with 50 credits/month. Starter from $3.99/mo and Pro from $11.99/mo unlock advanced AI analytics, forecasting, anomaly detection and CEO Mode."
+  },
+  "/use-cases": {
+    "title": "Use Cases — AI Analytics for E-Commerce, SaaS, Manufacturing & More | SpaceForge AI",
+    "description": "Discover how SpaceForge AI delivers industry-specific analytics — revenue forecasting, churn prediction, anomaly detection and demand planning across E-Commerce, SaaS, Manufacturing, Healthcare, Finance and Education."
+  },
+  "/compare": {
+    "title": "SpaceForge AI vs Tableau, Power BI & Akkio — Feature Comparison",
+    "description": "Side-by-side comparison: SpaceForge AI vs Tableau, Power BI and Akkio. See why teams choose AI-powered decisions over traditional BI dashboards. Free tier, no-code, instant insights."
+  },
+  "/docs": {
+    "title": "Documentation — SpaceForge AI Developer Guide & API Reference",
+    "description": "Official SpaceForge AI documentation: getting started, installation, API reference, data upload, AI analysis, and tutorials for the AI-powered analytics platform."
+  },
+  "/about": {
+    "title": "About SpaceForge AI — Our Mission to Democratize Data Intelligence",
+    "description": "SpaceForge AI is an AI-powered analytics platform built to make advanced data intelligence accessible, instant, and actionable for every team — from startups to enterprises."
+  },
+  "/founder": {
+    "title": "Benadict Francis — Founder & AI Engineer, SpaceForge AI",
+    "description": "Benadict Francis is the founder and AI engineer behind SpaceForge AI, an AI decision intelligence platform that helps businesses turn data into faster, more confident decisions.",
+    "image": "https://www.spaceforge.in/founder-benadict-francis.jpg"
+  },
+  "/cognitive": {
+    "title": "Cognitive Modes — Analyst, Scientist, Founder & Organization | SpaceForge AI",
+    "description": "Choose your cognitive lens on SpaceForge AI. Analyst, Scientist, Founder, or Organization mode — tailored AI analytics dashboards for every decision-making style."
+  },
+  "/persona-reports": {
+    "title": "Persona Reports — Tailored AI Analytics for Analysts, Scientists & Founders | SpaceForge AI",
+    "description": "Explore SpaceForge AI's persona-based analytics reports designed for Analysts, Scientists, Founders and Organizations. See structure, capabilities and comparisons at a glance."
+  },
+  "/privacy": {
+    "title": "Privacy Policy — SpaceForge AI",
+    "description": "How SpaceForge AI collects, processes, and protects your data. Client-side privacy pipeline, AES-256 encryption, and full transparency on data retention."
+  },
+  "/terms": {
+    "title": "Terms of Service — SpaceForge AI",
+    "description": "Terms of Service for SpaceForge AI, the AI-powered data analytics platform. Acceptance, user responsibilities, and service description."
+  },
+  "/analyze/shopify-sales-data": {
+    "title": "Analyze Shopify Sales Data in 60 Seconds — Free | SpaceForge",
+    "description": "Upload your Shopify orders CSV and instantly get a revenue dashboard, repeat-buyer breakdown, and the 5 insights that grow your store. No setup."
+  },
+  "/analyze/tally-excel-export": {
+    "title": "Analyze Tally Excel Export — Instant Dashboard | SpaceForge",
+    "description": "Drop your Tally export and get an executive dashboard, P&L summary, and the insights your CA misses — in 60 seconds. Free. Data stays in your browser."
+  },
+  "/analyze/zoho-books-report": {
+    "title": "Analyze Zoho Books Reports — Instant Insights | SpaceForge",
+    "description": "Export from Zoho Books, drop the file, get an executive summary and the 5 insights that matter. No SQL, no analyst, no setup."
+  },
+  "/analyze/restaurant-pos-data": {
+    "title": "Analyze Restaurant POS Data — Instant F&B Dashboard | SpaceForge",
+    "description": "Drop your Petpooja, Posist or Zomato sales export — get an F&B dashboard, peak-hour insights, and item-level margin in 60 seconds."
+  },
+  "/analyze/d2c-revenue-spreadsheet": {
+    "title": "D2C Revenue Spreadsheet to Dashboard — Free | SpaceForge",
+    "description": "Drop your D2C revenue sheet (Shopify, WooCommerce, Razorpay) and get a CEO dashboard, growth drivers, and a shareable report. Free."
+  },
+  "/analyze/excel-dashboard-generator": {
+    "title": "Free Excel Dashboard Generator — Upload & Visualize | SpaceForge",
+    "description": "Free Excel and CSV dashboard generator. Drop any sheet, get a clean dashboard with charts and AI insights — no setup, no templates, no formulas."
+  },
+  "/blog": {
+    "title": "Blog — AI, Data & Decision Intelligence | SpaceForge AI",
+    "description": "Insights on artificial intelligence, analytics and decision intelligence from the SpaceForge AI team and founder Benadict Francis."
+  },
+  "/blog/indian-business-intelligence-features-explained": {
+    "title": "Indian Business Intelligence in SpaceForge — How Every Feature Works | SpaceForge AI",
+    "description": "A deep, practical explanation of SpaceForge's Indian Business Intelligence layer: Tally, Zoho Books, Busy and Vyapar sync plus the five AI modules — churn prediction, inventory optimization, revenue-drop diagnosis, customer segmentation and sales performance."
+  },
+  "/blog/benadict-francis-founder-building-ai-for-the-next-generation": {
+    "title": "Benadict Francis – Founder Building AI for the Next Generation | SpaceForge AI",
+    "description": "How Benadict Francis, founder and AI engineer of SpaceForge AI, builds practical artificial intelligence that helps businesses turn data into faster, more confident decisions.",
+    "image": "https://www.spaceforge.in/founder-benadict-francis.jpg"
+  }
+}
