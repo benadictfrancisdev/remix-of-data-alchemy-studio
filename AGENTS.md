@@ -12,3 +12,4 @@
 - Browser UI certification uses isolated account-scoped fixtures and intercepts cloud operations; report live integration verification separately to avoid production mutations.
 - The shared Logo and homepage render the same "S" brand mark supplied as a rasterized image asset (not an inline SVG component); browser icons come from the same artwork so brand assets stay consistent.
 - Homepage measurement and sample side-panel motion use CSS/SVG and the shared motion preference, with no AI or cloud calls; keep the monogram stationary and product tables/charts workspace-scoped to avoid altering data or credit behavior.
+- Public routes get build-time static head tags from `seo/route-meta.json` (checked against the sitemap by `scripts/check-route-meta.ts`); non-JS social/search crawlers never run React, so add new public pages there too.
