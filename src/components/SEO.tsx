@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
 const SITE_ORIGIN = "https://www.spaceforge.in";
+const DEFAULT_OG_IMAGE =
+  "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/0706ad2c-ddac-4a37-bfc3-8f2c52033b30/id-preview-27a706df--11d0c72b-5c51-45e7-8392-9e812c34445d.lovable.app-1771178290967.png";
 
 interface SEOProps {
   title?: string;
@@ -53,10 +55,10 @@ export const SEO = ({ title, description, canonicalPath, noindex, ogImage }: SEO
         : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
     });
 
-    if (ogImage) {
-      upsertMeta('meta[property="og:image"]', { property: "og:image", content: ogImage });
-      upsertMeta('meta[name="twitter:image"]', { name: "twitter:image", content: ogImage });
-    }
+    // Reset to the sitewide image so a page-specific photo never leaks to the next route.
+    const image = ogImage ?? DEFAULT_OG_IMAGE;
+    upsertMeta('meta[property="og:image"]', { property: "og:image", content: image });
+    upsertMeta('meta[name="twitter:image"]', { name: "twitter:image", content: image });
   }, [location.pathname, title, description, canonicalPath, noindex, ogImage]);
 
   return null;
