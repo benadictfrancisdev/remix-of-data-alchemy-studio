@@ -110,5 +110,50 @@ check("browser row cap retains 5000 rows and discloses original 5001", () => {
   assert.equal(large.rows.length, 5000); assert.equal(large.rowCount, 5001);
   assert.equal(createAnalysisContext(large).sampled, true);
 });
+check("legacy unpacked library still loads", () => {
+  library.setDatasetOwner("legacy-user");
+  local.setItem(library.datasetStorageKey("spaceforge-dataset-library"), JSON.stringify([{ ...first, id: "old", rows }]));
+  const loaded = library.listDatasets(); assert.equal(loaded.length, 1); assert.equal(loaded[0].rows[2].label, "c");
+  library.setDatasetOwner("user-a");
+});
+check("packed rows round-trip nulls, missing keys and nested values", () => {
+  const input = [{ a: null, b: { x: 1 } }, { a: 2 }, { c: "z" }];
+  assert.deepEqual(library.unpackRows(library.packRows(input)), input);
+});
+check("active rows are not duplicated into other storage keys", () => {
+  library.saveDataset({ id: "mirror", name: "mirror", columns, rows });
+  assert.equal(local.getItem("spaceforge-decision-dataset"), null);
+  assert.equal(session.getItem("spaceforge-decision-dataset"), null);
+});
+class QuotaStorage extends StorageMock {
+  constructor(public limit: number) { super(); }
+  setItem(key: string, value: string) {
+    let total = value.length; for (const [k, v] of this.map) if (k !== key) total += v.length;
+    if (total > this.limit) throw new Error("QuotaExceededError"); this.map.set(key, value);
+  }
+}
+const wide = (n: number, tag: string) => Array.from({ length: n }, (_, i) => ({ amount: i, label: `${tag}-${"x".repeat(40)}` }));
+check("new upload evicts oldest datasets instead of failing when storage is full", () => {
+  const quota = new QuotaStorage(60_000); Object.assign(globalThis, { localStorage: quota });
+  library.setDatasetOwner("quota-user");
+  library.saveDataset({ id: "sample-1", name: "Sample 1", columns, rows: wide(500, "s1") });
+  library.saveDataset({ id: "sample-2", name: "Sample 2", columns, rows: wide(500, "s2") });
+  const mine = library.saveDataset({ id: "mine", name: "My data", columns, rows: wide(600, "me"), rowCount: 600 });
+  assert.equal(library.getActiveDataset()?.id, "mine");
+  assert.equal(library.getActiveDataset()?.rows.length, 600);
+  assert.ok(mine.storage.evicted.includes("Sample 1"));
+  assert.equal(library.listDatasets().some(d => d.id === "sample-1"), false);
+});
+check("oversized single upload keeps a disclosed sample instead of the old sample data", () => {
+  const quota = new QuotaStorage(60_000); Object.assign(globalThis, { localStorage: quota });
+  library.setDatasetOwner("quota-user-2");
+  library.saveDataset({ id: "sample", name: "Sample", columns, rows: wide(200, "s") });
+  const big = library.saveDataset({ id: "big", name: "Big", columns, rows: wide(4000, "b") });
+  assert.equal(library.getActiveDataset()?.id, "big");
+  assert.ok(big.storage.trimmedTo !== null && big.storage.trimmedTo < 4000);
+  assert.equal(big.rowCount, 4000);
+  assert.equal(createAnalysisContext(big).sampled, true);
+  Object.assign(globalThis, { localStorage: local });
+});
 unsubscribe();
 console.log(`All ${count} dataset-continuity checks passed`);

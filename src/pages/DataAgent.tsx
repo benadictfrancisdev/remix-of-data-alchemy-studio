@@ -171,7 +171,7 @@ const DataAgent = () => {
     if (dataset) {
       rollback.createSnapshot(`Before loading ${data.name}`, "dataset", dataset, "Auto-saved before new dataset load");
     }
-    let saved: StoredDataset;
+    let saved: ReturnType<typeof libSaveDataset>;
     try {
       saved = libSaveDataset({
       id: data.id,
@@ -182,7 +182,17 @@ const DataAgent = () => {
       cleanedRows: data.cleanedData,
       });
     } catch {
-      throw new Error("Couldn't keep this dataset in your browser. Remove an older dataset, then load it again. An existing cloud save is unchanged.");
+      throw new Error("Your browser's storage is full, so this file couldn't be kept here. Free up browser storage for this site (or try a smaller file), then load it again. An existing cloud save is unchanged.");
+    }
+    if (saved.storage.evicted.length) {
+      toast.info(`Made room for ${data.name}`, {
+        description: `Removed older browser copies: ${saved.storage.evicted.join(", ")}.`,
+      });
+    }
+    if (saved.storage.trimmedTo !== null) {
+      toast.warning(`Kept the first ${saved.storage.trimmedTo.toLocaleString()} rows in this browser`, {
+        description: "The file is larger than browser storage allows. Results show it as a sample.",
+      });
     }
     setDataset({ ...data, id: saved.id, rawData: saved.rows, rowCount: saved.rowCount });
     setPipelineResults(null);
