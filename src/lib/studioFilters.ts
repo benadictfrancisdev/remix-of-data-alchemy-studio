@@ -49,13 +49,14 @@ export function validateEmployeeLink(source: {columns:string[];rows:Row[]},sourc
   if(![...a].some(id=>b.has(id)))return ["No exact employee identifiers match. Leading zeros and case are not normalized."];
   return [];
 }
-export function linkedStudioRows(target:{id:string;columns:string[];rows:Row[]},library:{id:string;columns:string[];rows:Row[]}[],state:StudioFilterState):{rows:Row[];error?:string;linked:boolean}{
+export function linkedStudioRows(target:{id:string;columns:string[];rows:Row[];rowCount?:number|null},library:{id:string;columns:string[];rows:Row[];rowCount?:number|null}[],state:StudioFilterState):{rows:Row[];error?:string;linked:boolean}{
   const ownFields=studioFields(target.columns,target.rows);
   if(target.id===state.datasetId)return {rows:applyStudioFilters(target.rows,ownFields,target.id,state),linked:true};
   const link=state.links?.find(l=>l.datasetId===target.id);
   if(!link)return {rows:target.rows,linked:false};
   const source=library.find(d=>d.id===state.datasetId);
   if(!source)return {rows:[],error:"Employee filter source is unavailable.",linked:true};
+  if((source.rowCount??0)>source.rows.length||(target.rowCount??0)>target.rows.length)return {rows:[],error:"Restore full source files before filtering linked datasets.",linked:true};
   const errors=validateEmployeeLink(source,state.employeeField,target,link.field);
   if(errors.length)return {rows:[],error:errors[0],linked:true};
   if(!state.employeeIds.length&&!state.filters.length)return {rows:target.rows,linked:true};
