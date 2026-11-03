@@ -19,6 +19,7 @@ export interface StoredDataset {
   cleanedRows?: Record<string, unknown>[];
   fingerprint?: string;
   state?: "raw" | "cleaned";
+  fullDataVersion?: string;
 }
 
 /** What the browser had to do to make room for a save. Never persisted. */
@@ -231,7 +232,8 @@ export const saveDataset = (input: {
     } catch (error) {
       lastError = error;
       if (others.length > 0) {
-        evicted.push(others.shift()!.name);
+        const removed = others.shift();
+        if (removed) evicted.push(removed.name);
         continue;
       }
       // Alone and still too big: keep fewer rows, disclosed through rowCount vs sampledRowCount.

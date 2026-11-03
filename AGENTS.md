@@ -21,3 +21,5 @@
 - Named Studio dashboards store only editable definitions in the existing owner-and-dataset browser namespace; saves must surface storage failures and retained-row scope rather than imply cloud sync or full-dataset execution.
 - Manual Studio configuration uses the existing query engine and owner-scoped browser data without importing AI; global filters persist per dashboard and dataset, use exact employee IDs, and never propagate across guessed relationships.
 - Studio supporting records reuse chart bucket/filter semantics, and each tile may bind only to an available owner-scoped source; this prevents misleading drill-through or unauthorized cross-source reuse.
+- Full imported rows are atomically versioned in owner-scoped IndexedDB chunks while the existing browser library retains compact previews; Studio hydrates full copies with account/generation guards, so no new cloud raw-data transfer is required.
+- Cross-dataset Studio employee filters require user-confirmed matching identifier fields and use exact semi-joins revalidated against current sources; duplicate source IDs never multiply target rows and missing mappings fail closed.
