@@ -1,0 +1,19 @@
+import { useMemo, useState } from "react";
+import { Filter, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { employeeOptions, emptyStudioFilters, type StudioFilterState } from "@/lib/studioFilters";
+import type { FieldInfo, Row } from "@/lib/queryEngine";
+import VisualEditor from "./VisualEditor";
+export default function DashboardFilters({ state, rows, fields, onChange }: { state:StudioFilterState; rows:Row[]; fields:FieldInfo[]; onChange:(s:StudioFilterState)=>void }) {
+  const [search,setSearch]=useState(""),[advanced,setAdvanced]=useState(false);
+  const options=useMemo(()=>employeeOptions(rows,state.employeeField),[rows,state.employeeField]);
+  const placeholder={id:"",kind:"kpi" as const,title:"",measure:{field:fields[0]?.name??"",agg:"count" as const},filters:state.filters,filterLogic:state.logic};
+  return <div className="mt-4 border-y border-border py-3 space-y-3"><div className="flex flex-wrap items-center gap-2"><Filter className="h-4 w-4 text-muted-foreground"/><span className="text-sm font-medium mr-2">Dashboard filters</span><Select value={state.employeeField||"__none"} onValueChange={s=>onChange({...state,employeeField:s==="__none"?"":s,employeeIds:[]})}><SelectTrigger className="w-52" aria-label="Employee ID field"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="__none">Select employee ID field</SelectItem>{fields.map(f=><SelectItem value={f.name} key={f.name}>{f.name}</SelectItem>)}</SelectContent></Select>
+      <Popover><PopoverTrigger asChild><Button variant="outline" disabled={!state.employeeField}>{state.employeeIds.length?`${state.employeeIds.length} employees`:"All employees"}</Button></PopoverTrigger><PopoverContent className="w-80"><Input aria-label="Search employee IDs" placeholder="Search ID, name, department…" value={search} onChange={e=>setSearch(e.target.value)}/><Button size="sm" variant="ghost" className="mt-2" onClick={()=>onChange({...state,employeeIds:[]})}>All employees</Button><div className="max-h-64 overflow-auto mt-2 space-y-2">{options.filter(o=>`${o.id} ${o.detail}`.toLowerCase().includes(search.toLowerCase())).map(o=><label key={o.id} className="flex gap-2 items-start text-sm"><Checkbox aria-label={`Employee ${o.id}`} checked={state.employeeIds.includes(o.id)} onCheckedChange={v=>onChange({...state,employeeIds:v===true?[...state.employeeIds,o.id]:state.employeeIds.filter(id=>id!==o.id)})}/><span className="min-w-0 break-words"><span className="font-medium">{o.id}</span>{o.detail&&<span className="block text-xs text-muted-foreground">{o.detail}</span>}</span></label>)}{!options.length&&<p className="text-sm text-muted-foreground">No identifiers in the retained rows.</p>}</div></PopoverContent></Popover>
+      <Button variant="ghost" onClick={()=>setAdvanced(!advanced)}>{advanced?"Hide":"More"} filters{state.filters.length?` (${state.filters.length})`:""}</Button><Button variant="ghost" size="sm" onClick={()=>onChange(emptyStudioFilters(state.datasetId))}><X className="h-4 w-4 mr-1"/>Clear all</Button>
+    </div>{advanced&&<div className="max-w-3xl"><VisualEditor value={placeholder} fields={fields} filtersOnly onChange={v=>onChange({...state,filters:v.filters??[],logic:v.filterLogic??"and"})}/></div>}<p className="text-xs text-muted-foreground">Exact employee IDs AND other filters ({state.logic.toUpperCase()}) · selected dataset only.</p></div>;
+}

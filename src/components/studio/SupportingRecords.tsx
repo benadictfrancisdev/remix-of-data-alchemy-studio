@@ -1,0 +1,16 @@
+import { useMemo, useState } from "react";
+import { Download } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { supportingRecords } from "@/lib/studioFilters";
+import type { StudioTile } from "@/lib/studioLayout";
+import type { Row, FieldInfo } from "@/lib/queryEngine";
+export default function SupportingRecords({tile,rows,fields,label,series,onClose}:{tile:StudioTile;rows:Row[];fields:FieldInfo[];label?:string;series?:string;onClose:()=>void}) {
+  const [search,setSearch]=useState(""),[page,setPage]=useState(0);
+  const records=useMemo(()=>supportingRecords(tile,rows,fields,label,series),[tile,rows,fields,label,series]);
+  const columns=useMemo(()=>fields.map(f=>f.name),[fields]);
+  const visible=useMemo(()=>records.filter(r=>!search||columns.some(c=>String(r[c]??"").toLowerCase().includes(search.toLowerCase()))),[records,columns,search]);
+  const exportRows=()=>{const escape=(v:unknown)=>{let s=String(v??"");if(/^[=+@-]/.test(s))s=`'${s}`;return `"${s.replace(/"/g,'""')}"`};const csv=[columns,...visible.map(r=>columns.map(c=>r[c]))].map(r=>r.map(escape).join(",")).join("\r\n");const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="spaceforge-supporting-records.csv";a.click();URL.revokeObjectURL(url)};
+  return <Dialog open onOpenChange={o=>!o&&onClose()}><DialogContent className="max-w-6xl w-[calc(100%-1rem)] max-h-[90dvh] overflow-y-auto"><DialogHeader><DialogTitle>Supporting records · {tile.title}{label!==undefined?` · ${label}`:""}</DialogTitle></DialogHeader><div className="flex flex-wrap gap-2 justify-between"><Input className="max-w-sm" placeholder="Search records…" aria-label="Search supporting records" value={search} onChange={e=>{setSearch(e.target.value);setPage(0)}}/><Button variant="outline" disabled={!visible.length} onClick={exportRows}><Download className="h-4 w-4 mr-2"/>Export records</Button></div><p className="text-xs text-muted-foreground">{visible.length.toLocaleString()} matching records in this browser copy · chart and dashboard filters applied</p><div className="overflow-auto max-h-[60dvh] border border-border rounded-lg"><table className="min-w-full text-sm"><thead className="bg-muted sticky top-0"><tr>{columns.map(c=><th key={c} className="px-3 py-2 text-left whitespace-nowrap">{c}</th>)}</tr></thead><tbody>{visible.slice(page*50,(page+1)*50).map((r,i)=><tr key={i} className="border-t border-border">{columns.map(c=><td key={c} className="px-3 py-2 whitespace-nowrap">{String(r[c]??"—")}</td>)}</tr>)}</tbody></table></div>{!visible.length&&<p>No records match this selection.</p>}<div className="flex gap-3 items-center justify-end"><Button variant="outline" disabled={!page} onClick={()=>setPage(page-1)}>Previous</Button><span className="text-sm">Page {page+1} of {Math.max(1,Math.ceil(visible.length/50))}</span><Button variant="outline" disabled={(page+1)*50>=visible.length} onClick={()=>setPage(page+1)}>Next</Button></div></DialogContent></Dialog>;
+}
