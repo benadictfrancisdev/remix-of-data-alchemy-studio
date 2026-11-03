@@ -19,10 +19,10 @@ export function loadDashboardTiles(owner: string, datasetId: string, dashboardId
   // Load using the definition's dataset, not the storage suffix.
   const scoped = scope(datasetId, dashboardId);
   if (dashboardId === "default") return loadTiles(owner, datasetId);
-  try { const raw = localStorage.getItem(`spaceforge-studio:${encodeURIComponent(owner)}:${scoped}`); if (!raw) return []; const list: unknown = JSON.parse(raw); return Array.isArray(list) ? list.flatMap(t => { const parsed = visualSchema.safeParse(t); return parsed.success && parsed.data.datasetId === datasetId ? [parsed.data] : []; }) : []; } catch { return []; }
+  try { const raw = localStorage.getItem(`spaceforge-studio:${encodeURIComponent(owner)}:${scoped}`); if (!raw) return []; const list: unknown = JSON.parse(raw); return Array.isArray(list) ? list.flatMap(t => { const parsed = visualSchema.safeParse(t); return parsed.success ? [parsed.data] : []; }) : []; } catch { return []; }
 }
 export function saveDashboardTiles(owner: string, datasetId: string, dashboardId: string, tiles: StudioTile[]) {
   const dashboards = listStudioDashboards(owner, datasetId).map(d => d.id === dashboardId ? { ...d, updatedAt: Date.now() } : d);
   localStorage.setItem(indexKey(owner, datasetId), JSON.stringify(dashboards));
-  saveTiles(owner, scope(datasetId, dashboardId), tiles.map(t => ({ ...t, datasetId })));
+  saveTiles(owner, scope(datasetId, dashboardId), tiles.map(t => ({ ...t, datasetId: t.datasetId ?? datasetId })));
 }

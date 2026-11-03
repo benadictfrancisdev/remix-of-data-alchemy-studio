@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowDown, ArrowUp, LayoutGrid, Pencil, Plus, Save, Trash2, Undo2, Table2, Copy, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowUp, LayoutGrid, Pencil, Plus, Save, Trash2, Undo2, Table2, Copy, ListFilter } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -21,8 +21,10 @@ const KINDS: { v: TileKind; label: string }[] = [
   { v: "pie", label: "Pie chart" }, { v: "table", label: "Table" },
 ];
 import VisualChart from "@/components/studio/VisualChart";
-import VisualEditor from "@/components/studio/VisualEditor";
-import AIChartBuilder from "@/components/studio/AIChartBuilder";
+import ManualVisualBuilder from "@/components/studio/ManualVisualBuilder";
+import DashboardFilters from "@/components/studio/DashboardFilters";
+import SupportingRecords from "@/components/studio/SupportingRecords";
+import { applyStudioFilters, loadStudioFilters, saveStudioFilters, emptyStudioFilters, studioFields, type StudioFilterState } from "@/lib/studioFilters";
 import { createStudioDashboard, listStudioDashboards, loadDashboardTiles, saveDashboardTiles } from "@/lib/studioDashboards";
 const PAGE = 50;
 
@@ -35,7 +37,8 @@ export default function DashboardStudio() {
   const [draftRows, setDraftRows] = useState<Row[] | null>(null);
   const [page, setPage] = useState(0);
   const [search, setSearch] = useState("");
-  const [aiOpen, setAiOpen] = useState(false);
+  const [globalFilters, setGlobalFilters] = useState<StudioFilterState>(emptyStudioFilters(dataset?.id ?? ""));
+  const [recordSelection, setRecordSelection] = useState<{tile:StudioTile;label?:string;series?:string}|null>(null);
   const [dashboardId, setDashboardId] = useState("default");
   const [newDashboard, setNewDashboard] = useState(false);
   const [dashboardName, setDashboardName] = useState("");
@@ -43,10 +46,13 @@ export default function DashboardStudio() {
   const [layoutRevision, setLayoutRevision] = useState(0);
   const dashboards = dataset ? listStudioDashboards(owner, dataset.id) : [];
 
-  useEffect(() => { setDashboardId("default"); setDraftRows(null); setPage(0); setEditing(null); setAiOpen(false); setNewDashboard(false); setDeleteId(null); }, [dataset?.id, owner]);
-  useEffect(() => { setTiles(dataset ? loadDashboardTiles(owner, dataset.id, dashboardId) : []); }, [dataset?.id, owner, dashboardId]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setDashboardId("default"); setDraftRows(null); setPage(0); setEditing(null); setRecordSelection(null); setNewDashboard(false); setDeleteId(null); }, [dataset?.id, owner]);
+  useEffect(() => { setTiles(dataset ? loadDashboardTiles(owner, dataset.id, dashboardId) : []); setGlobalFilters(dataset ? loadStudioFilters(owner,dataset.id,dashboardId) : emptyStudioFilters("")); setRecordSelection(null); }, [dataset?.id, owner, dashboardId]); // eslint-disable-line react-hooks/exhaustive-deps
   const rows = draftRows ?? baseRows;
-  const fields = useMemo(() => dataset ? inferFields(dataset.columns, rows) : [], [dataset, rows]);
+  const fields = useMemo(() => dataset ? studioFields(dataset.columns, rows) : [], [dataset, rows]);
+
+  const scopedRows = useMemo(() => dataset ? applyStudioFilters(rows,fields,dataset.id,globalFilters) : [], [rows,fields,dataset,globalFilters]);
+  const changeFilters = (state:StudioFilterState) => { if(!dataset)return;try { saveStudioFilters(owner,dataset.id,dashboardId,state);setGlobalFilters(state);setRecordSelection(null); } catch { toast.error("Filters could not be saved. Your previous filters are unchanged."); } };
 
   const commitTiles = (next: StudioTile[]) => {
     if (!dataset) return false;
@@ -59,10 +65,8 @@ export default function DashboardStudio() {
     const d = fields.find(f => f.role === "dimension");
     setEditing({ id: "", kind, title: "", datasetId: dataset?.id, measure: m ? { field: m.name, agg: "sum" } : { field: fields[0]?.name ?? "", agg: "count" }, dimension: kind === "kpi" ? undefined : d?.name, limit: 12 });
   };
-  const saveEditing = () => {
-    if (!editing) return;
-    const t = { ...editing, title: editing.title.trim() || (editing.dimension && editing.kind !== "kpi" ? `${measureLabel(editing.measure)} by ${editing.dimension}` : measureLabel(editing.measure)) };
-    if (commitTiles(t.id ? updateTile(tiles, t) : addTile(tiles, { ...t, id: newTileId() }))) setEditing(null);
+  const saveEditing = (t:StudioTile) => {
+    return commitTiles(t.id ? updateTile(tiles,t) : addTile(tiles,{...t,id:newTileId()}));
   };
 
   const filtered = useMemo(() => {
@@ -129,10 +133,11 @@ export default function DashboardStudio() {
           <div className="flex flex-wrap gap-2 items-center">
             <Select value={dashboardId} onValueChange={setDashboardId}><SelectTrigger className="w-52" aria-label="Dashboard"><SelectValue /></SelectTrigger><SelectContent>{dashboards.map(d => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}</SelectContent></Select>
             <Button size="sm" variant="outline" onClick={() => setNewDashboard(true)}><Plus className="h-4 w-4 mr-1" />New dashboard</Button>
-            <Button size="sm" onClick={() => setAiOpen(true)}><Sparkles className="h-4 w-4 mr-1" />Create with AI</Button>
+            <Button size="sm" onClick={() => openNew("bar")}><Plus className="h-4 w-4 mr-1" />Add visualization</Button>
             {KINDS.map(k => <Button key={k.v} size="sm" variant={k.v === "kpi" ? "default" : "outline"} onClick={() => openNew(k.v)}><Plus className="h-4 w-4 mr-1" />{k.label}</Button>)}
           </div>
           <p className="mt-3 text-xs text-muted-foreground">Saved in this browser · {rows.length.toLocaleString()} available rows{sampled ? ` of ${dataset.rowCount?.toLocaleString()} — results cover a partial copy` : ""}</p>
+          <DashboardFilters state={globalFilters} rows={rows} fields={fields} onChange={changeFilters}/>
           {tiles.length === 0 ? (
             <div className="mt-6 rounded-lg border border-dashed border-border p-10 text-center">
               <p className="font-medium">Your dashboard is empty</p>
@@ -141,11 +146,14 @@ export default function DashboardStudio() {
           ) : (
             <div className="mt-5 grid items-start gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
               {tiles.map((t, i) => {
-                const errs = tileErrors(t, fields);
+                const source = library.find(d => d.id === (t.datasetId ?? dataset.id));
+                const sourceRows = source ? source.id === dataset.id ? scopedRows : getEffectiveRows(source) : [];
+                const sourceFields = source ? source.id === dataset.id ? fields : studioFields(source.columns,sourceRows) : [];
+                const errs = source ? tileErrors(t, sourceFields) : ["Source dataset is no longer available"];
                 return (
                   <article key={t.id} className={`rounded-lg border border-border bg-card p-4 ${t.width === "wide" ? "sm:col-span-2 xl:col-span-4" : ["kpi", "statistic"].includes(t.kind) ? "" : "sm:col-span-2"}`}>
                     <header className="flex items-start justify-between gap-2">
-                      <h2 className="text-sm font-medium text-muted-foreground">{t.title}</h2>
+                      <h2 className="text-sm font-medium text-muted-foreground min-w-0 break-words">{t.title}</h2>
                       <div className="flex shrink-0 flex-wrap justify-end max-w-28">
                         <Button size="icon" variant="ghost" className="h-7 w-7" aria-label="Move earlier" disabled={i === 0} onClick={() => commitTiles(moveTile(tiles, t.id, -1))}><ArrowUp className="h-3.5 w-3.5" /></Button>
                         <Button size="icon" variant="ghost" className="h-7 w-7" aria-label="Move later" disabled={i === tiles.length - 1} onClick={() => commitTiles(moveTile(tiles, t.id, 1))}><ArrowDown className="h-3.5 w-3.5" /></Button>
@@ -153,10 +161,11 @@ export default function DashboardStudio() {
                         <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={`Duplicate ${t.title}`} onClick={() => commitTiles(addTile(tiles, { ...t, id: newTileId(), title: `${t.title} copy` }))}><Copy className="h-3.5 w-3.5" /></Button>
                         <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={`Delete ${t.title}`} onClick={() => setDeleteId(t.id)}><Trash2 className="h-3.5 w-3.5" /></Button>
                       </div>
+                        <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={`View records ${t.title}`} onClick={()=>setRecordSelection({tile:t})}><ListFilter className="h-3.5 w-3.5"/></Button>
                     </header>
                     {t.description && <p className="mt-2 text-xs text-muted-foreground">{t.description}</p>}
-                    {errs.length ? <p className="mt-3 text-sm text-destructive">{errs[0]}. Edit this card to fix it.</p> : <VisualChart tile={t} rows={rows} fields={fields} />}
-                    <p className="mt-3 text-xs text-muted-foreground">{dataset.name} · {t.filters?.length ?? 0} filters · {measureLabel(t.measure)}</p>
+                    {errs.length ? <p className="mt-3 text-sm text-destructive">{errs[0]}. Edit this card to fix it.</p> : <VisualChart tile={t} rows={sourceRows} fields={sourceFields} onSelect={t.kind === "histogram" ? undefined : (label,series)=>setRecordSelection({tile:t,label,series})} />}
+                    <p className="mt-3 text-xs text-muted-foreground">{source?.name ?? "Missing source"} · {t.filters?.length ?? 0} filters · {measureLabel(t.measure)} · {source ? new Date(source.savedAt).toLocaleDateString() : ""}</p>
                   </article>
                 );
               })}
@@ -204,17 +213,8 @@ export default function DashboardStudio() {
         </section>
       )}
 
-      <Dialog open={!!editing} onOpenChange={o => !o && setEditing(null)}>
-        <DialogContent className="max-h-[90dvh] overflow-y-auto">
-          <DialogHeader><DialogTitle>{editing?.id ? "Edit card" : "Add card"}</DialogTitle></DialogHeader>
-          {editing && <><VisualEditor value={editing} fields={fields} onChange={setEditing} />{tileErrors(editing, fields).length === 0 && <VisualChart tile={editing} rows={rows} fields={fields} />}</>}
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setEditing(null)}>Cancel</Button>
-            <Button onClick={saveEditing} disabled={!editing || tileErrors(editing, fields).length > 0}>{editing?.id ? "Save" : "Add to dashboard"}</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-      {aiOpen && <AIChartBuilder key={`${owner}:${dataset.id}`} dataset={dataset} library={library} owner={owner} rows={rows} onSelectDataset={id => { setActiveDataset(id); setAiOpen(false); }} onAdd={created => commitTiles([...tiles, ...created])} onClose={() => setAiOpen(false)} />}
+      {editing && <ManualVisualBuilder key={`${owner}:${dataset.id}:${editing.id}`} initial={editing} library={library} activeId={dataset.id} activeRows={rows} globalFilters={globalFilters} onSave={saveEditing} onClose={()=>setEditing(null)}/>}
+      {recordSelection && (()=>{const source=library.find(d=>d.id===(recordSelection.tile.datasetId??dataset.id));const data=source?source.id===dataset.id?scopedRows:getEffectiveRows(source):[];const info=source?studioFields(source.columns,data):[];return <SupportingRecords {...recordSelection} rows={data} fields={info} onClose={()=>setRecordSelection(null)}/>})()}
       <Dialog open={newDashboard} onOpenChange={setNewDashboard}><DialogContent><DialogHeader><DialogTitle>New dashboard</DialogTitle></DialogHeader><Input aria-label="Dashboard name" value={dashboardName} onChange={e => setDashboardName(e.target.value)} placeholder="Dashboard name" maxLength={100} /><DialogFooter><Button variant="outline" onClick={() => setNewDashboard(false)}>Cancel</Button><Button disabled={!dashboardName.trim()} onClick={() => { try { const created = createStudioDashboard(owner, dataset.id, dashboardName); setDashboardId(created.id); setNewDashboard(false); setDashboardName(""); } catch (e) { toast.error(e instanceof Error ? e.message : "Dashboard could not be saved"); } }}>Create dashboard</Button></DialogFooter></DialogContent></Dialog>
       <Dialog open={!!deleteId} onOpenChange={o => !o && setDeleteId(null)}><DialogContent><DialogHeader><DialogTitle>Delete this visual?</DialogTitle></DialogHeader><DialogFooter><Button variant="outline" onClick={() => setDeleteId(null)}>Cancel</Button><Button variant="destructive" onClick={() => { if (deleteId && commitTiles(removeTile(tiles, deleteId))) setDeleteId(null); }}>Delete visual</Button></DialogFooter></DialogContent></Dialog>
     </main>

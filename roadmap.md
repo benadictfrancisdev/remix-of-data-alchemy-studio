@@ -3,6 +3,8 @@
 Phase 1 (docs) complete. Executing implementation slices per approved plan.
 
 ## Analytics 2.0
+- [x] Manual Studio browser workflow: audit, no-AI three-panel debounced live builder, exact employee/global filters, supporting records/export, per-tile dataset binding and persistence. 45 tests + 42 continuity/analysis checks pass; isolated browser end-to-end verified with AI blocked. See docs/architecture/MANUAL_STUDIO_COMPLETION.md.
+- [ ] Manual Studio full-spec gates: full-data/server aggregation blocked by existing sampled ingestion and unresolved cloud privacy/provenance; cross-dataset employee propagation blocked by absent approved semantic mappings. Authenticated organization permissions, sensitive-field export policy, KPI comparison/target/ratio metrics and large-data concurrency certification remain undelivered.
 - [x] Current brief: prompt-based creation in Dashboard Studio, editable definitions, strict validation, browser-local named dashboards and acceptance checks. 29 Bun tests + 42 continuity/analysis checks + desktop/mobile and intercepted-AI browser flows passed; data-agent deployed and live unauthorized request rejected. Live Firebase AI/credit debit remains unverified; browser row limits and server-side dataset execution are not resolved. See docs/architecture/PROMPT_CHART_COMPLETION_REPORT.md.
 - [x] White workspace theme (workspace only) + collapsible left sidebar
 - [x] Data Explorer (/explore): fields, group/values/filters, date grain, plain-English builder, chart/table, CSV export
