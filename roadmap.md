@@ -5,7 +5,8 @@ Phase 1 (docs) complete. Executing implementation slices per approved plan.
 ## Analytics 2.0
 - [x] White workspace theme (workspace only) + collapsible left sidebar
 - [x] Data Explorer (/explore): fields, group/values/filters, date grain, plain-English builder, chart/table, CSV export
-- [ ] Dashboard Studio: send Explorer results to dashboard tiles, cross-filtering, drill-down/through
+- [x] Dashboard Studio (/studio): user-built KPI cards/bar/line/pie/table tiles (edit, reorder, delete, saved per dataset) + editable data grid (cells, add/delete rows) — verified in browser
+- [ ] Dashboard Studio next: send Explorer results to dashboard tiles, cross-filtering, drill-down/through
 - [ ] Semantic model (saved measures, dataset relationships/joins in Explorer)
 - [ ] AI explanation of verified Explorer results (low-token summary only)
 - [ ] Server-side query engine for cloud datasets + tenant-isolation tests

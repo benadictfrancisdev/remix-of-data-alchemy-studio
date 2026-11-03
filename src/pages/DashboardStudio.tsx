@@ -127,7 +127,7 @@ export default function DashboardStudio() {
               <p className="text-sm text-muted-foreground mt-1">Add a KPI card or chart above. You can edit, reorder or delete each one anytime.</p>
             </div>
           ) : (
-            <div className="mt-5 grid gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="mt-5 grid items-start gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
               {tiles.map((t, i) => {
                 const errs = tileErrors(t, fields);
                 const r = errs.length ? null : computeTile(t, rows, fields);

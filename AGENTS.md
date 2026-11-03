@@ -16,3 +16,4 @@
 - Public routes get build-time static head tags from `seo/route-meta.json` (checked against the sitemap by `scripts/check-route-meta.ts`); non-JS social/search crawlers never run React, so add new public pages there too.
 - Data Explorer and plain-English questions compile to one validated `QueryPlan` executed by the pure `src/lib/queryEngine.ts` (tested in `scripts/query-engine.test.ts`); keeps numbers deterministic and avoids AI token spend.
 - Workspace routes switch the whole document to the light token set via the `sf-light-workspace` html class set by WorkspaceShell; marketing pages stay on the dark tokens without per-component colour overrides.
+- Dashboard Studio tiles are QueryPlan-backed specs computed by `src/lib/studioLayout.ts` (tested in `scripts/studio-layout.test.ts`) and stored per account+dataset in the browser; grid edits save through the browser dataset library so every page sees the same edited rows.
