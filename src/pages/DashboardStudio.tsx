@@ -43,7 +43,7 @@ export default function DashboardStudio() {
   const [layoutRevision, setLayoutRevision] = useState(0);
   const dashboards = dataset ? listStudioDashboards(owner, dataset.id) : [];
 
-  useEffect(() => { setDashboardId("default"); setDraftRows(null); setPage(0); setEditing(null); setAiOpen(false); }, [dataset?.id, owner]);
+  useEffect(() => { setDashboardId("default"); setDraftRows(null); setPage(0); setEditing(null); setAiOpen(false); setNewDashboard(false); setDeleteId(null); }, [dataset?.id, owner]);
   useEffect(() => { setTiles(dataset ? loadDashboardTiles(owner, dataset.id, dashboardId) : []); }, [dataset?.id, owner, dashboardId]); // eslint-disable-line react-hooks/exhaustive-deps
   const rows = draftRows ?? baseRows;
   const fields = useMemo(() => dataset ? inferFields(dataset.columns, rows) : [], [dataset, rows]);
