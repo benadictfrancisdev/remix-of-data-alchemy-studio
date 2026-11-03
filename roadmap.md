@@ -3,6 +3,7 @@
 Phase 1 (docs) complete. Executing implementation slices per approved plan.
 
 ## Analytics 2.0
+- [ ] Current brief: prompt-based creation in Dashboard Studio, shared editable definitions, validation, persistence and acceptance checks; Data Explorer unchanged.
 - [x] White workspace theme (workspace only) + collapsible left sidebar
 - [x] Data Explorer (/explore): fields, group/values/filters, date grain, plain-English builder, chart/table, CSV export
 - [x] Dashboard Studio (/studio): user-built KPI cards/bar/line/pie/table tiles (edit, reorder, delete, saved per dataset) + editable data grid (cells, add/delete rows) — verified in browser
