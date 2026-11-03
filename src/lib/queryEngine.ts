@@ -54,7 +54,7 @@ export function inferFields(columns: string[], rows: Row[]): FieldInfo[] {
     }
     const type: FieldType = present && nums / present >= 0.9 ? "number" : present && dates / present >= 0.9 ? "date" : "text";
     // Numeric IDs/codes with few repeats (e.g. year, id) are still measures by default; analysts can regroup.
-    const idLike = /(^|_|\s)(id|code|zip|pin|phone)$/i.test(name);
+    const idLike = /(id|code|zip|pin|phone)$/i.test(name.replace(/[\s_-]/g, ""));
     return { name, type, role: type === "number" && !idLike ? "measure" : "dimension", distinct: seen.size, missing: sample.length - present };
   });
 }
@@ -176,8 +176,11 @@ export function planFromQuestion(question: string, fields: FieldInfo[]): PlanAtt
     measureField = fields[0];
     if (measureField) measures.push({ field: (dims[0] ?? measureField.name), agg: "count" });
   }
+  const grainWord = (["year", "quarter", "month", "day"] as DateGrain[]).find(g => new RegExp(`\\b(${g}|${g}ly|per ${g})\\b`).test(q) || (g === "day" && /\bdaily\b/.test(q)));
+  const firstDate = fields.find(f => f.type === "date");
+  if (grainWord && firstDate && !dims.some(d => fields.find(f => f.name === d)?.type === "date")) dims.unshift(firstDate.name);
   const top = q.match(/\b(top|bottom)\s+(\d+)\b/);
-  const dateGrain = (["year", "quarter", "month", "day"] as DateGrain[]).find(g => new RegExp(`\\b(${g}|${g}ly|per ${g})\\b`).test(q) || (g === "day" && /\bdaily\b/.test(q)));
+  const dateGrain = grainWord;
   const plan: QueryPlan = {
     dimensions: dims,
     measures,
