@@ -1,0 +1,193 @@
+// Shared, deterministic analytics query engine used by the Data Explorer.
+// Both manual building and plain-English questions compile to the same
+// validated QueryPlan, so results never depend on an AI model.
+
+export type Row = Record<string, unknown>;
+export type FieldType = "number" | "date" | "text";
+export type Aggregation = "sum" | "avg" | "count" | "min" | "max" | "distinct";
+export type FilterOp = "eq" | "neq" | "gt" | "lt" | "contains";
+export type DateGrain = "day" | "month" | "quarter" | "year";
+
+export interface FieldInfo { name: string; type: FieldType; role: "dimension" | "measure"; distinct: number; missing: number }
+export interface MeasureSpec { field: string; agg: Aggregation }
+export interface FilterSpec { field: string; op: FilterOp; value: string }
+export interface QueryPlan {
+  dimensions: string[];
+  measures: MeasureSpec[];
+  filters: FilterSpec[];
+  sort?: { by: string; dir: "asc" | "desc" };
+  limit?: number;
+  dateGrain?: DateGrain;
+}
+export interface QueryResult { columns: string[]; rows: Row[]; sourceRows: number; matchedRows: number }
+
+const isBlank = (v: unknown) => v === null || v === undefined || (typeof v === "string" && v.trim() === "");
+
+export function toNumber(v: unknown): number | null {
+  if (typeof v === "number") return Number.isFinite(v) ? v : null;
+  if (typeof v !== "string") return null;
+  const cleaned = v.replace(/[₹$€£,\s]/g, "").replace(/%$/, "");
+  if (cleaned === "" || !/^-?\d*\.?\d+(e-?\d+)?$/i.test(cleaned)) return null;
+  const n = Number(cleaned);
+  return Number.isFinite(n) ? n : null;
+}
+
+function toDate(v: unknown): Date | null {
+  if (v instanceof Date) return isNaN(v.getTime()) ? null : v;
+  if (typeof v !== "string" || !/\d{4}-\d{1,2}|\d{1,2}[/-]\d{1,2}[/-]\d{2,4}/.test(v)) return null;
+  const d = new Date(v);
+  return isNaN(d.getTime()) ? null : d;
+}
+
+export function inferFields(columns: string[], rows: Row[]): FieldInfo[] {
+  const sample = rows.slice(0, 2000);
+  return columns.map(name => {
+    let nums = 0, dates = 0, present = 0;
+    const seen = new Set<string>();
+    for (const r of sample) {
+      const v = r[name];
+      if (isBlank(v)) continue;
+      present++;
+      if (seen.size < 5000) seen.add(String(v));
+      if (toNumber(v) !== null) nums++;
+      else if (toDate(v)) dates++;
+    }
+    const type: FieldType = present && nums / present >= 0.9 ? "number" : present && dates / present >= 0.9 ? "date" : "text";
+    // Numeric IDs/codes with few repeats (e.g. year, id) are still measures by default; analysts can regroup.
+    const idLike = /(^|_|\s)(id|code|zip|pin|phone)$/i.test(name);
+    return { name, type, role: type === "number" && !idLike ? "measure" : "dimension", distinct: seen.size, missing: sample.length - present };
+  });
+}
+
+export function validatePlan(plan: QueryPlan, fields: FieldInfo[]): string[] {
+  const names = new Map(fields.map(f => [f.name, f]));
+  const errors: string[] = [];
+  for (const d of plan.dimensions) if (!names.has(d)) errors.push(`Unknown field "${d}"`);
+  for (const m of plan.measures) {
+    const f = names.get(m.field);
+    if (!f) errors.push(`Unknown field "${m.field}"`);
+    else if (!["count", "distinct"].includes(m.agg) && f.type !== "number") errors.push(`"${m.field}" is not numeric, so it can't be ${m.agg === "avg" ? "averaged" : `${m.agg}med`.replace("summed", "summed")}`);
+  }
+  for (const flt of plan.filters) if (!names.has(flt.field)) errors.push(`Unknown filter field "${flt.field}"`);
+  if (!plan.dimensions.length && !plan.measures.length) errors.push("Choose at least one field");
+  if (plan.limit !== undefined && (!Number.isInteger(plan.limit) || plan.limit < 1)) errors.push("Limit must be a positive whole number");
+  return errors;
+}
+
+export const measureLabel = (m: MeasureSpec) => m.agg === "count" ? `Count of ${m.field}` : m.agg === "distinct" ? `Distinct ${m.field}` : `${{ sum: "Total", avg: "Average", min: "Minimum", max: "Maximum" }[m.agg]} ${m.field}`;
+
+function bucket(v: unknown, grain?: DateGrain): string {
+  if (!grain) return isBlank(v) ? "(blank)" : String(v);
+  const d = toDate(v);
+  if (!d) return isBlank(v) ? "(blank)" : String(v);
+  const y = d.getFullYear(), m = d.getMonth() + 1;
+  if (grain === "year") return String(y);
+  if (grain === "quarter") return `${y}-Q${Math.ceil(m / 3)}`;
+  if (grain === "month") return `${y}-${String(m).padStart(2, "0")}`;
+  return d.toISOString().slice(0, 10);
+}
+
+function matches(row: Row, f: FilterSpec): boolean {
+  const v = row[f.field];
+  const a = toNumber(v), b = toNumber(f.value);
+  switch (f.op) {
+    case "eq": return String(v ?? "").toLowerCase() === f.value.toLowerCase();
+    case "neq": return String(v ?? "").toLowerCase() !== f.value.toLowerCase();
+    case "gt": return a !== null && b !== null && a > b;
+    case "lt": return a !== null && b !== null && a < b;
+    case "contains": return String(v ?? "").toLowerCase().includes(f.value.toLowerCase());
+  }
+}
+
+export function runQuery(rows: Row[], plan: QueryPlan, fields: FieldInfo[]): QueryResult {
+  const errors = validatePlan(plan, fields);
+  if (errors.length) throw new Error(errors.join("; "));
+  const filtered = rows.filter(r => plan.filters.every(f => matches(r, f)));
+  const dateDims = new Set(fields.filter(f => f.type === "date").map(f => f.name));
+  const groups = new Map<string, { keys: string[]; items: Row[] }>();
+  for (const r of filtered) {
+    const keys = plan.dimensions.map(d => bucket(r[d], dateDims.has(d) ? plan.dateGrain : undefined));
+    const k = JSON.stringify(keys);
+    const g = groups.get(k) ?? { keys, items: [] };
+    g.items.push(r);
+    groups.set(k, g);
+  }
+  if (!plan.dimensions.length && !groups.size) groups.set("[]", { keys: [], items: [] });
+  const labels = plan.measures.map(measureLabel);
+  let out: Row[] = [...groups.values()].map(g => {
+    const row: Row = {};
+    plan.dimensions.forEach((d, i) => { row[d] = g.keys[i]; });
+    plan.measures.forEach((m, i) => {
+      const vals = g.items.map(r => r[m.field]);
+      let res: number | null;
+      if (m.agg === "count") res = vals.filter(v => !isBlank(v)).length;
+      else if (m.agg === "distinct") res = new Set(vals.filter(v => !isBlank(v)).map(String)).size;
+      else {
+        const nums = vals.map(toNumber).filter((n): n is number => n !== null);
+        if (!nums.length) res = null;
+        else if (m.agg === "sum") res = nums.reduce((a, b) => a + b, 0);
+        else if (m.agg === "avg") res = nums.reduce((a, b) => a + b, 0) / nums.length;
+        else if (m.agg === "min") res = Math.min(...nums);
+        else res = Math.max(...nums);
+      }
+      row[labels[i]] = res === null ? null : Math.round(res * 1e6) / 1e6;
+    });
+    return row;
+  });
+  const sortBy = plan.sort?.by ?? (labels[0] && plan.dimensions.length && !plan.dateGrain ? labels[0] : plan.dimensions[0]);
+  const dir = plan.sort?.dir ?? (sortBy && labels.includes(sortBy) ? "desc" : "asc");
+  if (sortBy) out.sort((a, b) => {
+    const x = a[sortBy], y = b[sortBy];
+    const c = typeof x === "number" && typeof y === "number" ? x - y : String(x ?? "").localeCompare(String(y ?? ""), undefined, { numeric: true });
+    return dir === "asc" ? c : -c;
+  });
+  if (plan.limit) out = out.slice(0, plan.limit);
+  return { columns: [...plan.dimensions, ...labels], rows: out, sourceRows: rows.length, matchedRows: filtered.length };
+}
+
+// ---- Plain-English → QueryPlan (deterministic, no AI tokens) ----
+const norm = (s: string) => s.toLowerCase().replace(/[_\-]+/g, " ").replace(/\s+/g, " ").trim();
+
+function findField(text: string, fields: FieldInfo[], pred: (f: FieldInfo) => boolean = () => true): FieldInfo | undefined {
+  const t = ` ${norm(text)} `;
+  return fields.filter(pred)
+    .map(f => ({ f, n: norm(f.name) }))
+    .filter(({ n }) => t.includes(` ${n} `) || t.includes(` ${n}s `) || (n.length > 3 && t.includes(n)))
+    .sort((a, b) => b.n.length - a.n.length)[0]?.f;
+}
+
+export interface PlanAttempt { plan: QueryPlan | null; explanation: string; errors: string[] }
+
+export function planFromQuestion(question: string, fields: FieldInfo[]): PlanAttempt {
+  const q = norm(question);
+  if (!q) return { plan: null, explanation: "", errors: ["Type a question first"] };
+  const agg: Aggregation = /\b(average|avg|mean)\b/.test(q) ? "avg" : /\b(count|how many|number of)\b/.test(q) ? "count" : /\b(max|maximum|highest|largest|biggest)\b/.test(q) && !/\btop\b/.test(q) ? "max" : /\b(min|minimum|lowest|smallest)\b/.test(q) && !/\bbottom\b/.test(q) ? "min" : "sum";
+  const byPart = q.match(/\b(?:by|per|for each|across|over)\s+(.+?)(?:\s+(?:where|top|limit|sorted|in)\b|$)/)?.[1];
+  const dims: string[] = [];
+  if (byPart) for (const piece of byPart.split(/\s+and\s+|,/)) {
+    const f = findField(piece, fields, x => x.role === "dimension" || x.type === "date");
+    if (f && !dims.includes(f.name)) dims.push(f.name);
+  }
+  const beforeBy = byPart ? q.slice(0, q.indexOf(byPart)) : q;
+  let measureField = findField(beforeBy, fields, f => f.type === "number" && !dims.includes(f.name));
+  const measures: MeasureSpec[] = [];
+  if (measureField) measures.push({ field: measureField.name, agg: agg === "count" ? "count" : agg });
+  else if (agg === "count" || dims.length) {
+    measureField = fields[0];
+    if (measureField) measures.push({ field: (dims[0] ?? measureField.name), agg: "count" });
+  }
+  const top = q.match(/\b(top|bottom)\s+(\d+)\b/);
+  const dateGrain = (["year", "quarter", "month", "day"] as DateGrain[]).find(g => new RegExp(`\\b(${g}|${g}ly|per ${g})\\b`).test(q) || (g === "day" && /\bdaily\b/.test(q)));
+  const plan: QueryPlan = {
+    dimensions: dims,
+    measures,
+    filters: [],
+    limit: top ? Number(top[2]) : undefined,
+    sort: top && measures[0] ? { by: measureLabel(measures[0]), dir: top[1] === "top" ? "desc" : "asc" } : undefined,
+    dateGrain: dims.some(d => fields.find(f => f.name === d)?.type === "date") ? dateGrain ?? "month" : undefined,
+  };
+  const errors = validatePlan(plan, fields);
+  if (!measures.length) errors.unshift("I couldn't find a number column in your question. Mention one, e.g. \"total revenue by region\".");
+  const explanation = measures.length ? `${measures.map(measureLabel).join(", ")}${dims.length ? ` by ${dims.join(" and ")}` : ""}${plan.limit ? `, ${top?.[1]} ${plan.limit}` : ""}` : "";
+  return { plan: errors.length ? null : plan, explanation, errors };
+}
