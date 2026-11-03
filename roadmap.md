@@ -2,6 +2,14 @@
 
 Phase 1 (docs) complete. Executing implementation slices per approved plan.
 
+## Analytics 2.0
+- [x] White workspace theme (workspace only) + collapsible left sidebar
+- [x] Data Explorer (/explore): fields, group/values/filters, date grain, plain-English builder, chart/table, CSV export
+- [ ] Dashboard Studio: send Explorer results to dashboard tiles, cross-filtering, drill-down/through
+- [ ] Semantic model (saved measures, dataset relationships/joins in Explorer)
+- [ ] AI explanation of verified Explorer results (low-token summary only)
+- [ ] Server-side query engine for cloud datasets + tenant-isolation tests
+
 - [x] Current upload defect — reproduced signed-out demo blocking real files; enabled browser-only demo imports, explicit chooser, same-file retries and visible errors. CSV/JSON/all-sheet Excel/merged CSV → preview → reload verified, no cloud writes; 25 continuity and 12 analysis checks pass. Signed-in cloud save remains under the live acceptance gate below.
 
 - [x] Current request — S logo on authentication and brand introductions; sample spreadsheet-to-revenue side motion verified at 1280/986/390, pause persistence and reduced motion checked; no account creation or live AI calls tested.

@@ -45,6 +45,7 @@ const SharedDashboard = lazy(() => import("./pages/SharedDashboard"));
 const UseCases        = lazy(() => import("./pages/UseCases"));
 const Compare         = lazy(() => import("./pages/Compare"));
 const Dashboards      = lazy(() => import("./pages/Dashboards"));
+const DataExplorer    = lazy(() => import("./pages/DataExplorer"));
 const DecisionFeed    = lazy(() => import("./pages/DecisionFeed"));
 const Leaderboard     = lazy(() => import("./pages/Leaderboard"));
 const AnalyzeUseCase  = lazy(() => import("./pages/AnalyzeUseCase"));
@@ -147,6 +148,7 @@ const App = () => (
                     <Route path="/leaderboard"     element={<ErrorBoundary name="Leaderboard"><Leaderboard /></ErrorBoundary>} />
                     <Route path="/use-cases"       element={<ErrorBoundary name="UseCases"><UseCases /></ErrorBoundary>} />
                     <Route path="/compare"         element={<ErrorBoundary name="Compare"><Compare /></ErrorBoundary>} />
+                    <Route path="/explore"       element={<ErrorBoundary name="DataExplorer"><DataExplorer /></ErrorBoundary>} />
                     <Route path="/dashboards"      element={<ErrorBoundary name="Dashboards"><Dashboards /></ErrorBoundary>} />
                     <Route path="/decisions"       element={<ErrorBoundary name="DecisionFeed"><DecisionFeed /></ErrorBoundary>} />
                     <Route path="/analyze/:slug"   element={<ErrorBoundary name="AnalyzeUseCase"><AnalyzeUseCase /></ErrorBoundary>} />

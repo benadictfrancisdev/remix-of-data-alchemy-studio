@@ -4,6 +4,7 @@ Allow: /
 Disallow: /app/
 Disallow: /auth
 Disallow: /dashboards
+Disallow: /explore
 Disallow: /analytics
 Disallow: /shared/
 Disallow: /data-agent
