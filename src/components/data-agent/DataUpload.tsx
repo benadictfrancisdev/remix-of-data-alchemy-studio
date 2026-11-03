@@ -12,6 +12,8 @@ import { invokeEdgeFunction } from "@/lib/edgeFunctions";
 import { profileDataset, mergeDatasets, type NormalizedDataset } from "@/lib/schemaNormalizer";
 import { parsePdfFile } from "@/lib/pdfParser";
 import * as XLSX from "xlsx";
+import { importFullCSV, saveFullDataset, moveFullDataset, deleteFullDataset, readFullDataset } from "@/lib/fullDatasetStore";
+import { getDatasetOwner } from "@/lib/datasetLibrary";
 
 interface DataUploadProps {
   onDataLoaded: (data: DatasetState) => void;
@@ -119,6 +121,8 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
     setIsLoading(true);
     setProgress({ rowsParsed: 0, phase: "parsing", percent: 0 });
 
+    const importOwner=getDatasetOwner();
+    const importId=`import-${crypto.randomUUID()}`;
     try {
       const fileName = file.name.toLowerCase();
       let data: Record<string, unknown>[];
@@ -127,43 +131,30 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
 
       if (fileName.endsWith('.csv')) {
         // ── Streaming parser for CSV (handles 300k+ rows) ──
-        const result = await parseCSVStreaming(file, (p) => setProgress(p));
-        data = result.sampledData; // Only sampled rows kept in memory
-        columns = result.columns;
-        totalRows = result.totalRows;
+        const result = await importFullCSV(file,importOwner,importId,count=>setProgress({rowsParsed:count,phase:"parsing",percent:50}));
+        data=result.sample;columns=result.columns;totalRows=result.count;
       } else if (fileName.endsWith('.json')) {
         setProgress({ rowsParsed: 0, phase: "parsing", percent: 50 });
         const text = await file.text();
         data = parseJSON(text);
         columns = data.length > 0 ? Object.keys(data[0]) : [];
         totalRows = data.length;
-        // For large JSON, sample down
-        if (data.length > 2000) {
-          const sampled: Record<string, unknown>[] = [];
-          const step = Math.floor(data.length / 2000);
-          for (let i = 0; i < data.length; i += step) sampled.push(data[i]);
-          data = sampled.slice(0, 2000);
-        }
+        await saveFullDataset(importOwner,importId,columns,data);
+        data=data.slice(0,2000);
       } else if (fileName.endsWith('.xlsx') || fileName.endsWith('.xls')) {
         setProgress({ rowsParsed: 0, phase: "parsing", percent: 30 });
         const fullData = await parseExcel(file);
-        columns = fullData.length > 0 ? Object.keys(fullData[0]) : [];
+        columns = [...new Set(fullData.flatMap(r=>Object.keys(r)))];
         totalRows = fullData.length;
-        // Sample for large Excel files
-        if (fullData.length > 2000) {
-          const sampled: Record<string, unknown>[] = [];
-          const step = Math.floor(fullData.length / 2000);
-          for (let i = 0; i < fullData.length; i += step) sampled.push(fullData[i]);
-          data = sampled.slice(0, 2000);
-        } else {
-          data = fullData;
-        }
+        await saveFullDataset(importOwner,importId,columns,fullData);
+        data=fullData.slice(0,2000);
       } else if (fileName.endsWith('.pdf')) {
         setProgress({ rowsParsed: 0, phase: "parsing", percent: 10 });
         const result = await parsePdfFile(file, (pct) =>
           setProgress({ rowsParsed: 0, phase: "parsing", percent: Math.min(85, pct) })
         );
-        data = result.rows.length > 2000 ? result.rows.slice(0, 2000) : result.rows;
+        await saveFullDataset(importOwner,importId,result.columns,result.rows);
+        data = result.rows.slice(0,2000);
         columns = result.columns;
         totalRows = result.totalRows;
       } else {
@@ -189,6 +180,8 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
         status: 'uploaded',
       });
 
+      if(getDatasetOwner()!==importOwner)throw new Error("Account changed during import. Select the file again.");
+      await moveFullDataset(importOwner,importId,savedDataset.id);
       setProgress({ rowsParsed: totalRows, phase: "done", percent: 100 });
 
       onDataLoaded({
@@ -200,8 +193,9 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
         status: "uploaded"
       });
 
-      toast.success(`Loaded ${data.length.toLocaleString()} of ${totalRows.toLocaleString()} rows from ${file.name}${data.length < totalRows ? ' (sampled for analysis)' : ''}`);
+      toast.success(`Stored all ${totalRows.toLocaleString()} rows from ${file.name}`,{description:'Dashboard Studio uses the full browser copy. Other analysis pages keep a compact preview.'});
     } catch (error) {
+      await deleteFullDataset(importOwner,importId).catch(()=>{});
       console.error("File upload error:", error);
       reportError(error instanceof Error ? error.message : "Failed to upload file");
     } finally {
@@ -233,11 +227,8 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
         let cols: string[] = [];
         let fileRowCount = 0;
         if (fn.endsWith(".csv")) {
-          const r = await parseCSVStreaming(f, (p) =>
-            setProgress({ ...p, percent: Math.min(80, ((i + p.percent / 100) / files.length) * 80) })
-          );
-          rows = r.sampledData; cols = r.columns;
-          fileRowCount = r.totalRows;
+          const temp=`merge-${crypto.randomUUID()}`;const r=await importFullCSV(f,getDatasetOwner(),temp,n=>setProgress({rowsParsed:n,phase:"parsing",percent:50}));
+          const full=await readFullDataset(getDatasetOwner(),temp);rows=full?.rows??[];cols=r.columns;fileRowCount=r.count;await deleteFullDataset(getDatasetOwner(),temp);
         } else if (fn.endsWith(".xlsx") || fn.endsWith(".xls")) {
           const x = await parseExcelAllSheets(f);
           rows = x.rows; cols = x.columns;
@@ -282,6 +273,7 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
         file_size: totalSize,
         status: "uploaded",
       });
+      await saveFullDataset(getDatasetOwner(),saved.id,merged.columns,merged.rows);
       setProgress({ rowsParsed: merged.rows.length, phase: "done", percent: 100 });
       onDataLoaded({
         id: saved.id,
