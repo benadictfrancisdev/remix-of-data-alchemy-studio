@@ -1,6 +1,6 @@
 // Pure helpers for the user-built Dashboard Studio: tiles are QueryPlan-backed,
 // so KPI cards and charts reuse the deterministic query engine (no AI calls).
-import { measureLabel, runQuery, validatePlan, type Aggregation, type FieldInfo, type Row } from "./queryEngine";
+import { measureLabel, runQuery, toNumber, type Aggregation, type FieldInfo, type Row } from "./queryEngine";
 import { definitionErrors, visualSchema, type VisualDefinition } from "../../supabase/functions/_shared/chartPlan";
 
 export type TileKind = VisualDefinition["kind"];
@@ -51,8 +51,8 @@ export function computeTile(t: StudioTile, rows: Row[], fields: FieldInfo[]): { 
   }, fields);
   let data = res.rows.map(r => ({ label: t.dimension ? String(r[t.dimension]) : label, value: (r[label] as number | null) ?? null, ...(t.legend ? { series: String(r[t.legend]) } : {}), ...(t.secondaryMeasure ? { size: (r[measureLabel(t.secondaryMeasure)] as number | null) ?? null } : {}) }));
   if (t.kind === "histogram") {
-    const values = rows.filter(r => runQuery([r], { dimensions: [], measures: [t.measure], filters: t.filters ?? [], filterLogic: t.filterLogic }, fields).matchedRows > 0).map(r => Number(r[t.measure.field])).filter(Number.isFinite);
-    if (!values.length) data = []; else { const lo = Math.min(...values), hi = Math.max(...values), step = (hi - lo) / 10 || 1; data = Array.from({ length: 10 }, (_, i) => ({ label: `${(lo + i * step).toFixed(1)}–${(lo + (i + 1) * step).toFixed(1)}`, value: values.filter(v => Math.min(9, Math.floor((v - lo) / step)) === i).length })); }
+    const values = rows.filter(r => runQuery([r], { dimensions: [], measures: [t.measure], filters: t.filters ?? [], filterLogic: t.filterLogic }, fields).matchedRows > 0).map(r => toNumber(r[t.measure.field])).filter((v): v is number => v !== null);
+    if (!values.length) data = []; else { const lo = values.reduce((a, b) => Math.min(a, b), Infinity), hi = values.reduce((a, b) => Math.max(a, b), -Infinity), step = (hi - lo) / 10 || 1; data = Array.from({ length: 10 }, (_, i) => ({ label: `${(lo + i * step).toFixed(1)}–${(lo + (i + 1) * step).toFixed(1)}`, value: values.filter(v => Math.min(9, Math.floor((v - lo) / step)) === i).length })); }
   }
   return { data, value: data[0]?.value ?? null, matchedRows: res.matchedRows };
 }
