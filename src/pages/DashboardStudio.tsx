@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { ArrowDown, ArrowUp, LayoutGrid, Pencil, Plus, Save, Trash2, Undo2, Table2 } from "lucide-react";
+import { ArrowDown, ArrowUp, LayoutGrid, Pencil, Plus, Save, Trash2, Undo2, Table2, Copy, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -11,9 +10,9 @@ import { toast } from "sonner";
 import SEO from "@/components/SEO";
 import { useActiveDataset } from "@/hooks/useActiveDataset";
 import { getEffectiveRows, saveDataset, setActiveDataset } from "@/lib/datasetLibrary";
-import { inferFields, measureLabel, type Aggregation, type Row } from "@/lib/queryEngine";
+import { inferFields, measureLabel, type Row } from "@/lib/queryEngine";
 import {
-  addTile, computeTile, editCell, loadTiles, moveTile, newTileId, removeTile, saveTiles, tileErrors, updateTile,
+  addTile, editCell, moveTile, newTileId, removeTile, tileErrors, updateTile,
   type StudioTile, type TileKind,
 } from "@/lib/studioLayout";
 
@@ -21,12 +20,10 @@ const KINDS: { v: TileKind; label: string }[] = [
   { v: "kpi", label: "KPI card" }, { v: "bar", label: "Bar chart" }, { v: "line", label: "Line chart" },
   { v: "pie", label: "Pie chart" }, { v: "table", label: "Table" },
 ];
-const AGGS: { v: Aggregation; label: string }[] = [
-  { v: "sum", label: "Total" }, { v: "avg", label: "Average" }, { v: "count", label: "Count" },
-  { v: "distinct", label: "Distinct" }, { v: "min", label: "Minimum" }, { v: "max", label: "Maximum" },
-];
-const COLORS = ["hsl(var(--primary))", "hsl(var(--chart-2, 200 80% 50%))", "hsl(var(--chart-3, 160 60% 45%))", "hsl(var(--chart-4, 40 90% 55%))", "hsl(var(--chart-5, 0 70% 60%))", "hsl(var(--muted-foreground))"];
-const fmt = (v: number | null) => v === null ? "—" : v.toLocaleString(undefined, { maximumFractionDigits: 2 });
+import VisualChart from "@/components/studio/VisualChart";
+import VisualEditor from "@/components/studio/VisualEditor";
+import AIChartBuilder from "@/components/studio/AIChartBuilder";
+import { createStudioDashboard, listStudioDashboards, loadDashboardTiles, saveDashboardTiles } from "@/lib/studioDashboards";
 const PAGE = 50;
 
 export default function DashboardStudio() {
@@ -38,29 +35,40 @@ export default function DashboardStudio() {
   const [draftRows, setDraftRows] = useState<Row[] | null>(null);
   const [page, setPage] = useState(0);
   const [search, setSearch] = useState("");
+  const [aiOpen, setAiOpen] = useState(false);
+  const [dashboardId, setDashboardId] = useState("default");
+  const [newDashboard, setNewDashboard] = useState(false);
+  const [dashboardName, setDashboardName] = useState("");
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [layoutRevision, setLayoutRevision] = useState(0);
+  const dashboards = dataset ? listStudioDashboards(owner, dataset.id) : [];
 
-  useEffect(() => { setTiles(dataset ? loadTiles(owner, dataset.id) : []); setDraftRows(null); setPage(0); }, [dataset?.id, owner]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setDashboardId("default"); setDraftRows(null); setPage(0); setEditing(null); setAiOpen(false); }, [dataset?.id, owner]);
+  useEffect(() => { setTiles(dataset ? loadDashboardTiles(owner, dataset.id, dashboardId) : []); }, [dataset?.id, owner, dashboardId]); // eslint-disable-line react-hooks/exhaustive-deps
   const rows = draftRows ?? baseRows;
   const fields = useMemo(() => dataset ? inferFields(dataset.columns, rows) : [], [dataset, rows]);
 
-  const commitTiles = (next: StudioTile[]) => { setTiles(next); if (dataset) saveTiles(owner, dataset.id, next); };
+  const commitTiles = (next: StudioTile[]) => {
+    if (!dataset) return false;
+    try { saveDashboardTiles(owner, dataset.id, dashboardId, next); setTiles(next); setLayoutRevision(n => n + 1); return true; }
+    catch { toast.error("Dashboard could not be saved", { description: "Your browser storage is full. Your existing saved dashboard is unchanged." }); return false; }
+  };
 
   const openNew = (kind: TileKind) => {
     const m = fields.find(f => f.role === "measure");
     const d = fields.find(f => f.role === "dimension");
-    setEditing({ id: "", kind, title: "", measure: m ? { field: m.name, agg: "sum" } : { field: fields[0]?.name ?? "", agg: "count" }, dimension: kind === "kpi" ? undefined : d?.name, limit: 12 });
+    setEditing({ id: "", kind, title: "", datasetId: dataset?.id, measure: m ? { field: m.name, agg: "sum" } : { field: fields[0]?.name ?? "", agg: "count" }, dimension: kind === "kpi" ? undefined : d?.name, limit: 12 });
   };
   const saveEditing = () => {
     if (!editing) return;
     const t = { ...editing, title: editing.title.trim() || (editing.dimension && editing.kind !== "kpi" ? `${measureLabel(editing.measure)} by ${editing.dimension}` : measureLabel(editing.measure)) };
-    commitTiles(t.id ? updateTile(tiles, t) : addTile(tiles, { ...t, id: newTileId() }));
-    setEditing(null);
+    if (commitTiles(t.id ? updateTile(tiles, t) : addTile(tiles, { ...t, id: newTileId() }))) setEditing(null);
   };
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     const idx = rows.map((_, i) => i);
-    return q ? idx.filter(i => dataset!.columns.some(c => String(rows[i][c] ?? "").toLowerCase().includes(q))) : idx;
+    return q ? idx.filter(i => dataset?.columns.some(c => String(rows[i][c] ?? "").toLowerCase().includes(q))) : idx;
   }, [rows, search, dataset]);
   const pageRows = filtered.slice(page * PAGE, page * PAGE + PAGE);
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE));
@@ -109,18 +117,22 @@ export default function DashboardStudio() {
 
       <div className="mt-4 flex gap-2 border-b border-border" role="tablist">
         {([["dashboard", "My dashboard", LayoutGrid], ["data", "Edit data", Table2]] as const).map(([v, label, Icon]) => (
-          <button key={v} role="tab" aria-selected={tab === v} onClick={() => setTab(v)}
+          <Button variant="ghost" key={v} role="tab" aria-selected={tab === v} onClick={() => setTab(v)}
             className={`flex items-center gap-2 px-3 py-2 text-sm -mb-px border-b-2 ${tab === v ? "border-primary text-foreground font-medium" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
             <Icon className="h-4 w-4" />{label}{v === "data" && draftRows && <Badge variant="secondary">Unsaved</Badge>}
-          </button>
+          </Button>
         ))}
       </div>
 
       {tab === "dashboard" ? (
         <section className="mt-5">
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 items-center">
+            <Select value={dashboardId} onValueChange={setDashboardId}><SelectTrigger className="w-52" aria-label="Dashboard"><SelectValue /></SelectTrigger><SelectContent>{dashboards.map(d => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}</SelectContent></Select>
+            <Button size="sm" variant="outline" onClick={() => setNewDashboard(true)}><Plus className="h-4 w-4 mr-1" />New dashboard</Button>
+            <Button size="sm" onClick={() => setAiOpen(true)}><Sparkles className="h-4 w-4 mr-1" />Create with AI</Button>
             {KINDS.map(k => <Button key={k.v} size="sm" variant={k.v === "kpi" ? "default" : "outline"} onClick={() => openNew(k.v)}><Plus className="h-4 w-4 mr-1" />{k.label}</Button>)}
           </div>
+          <p className="mt-3 text-xs text-muted-foreground">Saved in this browser · {rows.length.toLocaleString()} available rows{sampled ? ` of ${dataset.rowCount?.toLocaleString()} — results cover a partial copy` : ""}</p>
           {tiles.length === 0 ? (
             <div className="mt-6 rounded-lg border border-dashed border-border p-10 text-center">
               <p className="font-medium">Your dashboard is empty</p>
@@ -130,35 +142,21 @@ export default function DashboardStudio() {
             <div className="mt-5 grid items-start gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
               {tiles.map((t, i) => {
                 const errs = tileErrors(t, fields);
-                const r = errs.length ? null : computeTile(t, rows, fields);
                 return (
-                  <article key={t.id} className={`rounded-lg border border-border bg-card p-4 ${t.kind === "kpi" ? "" : "sm:col-span-2"}`}>
+                  <article key={t.id} className={`rounded-lg border border-border bg-card p-4 ${t.width === "wide" ? "sm:col-span-2 xl:col-span-4" : ["kpi", "statistic"].includes(t.kind) ? "" : "sm:col-span-2"}`}>
                     <header className="flex items-start justify-between gap-2">
                       <h2 className="text-sm font-medium text-muted-foreground">{t.title}</h2>
-                      <div className="flex shrink-0">
+                      <div className="flex shrink-0 flex-wrap justify-end max-w-28">
                         <Button size="icon" variant="ghost" className="h-7 w-7" aria-label="Move earlier" disabled={i === 0} onClick={() => commitTiles(moveTile(tiles, t.id, -1))}><ArrowUp className="h-3.5 w-3.5" /></Button>
                         <Button size="icon" variant="ghost" className="h-7 w-7" aria-label="Move later" disabled={i === tiles.length - 1} onClick={() => commitTiles(moveTile(tiles, t.id, 1))}><ArrowDown className="h-3.5 w-3.5" /></Button>
                         <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={`Edit ${t.title}`} onClick={() => setEditing(t)}><Pencil className="h-3.5 w-3.5" /></Button>
-                        <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={`Delete ${t.title}`} onClick={() => commitTiles(removeTile(tiles, t.id))}><Trash2 className="h-3.5 w-3.5" /></Button>
+                        <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={`Duplicate ${t.title}`} onClick={() => commitTiles(addTile(tiles, { ...t, id: newTileId(), title: `${t.title} copy` }))}><Copy className="h-3.5 w-3.5" /></Button>
+                        <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={`Delete ${t.title}`} onClick={() => setDeleteId(t.id)}><Trash2 className="h-3.5 w-3.5" /></Button>
                       </div>
                     </header>
-                    {errs.length ? <p className="mt-3 text-sm text-destructive">{errs[0]}. Edit this card to fix it.</p>
-                      : t.kind === "kpi" ? <p className="mt-2 text-3xl font-semibold tabular-nums">{fmt(r!.value)}</p>
-                      : t.kind === "table" ? (
-                        <table className="mt-3 w-full text-sm"><tbody>{r!.data.map(d => <tr key={d.label} className="border-t border-border"><td className="py-1.5">{d.label}</td><td className="py-1.5 text-right tabular-nums">{fmt(d.value)}</td></tr>)}</tbody></table>
-                      ) : (
-                        <div className="mt-3 h-64">
-                          <ResponsiveContainer width="100%" height="100%">
-                            {t.kind === "bar" ? (
-                              <BarChart data={r!.data}><CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" /><XAxis dataKey="label" tick={{ fontSize: 11 }} /><YAxis tick={{ fontSize: 11 }} /><Tooltip /><Bar dataKey="value" name={measureLabel(t.measure)} fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} /></BarChart>
-                            ) : t.kind === "line" ? (
-                              <LineChart data={r!.data}><CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" /><XAxis dataKey="label" tick={{ fontSize: 11 }} /><YAxis tick={{ fontSize: 11 }} /><Tooltip /><Line dataKey="value" name={measureLabel(t.measure)} stroke="hsl(var(--primary))" strokeWidth={2} dot={false} /></LineChart>
-                            ) : (
-                              <PieChart><Tooltip /><Pie data={r!.data} dataKey="value" nameKey="label" outerRadius={90} label={{ fontSize: 11 }}>{r!.data.map((_, j) => <Cell key={j} fill={COLORS[j % COLORS.length]} />)}</Pie></PieChart>
-                            )}
-                          </ResponsiveContainer>
-                        </div>
-                      )}
+                    {t.description && <p className="mt-2 text-xs text-muted-foreground">{t.description}</p>}
+                    {errs.length ? <p className="mt-3 text-sm text-destructive">{errs[0]}. Edit this card to fix it.</p> : <VisualChart tile={t} rows={rows} fields={fields} />}
+                    <p className="mt-3 text-xs text-muted-foreground">{dataset.name} · {t.filters?.length ?? 0} filters · {measureLabel(t.measure)}</p>
                   </article>
                 );
               })}
@@ -176,7 +174,7 @@ export default function DashboardStudio() {
             </div>
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
-            {rows.length.toLocaleString()} rows · click any cell to change it. Changes are kept in this browser{sampled ? `; this copy holds ${dataset.rows.length.toLocaleString()} of ${dataset.rowCount!.toLocaleString()} rows` : ""}.
+            {rows.length.toLocaleString()} rows · click any cell to change it. Changes are kept in this browser{sampled ? `; this copy holds ${dataset.rows.length.toLocaleString()} of ${dataset.rowCount?.toLocaleString()} rows` : ""}.
           </p>
           <div className="mt-3 overflow-auto rounded-lg border border-border max-h-[60vh]">
             <table className="text-sm min-w-full">
@@ -207,40 +205,18 @@ export default function DashboardStudio() {
       )}
 
       <Dialog open={!!editing} onOpenChange={o => !o && setEditing(null)}>
-        <DialogContent>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto">
           <DialogHeader><DialogTitle>{editing?.id ? "Edit card" : "Add card"}</DialogTitle></DialogHeader>
-          {editing && (
-            <div className="grid gap-3">
-              <label className="grid gap-1 text-sm">Title<Input value={editing.title} placeholder="Leave blank for an automatic title" onChange={e => setEditing({ ...editing, title: e.target.value })} /></label>
-              <label className="grid gap-1 text-sm">Type
-                <Select value={editing.kind} onValueChange={v => setEditing({ ...editing, kind: v as TileKind, dimension: v === "kpi" ? undefined : editing.dimension ?? fields.find(f => f.role === "dimension")?.name })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{KINDS.map(k => <SelectItem key={k.v} value={k.v}>{k.label}</SelectItem>)}</SelectContent>
-                </Select></label>
-              <div className="grid grid-cols-2 gap-3">
-                <label className="grid gap-1 text-sm">Calculation
-                  <Select value={editing.measure.agg} onValueChange={v => setEditing({ ...editing, measure: { ...editing.measure, agg: v as Aggregation } })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{AGGS.map(a => <SelectItem key={a.v} value={a.v}>{a.label}</SelectItem>)}</SelectContent>
-                  </Select></label>
-                <label className="grid gap-1 text-sm">Of column
-                  <Select value={editing.measure.field} onValueChange={v => setEditing({ ...editing, measure: { ...editing.measure, field: v } })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{fields.map(f => <SelectItem key={f.name} value={f.name}>{f.name}</SelectItem>)}</SelectContent>
-                  </Select></label>
-              </div>
-              {editing.kind !== "kpi" && (
-                <label className="grid gap-1 text-sm">Group by
-                  <Select value={editing.dimension ?? ""} onValueChange={v => setEditing({ ...editing, dimension: v })}>
-                    <SelectTrigger><SelectValue placeholder="Choose a column" /></SelectTrigger><SelectContent>{fields.map(f => <SelectItem key={f.name} value={f.name}>{f.name}</SelectItem>)}</SelectContent>
-                  </Select></label>
-              )}
-              {tileErrors(editing, fields).map(e => <p key={e} className="text-sm text-destructive">{e}</p>)}
-            </div>
-          )}
+          {editing && <><VisualEditor value={editing} fields={fields} onChange={setEditing} />{tileErrors(editing, fields).length === 0 && <VisualChart tile={editing} rows={rows} fields={fields} />}</>}
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditing(null)}>Cancel</Button>
             <Button onClick={saveEditing} disabled={!editing || tileErrors(editing, fields).length > 0}>{editing?.id ? "Save" : "Add to dashboard"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {aiOpen && <AIChartBuilder key={`${owner}:${dataset.id}`} dataset={dataset} library={library} owner={owner} rows={rows} onSelectDataset={id => { setActiveDataset(id); setAiOpen(false); }} onAdd={created => commitTiles([...tiles, ...created])} onClose={() => setAiOpen(false)} />}
+      <Dialog open={newDashboard} onOpenChange={setNewDashboard}><DialogContent><DialogHeader><DialogTitle>New dashboard</DialogTitle></DialogHeader><Input aria-label="Dashboard name" value={dashboardName} onChange={e => setDashboardName(e.target.value)} placeholder="Dashboard name" maxLength={100} /><DialogFooter><Button variant="outline" onClick={() => setNewDashboard(false)}>Cancel</Button><Button disabled={!dashboardName.trim()} onClick={() => { try { const created = createStudioDashboard(owner, dataset.id, dashboardName); setDashboardId(created.id); setNewDashboard(false); setDashboardName(""); } catch (e) { toast.error(e instanceof Error ? e.message : "Dashboard could not be saved"); } }}>Create dashboard</Button></DialogFooter></DialogContent></Dialog>
+      <Dialog open={!!deleteId} onOpenChange={o => !o && setDeleteId(null)}><DialogContent><DialogHeader><DialogTitle>Delete this visual?</DialogTitle></DialogHeader><DialogFooter><Button variant="outline" onClick={() => setDeleteId(null)}>Cancel</Button><Button variant="destructive" onClick={() => { if (deleteId && commitTiles(removeTile(tiles, deleteId))) setDeleteId(null); }}>Delete visual</Button></DialogFooter></DialogContent></Dialog>
     </main>
   );
 }
