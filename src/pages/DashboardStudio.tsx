@@ -153,7 +153,7 @@ export default function DashboardStudio() {
                 return (
                   <article key={t.id} className={`rounded-lg border border-border bg-card p-4 ${t.width === "wide" ? "sm:col-span-2 xl:col-span-4" : ["kpi", "statistic"].includes(t.kind) ? "" : "sm:col-span-2"}`}>
                     <header className="flex items-start justify-between gap-2">
-                      <h2 className="text-sm font-medium text-muted-foreground">{t.title}</h2>
+                      <h2 className="text-sm font-medium text-muted-foreground min-w-0 break-words">{t.title}</h2>
                       <div className="flex shrink-0 flex-wrap justify-end max-w-28">
                         <Button size="icon" variant="ghost" className="h-7 w-7" aria-label="Move earlier" disabled={i === 0} onClick={() => commitTiles(moveTile(tiles, t.id, -1))}><ArrowUp className="h-3.5 w-3.5" /></Button>
                         <Button size="icon" variant="ghost" className="h-7 w-7" aria-label="Move later" disabled={i === tiles.length - 1} onClick={() => commitTiles(moveTile(tiles, t.id, 1))}><ArrowDown className="h-3.5 w-3.5" /></Button>
@@ -164,7 +164,7 @@ export default function DashboardStudio() {
                         <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={`View records ${t.title}`} onClick={()=>setRecordSelection({tile:t})}><ListFilter className="h-3.5 w-3.5"/></Button>
                     </header>
                     {t.description && <p className="mt-2 text-xs text-muted-foreground">{t.description}</p>}
-                    {errs.length ? <p className="mt-3 text-sm text-destructive">{errs[0]}. Edit this card to fix it.</p> : <VisualChart tile={t} rows={sourceRows} fields={sourceFields} onSelect={(label,series)=>setRecordSelection({tile:t,label,series})} />}
+                    {errs.length ? <p className="mt-3 text-sm text-destructive">{errs[0]}. Edit this card to fix it.</p> : <VisualChart tile={t} rows={sourceRows} fields={sourceFields} onSelect={t.kind === "histogram" ? undefined : (label,series)=>setRecordSelection({tile:t,label,series})} />}
                     <p className="mt-3 text-xs text-muted-foreground">{source?.name ?? "Missing source"} · {t.filters?.length ?? 0} filters · {measureLabel(t.measure)} · {source ? new Date(source.savedAt).toLocaleDateString() : ""}</p>
                   </article>
                 );
