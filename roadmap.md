@@ -3,6 +3,7 @@
 Phase 1 (docs) complete. Executing implementation slices per approved plan.
 
 ## Analytics 2.0
+- [ ] Current manual Studio brief: audit, no-AI three-panel live builder, exact employee/global filters, supporting records, persistence and strict tests. Server aggregation/large-row certification must respect existing privacy and ownership boundaries.
 - [x] Current brief: prompt-based creation in Dashboard Studio, editable definitions, strict validation, browser-local named dashboards and acceptance checks. 29 Bun tests + 42 continuity/analysis checks + desktop/mobile and intercepted-AI browser flows passed; data-agent deployed and live unauthorized request rejected. Live Firebase AI/credit debit remains unverified; browser row limits and server-side dataset execution are not resolved. See docs/architecture/PROMPT_CHART_COMPLETION_REPORT.md.
 - [x] White workspace theme (workspace only) + collapsible left sidebar
 - [x] Data Explorer (/explore): fields, group/values/filters, date grain, plain-English builder, chart/table, CSV export

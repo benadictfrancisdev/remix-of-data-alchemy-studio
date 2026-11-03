@@ -1,0 +1,11 @@
+# Manual Dashboard Studio audit
+
+## Confirmed frontend causes
+- `DashboardStudio.tsx` funnels full configuration into a narrow dialog, emphasizes Create with AI and offers only five quick types. All saved tiles recompute when unrelated page state changes.
+- `VisualEditor.tsx` has no searchable field inventory or global dashboard filters. Filter values are typed manually. Employee identifier values have no dedicated exact-value selection.
+- `VisualChart.tsx` has no supporting-record interaction. Scatter groups X values instead of showing source observations. Waterfall relies on generic query sorting instead of explicit sequence ordering.
+- `studioLayout.ts` uses the shared query engine, but histograms repeatedly execute a per-record query. Saved local definitions have no shared dashboard filter state.
+- `queryEngine.ts` equality/list filters are case-insensitive; employee IDs require exact matching without normalizing leading zeros. Dataset rows remain a disclosed retained browser copy.
+
+## Preservation and boundaries
+Data Explorer presentation, Firebase authentication, existing AI handlers and cloud upload semantics stay unchanged. This request must produce no AI calls. Raw browser data must not be uploaded for a new query service. Cross-dataset employee propagation requires an approved semantic mapping; no name-based or guessed joins will be introduced. Cloud/server query viability is being audited separately.
