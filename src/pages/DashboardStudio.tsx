@@ -89,7 +89,7 @@ export default function DashboardStudio() {
   const saveData = async () => {
     if (!dataset || !draftRows) return;
     try {
-      await saveFullDataset(owner,dataset.id,dataset.columns,draftRows);
+      await saveFullDataset(owner,dataset.cleanedRows?`${dataset.id}:cleaned`:dataset.id,dataset.columns,draftRows);
       saveDataset(dataset.cleanedRows
         ? { id: dataset.id, name: dataset.name, columns: dataset.columns, rows: dataset.rows, rowCount: dataset.rowCount, cleanedRows: draftRows }
         : { id: dataset.id, name: dataset.name, columns: dataset.columns, rows: draftRows, rowCount: Math.max(dataset.rowCount ?? 0, draftRows.length) || null });

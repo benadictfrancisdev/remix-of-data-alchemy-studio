@@ -53,7 +53,7 @@ const DataUpload = ({ onDataLoaded }: DataUploadProps) => {
     const colSet = new Set<string>();
     for (const name of workbook.SheetNames) {
       const ws = workbook.Sheets[name];
-      const sheetRows = XLSX.utils.sheet_to_json(ws) as Record<string, unknown>[];
+      const sheetRows = XLSX.utils.sheet_to_json(ws,{raw:false}) as Record<string, unknown>[];
       for (const r of sheetRows) {
         Object.keys(r).forEach(k => colSet.add(k));
         allRows.push({ ...r, __sheet: name });
