@@ -1,4 +1,5 @@
-import { generateChatCompletion, GatewayError } from "npm:@lovable.dev/ai-gateway@0.1.11";
+import type {} from "../_shared/generated/ai-gateway/models.d.ts";
+import { generateChatCompletion, GatewayError } from "@lovable.dev/ai-gateway";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getVerifiedUserId } from "../_shared/firebaseAuth.ts";
 import { checkRateLimit, rateLimitHeaders } from "../_shared/rateLimit.ts";

@@ -75,7 +75,7 @@ async function verifySignature(
   return crypto.subtle.verify(
     "RSASSA-PKCS1-v1_5",
     key,
-    signature,
+    new Uint8Array(signature).buffer,
     new TextEncoder().encode(signingInput),
   );
 }
