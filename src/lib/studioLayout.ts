@@ -35,7 +35,10 @@ export function moveTile(tiles: StudioTile[], id: string, delta: -1 | 1) {
 export function tileErrors(t: StudioTile, fields: FieldInfo[]): string[] {
   const parsed = visualSchema.safeParse({ ...t, datasetId: t.datasetId ?? "current", title: t.title || "Untitled" });
   if (!parsed.success) return ["Unsupported or incomplete chart settings"];
-  return definitionErrors(parsed.data, { id: t.datasetId ?? "current", name: "Current dataset", fields });
+  const errors = definitionErrors(parsed.data, { id: t.datasetId ?? "current", name: "Current dataset", fields });
+  if (["scatter", "bubble", "histogram"].includes(t.kind) && fields.find(f=>f.name===t.measure.field)?.type!=="number") errors.push("This chart requires a numeric measure.");
+  if (t.kind === "waterfall" && t.sort?.by === "value") errors.push("Waterfall needs category order, not measure order.");
+  return errors;
 }
 
 /** Returns chart rows as {label, value}, or a single KPI value. */

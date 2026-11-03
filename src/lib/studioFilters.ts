@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { filterQueryRows, queryBucket, inferFields, type Row, type FieldInfo } from "./queryEngine";
 import { filterSchema } from "../../supabase/functions/_shared/chartPlan";
-import type { StudioTile } from "./studioLayout";
+import { tileErrors, type StudioTile } from "./studioLayout";
 
 const stateSchema = z.object({ datasetId: z.string(), employeeField: z.string().default(""), employeeIds: z.array(z.string()).max(500).default([]), filters: z.array(filterSchema).max(20).default([]), logic: z.enum(["and", "or"]).default("and") }).strict();
 export interface StudioFilterState { datasetId: string; employeeField: string; employeeIds: string[]; filters: { field: string; op: "eq"|"neq"|"gt"|"lt"|"contains"|"between"|"in"|"isnull"|"notnull"; value: string }[]; logic: "and" | "or" }
@@ -18,6 +18,7 @@ export function applyStudioFilters(rows: Row[], fields: FieldInfo[], datasetId: 
   if (datasetId !== state.datasetId) return rows;
   const names = new Set(fields.map(f=>f.name));
   if ((state.employeeIds.length && !names.has(state.employeeField)) || state.filters.some(f=>!names.has(f.field))) return [];
+  if(state.filters.length && tileErrors({id:"",kind:"kpi",title:"Filters",datasetId,measure:{field:fields[0]?.name??"",agg:"count"},filters:state.filters},fields).length)return [];
   const employees = new Set(state.employeeIds);
   const scoped = employees.size ? rows.filter(r=>r[state.employeeField] !== null && r[state.employeeField] !== undefined && employees.has(String(r[state.employeeField]))) : rows;
   return filterQueryRows(scoped,state.filters,state.logic);
