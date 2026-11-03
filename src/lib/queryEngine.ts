@@ -82,7 +82,7 @@ export function validatePlan(plan: QueryPlan, fields: FieldInfo[]): string[] {
 
 export const measureLabel = (m: MeasureSpec) => m.agg === "count" ? `Count of ${m.field}` : m.agg === "distinct" ? `Distinct ${m.field}` : `${{ sum: "Total", avg: "Average", min: "Minimum", max: "Maximum", median: "Median", stddev: "Standard deviation" }[m.agg]} ${m.field}`;
 
-function bucket(v: unknown, grain?: DateGrain): string {
+export function queryBucket(v: unknown, grain?: DateGrain): string {
   if (!grain) return isBlank(v) ? "(blank)" : String(v);
   const d = toDate(v);
   if (!d) return isBlank(v) ? "(blank)" : String(v);
@@ -115,11 +115,11 @@ function matches(row: Row, f: FilterSpec): boolean {
 export function runQuery(rows: Row[], plan: QueryPlan, fields: FieldInfo[]): QueryResult {
   const errors = validatePlan(plan, fields);
   if (errors.length) throw new Error(errors.join("; "));
-  const filtered = rows.filter(r => !plan.filters.length || (plan.filterLogic === "or" ? plan.filters.some(f => matches(r, f)) : plan.filters.every(f => matches(r, f))));
+  const filtered = filterQueryRows(rows, plan.filters, plan.filterLogic);
   const dateDims = new Set(fields.filter(f => f.type === "date").map(f => f.name));
   const groups = new Map<string, { keys: string[]; items: Row[] }>();
   for (const r of filtered) {
-    const keys = plan.dimensions.map(d => bucket(r[d], dateDims.has(d) ? plan.dateGrain : undefined));
+    const keys = plan.dimensions.map(d => queryBucket(r[d], dateDims.has(d) ? plan.dateGrain : undefined));
     const k = JSON.stringify(keys);
     const g = groups.get(k) ?? { keys, items: [] };
     g.items.push(r);
@@ -140,7 +140,7 @@ export function runQuery(rows: Row[], plan: QueryPlan, fields: FieldInfo[]): Que
         if (!nums.length) res = null;
         else if (m.agg === "sum") res = nums.reduce((a, b) => a + b, 0);
         else if (m.agg === "avg") res = nums.reduce((a, b) => a + b, 0) / nums.length;
-        else if (m.agg === "min") res = Math.min(...nums);
+        else if (m.agg === "min") res = nums.reduce((a, b) => Math.min(a, b), Infinity);
         else if (m.agg === "max") res = nums.reduce((a, b) => Math.max(a, b), -Infinity);
         else if (m.agg === "median") { const sorted = [...nums].sort((a, b) => a - b); const mid = Math.floor(sorted.length / 2); res = sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2; }
         else { const mean = nums.reduce((a, b) => a + b, 0) / nums.length; res = Math.sqrt(nums.reduce((a, b) => a + (b - mean) ** 2, 0) / nums.length); }
@@ -158,6 +158,10 @@ export function runQuery(rows: Row[], plan: QueryPlan, fields: FieldInfo[]): Que
   });
   if (plan.limit) out = out.slice(0, plan.limit);
   return { columns: [...plan.dimensions, ...labels], rows: out, sourceRows: rows.length, matchedRows: filtered.length };
+}
+
+export function filterQueryRows(rows: Row[], filters: FilterSpec[], logic: "and" | "or" = "and"): Row[] {
+  return !filters.length ? rows : rows.filter(r => logic === "or" ? filters.some(f => matches(r, f)) : filters.every(f => matches(r, f)));
 }
 
 // ---- Plain-English → QueryPlan (deterministic, no AI tokens) ----

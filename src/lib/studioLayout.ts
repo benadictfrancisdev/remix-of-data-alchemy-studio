@@ -1,6 +1,6 @@
 // Pure helpers for the user-built Dashboard Studio: tiles are QueryPlan-backed,
 // so KPI cards and charts reuse the deterministic query engine (no AI calls).
-import { measureLabel, runQuery, toNumber, type Aggregation, type FieldInfo, type Row } from "./queryEngine";
+import { filterQueryRows, measureLabel, runQuery, toNumber, type Aggregation, type FieldInfo, type Row } from "./queryEngine";
 import { definitionErrors, visualSchema, type VisualDefinition } from "../../supabase/functions/_shared/chartPlan";
 
 export type TileKind = VisualDefinition["kind"];
@@ -46,12 +46,15 @@ export function computeTile(t: StudioTile, rows: Row[], fields: FieldInfo[]): { 
     dimensions: ["kpi", "statistic", "histogram"].includes(t.kind) || !t.dimension ? [] : [t.dimension, ...(t.legend ? [t.legend] : [])],
     measures: [t.measure, ...(t.secondaryMeasure ? [t.secondaryMeasure] : [])], filters: t.filters ?? [], filterLogic: t.filterLogic,
     dateGrain: isDate ? t.dateGrain ?? "month" : undefined,
-    sort: t.sort ? { by: t.sort.by === "value" ? label : t.dimension ?? label, dir: t.sort.dir } : undefined,
+    sort: t.sort ? { by: t.sort.by === "value" ? label : t.dimension ?? label, dir: t.sort.dir } : t.kind === "waterfall" ? { by: t.dimension ?? label, dir: "asc" } : undefined,
     limit: ["kpi", "statistic", "histogram"].includes(t.kind) ? undefined : t.limit ?? 12,
   }, fields);
   let data = res.rows.map(r => ({ label: t.dimension ? String(r[t.dimension]) : label, value: (r[label] as number | null) ?? null, ...(t.legend ? { series: String(r[t.legend]) } : {}), ...(t.secondaryMeasure ? { size: (r[measureLabel(t.secondaryMeasure)] as number | null) ?? null } : {}) }));
+  if (["scatter", "bubble"].includes(t.kind)) {
+    data = filterQueryRows(rows, t.filters ?? [], t.filterLogic).flatMap(r => { const x = toNumber(r[t.dimension ?? ""]), value = toNumber(r[t.measure.field]), size = t.secondaryMeasure ? toNumber(r[t.secondaryMeasure.field]) : undefined; return x === null || value === null || (t.kind === "bubble" && (size === null || size === undefined || size < 0)) ? [] : [{ label: String(x), value, ...(size !== undefined ? { size } : {}) }]; }).slice(0, t.limit ?? 50);
+  }
   if (t.kind === "histogram") {
-    const values = rows.filter(r => runQuery([r], { dimensions: [], measures: [t.measure], filters: t.filters ?? [], filterLogic: t.filterLogic }, fields).matchedRows > 0).map(r => toNumber(r[t.measure.field])).filter((v): v is number => v !== null);
+    const values = filterQueryRows(rows, t.filters ?? [], t.filterLogic).map(r => toNumber(r[t.measure.field])).filter((v): v is number => v !== null);
     if (!values.length) data = []; else { const lo = values.reduce((a, b) => Math.min(a, b), Infinity), hi = values.reduce((a, b) => Math.max(a, b), -Infinity), step = (hi - lo) / 10 || 1; data = Array.from({ length: 10 }, (_, i) => ({ label: `${(lo + i * step).toFixed(1)}–${(lo + (i + 1) * step).toFixed(1)}`, value: values.filter(v => Math.min(9, Math.floor((v - lo) / step)) === i).length })); }
   }
   return { data, value: data[0]?.value ?? null, matchedRows: res.matchedRows };
@@ -60,6 +63,7 @@ export function computeTile(t: StudioTile, rows: Row[], fields: FieldInfo[]): { 
 /** Applies one cell edit immutably; numeric-looking input stays a number. */
 export function editCell(rows: Row[], index: number, column: string, input: string): Row[] {
   const trimmed = input.trim();
-  const value: unknown = trimmed === "" ? null : /^-?\d+(\.\d+)?$/.test(trimmed) ? Number(trimmed) : input;
+  const identifier = /(?:^|[\s_-])(id|code|zip|pin|phone)$/i.test(column) || /[a-z](ID|Id)$/.test(column);
+  const value: unknown = trimmed === "" ? null : !identifier && !/^0\d/.test(trimmed) && /^-?\d+(\.\d+)?$/.test(trimmed) ? Number(trimmed) : input;
   return rows.map((r, i) => i === index ? { ...r, [column]: value } : r);
 }
