@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getVerifiedUserId } from "../_shared/firebaseAuth.ts";
 import { checkRateLimit, getClientIp, rateLimitHeaders } from "../_shared/rateLimit.ts";
+import { studioPlan } from "./studioPlan.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -2912,6 +2913,10 @@ serve(async (req) => {
     const parsedBody = await req.json();
     body = isPlainObject(parsedBody) ? parsedBody : {};
     requestedAction = typeof body.action === "string" ? body.action : "";
+    if (requestedAction === "studio_plan") {
+      const { action: _action, modelMode: _mode, ...planningBody } = body;
+      return studioPlan(req, planningBody, corsHeaders);
+    }
     const action = normalizeAction(requestedAction);
     const actionModule = getActionModule(requestedAction);
     const isReportAction = REPORT_ACTIONS.has(requestedAction);
