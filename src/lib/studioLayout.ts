@@ -16,7 +16,7 @@ export interface StudioTile extends Partial<Omit<VisualDefinition, "id" | "kind"
 const key = (owner: string, datasetId: string) => `spaceforge-studio:${encodeURIComponent(owner)}:${datasetId}`;
 
 export function loadTiles(owner: string, datasetId: string): StudioTile[] {
-  try { const raw = localStorage.getItem(key(owner, datasetId)); const list: unknown = raw ? JSON.parse(raw) : []; return Array.isArray(list) ? list.flatMap(item => { const parsed = visualSchema.safeParse({ ...item, datasetId: item.datasetId ?? datasetId }); return parsed.success && parsed.data.datasetId === datasetId ? [parsed.data] : []; }) : []; } catch { return []; }
+  try { const raw = localStorage.getItem(key(owner, datasetId)); const list: unknown = raw ? JSON.parse(raw) : []; return Array.isArray(list) ? list.flatMap(item => { const parsed = visualSchema.safeParse({ ...item, datasetId: item.datasetId ?? datasetId }); return parsed.success ? [parsed.data] : []; }) : []; } catch { return []; }
 }
 export function saveTiles(owner: string, datasetId: string, tiles: StudioTile[]) {
   localStorage.setItem(key(owner, datasetId), JSON.stringify(tiles));
