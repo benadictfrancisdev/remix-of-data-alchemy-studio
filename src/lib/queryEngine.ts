@@ -66,7 +66,7 @@ export function validatePlan(plan: QueryPlan, fields: FieldInfo[]): string[] {
   for (const m of plan.measures) {
     const f = names.get(m.field);
     if (!f) errors.push(`Unknown field "${m.field}"`);
-    else if (!["count", "distinct"].includes(m.agg) && f.type !== "number") errors.push(`"${m.field}" is not numeric, so it can't be ${m.agg === "avg" ? "averaged" : `${m.agg}med`.replace("summed", "summed")}`);
+    else if (!["count", "distinct"].includes(m.agg) && f.type !== "number") errors.push(`"${m.field}" is not a number column; use Count or Distinct instead`);
   }
   for (const flt of plan.filters) if (!names.has(flt.field)) errors.push(`Unknown filter field "${flt.field}"`);
   if (!plan.dimensions.length && !plan.measures.length) errors.push("Choose at least one field");
