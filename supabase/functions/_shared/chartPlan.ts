@@ -5,7 +5,7 @@ export const chartKinds = ["kpi", "statistic", "bar", "horizontal-bar", "stacked
 export const aggregations = ["sum", "avg", "count", "distinct", "min", "max", "median", "stddev"] as const;
 export const filterOps = ["eq", "neq", "gt", "lt", "contains", "between", "in", "isnull", "notnull"] as const;
 export const filterSchema = z.object({ field: z.string().min(1).max(200), op: z.enum(filterOps), value: z.string().max(1000) }).strict();
-export const visualSchema = z.object({
+const visualObject = z.object({
   id: z.string().max(120).default(""), title: z.string().min(1).max(160), description: z.string().max(600).optional(),
   datasetId: z.string().min(1).max(200), kind: z.enum(chartKinds),
   measure: z.object({ field: z.string().min(1).max(200), agg: z.enum(aggregations) }).strict(),
@@ -18,17 +18,29 @@ export const visualSchema = z.object({
   formatting: z.object({ number: z.enum(["number", "compact", "INR", "percent"]).default("number"), color: z.enum(["primary", "chart-2", "chart-3", "chart-4"]).default("primary"), labels: z.boolean().default(false), showLegend: z.boolean().default(true) }).strict().optional(),
   width: z.enum(["normal", "wide"]).default("normal"), height: z.enum(["normal", "tall"]).default("normal"),
 }).strict();
-export type VisualDefinition = z.infer<typeof visualSchema>;
+export interface VisualDefinition {
+  id: string; title: string; description?: string; datasetId: string; kind: typeof chartKinds[number];
+  measure: { field: string; agg: typeof aggregations[number] }; dimension?: string; legend?: string;
+  secondaryMeasure?: { field: string; agg: typeof aggregations[number] };
+  filters: { field: string; op: typeof filterOps[number]; value: string }[]; filterLogic: "and" | "or";
+  dateGrain?: "day" | "week" | "month" | "quarter" | "year"; limit: number;
+  sort?: { by: "label" | "value"; dir: "asc" | "desc" };
+  formatting?: { number: "number" | "compact" | "INR" | "percent"; color: "primary" | "chart-2" | "chart-3" | "chart-4"; labels: boolean; showLegend: boolean };
+  width: "normal" | "wide"; height: "normal" | "tall";
+}
+// Explicit outputs preserve required keys under the host's non-strictNullChecks TS configuration.
+export const visualSchema = visualObject as z.ZodType<VisualDefinition, z.ZodTypeDef, unknown>;
 export const metadataSchema = z.object({
   id: z.string().min(1).max(200), name: z.string().min(1).max(200),
   fields: z.array(z.object({ name: z.string().min(1).max(200), type: z.enum(["number", "date", "text"]) }).strict()).min(1).max(300),
 }).strict();
-export const requestSchema = z.object({
+const requestObject = z.object({
   prompt: z.string().trim().min(1).max(4000), dataset: metadataSchema,
   overrides: z.object({ kind: z.enum(chartKinds).optional(), dimension: z.string().max(200).optional(), field: z.string().max(200).optional(), agg: z.enum(aggregations).optional() }).strict().default({}),
 }).strict();
-export type PlanningRequest = z.infer<typeof requestSchema>;
-export function definitionErrors(v: VisualDefinition, dataset: z.infer<typeof metadataSchema>): string[] {
+export interface PlanningRequest { prompt: string; dataset: { id: string; name: string; fields: { name: string; type: "number" | "date" | "text" }[] }; overrides: { kind?: VisualDefinition["kind"]; dimension?: string; field?: string; agg?: VisualDefinition["measure"]["agg"] } }
+export const requestSchema = requestObject as z.ZodType<PlanningRequest, z.ZodTypeDef, unknown>;
+export function definitionErrors(v: VisualDefinition, dataset: PlanningRequest["dataset"]): string[] {
   const errors: string[] = [];
   const fields = new Map(dataset.fields.map(f => [f.name, f]));
   if (v.datasetId !== dataset.id) errors.push("The visual refers to a different dataset. Select its source again.");
