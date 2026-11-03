@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import { ArrowDown, ArrowUp, LayoutGrid, Pencil, Plus, Save, Trash2, Undo2, Table2, Copy, ListFilter } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import SEO from "@/components/SEO";
 import { useActiveDataset } from "@/hooks/useActiveDataset";
-import { getEffectiveRows, saveDataset, setActiveDataset } from "@/lib/datasetLibrary";
+import { getEffectiveRows, getDatasetOwner, saveDataset, setActiveDataset } from "@/lib/datasetLibrary";
 import { inferFields, measureLabel, type Row } from "@/lib/queryEngine";
 import {
   addTile, editCell, moveTile, newTileId, removeTile, tileErrors, updateTile,
@@ -24,12 +24,21 @@ import VisualChart from "@/components/studio/VisualChart";
 import ManualVisualBuilder from "@/components/studio/ManualVisualBuilder";
 import DashboardFilters from "@/components/studio/DashboardFilters";
 import SupportingRecords from "@/components/studio/SupportingRecords";
-import { applyStudioFilters, loadStudioFilters, saveStudioFilters, emptyStudioFilters, studioFields, type StudioFilterState } from "@/lib/studioFilters";
+import { applyStudioFilters, loadStudioFilters, saveStudioFilters, emptyStudioFilters, studioFields, linkedStudioRows, type StudioFilterState } from "@/lib/studioFilters";
 import { createStudioDashboard, listStudioDashboards, loadDashboardTiles, saveDashboardTiles } from "@/lib/studioDashboards";
+import { useFullStudioLibrary } from "@/hooks/useFullStudioLibrary";
+import EmployeeLinks from "@/components/studio/EmployeeLinks";
+import {saveFullDataset,importFullCSV} from "@/lib/fullDatasetStore";
+import * as XLSX from "xlsx";
 const PAGE = 50;
 
 export default function DashboardStudio() {
-  const { dataset, library, owner } = useActiveDataset();
+  const active = useActiveDataset();
+  const fullLibrary=useFullStudioLibrary(active.owner,active.library);
+  const library=fullLibrary.items,owner=active.owner;
+  const dataset=library.find(d=>d.id===active.dataset?.id) ?? active.dataset;
+  const importInput=useRef<HTMLInputElement>(null);
+  const [importing,setImporting]=useState(false);
   const baseRows = useMemo(() => dataset ? getEffectiveRows(dataset) : [], [dataset]);
   const [tab, setTab] = useState<"dashboard" | "data">("dashboard");
   const [tiles, setTiles] = useState<StudioTile[]>([]);
@@ -77,9 +86,10 @@ export default function DashboardStudio() {
   const pageRows = filtered.slice(page * PAGE, page * PAGE + PAGE);
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE));
 
-  const saveData = () => {
+  const saveData = async () => {
     if (!dataset || !draftRows) return;
     try {
+      await saveFullDataset(owner,dataset.id,dataset.columns,draftRows);
       saveDataset(dataset.cleanedRows
         ? { id: dataset.id, name: dataset.name, columns: dataset.columns, rows: dataset.rows, rowCount: dataset.rowCount, cleanedRows: draftRows }
         : { id: dataset.id, name: dataset.name, columns: dataset.columns, rows: draftRows, rowCount: Math.max(dataset.rowCount ?? 0, draftRows.length) || null });
@@ -89,6 +99,8 @@ export default function DashboardStudio() {
       toast.error("Couldn't save changes", { description: "Your browser's storage for this site is full. Remove an older dataset and try again." });
     }
   };
+
+  const reimportFull=async(file:File)=>{if(!dataset)return;const id=dataset.id,capturedOwner=owner;setImporting(true);try{let columns:string[]=[],sample:Row[]=[],count=0;if(/\.csv$/i.test(file.name)){const r=await importFullCSV(file,capturedOwner,id,()=>{});columns=r.columns;sample=r.sample;count=r.count;}else{let full:Row[]=[];if(/\.json$/i.test(file.name)){const parsed=JSON.parse(await file.text());if(!Array.isArray(parsed))throw new Error("JSON must contain an array of records");full=parsed;}else if(/\.xlsx?$/i.test(file.name)){const workbook=XLSX.read(await file.arrayBuffer(),{type:"array"});for(const name of workbook.SheetNames){const sheet=workbook.Sheets[name];if(sheet)for(const r of XLSX.utils.sheet_to_json<Row>(sheet,{raw:false}))full.push({...r,...(workbook.SheetNames.length>1?{__sheet:name}:{})});}}else throw new Error("Use CSV, Excel or JSON");columns=[...new Set(full.flatMap(r=>Object.keys(r)))];count=full.length;if(!count)throw new Error("No records found");await saveFullDataset(capturedOwner,id,columns,full);sample=full.slice(0,2000);}if(getDatasetOwner()!==capturedOwner)throw new Error("Account changed. Reload your dataset.");saveDataset({id,name:dataset.name,columns,rows:sample,rowCount:count});toast.success(`All ${count.toLocaleString()} rows stored in this browser`);}catch(e){toast.error(e instanceof Error?e.message:"Full import failed")}finally{setImporting(false)}};
 
   if (!dataset) return (
     <main className="max-w-xl mx-auto px-6 py-20 text-center">
@@ -136,8 +148,12 @@ export default function DashboardStudio() {
             <Button size="sm" onClick={() => openNew("bar")}><Plus className="h-4 w-4 mr-1" />Add visualization</Button>
             {KINDS.map(k => <Button key={k.v} size="sm" variant={k.v === "kpi" ? "default" : "outline"} onClick={() => openNew(k.v)}><Plus className="h-4 w-4 mr-1" />{k.label}</Button>)}
           </div>
+          <input type="file" ref={importInput} className="hidden" accept=".csv,.xlsx,.xls,.json" aria-label="Restore full source file" onChange={e=>{const f=e.target.files?.[0];e.target.value="";if(f)void reimportFull(f)}}/>
+          <Button size="sm" variant="outline" className="mt-3" disabled={importing} onClick={()=>importInput.current?.click()}>{importing?"Importing all rows…":"Load / restore full source file"}</Button>
+          {fullLibrary.loading&&<p role="status" className="text-sm mt-3">Loading full datasets…</p>}{fullLibrary.error&&<p role="alert" className="text-destructive mt-3">{fullLibrary.error} Re-import the original file; partial results are not certified.</p>}
           <p className="mt-3 text-xs text-muted-foreground">Saved in this browser · {rows.length.toLocaleString()} available rows{sampled ? ` of ${dataset.rowCount?.toLocaleString()} — results cover a partial copy` : ""}</p>
           <DashboardFilters state={globalFilters} rows={rows} fields={fields} onChange={changeFilters}/>
+          <EmployeeLinks library={library} state={globalFilters} onChange={changeFilters}/>
           {tiles.length === 0 ? (
             <div className="mt-6 rounded-lg border border-dashed border-border p-10 text-center">
               <p className="font-medium">Your dashboard is empty</p>
@@ -147,9 +163,10 @@ export default function DashboardStudio() {
             <div className="mt-5 grid items-start gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
               {tiles.map((t, i) => {
                 const source = library.find(d => d.id === (t.datasetId ?? dataset.id));
-                const sourceRows = source ? source.id === dataset.id ? scopedRows : getEffectiveRows(source) : [];
+                const linked = source ? linkedStudioRows({...source,rows:getEffectiveRows(source)},library.map(d=>({...d,rows:getEffectiveRows(d)})),globalFilters) : null;
+                const sourceRows = source ? source.id === dataset.id ? scopedRows : linked?.rows ?? [] : [];
                 const sourceFields = source ? source.id === dataset.id ? fields : studioFields(source.columns,sourceRows) : [];
-                const errs = source ? tileErrors(t, sourceFields) : ["Source dataset is no longer available"];
+                const errs = fullLibrary.loading ? ["Loading full dataset…"] : fullLibrary.error ? [fullLibrary.error] : linked?.error ? [linked.error] : source ? tileErrors(t, sourceFields) : ["Source dataset is no longer available"];
                 return (
                   <article key={t.id} className={`rounded-lg border border-border bg-card p-4 ${t.width === "wide" ? "sm:col-span-2 xl:col-span-4" : ["kpi", "statistic"].includes(t.kind) ? "" : "sm:col-span-2"}`}>
                     <header className="flex items-start justify-between gap-2">
@@ -214,7 +231,7 @@ export default function DashboardStudio() {
       )}
 
       {editing && <ManualVisualBuilder key={`${owner}:${dataset.id}:${editing.id}`} initial={editing} library={library} activeId={dataset.id} activeRows={rows} globalFilters={globalFilters} onSave={saveEditing} onClose={()=>setEditing(null)}/>}
-      {recordSelection && (()=>{const source=library.find(d=>d.id===(recordSelection.tile.datasetId??dataset.id));const data=source?source.id===dataset.id?scopedRows:getEffectiveRows(source):[];const info=source?studioFields(source.columns,data):[];return <SupportingRecords {...recordSelection} rows={data} fields={info} onClose={()=>setRecordSelection(null)}/>})()}
+      {recordSelection && (()=>{const source=library.find(d=>d.id===(recordSelection.tile.datasetId??dataset.id));const data=source?source.id===dataset.id?scopedRows:linkedStudioRows({...source,rows:getEffectiveRows(source)},library.map(d=>({...d,rows:getEffectiveRows(d)})),globalFilters).rows:[];const info=source?studioFields(source.columns,data):[];return <SupportingRecords {...recordSelection} rows={data} fields={info} onClose={()=>setRecordSelection(null)}/>})()}
       <Dialog open={newDashboard} onOpenChange={setNewDashboard}><DialogContent><DialogHeader><DialogTitle>New dashboard</DialogTitle></DialogHeader><Input aria-label="Dashboard name" value={dashboardName} onChange={e => setDashboardName(e.target.value)} placeholder="Dashboard name" maxLength={100} /><DialogFooter><Button variant="outline" onClick={() => setNewDashboard(false)}>Cancel</Button><Button disabled={!dashboardName.trim()} onClick={() => { try { const created = createStudioDashboard(owner, dataset.id, dashboardName); setDashboardId(created.id); setNewDashboard(false); setDashboardName(""); } catch (e) { toast.error(e instanceof Error ? e.message : "Dashboard could not be saved"); } }}>Create dashboard</Button></DialogFooter></DialogContent></Dialog>
       <Dialog open={!!deleteId} onOpenChange={o => !o && setDeleteId(null)}><DialogContent><DialogHeader><DialogTitle>Delete this visual?</DialogTitle></DialogHeader><DialogFooter><Button variant="outline" onClick={() => setDeleteId(null)}>Cancel</Button><Button variant="destructive" onClick={() => { if (deleteId && commitTiles(removeTile(tiles, deleteId))) setDeleteId(null); }}>Delete visual</Button></DialogFooter></DialogContent></Dialog>
     </main>
