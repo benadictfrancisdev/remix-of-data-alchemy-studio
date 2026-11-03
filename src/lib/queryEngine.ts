@@ -54,7 +54,7 @@ export function inferFields(columns: string[], rows: Row[]): FieldInfo[] {
     }
     const type: FieldType = present && nums / present >= 0.9 ? "number" : present && dates / present >= 0.9 ? "date" : "text";
     // Numeric IDs/codes with few repeats (e.g. year, id) are still measures by default; analysts can regroup.
-    const idLike = /(id|code|zip|pin|phone)$/i.test(name.replace(/[\s_-]/g, ""));
+    const idLike = /(?:^|[\s_-])(id|code|zip|pin|phone)$/i.test(name) || /[a-z](ID|Id)$/.test(name);
     return { name, type, role: type === "number" && !idLike ? "measure" : "dimension", distinct: seen.size, missing: sample.length - present };
   });
 }
