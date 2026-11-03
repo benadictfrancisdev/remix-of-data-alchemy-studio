@@ -1,9 +1,10 @@
 // Pure helpers for the user-built Dashboard Studio: tiles are QueryPlan-backed,
 // so KPI cards and charts reuse the deterministic query engine (no AI calls).
 import { measureLabel, runQuery, validatePlan, type Aggregation, type FieldInfo, type Row } from "./queryEngine";
+import { definitionErrors, visualSchema, type VisualDefinition } from "../../supabase/functions/_shared/chartPlan";
 
-export type TileKind = "kpi" | "bar" | "line" | "pie" | "table";
-export interface StudioTile {
+export type TileKind = VisualDefinition["kind"];
+export interface StudioTile extends Partial<Omit<VisualDefinition, "id" | "kind" | "title" | "measure">> {
   id: string;
   kind: TileKind;
   title: string;
@@ -15,10 +16,10 @@ export interface StudioTile {
 const key = (owner: string, datasetId: string) => `spaceforge-studio:${encodeURIComponent(owner)}:${datasetId}`;
 
 export function loadTiles(owner: string, datasetId: string): StudioTile[] {
-  try { const raw = localStorage.getItem(key(owner, datasetId)); return raw ? JSON.parse(raw) : []; } catch { return []; }
+  try { const raw = localStorage.getItem(key(owner, datasetId)); const list: unknown = raw ? JSON.parse(raw) : []; return Array.isArray(list) ? list.flatMap(item => { const parsed = visualSchema.safeParse({ ...item, datasetId: item.datasetId ?? datasetId }); return parsed.success && parsed.data.datasetId === datasetId ? [parsed.data] : []; }) : []; } catch { return []; }
 }
 export function saveTiles(owner: string, datasetId: string, tiles: StudioTile[]) {
-  try { localStorage.setItem(key(owner, datasetId), JSON.stringify(tiles)); } catch { /* storage full: layout stays in memory */ }
+  localStorage.setItem(key(owner, datasetId), JSON.stringify(tiles));
 }
 
 export const newTileId = () => `t-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
@@ -32,22 +33,28 @@ export function moveTile(tiles: StudioTile[], id: string, delta: -1 | 1) {
 }
 
 export function tileErrors(t: StudioTile, fields: FieldInfo[]): string[] {
-  if (t.kind !== "kpi" && !t.dimension) return ["Choose a field to group by"];
-  return validatePlan({ dimensions: t.kind === "kpi" || !t.dimension ? [] : [t.dimension], measures: [t.measure], filters: [] }, fields);
+  const parsed = visualSchema.safeParse({ ...t, datasetId: t.datasetId ?? "current", title: t.title || "Untitled" });
+  if (!parsed.success) return ["Unsupported or incomplete chart settings"];
+  return definitionErrors(parsed.data, { id: t.datasetId ?? "current", name: "Current dataset", fields });
 }
 
 /** Returns chart rows as {label, value}, or a single KPI value. */
-export function computeTile(t: StudioTile, rows: Row[], fields: FieldInfo[]): { data: { label: string; value: number | null }[]; value: number | null } {
+export function computeTile(t: StudioTile, rows: Row[], fields: FieldInfo[]): { data: { label: string; value: number | null; series?: string; size?: number | null }[]; value: number | null; matchedRows: number } {
   const label = measureLabel(t.measure);
   const isDate = fields.find(f => f.name === t.dimension)?.type === "date";
   const res = runQuery(rows, {
-    dimensions: t.kind === "kpi" || !t.dimension ? [] : [t.dimension],
-    measures: [t.measure], filters: [],
-    dateGrain: isDate ? "month" : undefined,
-    limit: t.kind === "kpi" ? undefined : t.limit ?? 12,
+    dimensions: ["kpi", "statistic", "histogram"].includes(t.kind) || !t.dimension ? [] : [t.dimension, ...(t.legend ? [t.legend] : [])],
+    measures: [t.measure, ...(t.secondaryMeasure ? [t.secondaryMeasure] : [])], filters: t.filters ?? [], filterLogic: t.filterLogic,
+    dateGrain: isDate ? t.dateGrain ?? "month" : undefined,
+    sort: t.sort ? { by: t.sort.by === "value" ? label : t.dimension ?? label, dir: t.sort.dir } : undefined,
+    limit: ["kpi", "statistic", "histogram"].includes(t.kind) ? undefined : t.limit ?? 12,
   }, fields);
-  const data = res.rows.map(r => ({ label: t.dimension ? String(r[t.dimension]) : label, value: (r[label] as number | null) ?? null }));
-  return { data, value: data[0]?.value ?? null };
+  let data = res.rows.map(r => ({ label: t.dimension ? String(r[t.dimension]) : label, value: (r[label] as number | null) ?? null, ...(t.legend ? { series: String(r[t.legend]) } : {}), ...(t.secondaryMeasure ? { size: (r[measureLabel(t.secondaryMeasure)] as number | null) ?? null } : {}) }));
+  if (t.kind === "histogram") {
+    const values = rows.filter(r => runQuery([r], { dimensions: [], measures: [t.measure], filters: t.filters ?? [], filterLogic: t.filterLogic }, fields).matchedRows > 0).map(r => Number(r[t.measure.field])).filter(Number.isFinite);
+    if (!values.length) data = []; else { const lo = Math.min(...values), hi = Math.max(...values), step = (hi - lo) / 10 || 1; data = Array.from({ length: 10 }, (_, i) => ({ label: `${(lo + i * step).toFixed(1)}–${(lo + (i + 1) * step).toFixed(1)}`, value: values.filter(v => Math.min(9, Math.floor((v - lo) / step)) === i).length })); }
+  }
+  return { data, value: data[0]?.value ?? null, matchedRows: res.matchedRows };
 }
 
 /** Applies one cell edit immutably; numeric-looking input stays a number. */
