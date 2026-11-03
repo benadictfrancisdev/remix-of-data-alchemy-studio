@@ -1,0 +1,40 @@
+import asyncio,json
+from pathlib import Path
+from playwright.async_api import async_playwright
+async def main():
+ async with async_playwright() as p:
+  b=await p.chromium.launch(headless=True)
+  c=await b.new_context(viewport={"width":1280,"height":1800})
+  page=await c.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+  await page.goto('http://localhost:8080')
+  await page.evaluate('''() => {localStorage.setItem('spaceforge-dataset-library:guest',JSON.stringify([{id:'studio-check',name:'Sales',columns:['Month','Net Sales','Region','Profit'],rows:[{Month:'2026-01-01','Net Sales':100,Region:'North',Profit:30},{Month:'2026-01-15','Net Sales':50,Region:'South',Profit:10},{Month:'2026-02-01','Net Sales':200,Region:'North',Profit:80}],rowCount:3,sampledRowCount:3,savedAt:Date.now()}]));localStorage.setItem('spaceforge-active-dataset-id:guest','studio-check');}''')
+  await page.goto('http://localhost:8080/studio');await page.get_by_role('heading',name='Dashboard Studio',exact=True).wait_for()
+  await page.get_by_role('button',name='Create with AI',exact=True).click();await page.get_by_role('button',name='Create manually',exact=True).click()
+  await page.get_by_label('Visual title',exact=True).fill('Monthly revenue')
+  await page.get_by_role('combobox',name='Chart type',exact=True).click();await page.get_by_role('option',name='Line chart',exact=True).click()
+  await page.get_by_role('combobox',name='X-axis / category',exact=True).click();await page.get_by_role('option',name='Month · date',exact=True).click()
+  await page.get_by_role('button',name='Filter',exact=True).click()
+  await page.get_by_role('combobox',name='Filter field 1',exact=True).click();await page.get_by_role('option',name='Region · text',exact=True).click()
+  await page.get_by_label('Filter value 1',exact=True).fill('North')
+  await page.wait_for_timeout(700);await page.screenshot(path='/tmp/browser/studio/plan.png')
+  await page.get_by_role('button',name='Generate & save 1 visual',exact=True).click()
+  await page.get_by_role('heading',name='Monthly revenue',exact=True).wait_for()
+  await page.get_by_role('button',name='Edit Monthly revenue',exact=True).click()
+  await page.get_by_role('combobox',name='Y-axis / measure',exact=True).click();await page.get_by_role('option',name='Profit · number',exact=True).click()
+  await page.get_by_role('button',name='Save',exact=True).click();await page.reload()
+  await page.get_by_role('heading',name='Monthly revenue',exact=True).wait_for()
+  tiles=await page.evaluate("JSON.parse(localStorage.getItem('spaceforge-studio:guest:studio-check'))")
+  assert tiles[0]['measure']['field']=='Profit';assert tiles[0]['filters'][0]['value']=='North'
+  await page.get_by_role('button',name='Duplicate Monthly revenue',exact=True).click()
+  await page.get_by_role('heading',name='Monthly revenue copy',exact=True).wait_for()
+  await page.get_by_role('button',name='Delete Monthly revenue copy',exact=True).click();await page.get_by_role('button',name='Delete visual',exact=True).click()
+  await page.get_by_role('button',name='New dashboard',exact=True).click();await page.get_by_label('Dashboard name',exact=True).fill('Finance');await page.get_by_role('button',name='Create dashboard',exact=True).click()
+  await page.get_by_text('Your dashboard is empty',exact=True).wait_for()
+  await page.get_by_role('combobox',name='Dashboard',exact=True).click();await page.get_by_role('option',name='My dashboard',exact=True).click();await page.get_by_role('heading',name='Monthly revenue',exact=True).wait_for()
+  await page.screenshot(path='/tmp/browser/studio/saved.png')
+  await page.set_viewport_size({'width':390,'height':844});await page.get_by_role('button',name='Create with AI',exact=True).click();await page.wait_for_timeout(700);await page.screenshot(path='/tmp/browser/studio/mobile.png')
+  assert await page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+  print('PASS manual fallback → line chart → filter → edit measure → save/reload → duplicate/delete → named dashboard → mobile; page errors:',errors)
+  assert not errors
+  await b.close()
+asyncio.run(main())

@@ -4,9 +4,9 @@
 
 export type Row = Record<string, unknown>;
 export type FieldType = "number" | "date" | "text";
-export type Aggregation = "sum" | "avg" | "count" | "min" | "max" | "distinct";
-export type FilterOp = "eq" | "neq" | "gt" | "lt" | "contains";
-export type DateGrain = "day" | "month" | "quarter" | "year";
+export type Aggregation = "sum" | "avg" | "count" | "min" | "max" | "distinct" | "median" | "stddev";
+export type FilterOp = "eq" | "neq" | "gt" | "lt" | "contains" | "between" | "in" | "isnull" | "notnull";
+export type DateGrain = "day" | "week" | "month" | "quarter" | "year";
 
 export interface FieldInfo { name: string; type: FieldType; role: "dimension" | "measure"; distinct: number; missing: number }
 export interface MeasureSpec { field: string; agg: Aggregation }
@@ -15,6 +15,7 @@ export interface QueryPlan {
   dimensions: string[];
   measures: MeasureSpec[];
   filters: FilterSpec[];
+  filterLogic?: "and" | "or";
   sort?: { by: string; dir: "asc" | "desc" };
   limit?: number;
   dateGrain?: DateGrain;
@@ -64,17 +65,22 @@ export function validatePlan(plan: QueryPlan, fields: FieldInfo[]): string[] {
   const errors: string[] = [];
   for (const d of plan.dimensions) if (!names.has(d)) errors.push(`Unknown field "${d}"`);
   for (const m of plan.measures) {
+    if (!["sum", "avg", "count", "min", "max", "distinct", "median", "stddev"].includes(m.agg)) errors.push("Unsupported aggregation");
     const f = names.get(m.field);
     if (!f) errors.push(`Unknown field "${m.field}"`);
     else if (!["count", "distinct"].includes(m.agg) && f.type !== "number") errors.push(`"${m.field}" is not a number column; use Count or Distinct instead`);
   }
-  for (const flt of plan.filters) if (!names.has(flt.field)) errors.push(`Unknown filter field "${flt.field}"`);
+  for (const flt of plan.filters) {
+    if (!names.has(flt.field)) errors.push(`Unknown filter field "${flt.field}"`);
+    if (!["eq", "neq", "gt", "lt", "contains", "between", "in", "isnull", "notnull"].includes(flt.op)) errors.push("Unsupported filter operator");
+  }
+  if (plan.dateGrain && !["day", "week", "month", "quarter", "year"].includes(plan.dateGrain)) errors.push("Unsupported date grouping");
   if (!plan.dimensions.length && !plan.measures.length) errors.push("Choose at least one field");
   if (plan.limit !== undefined && (!Number.isInteger(plan.limit) || plan.limit < 1)) errors.push("Limit must be a positive whole number");
   return errors;
 }
 
-export const measureLabel = (m: MeasureSpec) => m.agg === "count" ? `Count of ${m.field}` : m.agg === "distinct" ? `Distinct ${m.field}` : `${{ sum: "Total", avg: "Average", min: "Minimum", max: "Maximum" }[m.agg]} ${m.field}`;
+export const measureLabel = (m: MeasureSpec) => m.agg === "count" ? `Count of ${m.field}` : m.agg === "distinct" ? `Distinct ${m.field}` : `${{ sum: "Total", avg: "Average", min: "Minimum", max: "Maximum", median: "Median", stddev: "Standard deviation" }[m.agg]} ${m.field}`;
 
 function bucket(v: unknown, grain?: DateGrain): string {
   if (!grain) return isBlank(v) ? "(blank)" : String(v);
@@ -84,25 +90,32 @@ function bucket(v: unknown, grain?: DateGrain): string {
   if (grain === "year") return String(y);
   if (grain === "quarter") return `${y}-Q${Math.ceil(m / 3)}`;
   if (grain === "month") return `${y}-${String(m).padStart(2, "0")}`;
+  if (grain === "week") { const start = new Date(d); start.setDate(start.getDate() - (start.getDay() + 6) % 7); return start.toISOString().slice(0, 10); }
   return d.toISOString().slice(0, 10);
 }
 
 function matches(row: Row, f: FilterSpec): boolean {
   const v = row[f.field];
   const a = toNumber(v), b = toNumber(f.value);
+  const comparable = (x: unknown) => toNumber(x) ?? toDate(x)?.getTime() ?? null;
+  const x = comparable(v), y = comparable(f.value);
   switch (f.op) {
     case "eq": return String(v ?? "").toLowerCase() === f.value.toLowerCase();
     case "neq": return String(v ?? "").toLowerCase() !== f.value.toLowerCase();
-    case "gt": return a !== null && b !== null && a > b;
-    case "lt": return a !== null && b !== null && a < b;
+    case "gt": return x !== null && y !== null && x > y;
+    case "lt": return x !== null && y !== null && x < y;
     case "contains": return String(v ?? "").toLowerCase().includes(f.value.toLowerCase());
+    case "isnull": return isBlank(v);
+    case "notnull": return !isBlank(v);
+    case "in": return f.value.split("|").some(s => String(v ?? "").toLowerCase() === s.trim().toLowerCase());
+    case "between": { const [lo, hi] = f.value.split("|").map(comparable); return x !== null && lo !== null && hi !== null && x >= lo && x <= hi; }
   }
 }
 
 export function runQuery(rows: Row[], plan: QueryPlan, fields: FieldInfo[]): QueryResult {
   const errors = validatePlan(plan, fields);
   if (errors.length) throw new Error(errors.join("; "));
-  const filtered = rows.filter(r => plan.filters.every(f => matches(r, f)));
+  const filtered = rows.filter(r => !plan.filters.length || (plan.filterLogic === "or" ? plan.filters.some(f => matches(r, f)) : plan.filters.every(f => matches(r, f))));
   const dateDims = new Set(fields.filter(f => f.type === "date").map(f => f.name));
   const groups = new Map<string, { keys: string[]; items: Row[] }>();
   for (const r of filtered) {
@@ -128,7 +141,9 @@ export function runQuery(rows: Row[], plan: QueryPlan, fields: FieldInfo[]): Que
         else if (m.agg === "sum") res = nums.reduce((a, b) => a + b, 0);
         else if (m.agg === "avg") res = nums.reduce((a, b) => a + b, 0) / nums.length;
         else if (m.agg === "min") res = Math.min(...nums);
-        else res = Math.max(...nums);
+        else if (m.agg === "max") res = nums.reduce((a, b) => Math.max(a, b), -Infinity);
+        else if (m.agg === "median") { const sorted = [...nums].sort((a, b) => a - b); const mid = Math.floor(sorted.length / 2); res = sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2; }
+        else { const mean = nums.reduce((a, b) => a + b, 0) / nums.length; res = Math.sqrt(nums.reduce((a, b) => a + (b - mean) ** 2, 0) / nums.length); }
       }
       row[labels[i]] = res === null ? null : Math.round(res * 1e6) / 1e6;
     });

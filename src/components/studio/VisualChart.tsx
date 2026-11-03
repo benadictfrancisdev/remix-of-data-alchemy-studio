@@ -1,0 +1,41 @@
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Funnel, FunnelChart, LabelList, Legend, Line, LineChart, Pie, PieChart, ResponsiveContainer, Scatter, ScatterChart, Tooltip, Treemap, XAxis, YAxis, ZAxis } from "recharts";
+import { computeTile, type StudioTile } from "@/lib/studioLayout";
+import { measureLabel, type FieldInfo, type Row } from "@/lib/queryEngine";
+
+const colors = ["hsl(var(--primary))", "hsl(var(--chart-2))", "hsl(var(--chart-3))", "hsl(var(--chart-4))"];
+export function formatValue(value: number | null, tile: StudioTile) {
+  if (value === null) return "—";
+  const number = tile.formatting?.number;
+  if (number === "percent") return `${value.toLocaleString(undefined, { maximumFractionDigits: 2 })}%`;
+  return value.toLocaleString(undefined, { maximumFractionDigits: 2, ...(number === "compact" ? { notation: "compact" as const } : {}), ...(number === "INR" ? { style: "currency", currency: "INR" } : {}) });
+}
+export default function VisualChart({ tile: t, rows, fields }: { tile: StudioTile; rows: Row[]; fields: FieldInfo[] }) {
+  const result = computeTile(t, rows, fields);
+  if (!result.matchedRows) return <p className="py-8 text-sm text-muted-foreground">No records match these filters. Edit the filters to continue.</p>;
+  if (result.data.every(d => d.value === null)) return <p className="py-8 text-sm text-muted-foreground">No valid values in this measure. Choose another field or calculation.</p>;
+  if (["kpi", "statistic"].includes(t.kind)) return <p className="mt-3 text-3xl font-semibold tabular-nums">{formatValue(result.value, t)}</p>;
+  if (["pie", "donut", "funnel", "treemap"].includes(t.kind) && result.data.some(d => (d.value ?? 0) < 0)) return <p className="py-8 text-sm text-destructive">This chart requires non-negative values. Choose a bar chart or change the filter.</p>;
+  const color = `hsl(var(--${t.formatting?.color ?? "primary"}))`;
+  const series = [...new Set(result.data.map(d => d.series).filter((s): s is string => Boolean(s)))];
+  const pivot = new Map<string, Record<string, string | number | null>>();
+  result.data.forEach(d => { const row = pivot.get(d.label) ?? { label: d.label }; row[d.series ?? "value"] = d.value; pivot.set(d.label, row); });
+  if (t.kind === "matrix" || t.kind === "heatmap") {
+    const maximum = Math.max(...result.data.map(d => Math.abs(d.value ?? 0)), 1);
+    return <div className="mt-3 overflow-auto max-h-80"><table className="w-full text-sm"><thead><tr><th className="text-left p-2">{t.dimension}</th>{series.map(s => <th className="p-2" key={s}>{s}</th>)}</tr></thead><tbody>{[...pivot.values()].map(r => <tr key={String(r.label)} className="border-t border-border"><th className="text-left p-2 font-normal">{r.label}</th>{series.map(s => <td key={s} className={`text-right p-2 tabular-nums ${t.kind === "heatmap" && Math.abs(Number(r[s]) || 0) / maximum > .5 ? "bg-accent text-accent-foreground" : ""}`}>{formatValue(typeof r[s] === "number" ? r[s] : null, t)}</td>)}</tr>)}</tbody></table></div>;
+  }
+  if (t.kind === "table") return <div className="mt-3 overflow-auto max-h-80"><table className="w-full text-sm"><thead><tr><th className="text-left py-2">{t.dimension}</th>{t.legend && <th>{t.legend}</th>}<th className="text-right">{measureLabel(t.measure)}</th></tr></thead><tbody>{result.data.map((d, i) => <tr key={i} className="border-t border-border"><td className="py-2">{d.label}</td>{t.legend && <td>{d.series}</td>}<td className="text-right tabular-nums">{formatValue(d.value, t)}</td></tr>)}</tbody></table></div>;
+  const data = t.kind === "stacked-bar" ? [...pivot.values()] : result.data;
+  const grid = <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />;
+  const tooltip = <Tooltip formatter={(v: number) => formatValue(v, t)} />;
+  const legend = t.formatting?.showLegend !== false ? <Legend /> : null;
+  let chart;
+  if (t.kind === "line") chart = <LineChart data={data}>{grid}<XAxis dataKey="label" tick={{ fontSize: 11 }} /><YAxis tick={{ fontSize: 11 }} />{tooltip}{legend}<Line dataKey="value" name={measureLabel(t.measure)} stroke={color} strokeWidth={2} dot={false}>{t.formatting?.labels && <LabelList dataKey="value" position="top" />}</Line></LineChart>;
+  else if (t.kind === "area") chart = <AreaChart data={data}>{grid}<XAxis dataKey="label" /><YAxis />{tooltip}{legend}<Area dataKey="value" name={measureLabel(t.measure)} stroke={color} fill={color} fillOpacity={.15} /></AreaChart>;
+  else if (["pie", "donut"].includes(t.kind)) chart = <PieChart>{tooltip}{legend}<Pie data={result.data} dataKey="value" nameKey="label" innerRadius={t.kind === "donut" ? 55 : 0} outerRadius={90} label={t.formatting?.labels}>{result.data.map((_, i) => <Cell key={i} fill={colors[i % colors.length]} />)}</Pie></PieChart>;
+  else if (["scatter", "bubble"].includes(t.kind)) chart = <ScatterChart>{grid}<XAxis type="number" dataKey="x" name={t.dimension} /><YAxis type="number" dataKey="value" name={t.measure.field} />{t.kind === "bubble" && <ZAxis type="number" dataKey="size" range={[30, 300]} />}{tooltip}<Scatter data={result.data.map(d => ({ ...d, x: Number(d.label) }))} fill={color} /></ScatterChart>;
+  else if (t.kind === "funnel") chart = <FunnelChart>{tooltip}<Funnel data={result.data} dataKey="value" nameKey="label" fill={color}><LabelList dataKey="label" position="right" /></Funnel></FunnelChart>;
+  else if (t.kind === "treemap") chart = <Treemap data={result.data.map(d => ({ name: d.label, size: d.value }))} dataKey="size" nameKey="name" fill={color}>{tooltip}</Treemap>;
+  else if (t.kind === "waterfall") { let running = 0; const steps = result.data.map(d => { const start = running; running += d.value ?? 0; return { ...d, range: [Math.min(start, running), Math.max(start, running)] }; }); chart = <BarChart data={steps}>{grid}<XAxis dataKey="label" /><YAxis /><Tooltip /><Bar dataKey="range" name="Running change" fill={color} /></BarChart>; }
+  else chart = <BarChart data={data} layout={t.kind === "horizontal-bar" ? "vertical" : "horizontal"}>{grid}<XAxis type={t.kind === "horizontal-bar" ? "number" : "category"} dataKey={t.kind === "horizontal-bar" ? undefined : "label"} tick={{ fontSize: 11 }} /><YAxis type={t.kind === "horizontal-bar" ? "category" : "number"} dataKey={t.kind === "horizontal-bar" ? "label" : undefined} width={t.kind === "horizontal-bar" ? 95 : 55} tick={{ fontSize: 11 }} />{tooltip}{legend}{(t.kind === "stacked-bar" ? series : ["value"]).map((s, i) => <Bar key={s} dataKey={s} stackId={t.kind === "stacked-bar" ? "series" : undefined} name={s === "value" ? measureLabel(t.measure) : s} fill={series.length ? colors[i % colors.length] : color} radius={[3, 3, 0, 0]}>{t.formatting?.labels && <LabelList dataKey={s} position="top" />}</Bar>)}</BarChart>;
+  return <div className={t.height === "tall" ? "mt-3 h-96" : "mt-3 h-64"}><ResponsiveContainer width="100%" height="100%">{chart}</ResponsiveContainer></div>;
+}
