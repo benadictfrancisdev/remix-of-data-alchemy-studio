@@ -41,6 +41,7 @@ export function supportingRecords(tile: StudioTile, rows: Row[], fields: FieldIn
 export function studioFields(columns: string[], rows: Row[]): FieldInfo[] { return inferFields(columns,rows); }
 
 export function validateEmployeeLink(source: {columns:string[];rows:Row[]},sourceField:string,target:{columns:string[];rows:Row[]},targetField:string):string[] {
+  if(/name/i.test(sourceField)||/name/i.test(targetField))return ["Use employee identifiers, not employee names."];
   if(!source.columns.includes(sourceField)||!target.columns.includes(targetField))return ["Select an existing employee identifier in both datasets."];
   const identifiers=(rows:Row[],field:string)=>new Set(rows.flatMap(r=>r[field]===null||r[field]===undefined||String(r[field])===""?[]:[String(r[field])]));
   const a=identifiers(source.rows,sourceField),b=identifiers(target.rows,targetField);
