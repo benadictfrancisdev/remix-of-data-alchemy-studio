@@ -3,7 +3,7 @@
 Phase 1 (docs) complete. Executing implementation slices per approved plan.
 
 ## Analytics 2.0
-- [ ] Current request: link Create dashboard directly to manual visualization configuration; verify creation, editing and reload without AI requests.
+- [x] Current request: Create dashboard opens manual visualization configuration; named KPI creation (300), edit (70), reopening after reload and mobile layout verified with zero AI requests. 31 regression tests pass; existing AI integration remains unlinked and unchanged.
 - [x] Current fix: full-row IndexedDB persistence + full-data Studio loading, original-file recovery and exact validated employee links. Verified 12,001 CSV rows, 6,300 rows across three Excel sheets, full/linked KPI totals and reload, record pages, account isolation; 54 tests pass. No AI, migration or deployment. Browser memory limits and cloud full-data processing remain uncertified; see docs/architecture/FULL_DATA_STUDIO_REPORT.md.
 - [x] Manual Studio browser workflow: audit, no-AI three-panel debounced live builder, exact employee/global filters, supporting records/export, per-tile dataset binding and persistence. 45 tests + 42 continuity/analysis checks pass; isolated browser end-to-end verified with AI blocked. See docs/architecture/MANUAL_STUDIO_COMPLETION.md.
 - [ ] Manual Studio full-spec gates: cloud full-data/server aggregation waits on full-ingestion privacy/provenance approval; browser full-data and explicit cross-dataset employee mappings are delivered. Authenticated organization permissions, sensitive-field export policy, KPI comparison/target/ratio metrics and large-data concurrency certification remain undelivered.
