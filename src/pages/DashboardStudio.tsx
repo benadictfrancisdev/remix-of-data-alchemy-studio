@@ -144,7 +144,7 @@ export default function DashboardStudio() {
         <section className="mt-5">
           <div className="flex flex-wrap gap-2 items-center">
             <Select value={dashboardId} onValueChange={setDashboardId}><SelectTrigger className="w-52" aria-label="Dashboard"><SelectValue /></SelectTrigger><SelectContent>{dashboards.map(d => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}</SelectContent></Select>
-            <Button size="sm" variant="outline" onClick={() => setNewDashboard(true)}><Plus className="h-4 w-4 mr-1" />New dashboard</Button>
+            <Button size="sm" variant="outline" onClick={() => setNewDashboard(true)}><LayoutGrid className="h-4 w-4 mr-1" />Create dashboard</Button>
             <Button size="sm" onClick={() => openNew("bar")}><Plus className="h-4 w-4 mr-1" />Add visualization</Button>
             {KINDS.map(k => <Button key={k.v} size="sm" variant={k.v === "kpi" ? "default" : "outline"} onClick={() => openNew(k.v)}><Plus className="h-4 w-4 mr-1" />{k.label}</Button>)}
           </div>
@@ -157,7 +157,7 @@ export default function DashboardStudio() {
           {tiles.length === 0 ? (
             <div className="mt-6 rounded-lg border border-dashed border-border p-10 text-center">
               <p className="font-medium">Your dashboard is empty</p>
-              <p className="text-sm text-muted-foreground mt-1">Add a KPI card or chart above. You can edit, reorder or delete each one anytime.</p>
+              <Button className="mt-3" onClick={() => openNew("bar")}><Plus className="h-4 w-4 mr-2" />Add first visualization</Button>
             </div>
           ) : (
             <div className="mt-5 grid items-start gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
@@ -232,7 +232,7 @@ export default function DashboardStudio() {
 
       {editing && <ManualVisualBuilder key={`${owner}:${dataset.id}:${editing.id}`} initial={editing} library={library} activeId={dataset.id} activeRows={rows} globalFilters={globalFilters} onSave={saveEditing} onClose={()=>setEditing(null)}/>}
       {recordSelection && (()=>{const source=library.find(d=>d.id===(recordSelection.tile.datasetId??dataset.id));const data=source?source.id===dataset.id?scopedRows:linkedStudioRows({...source,rows:getEffectiveRows(source)},library.map(d=>({...d,rows:getEffectiveRows(d)})),globalFilters).rows:[];const info=source?studioFields(source.columns,data):[];return <SupportingRecords {...recordSelection} rows={data} fields={info} onClose={()=>setRecordSelection(null)}/>})()}
-      <Dialog open={newDashboard} onOpenChange={setNewDashboard}><DialogContent><DialogHeader><DialogTitle>New dashboard</DialogTitle></DialogHeader><Input aria-label="Dashboard name" value={dashboardName} onChange={e => setDashboardName(e.target.value)} placeholder="Dashboard name" maxLength={100} /><DialogFooter><Button variant="outline" onClick={() => setNewDashboard(false)}>Cancel</Button><Button disabled={!dashboardName.trim()} onClick={() => { try { const created = createStudioDashboard(owner, dataset.id, dashboardName); setDashboardId(created.id); setNewDashboard(false); setDashboardName(""); } catch (e) { toast.error(e instanceof Error ? e.message : "Dashboard could not be saved"); } }}>Create dashboard</Button></DialogFooter></DialogContent></Dialog>
+      <Dialog open={newDashboard} onOpenChange={setNewDashboard}><DialogContent><DialogHeader><DialogTitle>Create dashboard</DialogTitle></DialogHeader><Input aria-label="Dashboard name" value={dashboardName} onChange={e => setDashboardName(e.target.value)} placeholder="Dashboard name" maxLength={100} /><DialogFooter><Button variant="outline" onClick={() => setNewDashboard(false)}>Cancel</Button><Button disabled={!dashboardName.trim() || fullLibrary.loading} onClick={() => { try { const created = createStudioDashboard(owner, dataset.id, dashboardName); setDashboardId(created.id); setNewDashboard(false); setDashboardName(""); openNew("bar"); } catch (e) { toast.error(e instanceof Error ? e.message : "Dashboard could not be saved"); } }}>Create dashboard</Button></DialogFooter></DialogContent></Dialog>
       <Dialog open={!!deleteId} onOpenChange={o => !o && setDeleteId(null)}><DialogContent><DialogHeader><DialogTitle>Delete this visual?</DialogTitle></DialogHeader><DialogFooter><Button variant="outline" onClick={() => setDeleteId(null)}>Cancel</Button><Button variant="destructive" onClick={() => { if (deleteId && commitTiles(removeTile(tiles, deleteId))) setDeleteId(null); }}>Delete visual</Button></DialogFooter></DialogContent></Dialog>
     </main>
   );
