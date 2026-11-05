@@ -14,6 +14,7 @@
 - The shared Logo and homepage render the same "S" brand mark supplied as a rasterized image asset (not an inline SVG component); browser icons come from the same artwork so brand assets stay consistent.
 - Homepage measurement and sample side-panel motion use CSS/SVG and the shared motion preference, with no AI or cloud calls; keep the monogram stationary and product tables/charts workspace-scoped to avoid altering data or credit behavior.
 - Public routes get build-time static head tags from `seo/route-meta.json` (checked against the sitemap by `scripts/check-route-meta.ts`); non-JS social/search crawlers never run React, so add new public pages there too.
+- Vercel's SPA fallback targets `/index` while clean URLs are enabled; rewriting to the removed `.html` URL can return hosting-level 404s on workspace deep links.
 - Data Explorer and plain-English questions compile to one validated `QueryPlan` executed by the pure `src/lib/queryEngine.ts` (tested in `scripts/query-engine.test.ts`); keeps numbers deterministic and avoids AI token spend.
 - Workspace routes switch the whole document to the light token set via the `sf-light-workspace` html class set by WorkspaceShell; marketing pages stay on the dark tokens without per-component colour overrides.
 - Dashboard Studio tiles are QueryPlan-backed specs computed by `src/lib/studioLayout.ts` (tested in `scripts/studio-layout.test.ts`) and stored per account+dataset in the browser; grid edits save through the browser dataset library so every page sees the same edited rows.
