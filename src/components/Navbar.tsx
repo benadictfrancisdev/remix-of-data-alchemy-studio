@@ -37,8 +37,7 @@ const Navbar = () => {
 
   return (
     <nav
-      className="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl bg-background/80"
-      style={{ borderBottom: "1px solid hsl(var(--border))" }}
+      className="sf-public-nav fixed top-0 left-0 right-0 z-50 border-b border-border bg-background/95 backdrop-blur-md"
     >
       <div className="container mx-auto px-4 sm:px-6 py-3">
         <div className="flex items-center justify-between">
@@ -84,8 +83,8 @@ const Navbar = () => {
               </DropdownMenu>
             ) : (
               <>
-                <Link to="/auth" className="inline-flex items-center h-9 px-4 rounded-md text-sm font-semibold bg-secondary text-foreground border border-border hover:bg-muted">Sign in</Link>
-                <Link to="/auth" className="sf-btn-silver inline-flex items-center gap-1.5 h-9 px-4 rounded-md text-sm font-semibold">Get started <ArrowUpRight className="w-3.5 h-3.5" /></Link>
+                <Button asChild variant="ghost" size="sm"><Link to="/auth">Sign in</Link></Button>
+                <Button asChild size="sm"><Link to="/auth">Get started <ArrowUpRight className="w-3.5 h-3.5" /></Link></Button>
               </>
             )}
           </div>
@@ -96,6 +95,7 @@ const Navbar = () => {
             className="md:hidden -mr-2 min-h-11 min-w-11"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isMenuOpen}
           >
             {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </Button>

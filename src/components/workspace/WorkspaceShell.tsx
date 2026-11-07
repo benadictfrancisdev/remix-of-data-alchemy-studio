@@ -38,7 +38,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
             {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
           </Button>
         </div>
-        <nav aria-label="Workspace" className="p-2 space-y-0.5 flex-1 overflow-y-auto">{links(collapsed)}</nav>
+        <nav aria-label="Workspace" className="p-3 space-y-1 flex-1 overflow-y-auto">{links(collapsed)}</nav>
         <div className="p-2 border-t border-border space-y-0.5">
           <Button asChild variant="ghost" title="Help & documentation" className={cn("w-full text-muted-foreground", collapsed ? "justify-center px-0" : "justify-start gap-2.5")}><Link to="/docs" aria-label={collapsed ? "Help & documentation" : undefined}><BookOpen className="h-4 w-4" />{!collapsed && <>Help <ArrowUpRight className="h-3.5 w-3.5 ml-auto" /></>}</Link></Button>
           <Button asChild variant="ghost" title="Plans & credits" className={cn("w-full text-muted-foreground", collapsed ? "justify-center px-0" : "justify-start gap-2.5")}><Link to="/pricing" aria-label={collapsed ? "Plans & credits" : undefined}><CreditCard className="h-4 w-4" />{!collapsed && "Plans & credits"}</Link></Button>
@@ -51,7 +51,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
             <SheetContent side="left" className="w-[min(20rem,90vw)]"><SheetHeader><SheetTitle>SpaceForge workspace</SheetTitle></SheetHeader><nav aria-label="Mobile workspace" className="mt-6 space-y-1">{links()}<Button asChild variant="ghost" className="w-full justify-start"><Link to="/pricing" onClick={() => setOpen(false)}>Plans & credits</Link></Button><Button asChild variant="ghost" className="w-full justify-start"><Link to="/docs" onClick={() => setOpen(false)}>Help & documentation</Link></Button></nav></SheetContent>
           </Sheet>
           <Link to="/overview" className="lg:hidden min-w-0"><Logo size="sm" /></Link>
-          <span className="hidden lg:block text-sm font-medium">{active ?? "Workspace"}</span>
+          <span className="hidden lg:block text-xs font-mono uppercase text-muted-foreground">{active ?? "Workspace"}</span>
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
             {user ? <Button variant="ghost" size="icon" aria-label="Sign out" onClick={() => void signOut()}><LogOut className="h-4 w-4" /></Button> : <Button asChild size="sm" variant="outline"><Link to="/auth">Sign in</Link></Button>}
           </div>

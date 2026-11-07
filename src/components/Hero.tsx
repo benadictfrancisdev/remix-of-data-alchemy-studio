@@ -3,7 +3,6 @@ import { ArrowRight, Pause, Play, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import DataDial from "@/components/hero/DataDial";
-import ScienceField from "@/components/hero/ScienceField";
 import LiveCalculation from "@/components/hero/LiveCalculation";
 import SideRails from "@/components/hero/SideRails";
 import { useHeroMotion } from "@/hooks/useHeroMotion";
@@ -28,10 +27,8 @@ const metrics: [number, string][] = [
 export default function Hero() {
   const { still, paused, reduced, toggle } = useHeroMotion();
   return (
-    <section className={`sf-hero sf-analytics-hero relative pt-28 pb-14 sm:pt-32 sm:pb-16 bg-background overflow-hidden ${still ? "sf-still" : ""}`}>
-      <ScienceField still={still} />
+    <section className={`sf-hero sf-analytics-hero relative pt-28 pb-10 sm:pt-28 sm:pb-12 bg-background overflow-hidden ${still ? "sf-still" : ""}`}>
       <SideRails still={still} />
-      <div className="sf-grid-bg" aria-hidden="true" />
       <Button variant="outline" size="sm"
         type="button"
         onClick={toggle}
@@ -46,26 +43,27 @@ export default function Hero() {
 
       <div className="relative container mx-auto px-5 sm:px-6 max-w-5xl text-center">
         <p className="sf-hero-eyebrow text-xs font-mono text-muted-foreground">AI BUSINESS REPORTING ASSISTANT</p>
+        <h1 className="sf-hero-brand sf-snap text-foreground">SpaceForge</h1>
+        <div className="sf-specimen-art mt-5">
         <DataDial still={still} />
-
-        <h1 className="sf-hero-brand sf-snap mt-6 text-foreground" style={{ animationDelay: "120ms" }}>Space<span className="sf-brand-blue">Forge</span></h1>
-        <h2 className="sf-hero-promise sf-snap mt-4 text-foreground" style={{ animationDelay: "240ms" }}>A clearer view of your data.</h2>
-        <p className="sf-snap mx-auto mt-5 max-w-xl text-base sm:text-lg leading-relaxed text-muted-foreground" style={{ animationDelay: "360ms" }}>
+        </div>
+        <h2 className="sf-hero-promise sf-snap mt-4 text-foreground">A clearer view of your data.</h2>
+        <p className="sf-snap mx-auto mt-3 max-w-xl text-base leading-relaxed text-muted-foreground">
           Turn your spreadsheets into executive dashboards, meaningful trends, and answers in plain English.
         </p>
-        <div className="sf-snap flex flex-wrap justify-center gap-3 mt-8" style={{ animationDelay: "480ms" }}>
+        <div className="sf-snap flex flex-wrap justify-center gap-3 mt-6">
           <Button asChild variant="hero" size="lg"><Link to="/data-agent?demo=true&tab=upload">Try with sample data <ArrowRight /></Link></Button>
           <Button asChild variant="outline" size="lg"><Link to="/auth">Get started</Link></Button>
         </div>
-        <p className="sf-snap mt-5 text-xs sm:text-sm text-muted-foreground flex flex-wrap items-center justify-center gap-2" style={{ animationDelay: "560ms" }}><ShieldCheck className="h-4 w-4" />No account needed to explore. Your raw data stays in your browser.</p>
+        <p className="sf-snap mt-4 text-xs sm:text-sm text-muted-foreground flex flex-wrap items-center justify-center gap-2"><ShieldCheck className="h-4 w-4" />No account needed to explore. Your raw data stays in your browser.</p>
 
-        <div className="sf-snap" style={{ animationDelay: "680ms" }}>
+        <div className="sf-snap">
           <LiveCalculation still={still} />
         </div>
 
-        <dl className="sf-snap mt-6 grid grid-cols-3 border border-border rounded-md overflow-hidden max-w-3xl mx-auto" style={{ animationDelay: "800ms" }}>
+        <dl className="sf-snap mt-6 grid grid-cols-3 border-y border-border overflow-hidden max-w-3xl mx-auto">
           {metrics.map(([v, label]) => (
-            <div key={label} className="relative px-3 py-5 border-r last:border-r-0 border-border bg-card overflow-hidden">
+            <div key={label} className="relative px-3 py-4 border-r last:border-r-0 border-border overflow-hidden">
               <dt className="font-mono text-[10px] sm:text-xs uppercase tracking-[0.14em] text-muted-foreground">{label}</dt>
               <dd className="mt-2 text-2xl sm:text-3xl font-semibold text-foreground"><StepCounter to={v} still={still} /></dd>
               <span className="sf-scan" />
