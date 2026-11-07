@@ -3,6 +3,7 @@
 Phase 1 (docs) complete. Executing implementation slices per approved plan.
 
 ## Analytics 2.0
+- [x] Current Builder design request: cyan technical public styling, product-focused homepage, 6px shared controls and presentation-only route/scroll motion. Verified desktop/mobile navigation, seven routes in reduced-motion mode, manual Studio create/edit/filter/export/reload with zero AI calls and 31 regression tests. Retained white workspace; authenticated cloud services and published deployment remain outside this presentation verification.
 - [x] Current design request: Lotus-inspired monochrome public tokens, precise homepage/navigation and square shared controls; preserved white/blue workspace. Desktop/mobile screenshots and manual chart/KPI/filter/edit/export/reload flow verified with zero AI calls; 33 regression tests pass. Live authenticated services and external deployment are not part of this presentation change.
 - [ ] Published Studio route: Vercel SPA fallback corrected to `/index` for clean URLs; 24 checks and manual creation/edit/reopen browser flow pass, zero AI requests. Live custom-domain verification blocked until external Vercel redeployment; that domain is not connected to Lovable publishing. Official Lovable `/studio` already returns 200.
 - [x] Current request: Create dashboard opens manual visualization configuration; named KPI creation (300), edit (70), reopening after reload and mobile layout verified with zero AI requests. 31 regression tests pass; existing AI integration remains unlinked and unchanged.

@@ -1187,7 +1187,7 @@ body .singularity-ambient { display: none; }
     --popover: 0 0% 9%;
     --popover-foreground: 0 0% 95%;
     --elevated: 0 0% 10%;
-    --primary: 0 0% 88%;
+    --primary: 188 96% 56%;
     --primary-foreground: 0 0% 5%;
     --secondary: 0 0% 12%;
     --secondary-foreground: 0 0% 95%;
@@ -1195,7 +1195,7 @@ body .singularity-ambient { display: none; }
     --muted-foreground: 0 0% 68%;
     --accent: 0 0% 16%;
     --accent-foreground: 0 0% 95%;
-    --accent-cool: 0 0% 74%;
+    --accent-cool: 188 96% 56%;
     --destructive: 0 62% 52%;
     --destructive-foreground: 0 0% 100%;
     --success: 152 45% 48%;
@@ -1203,10 +1203,10 @@ body .singularity-ambient { display: none; }
     --info: 210 12% 70%;
     --border: 0 0% 23%;
     --input: 0 0% 29%;
-    --ring: 0 0% 88%;
-    --radius: 3px;
-    --control-radius: 3px;
-    --sf-silver-blue: hsl(0 0% 78%);
+    --ring: 188 96% 56%;
+    --radius: 6px;
+    --control-radius: 6px;
+    --sf-silver-blue: hsl(188 96% 56%);
     --chart-1: 216 6% 86%;
     --chart-2: 222 5% 62%;
     --chart-3: 222 5% 44%;
@@ -1532,7 +1532,7 @@ body [data-radix-popper-content-wrapper] > div {
 .workspace-content [role="tab"][data-state="active"] { box-shadow: inset 0 -2px hsl(var(--primary)); }
 .sf-workspace-shell > aside nav a[aria-current="page"] { box-shadow: inset 2px 0 hsl(var(--primary)); }
 .workspace-content th { color: hsl(var(--muted-foreground)); }
-html.sf-light-workspace { --control-radius: 3px; --radius: 3px; }
+html.sf-light-workspace { --control-radius: 6px; --radius: 6px; }
 @media (min-width: 640px) {
   .sf-home .sf-hero-brand { font-size: 4.5rem; }
   .sf-specimen-art .sf-data-dial { width: min(100%, 280px); }
@@ -1543,4 +1543,32 @@ html.sf-light-workspace { --control-radius: 3px; --radius: 3px; }
   .sf-home .sf-hero-eyebrow { padding-top: 0; font-size: 10px; }
   .sf-specimen-art .sf-data-dial { width: min(100%, 220px); }
   .sf-hero .sf-control { min-height: 44px; }
+}
+
+/* Builder-inspired technical product language, shared across routes. */
+.sf-home .sf-hero-brand { text-transform: none; font-weight: 500; }
+.sf-builder-tagline { font-size: 2.75rem; line-height: 1.12; font-weight: 500; text-wrap: balance; }
+.sf-home .sf-builder-mark .sf-data-dial { width: 168px; }
+.sf-home .sf-hero-promise { font-size: 1.25rem; font-weight: 400; }
+.sf-home h2, .sf-display { font-weight: 500; }
+.sf-builder-product > div { margin-top: 32px; max-width: 900px; background: hsl(var(--card)); }
+.sf-builder-product .sf-bar { background: hsl(var(--primary)) !important; }
+.sf-public-nav .hidden.md\:flex > a { text-transform: none; font-size: 14px; }
+.sf-builder-section:nth-of-type(even) { background: hsl(var(--card) / 0.4); }
+.sf-builder-section a.group { transition: background-color 180ms ease, border-color 180ms ease; }
+.sf-builder-section a.group:hover { background: hsl(var(--primary) / 0.07); }
+.workspace-content > div > header, .workspace-content > div > section { animation: sf-route-enter 280ms ease-out; }
+.sf-control:hover:not(:disabled) svg { transition: translate 180ms ease; }
+.sf-control:active:not(:disabled) { filter: brightness(0.96); }
+.sf-workspace-shell nav a { transition: background-color 180ms ease, color 180ms ease; }
+body [role="dialog"], body [role="menu"] { animation-duration: 180ms; }
+@keyframes sf-route-enter { from { opacity: 0.7; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+@media (min-width: 640px) { .sf-builder-tagline { font-size: 3.5rem; } }
+@media (max-width: 639px) {
+  .sf-builder-tagline { font-size: 2rem; }
+  .sf-home .sf-hero-brand { font-size: 2.75rem; }
+  .sf-home .sf-builder-mark .sf-data-dial { width: 140px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace-content > div > header, .workspace-content > div > section { animation: none; }
 }

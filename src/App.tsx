@@ -14,6 +14,7 @@ import { usePageTracking } from "@/hooks/usePageTracking";
 import { UniversalShareButton } from "@/components/sharing/UniversalShareButton";
 import WorkspaceShell from "@/components/workspace/WorkspaceShell";
 import { isWorkspacePath } from "@/components/workspace/navigation";
+import ApplicationMotion from "@/components/ApplicationMotion";
 
 const SHARE_BUTTON_HIDDEN_PATHS = ["/auth", "/privacy", "/terms", "/data-agent", "/app"];
 const GlobalShareButton = () => {
@@ -101,6 +102,7 @@ const App = () => (
         {/* BrowserRouter MUST wrap everything that uses useNavigate/useLocation */}
         <BrowserRouter>
           <PageTracker />
+          <ApplicationMotion />
           <AuthProvider>
             <OnboardingProvider>
               <TooltipProvider>

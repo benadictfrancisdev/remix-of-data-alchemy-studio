@@ -4,7 +4,6 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import DataDial from "@/components/hero/DataDial";
 import LiveCalculation from "@/components/hero/LiveCalculation";
-import SideRails from "@/components/hero/SideRails";
 import { useHeroMotion } from "@/hooks/useHeroMotion";
 
 function StepCounter({ to, still }: { to: number; still: boolean }) {
@@ -28,7 +27,6 @@ export default function Hero() {
   const { still, paused, reduced, toggle } = useHeroMotion();
   return (
     <section className={`sf-hero sf-analytics-hero relative pt-28 pb-10 sm:pt-28 sm:pb-12 bg-background overflow-hidden ${still ? "sf-still" : ""}`}>
-      <SideRails still={still} />
       <Button variant="outline" size="sm"
         type="button"
         onClick={toggle}
@@ -44,11 +42,11 @@ export default function Hero() {
 
       <div className="relative container mx-auto px-5 sm:px-6 max-w-5xl text-center">
         <p className="sf-hero-eyebrow text-xs font-mono text-muted-foreground">AI BUSINESS REPORTING ASSISTANT</p>
-        <h1 className="sf-hero-brand sf-snap text-foreground">SpaceForge</h1>
-        <div className="sf-specimen-art mt-5">
+        <h1 className="sf-hero-brand sf-snap text-foreground">SpaceForge<span className="block sf-builder-tagline mt-3">Your data. <span className="text-primary">Better decisions.</span></span></h1>
+        <div className="sf-specimen-art sf-builder-mark mt-5">
         <DataDial still={still} />
         </div>
-        <h2 className="sf-hero-promise sf-snap mt-4 text-foreground">A clearer view of your data.</h2>
+        <h2 className="sf-hero-promise sf-snap mt-4 text-foreground">One workspace from spreadsheet to dashboard.</h2>
         <p className="sf-snap mx-auto mt-3 max-w-xl text-base leading-relaxed text-muted-foreground">
           Turn your spreadsheets into executive dashboards, meaningful trends, and answers in plain English.
         </p>
@@ -58,7 +56,7 @@ export default function Hero() {
         </div>
         <p className="sf-snap mt-4 text-xs sm:text-sm text-muted-foreground flex flex-wrap items-center justify-center gap-2"><ShieldCheck className="h-4 w-4" />No account needed to explore. Your raw data stays in your browser.</p>
 
-        <div className="sf-snap">
+        <div className="sf-snap sf-builder-product" data-scroll-reveal>
           <LiveCalculation still={still} />
         </div>
 
