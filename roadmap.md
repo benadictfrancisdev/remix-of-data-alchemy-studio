@@ -3,6 +3,7 @@
 Phase 1 (docs) complete. Executing implementation slices per approved plan.
 
 ## Analytics 2.0
+- [ ] Current design request: adapt the Lotus reference across shared tokens, public homepage/navigation and workspace controls; verify desktop/mobile and manual creation without changing data or AI behavior.
 - [ ] Published Studio route: Vercel SPA fallback corrected to `/index` for clean URLs; 24 checks and manual creation/edit/reopen browser flow pass, zero AI requests. Live custom-domain verification blocked until external Vercel redeployment; that domain is not connected to Lovable publishing. Official Lovable `/studio` already returns 200.
 - [x] Current request: Create dashboard opens manual visualization configuration; named KPI creation (300), edit (70), reopening after reload and mobile layout verified with zero AI requests. 31 regression tests pass; existing AI integration remains unlinked and unchanged.
 - [x] Current fix: full-row IndexedDB persistence + full-data Studio loading, original-file recovery and exact validated employee links. Verified 12,001 CSV rows, 6,300 rows across three Excel sheets, full/linked KPI totals and reload, record pages, account isolation; 54 tests pass. No AI, migration or deployment. Browser memory limits and cloud full-data processing remain uncertified; see docs/architecture/FULL_DATA_STUDIO_REPORT.md.
