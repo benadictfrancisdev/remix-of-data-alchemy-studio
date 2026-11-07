@@ -1,14 +1,15 @@
 import { ArrowRight, Lock, ShieldCheck, EyeOff } from "lucide-react";
 import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 
 const Eyebrow = ({ children }: { children: React.ReactNode }) => (
   <p className="font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">{children}</p>
 );
 const H2 = ({ children }: { children: React.ReactNode }) => (
-  <h2 className="sf-display text-foreground text-[clamp(2rem,4.2vw,3.25rem)] mt-4 max-w-3xl">{children}</h2>
+  <h2 className="sf-display text-foreground text-3xl sm:text-4xl lg:text-5xl mt-4 max-w-3xl">{children}</h2>
 );
 const Section = ({ id, children, className = "" }: { id?: string; children: React.ReactNode; className?: string }) => (
-  <section id={id} className={`border-t border-border py-20 md:py-28 ${className}`}>
+  <section id={id} data-scroll-reveal className={`sf-builder-section border-t border-border py-20 md:py-28 ${className}`}>
     <div className="container mx-auto px-5 sm:px-6 max-w-6xl">{children}</div>
   </section>
 );
@@ -43,7 +44,7 @@ export default function LandingSections() {
               src="/spaceforge-spreadsheet-to-insights.jpg"
               alt="SpaceForge turning a spreadsheet into a dashboard"
               loading="lazy"
-              className="w-full rounded-md aspect-[16/10] object-cover object-top grayscale invert opacity-90"
+              className="w-full rounded-md aspect-[16/10] object-cover object-top"
             />
           </figure>
         </div>
@@ -62,7 +63,7 @@ export default function LandingSections() {
             ["Save & share", "Build a dashboard, export a report or share a link."],
           ].map(([t, d], i) => (
             <li key={t} className="py-8 md:pr-6 border-b md:border-b-0 md:border-r last:border-0 border-border md:pl-6 first:md:pl-0">
-              <span className="font-mono text-xs text-muted-foreground">0{i + 1}</span>
+              <span className="font-mono text-xs text-primary">0{i + 1}</span>
               <h3 className="mt-3 text-lg font-semibold text-foreground">{t}</h3>
               <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{d}</p>
             </li>
@@ -148,15 +149,15 @@ export default function LandingSections() {
 
       {/* Final CTA */}
       <Section className="text-center">
-        <h2 className="sf-display text-foreground text-[clamp(2.25rem,5vw,4rem)] mx-auto max-w-3xl">See your business clearly.</h2>
+        <h2 className="sf-display text-foreground text-4xl sm:text-5xl mx-auto max-w-3xl">See your business clearly.</h2>
         <p className="mt-5 text-lg text-muted-foreground">Start free. Upgrade when you need more.</p>
         <div className="mt-9 flex flex-wrap justify-center gap-3">
-          <Link to="/auth" className="sf-btn-silver inline-flex items-center gap-2 h-12 px-6 rounded-md text-sm font-semibold">
+          <Button asChild size="lg"><Link to="/auth">
             Get started <ArrowRight className="h-4 w-4" />
-          </Link>
-          <Link to="/pricing" className="inline-flex items-center h-12 px-6 rounded-md text-sm font-semibold bg-secondary text-foreground border border-border hover:bg-muted">
+          </Link></Button>
+          <Button asChild size="lg" variant="outline"><Link to="/pricing">
             View pricing
-          </Link>
+          </Link></Button>
         </div>
       </Section>
     </>
