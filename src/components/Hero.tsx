@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { ArrowRight, Pause, Play, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import DataDial from "@/components/hero/DataDial";
+import networkImage from "@/assets/spaceforge-data-network.jpg";
 import LiveCalculation from "@/components/hero/LiveCalculation";
 import { useHeroMotion } from "@/hooks/useHeroMotion";
 
@@ -40,12 +40,10 @@ export default function Hero() {
         <span className="hidden sm:inline">{reduced ? "Motion reduced" : paused ? "Play animations" : "Pause animations"}</span>
       </Button>
 
-      <div className="relative container mx-auto px-5 sm:px-6 max-w-5xl text-center">
+      <div className="sf-unkey-network" aria-hidden="true"><img src={networkImage} width={1536} height={1024} alt="" fetchPriority="high" /><span className="sf-network-signal" /></div>
+      <div className="sf-unkey-copy relative container mx-auto px-5 sm:px-6 max-w-5xl text-center">
         <p className="sf-hero-eyebrow text-xs font-mono text-muted-foreground">AI BUSINESS REPORTING ASSISTANT</p>
         <h1 className="sf-hero-brand sf-snap text-foreground">SpaceForge<span className="block sf-builder-tagline mt-3">Your data. <span className="text-primary">Better decisions.</span></span></h1>
-        <div className="sf-specimen-art sf-builder-mark mt-5">
-        <DataDial still={still} />
-        </div>
         <h2 className="sf-hero-promise sf-snap mt-4 text-foreground">One workspace from spreadsheet to dashboard.</h2>
         <p className="sf-snap mx-auto mt-3 max-w-xl text-base leading-relaxed text-muted-foreground">
           Turn your spreadsheets into executive dashboards, meaningful trends, and answers in plain English.

@@ -15,10 +15,10 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
   const { user, signOut } = useAuth();
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(() => { try { return localStorage.getItem(COLLAPSE_KEY) === "1"; } catch { return false; } });
-  // White enterprise theme applies to the whole document (including dialogs/menus) only while inside the workspace.
+  // Workspace scope shares the application's dark token set, including portal controls.
   useEffect(() => {
-    document.documentElement.classList.add("sf-light-workspace");
-    return () => document.documentElement.classList.remove("sf-light-workspace");
+    document.documentElement.classList.add("sf-dark-workspace");
+    return () => document.documentElement.classList.remove("sf-dark-workspace");
   }, []);
   const toggle = () => setCollapsed(c => { try { localStorage.setItem(COLLAPSE_KEY, c ? "0" : "1"); } catch { /* storage unavailable */ } return !c; });
   const params = new URLSearchParams(search);
