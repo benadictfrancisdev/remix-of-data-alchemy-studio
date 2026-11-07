@@ -34,11 +34,12 @@ export default function Hero() {
         onClick={toggle}
         disabled={reduced}
         aria-pressed={paused}
+        aria-label={reduced ? "Motion reduced" : paused ? "Play animations" : "Pause animations"}
         className="absolute right-4 top-20 z-20 inline-flex items-center gap-1.5 rounded-md border border-border bg-card/80 px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-wider text-muted-foreground hover:text-foreground disabled:opacity-60"
         title={reduced ? "Animations are off because your device asks for reduced motion" : undefined}
       >
         {still ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
-        {reduced ? "Motion reduced" : paused ? "Play animations" : "Pause animations"}
+        <span className="hidden sm:inline">{reduced ? "Motion reduced" : paused ? "Play animations" : "Pause animations"}</span>
       </Button>
 
       <div className="relative container mx-auto px-5 sm:px-6 max-w-5xl text-center">
