@@ -16,7 +16,7 @@
 - Public routes get build-time static head tags from `seo/route-meta.json` (checked against the sitemap by `scripts/check-route-meta.ts`); non-JS social/search crawlers never run React, so add new public pages there too.
 - Vercel's SPA fallback targets `/index` while clean URLs are enabled; rewriting to the removed `.html` URL can return hosting-level 404s on workspace deep links.
 - Data Explorer and plain-English questions compile to one validated `QueryPlan` executed by the pure `src/lib/queryEngine.ts` (tested in `scripts/query-engine.test.ts`); keeps numbers deterministic and avoids AI token spend.
-- Workspace routes switch the whole document to the light token set via the `sf-light-workspace` html class set by WorkspaceShell; marketing pages stay on the dark tokens without per-component colour overrides.
+- WorkspaceShell marks workspace routes with `sf-dark-workspace` while all routes share one dark token authority; portal controls inherit the same document theme without per-component color overrides.
 - Shared visual geometry and interaction states resolve through global semantic tokens and the shared Button; the reference guide in DESIGN.md preserves route-level theming without changing dataset or AI behavior.
 - ApplicationMotion observes visible route sections without hiding content and cancels on reduced-motion or unmount; motion remains presentation-only with no analytics, data or AI requests.
 - Dashboard Studio tiles are QueryPlan-backed specs computed by `src/lib/studioLayout.ts` (tested in `scripts/studio-layout.test.ts`) and stored per account+dataset in the browser; grid edits save through the browser dataset library so every page sees the same edited rows.
