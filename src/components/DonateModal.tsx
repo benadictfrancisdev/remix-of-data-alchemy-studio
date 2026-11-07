@@ -24,11 +24,11 @@ const DonateModal = ({ open, onOpenChange }: DonateModalProps) => {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md bg-gradient-to-br from-card via-card to-[hsl(var(--accent-cool))]/5 border-[hsl(var(--accent-cool))]/20">
+      <DialogContent className="sm:max-w-md bg-card border-border">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl">
-            <div className="p-2 rounded-full bg-gradient-to-r from-[hsl(var(--accent-cool))] to-[hsl(var(--destructive))]">
-              <Heart className="h-5 w-5 text-white" />
+            <div className="p-2 rounded-md bg-primary">
+              <Heart className="h-5 w-5 text-primary-foreground" />
             </div>
             Support Our Project
           </DialogTitle>
@@ -39,21 +39,21 @@ const DonateModal = ({ open, onOpenChange }: DonateModalProps) => {
         
         <div className="flex flex-col items-center gap-5 py-4">
           {/* Alpha Badge */}
-          <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-primary/20 to-[hsl(var(--accent-cool))]/20 border border-primary/30">
+          <div className="flex items-center gap-2 px-4 py-2 rounded-md bg-primary/10 border border-primary/30">
             <Sparkles className="h-4 w-4 text-primary" />
             <span className="text-sm font-medium">Alpha Testing Version</span>
           </div>
 
           {/* UPI QR Code */}
-          <div className="relative p-3 bg-white rounded-2xl shadow-xl shadow-[hsl(var(--accent-cool))]/10">
+          <div className="relative p-3 bg-card border border-border rounded-md">
             <img 
               src={upiQrCode} 
               alt="UPI QR Code - Scan to donate" 
               className="w-56 h-56 object-contain rounded-lg"
               loading="lazy"
             />
-            <div className="absolute -bottom-2 -right-2 w-10 h-10 rounded-full bg-gradient-to-r from-[hsl(var(--accent-cool))] to-[hsl(var(--destructive))] flex items-center justify-center shadow-lg">
-              <Heart className="h-5 w-5 text-white animate-pulse" />
+            <div className="absolute -bottom-2 -right-2 w-10 h-10 rounded-md bg-primary flex items-center justify-center">
+              <Heart className="h-5 w-5 text-primary-foreground" />
             </div>
           </div>
           
