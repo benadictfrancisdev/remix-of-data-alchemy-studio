@@ -195,7 +195,7 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
     const { data, error } = await supabase.functions.invoke("data-agent", {
       body: {
         action,
-        data: dataToAnalyze.slice(0, 50),
+        data: dataToAnalyze.slice(0, 10),
         columns: dataset.columns.slice(0, 30),
         datasetName: dataset.name,
         preComputedStats,
