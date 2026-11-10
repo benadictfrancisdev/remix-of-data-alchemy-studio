@@ -134,6 +134,8 @@ function getMaxTokens(action: string): number {
     if (model === "google/gemini-2.5-flash") return 6144;
     return 8192;
   }
+  // Compact answers for interactive analyze/visualize actions keep token use low.
+  if (["insights", "correlations", "anomaly", "query", "eda"].includes(action)) return 700;
   if (model === "google/gemini-2.5-flash-lite") return 1024;
   if (model === "google/gemini-2.5-flash") return 2048;
   return 4096; // Pro
