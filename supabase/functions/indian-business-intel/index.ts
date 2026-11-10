@@ -39,30 +39,32 @@ function summarizeForAI(data: Record<string, unknown>[], columns: string[], maxR
     }
     groupCounts[c] = Object.fromEntries(Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 10));
   }
-  return { rows: data.length, columns, numeric_stats: stats, categorical_top_values: groupCounts, sample: data.slice(0, Math.min(maxRows, 50)) };
+  return { rows: data.length, columns, numeric_stats: stats, categorical_top_values: groupCounts, sample: data.slice(0, 5) };
 }
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   try {
-    const { module, data, columns, datasetName } = await req.json();
+    const { module, data, columns, datasetName, summary: preSummary } = await req.json();
     if (!module || !PROMPTS[module]) {
       return new Response(JSON.stringify({ success: false, error: "Invalid module" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
-    if (!Array.isArray(data) || !data.length) {
+    if (!preSummary && (!Array.isArray(data) || !data.length)) {
       return new Response(JSON.stringify({ success: false, error: "No data provided" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
 
-    const summary = summarizeForAI(data, columns || Object.keys(data[0] || {}));
-    const userMsg = `Dataset: ${datasetName || "unnamed"}\nSummary:\n${JSON.stringify(summary)}\n\nReturn JSON only. No markdown, no code fences.`;
+    const summary = preSummary && typeof preSummary === "object" ? { ...preSummary, rows: Number(preSummary.rows) || 0 } : summarizeForAI(data, columns || Object.keys(data[0] || {}));
+    if (JSON.stringify(summary).length > 12000) return new Response(JSON.stringify({ success: false, error: "Summary too large" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    const userMsg = `Dataset: ${datasetName || "unnamed"}\nSummary:\n${JSON.stringify(summary)}\n\nReturn compact JSON only, max 4 insights, max 5 list items. No markdown.`;
 
     const aiResp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
+        model: "google/gemini-2.5-flash-lite",
+        max_tokens: 600,
         messages: [{ role: "system", content: PROMPTS[module] }, { role: "user", content: userMsg }],
         response_format: { type: "json_object" },
       }),

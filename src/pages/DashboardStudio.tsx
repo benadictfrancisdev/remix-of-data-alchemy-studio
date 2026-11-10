@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import { Link } from "react-router-dom";
-import { ArrowDown, ArrowUp, LayoutGrid, Pencil, Plus, Save, Trash2, Undo2, Table2, Copy, ListFilter } from "lucide-react";
+import { Sparkles, ArrowDown, ArrowUp, LayoutGrid, Pencil, Plus, Save, Trash2, Undo2, Table2, Copy, ListFilter } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -22,6 +22,7 @@ const KINDS: { v: TileKind; label: string }[] = [
 ];
 import VisualChart from "@/components/studio/VisualChart";
 import ManualVisualBuilder from "@/components/studio/ManualVisualBuilder";
+import AIChartBuilder from "@/components/studio/AIChartBuilder";
 import DashboardFilters from "@/components/studio/DashboardFilters";
 import SupportingRecords from "@/components/studio/SupportingRecords";
 import { applyStudioFilters, loadStudioFilters, saveStudioFilters, emptyStudioFilters, studioFields, linkedStudioRows, type StudioFilterState } from "@/lib/studioFilters";
@@ -50,6 +51,7 @@ export default function DashboardStudio() {
   const [recordSelection, setRecordSelection] = useState<{tile:StudioTile;label?:string;series?:string}|null>(null);
   const [dashboardId, setDashboardId] = useState("default");
   const [newDashboard, setNewDashboard] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
   const [dashboardName, setDashboardName] = useState("");
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [layoutRevision, setLayoutRevision] = useState(0);
@@ -146,6 +148,7 @@ export default function DashboardStudio() {
             <Select value={dashboardId} onValueChange={setDashboardId}><SelectTrigger className="w-52" aria-label="Dashboard"><SelectValue /></SelectTrigger><SelectContent>{dashboards.map(d => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}</SelectContent></Select>
             <Button size="sm" variant="outline" onClick={() => setNewDashboard(true)}><LayoutGrid className="h-4 w-4 mr-1" />Create dashboard</Button>
             <Button size="sm" onClick={() => openNew("bar")}><Plus className="h-4 w-4 mr-1" />Add visualization</Button>
+            <Button size="sm" variant="outline" onClick={() => setAiOpen(true)}><Sparkles className="h-4 w-4 mr-1" />Generate with AI</Button>
             {KINDS.map(k => <Button key={k.v} size="sm" variant={k.v === "kpi" ? "default" : "outline"} onClick={() => openNew(k.v)}><Plus className="h-4 w-4 mr-1" />{k.label}</Button>)}
           </div>
           <input type="file" ref={importInput} className="hidden" accept=".csv,.xlsx,.xls,.json" aria-label="Restore full source file" onChange={e=>{const f=e.target.files?.[0];e.target.value="";if(f)void reimportFull(f)}}/>
@@ -232,6 +235,7 @@ export default function DashboardStudio() {
 
       {editing && <ManualVisualBuilder key={`${owner}:${dataset.id}:${editing.id}`} initial={editing} library={library} activeId={dataset.id} activeRows={rows} globalFilters={globalFilters} onSave={saveEditing} onClose={()=>setEditing(null)}/>}
       {recordSelection && (()=>{const source=library.find(d=>d.id===(recordSelection.tile.datasetId??dataset.id));const data=source?source.id===dataset.id?scopedRows:linkedStudioRows({...source,rows:getEffectiveRows(source)},library.map(d=>({...d,rows:getEffectiveRows(d)})),globalFilters).rows:[];const info=source?studioFields(source.columns,data):[];return <SupportingRecords {...recordSelection} rows={data} fields={info} onClose={()=>setRecordSelection(null)}/>})()}
+      {aiOpen && <AIChartBuilder dataset={dataset} library={library} owner={owner} rows={rows} onSelectDataset={id=>setActiveDataset(id)} onAdd={added=>{const ok=commitTiles(added.reduce((acc,t)=>addTile(acc,{...t,id:newTileId()}),tiles));if(ok)setAiOpen(false);return !!ok;}} onClose={()=>setAiOpen(false)}/>}
       <Dialog open={newDashboard} onOpenChange={setNewDashboard}><DialogContent><DialogHeader><DialogTitle>Create dashboard</DialogTitle></DialogHeader><Input aria-label="Dashboard name" value={dashboardName} onChange={e => setDashboardName(e.target.value)} placeholder="Dashboard name" maxLength={100} /><DialogFooter><Button variant="outline" onClick={() => setNewDashboard(false)}>Cancel</Button><Button disabled={!dashboardName.trim() || fullLibrary.loading} onClick={() => { try { const created = createStudioDashboard(owner, dataset.id, dashboardName); setDashboardId(created.id); setNewDashboard(false); setDashboardName(""); openNew("bar"); } catch (e) { toast.error(e instanceof Error ? e.message : "Dashboard could not be saved"); } }}>Create dashboard</Button></DialogFooter></DialogContent></Dialog>
       <Dialog open={!!deleteId} onOpenChange={o => !o && setDeleteId(null)}><DialogContent><DialogHeader><DialogTitle>Delete this visual?</DialogTitle></DialogHeader><DialogFooter><Button variant="outline" onClick={() => setDeleteId(null)}>Cancel</Button><Button variant="destructive" onClick={() => { if (deleteId && commitTiles(removeTile(tiles, deleteId))) setDeleteId(null); }}>Delete visual</Button></DialogFooter></DialogContent></Dialog>
     </main>

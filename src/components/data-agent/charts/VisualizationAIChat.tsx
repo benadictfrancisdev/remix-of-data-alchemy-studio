@@ -111,7 +111,7 @@ Sample stats: ${stats.slice(0, 3).map(s => `${s.column}(avg:${s.avg})`).join(", 
       const { data: responseData, error } = await supabase.functions.invoke('data-agent', {
         body: {
           action: 'query',
-          data: data.slice(0, 500),
+          data: data.slice(0, 20),
           columns,
           query: input.trim(),
           conversationHistory

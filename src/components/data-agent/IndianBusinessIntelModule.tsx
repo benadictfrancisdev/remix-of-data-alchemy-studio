@@ -46,6 +46,25 @@ interface Props {
   datasetName: string;
 }
 
+// Stats-first: only compact aggregates leave the browser (keeps AI tokens tiny).
+function buildSummary(data: Record<string, unknown>[], columns: string[]) {
+  const numeric_stats: Record<string, unknown> = {}, categorical_top_values: Record<string, Record<string, number>> = {};
+  let cats = 0;
+  for (const c of columns.slice(0, 30)) {
+    const vals = data.map(r => r[c]).filter(v => v !== null && v !== undefined && v !== "");
+    const nums = vals.map(Number).filter(n => Number.isFinite(n));
+    if (vals.length && nums.length / vals.length > 0.9) {
+      let sum = 0, min = Infinity, max = -Infinity; for (const n of nums) { sum += n; if (n < min) min = n; if (n > max) max = n; }
+      numeric_stats[c] = { count: nums.length, sum: +sum.toFixed(2), avg: +(sum / nums.length).toFixed(2), min, max };
+    } else if (cats < 6) {
+      cats++; const counts: Record<string, number> = {};
+      for (const v of vals) { const k = String(v).slice(0, 40); counts[k] = (counts[k] || 0) + 1; }
+      categorical_top_values[c] = Object.fromEntries(Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 8));
+    }
+  }
+  return { rows: data.length, columns: columns.slice(0, 30), numeric_stats, categorical_top_values };
+}
+
 const IndianBusinessIntelModule = ({ module, data, columns, datasetName }: Props) => {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<AIResponse | null>(null);
@@ -62,7 +81,7 @@ const IndianBusinessIntelModule = ({ module, data, columns, datasetName }: Props
     try {
       const { data: resp, error } = await invokeEdgeFunction<{ success: boolean; data: AIResponse; error?: string }>(
         "indian-business-intel",
-        { module, data: data.slice(0, 500), columns, datasetName }
+        { module, summary: buildSummary(data, columns), columns: columns.slice(0, 30), datasetName }
       );
       if (error) throw new Error(error.message);
       if (!resp?.success) throw new Error(resp?.error || "Analysis failed");
