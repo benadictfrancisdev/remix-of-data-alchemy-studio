@@ -5,7 +5,7 @@ const testimonials = [
   {
     name: "Priya S.",
     role: "Founder, D2C Brand",
-    text: "SpaceForge replaced our ₹50K/month analyst. We get the same insights in 10 seconds.",
+    text: "SpaceForge replaced our outsourced analyst. We get the same insights in 10 seconds.",
     rating: 5,
   },
   {
@@ -17,7 +17,7 @@ const testimonials = [
   {
     name: "Ananya R.",
     role: "CEO, EdTech Startup",
-    text: "I upload my Tally exports and get investor-ready reports instantly. Game changer for Indian founders.",
+    text: "I upload my Tally exports and get investor-ready reports instantly. Game changer for founders.",
     rating: 5,
   },
   {
@@ -37,7 +37,7 @@ const SocialProofBanner = () => {
             Loved by <span className="text-primary">founders & analysts</span> worldwide
           </h2>
           <p className="text-muted-foreground max-w-md mx-auto text-sm">
-            From solo founders in India to enterprise data teams globally — SpaceForge is the decision engine they trust.
+            From solo founders to enterprise data teams — SpaceForge is the decision engine they trust.
           </p>
         </div>
 

@@ -13,7 +13,7 @@ function Rail({ side }: { side: "left" | "right" }) {
       </div>
       <div className="sf-rail-panel">
         <div className="sf-rail-heading">{input ? <FileSpreadsheet /> : <ChartNoAxesCombined />}<span>{input ? "Monthly sales" : "Revenue trend"}</span></div>
-        <span className="sf-rail-caption">₹ thousands</span>
+        <span className="sf-rail-caption">thousands</span>
         {input ? (
           <div className="sf-rail-sheet">
             <div className="sf-rail-sheet-head"><span>Month</span><span>Revenue</span></div>

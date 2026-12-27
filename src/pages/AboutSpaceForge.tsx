@@ -98,8 +98,7 @@ const AboutSpaceForge = () => (
           <h2 className="text-2xl font-bold text-foreground mb-3">Who SpaceForge is for</h2>
           <p className="text-muted-foreground leading-relaxed">
             Founders, finance and operations leads, agencies and small data teams who work in
-            spreadsheets today and need faster, more reliable answers from that same data. Indian
-            SMBs can bring data straight from Tally, Zoho Books, Busy and Vyapar.
+            spreadsheets today and need faster, more reliable answers from that same data.
           </p>
         </section>
 

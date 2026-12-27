@@ -24,7 +24,7 @@ const Footer = () => {
     { label: "Leaderboard", href: "/leaderboard" },
     { label: "Blog", href: "/blog" },
     { label: "Tutorials", href: "/docs" },
-    { label: "Support", href: "mailto:spaceforge26@gmail.com", external: true },
+    { label: "Support", href: "/contact" },
   ];
 
   const company = [
@@ -33,6 +33,8 @@ const Footer = () => {
     { label: "Founder — Benadict Francis", href: "/founder" },
     { label: "Privacy Policy", href: "/privacy" },
     { label: "Terms of Service", href: "/terms" },
+    { label: "Refund Policy", href: "/refund" },
+    { label: "Contact", href: "/contact" },
   ];
 
 
@@ -185,9 +187,11 @@ const Footer = () => {
               <img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1107965&theme=light&t=1775116625511" alt="Space Forge - AI that turns data into instant decisions | Product Hunt" width="250" height="54" className="h-10 w-auto" />
             </a>
           </div>
-          <div className="flex items-center gap-4 text-sm text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
             <Link to="/privacy" className="hover:text-primary transition-colors">Privacy</Link>
             <Link to="/terms" className="hover:text-primary transition-colors">Terms</Link>
+            <Link to="/refund" className="hover:text-primary transition-colors">Refunds</Link>
+            <Link to="/contact" className="hover:text-primary transition-colors">Contact</Link>
             <Link to="/docs" className="hover:text-primary transition-colors">Docs</Link>
           </div>
         </div>

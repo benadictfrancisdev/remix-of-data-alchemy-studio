@@ -1,6 +1,6 @@
 import { memo } from "react";
 
-const integrations = ["Excel", "CSV", "Google Sheets", "PDF", "JSON", "Tally Prime", "Zoho Books", "Vyapar", "Razorpay", "Webhooks"];
+const integrations = ["Excel", "CSV", "Google Sheets", "PDF", "JSON", "Accounting exports", "Webhooks"];
 
 const Integrations = () => {
   return (

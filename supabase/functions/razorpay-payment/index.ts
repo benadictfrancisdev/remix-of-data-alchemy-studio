@@ -221,6 +221,8 @@ Deno.serve(async (req) => {
 
     // ─── REFUND ───────────────────────────────────────────────
     if (action === "refund") {
+      // Policy: no refunds. Pro can be cancelled at any time and stays until the paid period ends.
+      return errRes("Refunds are not offered. You can cancel Pro at any time and keep it until the end of the paid period.", "REFUNDS_NOT_OFFERED", 400);
       if (!RAZORPAY_KEY_ID || !RAZORPAY_KEY_SECRET) {
         return errRes("Payment gateway not configured", "GATEWAY_NOT_CONFIGURED", 500);
       }

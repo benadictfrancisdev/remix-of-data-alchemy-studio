@@ -1,3 +1,4 @@
+import { defaultDateOrder } from "@/lib/format";
 import { useRef, useState } from "react";
 import { Loader2, Plus, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -27,7 +28,7 @@ export default function AIChartBuilder({ dataset, library, owner, rows, onSelect
   const [busy, setBusy] = useState(false);
   const [selected, setSelected] = useState(0);
   const inFlight = useRef(false);
-  const fields = inferFields(dataset.columns, rows);
+  const fields = inferFields(dataset.columns, rows, dataset.dateOrder ?? defaultDateOrder());
   const metadata = { id: dataset.id, name: dataset.name, fields: fields.map(f => ({ name: f.name, type: f.type })) };
   const version = getDatasetVersion(dataset);
   const propose = async () => {

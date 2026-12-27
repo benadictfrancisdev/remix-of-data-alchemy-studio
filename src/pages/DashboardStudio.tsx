@@ -9,7 +9,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import SEO from "@/components/SEO";
 import { useActiveDataset } from "@/hooks/useActiveDataset";
-import { getEffectiveRows, getDatasetOwner, saveDataset, setActiveDataset } from "@/lib/datasetLibrary";
+import { datasetCurrency, getEffectiveRows, getDatasetOwner, saveDataset, setActiveDataset } from "@/lib/datasetLibrary";
+import DatasetSettings from "@/components/data-agent/DatasetSettings";
 import { inferFields, measureLabel, type Row } from "@/lib/queryEngine";
 import {
   addTile, editCell, moveTile, newTileId, removeTile, tileErrors, updateTile,
@@ -72,7 +73,7 @@ export default function DashboardStudio() {
   useEffect(() => { setDashboardId("default"); setDraftRows(null); setPage(0); setEditing(null); setRecordSelection(null); setNewDashboard(false); setDeleteId(null); }, [dataset?.id, owner]);
   useEffect(() => { setTiles(dataset ? loadDashboardTiles(owner, dataset.id, dashboardId) : []); setGlobalFilters(dataset ? loadStudioFilters(owner,dataset.id,dashboardId) : emptyStudioFilters("")); setRecordSelection(null); }, [dataset?.id, owner, dashboardId]); // eslint-disable-line react-hooks/exhaustive-deps
   const rows = draftRows ?? baseRows;
-  const fields = useMemo(() => dataset ? studioFields(dataset.columns, rows) : [], [dataset, rows]);
+  const fields = useMemo(() => dataset ? studioFields(dataset.columns, rows, dataset.dateOrder) : [], [dataset, rows]);
 
   const scopedRows = useMemo(() => dataset ? applyStudioFilters(rows,fields,dataset.id,globalFilters) : [], [rows,fields,dataset,globalFilters]);
   const changeFilters = (state:StudioFilterState) => { if(!dataset)return;try { saveStudioFilters(owner,dataset.id,dashboardId,state);setGlobalFilters(state);setRecordSelection(null); } catch { toast.error("Filters could not be saved. Your previous filters are unchanged."); } };
@@ -191,10 +192,11 @@ export default function DashboardStudio() {
           <p className="text-sm text-muted-foreground">Build your own dashboard and edit your data. Numbers are calculated directly from your rows.</p>
         </div>
         <Select value={dataset.id} onValueChange={id => setActiveDataset(id)}>
-          <SelectTrigger className="w-64" aria-label="Dataset"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="w-full sm:w-64" aria-label="Dataset"><SelectValue /></SelectTrigger>
           <SelectContent>{library.map(d => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}</SelectContent>
         </Select>
       </div>
+      <DatasetSettings datasetId={dataset.id} fields={fields} className="mt-4" />
 
       <div className="mt-4 flex gap-2 border-b border-border" role="tablist">
         {([["dashboard", "My dashboard", LayoutGrid], ["data", "Edit data", Table2]] as const).map(([v, label, Icon]) => (
@@ -234,7 +236,7 @@ export default function DashboardStudio() {
                 const source = library.find(d => d.id === (t.datasetId ?? dataset.id));
                 const linked = source ? linkedStudioRows({...source,rows:getEffectiveRows(source)},library.map(d=>({...d,rows:getEffectiveRows(d)})),globalFilters) : null;
                 const sourceRows = source ? source.id === dataset.id ? scopedRows : linked?.rows ?? [] : [];
-                const sourceFields = source ? source.id === dataset.id ? fields : studioFields(source.columns,sourceRows) : [];
+                const sourceFields = source ? source.id === dataset.id ? fields : studioFields(source.columns,sourceRows,source.dateOrder) : [];
                 const errs = fullLibrary.loading ? ["Loading full dataset…"] : fullLibrary.error ? [fullLibrary.error] : linked?.error ? [linked.error] : source ? tileErrors(t, sourceFields) : ["Source dataset is no longer available"];
                 return (
                   <article key={t.id} className={`rounded-lg border border-border bg-card p-4 ${t.width === "wide" ? "sm:col-span-2 xl:col-span-4" : ["kpi", "statistic"].includes(t.kind) ? "" : "sm:col-span-2"}`}>
@@ -250,7 +252,7 @@ export default function DashboardStudio() {
                         <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={`View records ${t.title}`} onClick={()=>setRecordSelection({tile:t})}><ListFilter className="h-3.5 w-3.5"/></Button>
                     </header>
                     {t.description && <p className="mt-2 text-xs text-muted-foreground">{t.description}</p>}
-                    {errs.length ? <p className="mt-3 text-sm text-destructive">{errs[0]}. Edit this card to fix it.</p> : <VisualChart tile={t} rows={sourceRows} fields={sourceFields} onSelect={t.kind === "histogram" ? undefined : (label,series)=>setRecordSelection({tile:t,label,series})} />}
+                    {errs.length ? <p className="mt-3 text-sm text-destructive">{errs[0]}. Edit this card to fix it.</p> : <VisualChart tile={t} rows={sourceRows} fields={sourceFields} currency={source?.currency ?? datasetCurrency(source?.id)} onSelect={t.kind === "histogram" ? undefined : (label,series)=>setRecordSelection({tile:t,label,series})} />}
                     <p className="mt-3 text-xs text-muted-foreground">{source?.name ?? "Missing source"} · {t.filters?.length ?? 0} filters · {measureLabel(t.measure)} · {source ? new Date(source.savedAt).toLocaleDateString() : ""}</p>
                   </article>
                 );

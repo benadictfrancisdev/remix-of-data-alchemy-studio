@@ -80,7 +80,7 @@ const FAQS = [
   },
   {
     q: "Who is SpaceForge for?",
-    a: "Founders, finance and operations leads, agencies and small data teams who work in spreadsheets today. Indian SMBs can bring data straight from Tally, Zoho Books, Busy and Vyapar exports.",
+    a: "Founders, finance and operations leads, agencies and small data teams who work in spreadsheets today.",
   },
   {
     q: "What can SpaceForge do beyond dashboards?",

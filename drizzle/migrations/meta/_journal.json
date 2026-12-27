@@ -15,6 +15,13 @@
       "when": 1798381733321,
       "tag": "0001_razorpay_pro_subscriptions",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798382411143,
+      "tag": "0002_delete_user_data",
+      "breakpoints": true
     }
   ]
 }

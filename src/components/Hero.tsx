@@ -23,7 +23,7 @@ const metrics: [number, string][] = [
   [0, "Raw rows sent to AI"],
 ];
 
-const sources = ["Excel", "CSV", "Google Sheets", "JSON", "PDF tables", "Tally Prime", "Zoho Books", "Vyapar", "Busy"];
+const sources = ["Excel", "CSV", "Google Sheets", "JSON", "PDF tables", "Accounting exports"];
 
 export default function Hero() {
   const { still, paused, reduced, toggle } = useHeroMotion();

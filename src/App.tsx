@@ -41,6 +41,8 @@ const BlogFounderAI   = lazy(() => import("./pages/BlogFounderAI"));
 const BlogIndianIntel = lazy(() => import("./pages/BlogIndianIntel"));
 const Privacy         = lazy(() => import("./pages/Privacy"));
 const Terms           = lazy(() => import("./pages/Terms"));
+const Refund          = lazy(() => import("./pages/Refund"));
+const Contact         = lazy(() => import("./pages/Contact"));
 const Docs            = lazy(() => import("./pages/Docs"));
 const NotFound        = lazy(() => import("./pages/NotFound"));
 const SharedDashboard = lazy(() => import("./pages/SharedDashboard"));
@@ -152,6 +154,8 @@ const App = () => (
 
                     <Route path="/privacy"         element={<ErrorBoundary name="Privacy"><Privacy /></ErrorBoundary>} />
                     <Route path="/terms"           element={<ErrorBoundary name="Terms"><Terms /></ErrorBoundary>} />
+                    <Route path="/refund"          element={<ErrorBoundary name="Refund"><Refund /></ErrorBoundary>} />
+                    <Route path="/contact"         element={<ErrorBoundary name="Contact"><Contact /></ErrorBoundary>} />
                     <Route path="/docs"            element={<ErrorBoundary name="Docs"><Docs /></ErrorBoundary>} />
                     <Route path="/shared/:token"   element={<ErrorBoundary name="SharedDashboard"><SharedDashboard /></ErrorBoundary>} />
                     <Route path="/leaderboard"     element={<ErrorBoundary name="Leaderboard"><Leaderboard /></ErrorBoundary>} />

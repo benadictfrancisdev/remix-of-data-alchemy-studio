@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 
-/** Fixed sample monthly revenue (in ₹ thousands). Every figure below is computed from it, not invented. */
+/** Fixed sample monthly revenue (in thousands). Every figure below is computed from it, not invented. */
 const SAMPLE = [412, 438, 425, 461, 489, 472, 506, 531, 518, 554, 579, 601];
 
 function stats(xs: number[]) {

@@ -49,7 +49,7 @@ const Platform = () => (
             <li>Analytics Hub — KPI tiles, saved views and filtered exploration</li>
             <li>Decision Feed — ranked, explainable recommendations</li>
             <li>Report generation — executive summaries and PDF exports</li>
-            <li>Connectors — Tally, Zoho Books, Busy, Vyapar and database sources</li>
+            <li>Spreadsheet and accounting-software exports, plus database sources</li>
           </ul>
         </section>
 

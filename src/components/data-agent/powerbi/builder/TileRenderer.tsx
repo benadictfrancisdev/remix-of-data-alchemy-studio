@@ -14,6 +14,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { CalendarIcon, X } from "lucide-react";
 import { format } from "date-fns";
+import { datasetCurrency, getActiveDatasetId } from "@/lib/datasetLibrary";
 import type { BuilderTile, DashboardTheme } from "./types";
 import { evaluateFormula } from "@/lib/formulaEngine";
 import type { CalculatedField } from "@/lib/formulaEngine";
@@ -51,10 +52,10 @@ function aggregateBy(rows: Record<string, unknown>[], xField: string, yField: st
 
 function formatNumber(v: number, fmt?: string) {
   if (!Number.isFinite(v)) return "—";
-  if (fmt === "compact") return new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(v);
-  if (fmt === "currency") return new Intl.NumberFormat("en", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(v);
+  if (fmt === "compact") return new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 }).format(v);
+  if (fmt === "currency") return new Intl.NumberFormat(undefined, { style: "currency", currency: datasetCurrency(getActiveDatasetId()), maximumFractionDigits: 0 }).format(v);
   if (fmt === "percent") return `${v.toFixed(1)}%`;
-  return new Intl.NumberFormat("en").format(Math.round(v * 100) / 100);
+  return new Intl.NumberFormat().format(Math.round(v * 100) / 100);
 }
 
 const TileRenderer = ({ tile, rows, theme, calculatedFields, onSlicerChange }: Props) => {

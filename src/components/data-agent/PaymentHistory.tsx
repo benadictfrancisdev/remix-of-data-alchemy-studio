@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useRazorpay } from "@/hooks/useRazorpay";
 import { useToast } from "@/hooks/use-toast";
+import { formatCurrency, formatDate, formatNumber, isCurrency } from "@/lib/format";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -22,7 +23,8 @@ interface Payment {
   metadata?: { currency?: string } | null;
 }
 
-const money = (p: Payment) => `${p.metadata?.currency === "USD" ? "$" : "₹"}${p.amount_inr}`;
+// Newer payments carry their currency; older rows only have a bare amount.
+const money = (p: Payment) => isCurrency(p.metadata?.currency) ? formatCurrency(p.amount_inr, p.metadata.currency) : formatNumber(p.amount_inr);
 
 interface Subscription {
   id: string;
@@ -67,11 +69,8 @@ const PaymentHistory = () => {
     }
   };
 
-  const isRefundable = (payment: Payment) => {
-    if (payment.status !== "captured") return false;
-    const days = (Date.now() - new Date(payment.created_at).getTime()) / (1000 * 60 * 60 * 24);
-    return days <= 7;
-  };
+  // Policy: payments are not refunded, so no refund action is offered.
+  const isRefundable = (_payment: Payment) => false;
 
   const statusColor = (status: string) => {
     switch (status) {
@@ -123,7 +122,7 @@ const PaymentHistory = () => {
                 <TableBody>
                   {payments.map((p) => (
                     <TableRow key={p.id}>
-                      <TableCell className="text-sm">{new Date(p.created_at).toLocaleDateString()}</TableCell>
+                      <TableCell className="text-sm">{formatDate(p.created_at)}</TableCell>
                       <TableCell className="font-medium">{money(p)}</TableCell>
                       <TableCell><Badge variant={statusColor(p.status)}>{p.status}</Badge></TableCell>
                       <TableCell className="text-xs text-muted-foreground font-mono">{p.razorpay_order_id?.slice(0, 16)}...</TableCell>

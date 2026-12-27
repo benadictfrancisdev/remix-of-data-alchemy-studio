@@ -364,7 +364,7 @@ const ADAAgentManager = () => {
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] text-muted-foreground">{report.tokens_used} tokens • ₹{report.cost_inr}</span>
+                        <span className="text-[10px] text-muted-foreground">{report.tokens_used?.toLocaleString()} tokens</span>
                         {expandedReport === report.id ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
                       </div>
                     </div>

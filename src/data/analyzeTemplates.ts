@@ -47,11 +47,11 @@ export const analyzeTemplates: AnalyzeTemplate[] = [
     slug: "tally-excel-export",
     title: "Analyze Tally Excel Export — Instant Dashboard | SpaceForge",
     description:
-      "Drop your Tally export and get an executive dashboard, P&L summary, and the insights your CA misses — in 60 seconds. Free. Data stays in your browser.",
+      "Drop your Tally export and get an executive dashboard, P&L summary, and the insights a month-end review misses — in 60 seconds. Free. Data stays in your browser.",
     h1: "Turn your Tally export into a CEO dashboard",
     intent:
-      "Built for Indian businesses running on Tally who need a clear picture without waiting for the month-end CA call.",
-    audience: "Indian SMB founders running Tally / Tally Prime",
+      "Built for businesses running on Tally who need a clear picture without waiting for the month-end accounts call.",
+    audience: "Founders running Tally / Tally Prime",
     fileTypes: ["Tally Day Book export", "Ledger XLSX", "Sales Register CSV"],
     painPoints: [
       "Tally reports are accurate but ugly — and no one shares them in meetings",
@@ -82,7 +82,7 @@ export const analyzeTemplates: AnalyzeTemplate[] = [
       "Zoho dashboards are generic — they don't surface YOUR anomalies",
       "Invoice ageing is hidden in a sub-menu",
       "You can't drag-and-drop charts into an investor update",
-      "GST reconciliation eats your Saturday",
+      "Tax reconciliation eats your Saturday",
     ],
     insights: [
       "Cash runway projection from real receivables",

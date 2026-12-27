@@ -21,7 +21,7 @@ const planName = (id: string) => id ? id.charAt(0).toUpperCase() + id.slice(1) :
 
 /** One sentence naming the limit that was reached. */
 export function limitMessage(hit: LimitHit): string {
-  const plan = planName(hit.plan), max = hit.max?.toLocaleString("en-US");
+  const plan = planName(hit.plan), max = hit.max?.toLocaleString();
   switch (hit.limit) {
     case "monthly_ai_credits": return `You've used all ${max} AI credits included in the ${plan} plan this month.`;
     case "max_datasets": return `The ${plan} plan stores up to ${max} datasets. Remove one or upgrade to add more.`;
@@ -89,13 +89,13 @@ export function dashboardLimitReached(plan: Plan | null, existing: number): bool
 /** Rows shown in Settings: what is used against what the plan allows. */
 export function usageRows(u: PlanUsage): { name: LimitName; label: string; used: number | null; max: number | null; text: string }[] {
   const row = (name: LimitName, used: number | null, max: number | null, text: string) => ({ name, label: LIMIT_LABEL[name], used, max, text });
-  const of = (used: number, max: number | null) => max === null ? `${used.toLocaleString("en-US")} used · unlimited` : `${used.toLocaleString("en-US")} of ${max.toLocaleString("en-US")}`;
+  const of = (used: number, max: number | null) => max === null ? `${used.toLocaleString()} used · unlimited` : `${used.toLocaleString()} of ${max.toLocaleString()}`;
   return [
     row("monthly_ai_credits", u.usage.ai_credits_used, u.plan.monthly_ai_credits, of(u.usage.ai_credits_used, u.plan.monthly_ai_credits)),
     row("max_datasets", u.usage.datasets, u.plan.max_datasets, of(u.usage.datasets, u.plan.max_datasets)),
     row("max_dashboards", u.usage.dashboards, u.plan.max_dashboards, of(u.usage.dashboards, u.plan.max_dashboards)),
     row("max_share_links", u.usage.share_links, u.plan.max_share_links, of(u.usage.share_links, u.plan.max_share_links)),
-    row("max_rows", null, u.plan.max_rows, u.plan.max_rows === null ? "Unlimited" : `Up to ${u.plan.max_rows.toLocaleString("en-US")}`),
+    row("max_rows", null, u.plan.max_rows, u.plan.max_rows === null ? "Unlimited" : `Up to ${u.plan.max_rows.toLocaleString()}`),
     row("pdf_export", null, null, u.plan.pdf_export ? "Included" : "Not included"),
   ];
 }
@@ -109,7 +109,7 @@ export const DEFAULT_PLANS: Record<"free" | "pro", Plan> = {
 };
 /** What a plan includes, as shown on the Pricing page. */
 export function planFeatureRows(plan: Plan): { name: LimitName; label: string; value: string; included: boolean }[] {
-  const n = (v: number | null) => (v === null ? "Unlimited" : v.toLocaleString("en-US"));
+  const n = (v: number | null) => (v === null ? "Unlimited" : v.toLocaleString());
   return [
     { name: "max_datasets", label: "Saved datasets", value: n(plan.max_datasets), included: true },
     { name: "max_rows", label: "Rows per dataset", value: plan.max_rows === null ? "Unlimited" : `Up to ${n(plan.max_rows)}`, included: true },

@@ -4,6 +4,9 @@ import { AlertCircle, LayoutGrid } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { inferFields } from "@/lib/queryEngine";
+import { useActiveDataset } from "@/hooks/useActiveDataset";
+import { defaultDateOrder } from "@/lib/format";
+import DatasetSettings from "./DatasetSettings";
 import type { DatasetState } from "@/pages/DataAgent";
 
 const TYPE_LABEL = { number: "Number", date: "Date", text: "Text" } as const;
@@ -12,7 +15,9 @@ const TYPE_LABEL = { number: "Number", date: "Date", text: "Text" } as const;
 export default function UploadSummary({ dataset, onUploadAnother }: { dataset: DatasetState; onUploadAnother: () => void }) {
   const navigate = useNavigate();
   const rows = dataset.cleanedData ?? dataset.rawData;
-  const fields = useMemo(() => inferFields(dataset.columns, rows), [dataset.columns, rows]);
+  const stored = useActiveDataset().dataset;
+  const dateOrder = stored?.dateOrder ?? defaultDateOrder();
+  const fields = useMemo(() => inferFields(dataset.columns, rows, dateOrder), [dataset.columns, rows, dateOrder]);
   const total = dataset.rowCount ?? rows.length;
 
   if (!dataset.columns.length) return (
@@ -43,6 +48,7 @@ export default function UploadSummary({ dataset, onUploadAnother }: { dataset: D
       <ul className="mt-2 flex flex-wrap gap-1.5">
         {fields.map(f => <li key={f.name}><Badge variant="secondary" className="font-normal max-w-full"><span className="truncate max-w-[14rem]">{f.name}</span><span className="ml-1.5 text-muted-foreground">{TYPE_LABEL[f.type]}</span></Badge></li>)}
       </ul>
+      {stored && <DatasetSettings datasetId={stored.id} fields={fields} className="mt-4" />}
       <p className="mt-3 text-xs text-muted-foreground">Create my dashboard adds up to 4 key numbers and 4 charts, calculated from all {total.toLocaleString()} rows. Signed-in accounts use 1 AI credit to plan it; without AI it is built with local rules.</p>
     </section>
   );

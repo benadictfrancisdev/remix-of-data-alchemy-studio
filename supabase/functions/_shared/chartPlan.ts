@@ -15,7 +15,7 @@ const visualObject = z.object({
   dateGrain: z.enum(["day", "week", "month", "quarter", "year"]).optional(),
   limit: z.number().int().min(1).max(500).default(50),
   sort: z.object({ by: z.enum(["label", "value"]), dir: z.enum(["asc", "desc"]) }).strict().optional(),
-  formatting: z.object({ number: z.enum(["number", "compact", "INR", "percent"]).default("number"), color: z.enum(["primary", "chart-2", "chart-3", "chart-4"]).default("primary"), labels: z.boolean().default(false), showLegend: z.boolean().default(true) }).strict().optional(),
+  formatting: z.object({ number: z.enum(["number", "compact", "currency", "INR", "percent"]).default("number"), color: z.enum(["primary", "chart-2", "chart-3", "chart-4"]).default("primary"), labels: z.boolean().default(false), showLegend: z.boolean().default(true) }).strict().optional(),
   width: z.enum(["normal", "wide"]).default("normal"), height: z.enum(["normal", "tall"]).default("normal"),
 }).strict();
 export interface VisualDefinition {
@@ -25,7 +25,7 @@ export interface VisualDefinition {
   filters: { field: string; op: typeof filterOps[number]; value: string }[]; filterLogic: "and" | "or";
   dateGrain?: "day" | "week" | "month" | "quarter" | "year"; limit: number;
   sort?: { by: "label" | "value"; dir: "asc" | "desc" };
-  formatting?: { number: "number" | "compact" | "INR" | "percent"; color: "primary" | "chart-2" | "chart-3" | "chart-4"; labels: boolean; showLegend: boolean };
+  formatting?: { number: "number" | "compact" | "currency" | "INR" | "percent"; color: "primary" | "chart-2" | "chart-3" | "chart-4"; labels: boolean; showLegend: boolean };
   width: "normal" | "wide"; height: "normal" | "tall";
 }
 // Explicit outputs preserve required keys under the host's non-strictNullChecks TS configuration.

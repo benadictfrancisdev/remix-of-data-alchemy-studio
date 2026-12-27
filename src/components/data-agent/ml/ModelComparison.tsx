@@ -235,7 +235,7 @@ const ModelComparison = ({ models }: ModelComparisonProps) => {
                     </TableCell>
                     <TableCell className="max-w-xs truncate text-muted-foreground text-sm">{model.explanation || "-"}</TableCell>
                     <TableCell className="text-muted-foreground text-sm">
-                      <div className="flex items-center gap-1"><Clock className="h-3 w-3" />{format(model.trainedAt, "HH:mm:ss")}</div>
+                      <div className="flex items-center gap-1"><Clock className="h-3 w-3" />{new Date(model.trainedAt).toLocaleTimeString()}</div>
                     </TableCell>
                     <TableCell>
                       <Badge variant={model.status === "ready" ? "default" : "secondary"} className="gap-1">

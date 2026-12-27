@@ -159,8 +159,8 @@ export const FEATURE_PAGES: FeaturePageContent[] = [
         ],
       },
       {
-        heading: "Built for Indian business stacks too",
-        body: "Data can arrive from Tally, Zoho Books, Busy and Vyapar exports as well as generic spreadsheets, so finance teams do not need to reshape files first.",
+        heading: "Works with accounting exports too",
+        body: "Data can arrive from accounting-software exports as well as generic spreadsheets, so finance teams do not need to reshape files first.",
       },
     ],
     related: [

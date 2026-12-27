@@ -54,10 +54,10 @@ export function computeTile(t: StudioTile, rows: Row[], fields: FieldInfo[]): { 
   }, fields);
   let data = res.rows.map(r => ({ label: t.dimension ? String(r[t.dimension]) : label, value: (r[label] as number | null) ?? null, ...(t.legend ? { series: String(r[t.legend]) } : {}), ...(t.secondaryMeasure ? { size: (r[measureLabel(t.secondaryMeasure)] as number | null) ?? null } : {}) }));
   if (["scatter", "bubble"].includes(t.kind)) {
-    data = filterQueryRows(rows, t.filters ?? [], t.filterLogic).flatMap(r => { const x = toNumber(r[t.dimension ?? ""]), value = toNumber(r[t.measure.field]), size = t.secondaryMeasure ? toNumber(r[t.secondaryMeasure.field]) : undefined; return x === null || value === null || (t.kind === "bubble" && (size === null || size === undefined || size < 0)) ? [] : [{ label: String(x), value, ...(size !== undefined ? { size } : {}) }]; }).slice(0, t.limit ?? 50);
+    data = filterQueryRows(rows, t.filters ?? [], t.filterLogic, fields).flatMap(r => { const x = toNumber(r[t.dimension ?? ""]), value = toNumber(r[t.measure.field]), size = t.secondaryMeasure ? toNumber(r[t.secondaryMeasure.field]) : undefined; return x === null || value === null || (t.kind === "bubble" && (size === null || size === undefined || size < 0)) ? [] : [{ label: String(x), value, ...(size !== undefined ? { size } : {}) }]; }).slice(0, t.limit ?? 50);
   }
   if (t.kind === "histogram") {
-    const values = filterQueryRows(rows, t.filters ?? [], t.filterLogic).map(r => toNumber(r[t.measure.field])).filter((v): v is number => v !== null);
+    const values = filterQueryRows(rows, t.filters ?? [], t.filterLogic, fields).map(r => toNumber(r[t.measure.field])).filter((v): v is number => v !== null);
     if (!values.length) data = []; else { const lo = values.reduce((a, b) => Math.min(a, b), Infinity), hi = values.reduce((a, b) => Math.max(a, b), -Infinity), step = (hi - lo) / 10 || 1; data = Array.from({ length: 10 }, (_, i) => ({ label: `${(lo + i * step).toFixed(1)}–${(lo + (i + 1) * step).toFixed(1)}`, value: values.filter(v => Math.min(9, Math.floor((v - lo) / step)) === i).length })); }
   }
   return { data, value: data[0]?.value ?? null, matchedRows: res.matchedRows };

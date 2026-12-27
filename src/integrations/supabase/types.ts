@@ -2439,6 +2439,7 @@ export type Database = {
         }
         Returns: Json
       }
+      delete_user_data: { Args: { _uid: string }; Returns: Json }
       effective_plan: {
         Args: { _uid: string }
         Returns: {

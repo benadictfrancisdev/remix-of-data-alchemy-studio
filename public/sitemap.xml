@@ -18,6 +18,8 @@
   <url><loc>https://www.spaceforge.in/persona-reports</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.spaceforge.in/privacy</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <url><loc>https://www.spaceforge.in/terms</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://www.spaceforge.in/refund</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://www.spaceforge.in/contact</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <url><loc>https://www.spaceforge.in/analyze/shopify-sales-data</loc><changefreq>monthly</changefreq><priority>0.85</priority></url>
   <url><loc>https://www.spaceforge.in/analyze/tally-excel-export</loc><changefreq>monthly</changefreq><priority>0.85</priority></url>
   <url><loc>https://www.spaceforge.in/analyze/zoho-books-report</loc><changefreq>monthly</changefreq><priority>0.85</priority></url>

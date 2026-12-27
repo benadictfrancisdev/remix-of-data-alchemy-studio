@@ -1,3 +1,5 @@
+import { defaultCurrency, type CurrencyCode } from "./format";
+import type { DateOrder } from "./dates";
 // Lightweight client-side dataset library — keeps multiple uploaded datasets
 // in localStorage so the user can switch between them and survive refreshes
 // or tab switches without re-uploading.
@@ -20,6 +22,10 @@ export interface StoredDataset {
   fingerprint?: string;
   state?: "raw" | "cleaned";
   fullDataVersion?: string;
+  /** The currency this dataset's money columns are in. Unset means the browser's default. */
+  currency?: CurrencyCode;
+  /** How ambiguous dates such as 03/04/2024 are read. Unset means the browser's convention. */
+  dateOrder?: DateOrder;
 }
 
 /** What the browser had to do to make room for a save. Never persisted. */
@@ -214,8 +220,11 @@ export const saveDataset = (input: {
   const sampledCleaned = input.cleanedRows && input.cleanedRows.length > MAX_ROWS
     ? input.cleanedRows.slice(0, MAX_ROWS) : input.cleanedRows;
   const id = input.id || `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-  let record = buildRecord({ id, name: input.name, columns: input.columns, rows: sampled,
-    rowCount: input.rowCount ?? null, cleanedRows: sampledCleaned });
+  // Re-saving a dataset (cleaning, edits) keeps the currency and date order chosen for it.
+  const previous = listDatasets().find(d => d.id === id);
+  const settings = { ...(previous?.currency ? { currency: previous.currency } : {}), ...(previous?.dateOrder ? { dateOrder: previous.dateOrder } : {}) };
+  let record: StoredDataset = { ...buildRecord({ id, name: input.name, columns: input.columns, rows: sampled,
+    rowCount: input.rowCount ?? null, cleanedRows: sampledCleaned }), ...settings };
 
   // Oldest first; the dataset being saved is never a candidate.
   let others = listDatasets().filter(d => d.id !== id).sort((a, b) => a.savedAt - b.savedAt);
@@ -241,12 +250,12 @@ export const saveDataset = (input: {
       const next = Math.floor(current / 2);
       if (next < MIN_TRIM_ROWS) break;
       trimmedTo = next;
-      record = buildRecord({
+      record = { ...buildRecord({
         id, name: input.name, columns: input.columns,
         rows: sampled.slice(0, next),
         rowCount: input.rowCount ?? input.rows.length,
         cleanedRows: sampledCleaned?.slice(0, next),
-      });
+      }), ...settings };
     }
   }
   if (lastError) throw lastError;
@@ -269,6 +278,20 @@ export const setActiveDataset = (id: string | null) => {
   writeLegacyMirror(active);
   notify();
 };
+
+/** Sets a dataset's currency or date order. Rows and identity are untouched. Throws when storage is full. */
+export const updateDatasetSettings = (id: string, patch: { currency?: CurrencyCode; dateOrder?: DateOrder }): StoredDataset | null => {
+  const items = listDatasets();
+  const index = items.findIndex(d => d.id === id);
+  if (index < 0) return null;
+  items[index] = { ...items[index], ...patch };
+  writeLibrary(items);
+  notify();
+  return items[index];
+};
+/** The currency to show a dataset's money in: its own choice, else the browser's default. */
+export const datasetCurrency = (id?: string | null): CurrencyCode =>
+  (id ? listDatasets().find(d => d.id === id)?.currency : undefined) ?? defaultCurrency();
 
 export const removeDataset = (id: string): StoredDataset | null => {
   const items = listDatasets();

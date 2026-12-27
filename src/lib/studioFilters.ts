@@ -1,3 +1,5 @@
+import { defaultDateOrder } from "./format";
+import type { DateOrder } from "./dates";
 import { z } from "zod";
 import { filterQueryRows, queryBucket, inferFields, type Row, type FieldInfo } from "./queryEngine";
 import { filterSchema } from "../../supabase/functions/_shared/chartPlan";
@@ -21,7 +23,7 @@ export function applyStudioFilters(rows: Row[], fields: FieldInfo[], datasetId: 
   if(state.filters.length && tileErrors({id:"",kind:"kpi",title:"Filters",datasetId,measure:{field:fields[0]?.name??"",agg:"count"},filters:state.filters},fields).length)return [];
   const employees = new Set(state.employeeIds);
   const scoped = employees.size ? rows.filter(r=>r[state.employeeField] !== null && r[state.employeeField] !== undefined && employees.has(String(r[state.employeeField]))) : rows;
-  return filterQueryRows(scoped,state.filters,state.logic);
+  return filterQueryRows(scoped,state.filters,state.logic,fields);
 }
 export function employeeOptions(rows: Row[], idField: string) {
   const names=Object.keys(rows[0] ?? {});
@@ -33,12 +35,12 @@ export function employeeOptions(rows: Row[], idField: string) {
   return [...map.values()].sort((a,b)=>a.id.localeCompare(b.id));
 }
 export function supportingRecords(tile: StudioTile, rows: Row[], fields: FieldInfo[], label?: string, series?: string): Row[] {
-  const scoped = filterQueryRows(rows,tile.filters ?? [],tile.filterLogic);
+  const scoped = filterQueryRows(rows,tile.filters ?? [],tile.filterLogic,fields);
   if(label===undefined || !tile.dimension || ["kpi","statistic","histogram"].includes(tile.kind))return scoped;
-  const date = fields.find(f=>f.name===tile.dimension)?.type==="date";
-  return scoped.filter(r=>queryBucket(r[tile.dimension ?? ""],date?tile.dateGrain??"month":undefined)===label && (!series||!tile.legend||String(r[tile.legend])===series));
+  const dimensionField = fields.find(f=>f.name===tile.dimension), date = dimensionField?.type==="date";
+  return scoped.filter(r=>queryBucket(r[tile.dimension ?? ""],date?tile.dateGrain??"month":undefined,dimensionField?.dateOrder)===label && (!series||!tile.legend||String(r[tile.legend])===series));
 }
-export function studioFields(columns: string[], rows: Row[]): FieldInfo[] { return inferFields(columns,rows); }
+export function studioFields(columns: string[], rows: Row[], dateOrder?: DateOrder): FieldInfo[] { return inferFields(columns,rows,dateOrder ?? defaultDateOrder()); }
 
 export function validateEmployeeLink(source: {columns:string[];rows:Row[]},sourceField:string,target:{columns:string[];rows:Row[]},targetField:string):string[] {
   if(/name/i.test(sourceField)||/name/i.test(targetField))return ["Use employee identifiers, not employee names."];

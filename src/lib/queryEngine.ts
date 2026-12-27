@@ -2,13 +2,22 @@
 // Both manual building and plain-English questions compile to the same
 // validated QueryPlan, so results never depend on an AI model.
 
+import { detectDateOrder, localDayKey, parseDateValue, type DateOrder } from "./dates";
+
 export type Row = Record<string, unknown>;
 export type FieldType = "number" | "date" | "text";
 export type Aggregation = "sum" | "avg" | "count" | "min" | "max" | "distinct" | "median" | "stddev";
 export type FilterOp = "eq" | "neq" | "gt" | "lt" | "contains" | "between" | "in" | "isnull" | "notnull";
 export type DateGrain = "day" | "week" | "month" | "quarter" | "year";
 
-export interface FieldInfo { name: string; type: FieldType; role: "dimension" | "measure"; distinct: number; missing: number }
+export interface FieldInfo {
+  name: string; type: FieldType; role: "dimension" | "measure"; distinct: number; missing: number;
+  /** Date columns: the order their day and month are read in. */
+  dateOrder?: DateOrder;
+  /** Date columns: true when the values alone cannot settle the order (e.g. only 03/04/2024-style dates). */
+  ambiguousDates?: boolean;
+  dateExample?: string;
+}
 export interface MeasureSpec { field: string; agg: Aggregation }
 export interface FilterSpec { field: string; op: FilterOp; value: string }
 export interface QueryPlan {
@@ -33,17 +42,16 @@ export function toNumber(v: unknown): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-function toDate(v: unknown): Date | null {
-  if (v instanceof Date) return isNaN(v.getTime()) ? null : v;
-  if (typeof v !== "string" || !/\d{4}-\d{1,2}|\d{1,2}[/-]\d{1,2}[/-]\d{2,4}/.test(v)) return null;
-  const d = new Date(v);
-  return isNaN(d.getTime()) ? null : d;
-}
+const toDate = parseDateValue;
+const orderOf = (fields: FieldInfo[] | undefined, name: string) => fields?.find(f => f.name === name)?.dateOrder;
 
-export function inferFields(columns: string[], rows: Row[]): FieldInfo[] {
+/** `preferredOrder` is used only for date columns whose own values do not settle day-first vs month-first. */
+export function inferFields(columns: string[], rows: Row[], preferredOrder: DateOrder = "mdy"): FieldInfo[] {
   const sample = rows.slice(0, 2000);
   return columns.map(name => {
     let nums = 0, dates = 0, present = 0;
+    const finding = detectDateOrder(sample.map(r => r[name]));
+    const order = finding.order ?? preferredOrder;
     const seen = new Set<string>();
     for (const r of sample) {
       const v = r[name];
@@ -51,12 +59,13 @@ export function inferFields(columns: string[], rows: Row[]): FieldInfo[] {
       present++;
       if (seen.size < 5000) seen.add(String(v));
       if (toNumber(v) !== null) nums++;
-      else if (toDate(v)) dates++;
+      else if (toDate(v, order)) dates++;
     }
     const type: FieldType = present && nums / present >= 0.9 ? "number" : present && dates / present >= 0.9 ? "date" : "text";
     // Numeric IDs/codes with few repeats (e.g. year, id) are still measures by default; analysts can regroup.
     const idLike = /(?:^|[\s_-])(id|code|zip|pin|phone)$/i.test(name) || /[a-z](ID|Id)$/.test(name);
-    return { name, type, role: type === "number" && !idLike ? "measure" : "dimension", distinct: seen.size, missing: sample.length - present };
+    return { name, type, role: type === "number" && !idLike ? "measure" : "dimension", distinct: seen.size, missing: sample.length - present,
+      ...(type === "date" ? { dateOrder: order, ambiguousDates: finding.ambiguous, ...(finding.example ? { dateExample: finding.example } : {}) } : {}) };
   });
 }
 
@@ -82,22 +91,21 @@ export function validatePlan(plan: QueryPlan, fields: FieldInfo[]): string[] {
 
 export const measureLabel = (m: MeasureSpec) => m.agg === "count" ? `Count of ${m.field}` : m.agg === "distinct" ? `Distinct ${m.field}` : `${{ sum: "Total", avg: "Average", min: "Minimum", max: "Maximum", median: "Median", stddev: "Standard deviation" }[m.agg]} ${m.field}`;
 
-export function queryBucket(v: unknown, grain?: DateGrain): string {
+export function queryBucket(v: unknown, grain?: DateGrain, order?: DateOrder): string {
   if (!grain) return isBlank(v) ? "(blank)" : String(v);
-  const d = toDate(v);
+  const d = toDate(v, order);
   if (!d) return isBlank(v) ? "(blank)" : String(v);
   const y = d.getFullYear(), m = d.getMonth() + 1;
   if (grain === "year") return String(y);
   if (grain === "quarter") return `${y}-Q${Math.ceil(m / 3)}`;
   if (grain === "month") return `${y}-${String(m).padStart(2, "0")}`;
-  if (grain === "week") { const start = new Date(d); start.setDate(start.getDate() - (start.getDay() + 6) % 7); return start.toISOString().slice(0, 10); }
-  return d.toISOString().slice(0, 10);
+  if (grain === "week") { const start = new Date(d); start.setDate(start.getDate() - (start.getDay() + 6) % 7); return localDayKey(start); }
+  return localDayKey(d);
 }
 
-function matches(row: Row, f: FilterSpec): boolean {
+function matches(row: Row, f: FilterSpec, order?: DateOrder): boolean {
   const v = row[f.field];
-  const a = toNumber(v), b = toNumber(f.value);
-  const comparable = (x: unknown) => toNumber(x) ?? toDate(x)?.getTime() ?? null;
+  const comparable = (x: unknown) => toNumber(x) ?? toDate(x, order)?.getTime() ?? null;
   const x = comparable(v), y = comparable(f.value);
   switch (f.op) {
     case "eq": return String(v ?? "").toLowerCase() === f.value.toLowerCase();
@@ -115,11 +123,11 @@ function matches(row: Row, f: FilterSpec): boolean {
 export function runQuery(rows: Row[], plan: QueryPlan, fields: FieldInfo[]): QueryResult {
   const errors = validatePlan(plan, fields);
   if (errors.length) throw new Error(errors.join("; "));
-  const filtered = filterQueryRows(rows, plan.filters, plan.filterLogic);
+  const filtered = filterQueryRows(rows, plan.filters, plan.filterLogic, fields);
   const dateDims = new Set(fields.filter(f => f.type === "date").map(f => f.name));
   const groups = new Map<string, { keys: string[]; items: Row[] }>();
   for (const r of filtered) {
-    const keys = plan.dimensions.map(d => queryBucket(r[d], dateDims.has(d) ? plan.dateGrain : undefined));
+    const keys = plan.dimensions.map(d => queryBucket(r[d], dateDims.has(d) ? plan.dateGrain : undefined, orderOf(fields, d)));
     const k = JSON.stringify(keys);
     const g = groups.get(k) ?? { keys, items: [] };
     g.items.push(r);
@@ -160,8 +168,10 @@ export function runQuery(rows: Row[], plan: QueryPlan, fields: FieldInfo[]): Que
   return { columns: [...plan.dimensions, ...labels], rows: out, sourceRows: rows.length, matchedRows: filtered.length };
 }
 
-export function filterQueryRows(rows: Row[], filters: FilterSpec[], logic: "and" | "or" = "and"): Row[] {
-  return !filters.length ? rows : rows.filter(r => logic === "or" ? filters.some(f => matches(r, f)) : filters.every(f => matches(r, f)));
+export function filterQueryRows(rows: Row[], filters: FilterSpec[], logic: "and" | "or" = "and", fields?: FieldInfo[]): Row[] {
+  if (!filters.length) return rows;
+  const orders = filters.map(f => orderOf(fields, f.field));
+  return rows.filter(r => logic === "or" ? filters.some((f, i) => matches(r, f, orders[i])) : filters.every((f, i) => matches(r, f, orders[i])));
 }
 
 // ---- Plain-English → QueryPlan (deterministic, no AI tokens) ----

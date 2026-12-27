@@ -115,7 +115,7 @@ const UseCases = () => {
             AI Analytics for <span className="text-primary">Every Industry</span>
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-8">
-            From D2C brands in India to global SaaS companies — SpaceForge turns any dataset into actionable decisions in under 10 seconds. No data team required.
+            From D2C brands to global SaaS companies — SpaceForge turns any dataset into actionable decisions in under 10 seconds. No data team required.
           </p>
           <Link to="/data-agent">
             <Button size="lg" className="gap-2">

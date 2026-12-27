@@ -15,7 +15,7 @@ export default function ManualVisualBuilder({ initial, library, activeId, active
   const [draft,setDraft]=useState(initial),[search,setSearch]=useState("");
   const source=library.find(d=>d.id===(draft.datasetId??activeId));
   const rows=useMemo(()=>source ? source.id===activeId?activeRows:getEffectiveRows(source):[],[source,activeId,activeRows]);
-  const fields=useMemo(()=>source?studioFields(source.columns,rows):[],[source,rows]);
+  const fields=useMemo(()=>source?studioFields(source.columns,rows,source.dateOrder):[],[source,rows]);
   const scoped=useMemo(()=>source?linkedStudioRows({...source,rows},library.map(d=>({...d,rows:getEffectiveRows(d)})),globalFilters).rows:[],[source,rows,fields,globalFilters,library]);
   const [preview,setPreview]=useState(draft),[pending,setPending]=useState(false);
   useEffect(()=>{setPending(true);const timer=setTimeout(()=>{setPreview(draft);setPending(false)},180);return()=>clearTimeout(timer)},[draft]);

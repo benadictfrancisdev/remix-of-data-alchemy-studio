@@ -66,11 +66,19 @@
   },
   "/privacy": {
     "title": "Privacy Policy — SpaceForge AI",
-    "description": "How SpaceForge AI collects, processes, and protects your data. Client-side privacy pipeline, AES-256 encryption, and full transparency on data retention."
+    "description": "What SpaceForge collects, where your spreadsheet data stays, which services receive data, and how to delete your account."
+  },
+  "/refund": {
+    "title": "Refund Policy — SpaceForge",
+    "description": "SpaceForge Pro payments are not refunded. You can cancel at any time and keep Pro until the end of the month you paid for."
+  },
+  "/contact": {
+    "title": "Contact — SpaceForge",
+    "description": "How to reach SpaceForge for support, billing, privacy requests and partnerships."
   },
   "/terms": {
     "title": "Terms of Service — SpaceForge AI",
-    "description": "Terms of Service for SpaceForge AI, the AI-powered data analytics platform. Acceptance, user responsibilities, and service description."
+    "description": "The terms for using SpaceForge: your account, your data, plans and billing, acceptable use and liability."
   },
   "/analyze/shopify-sales-data": {
     "title": "Analyze Shopify Sales Data in 60 Seconds — Free | SpaceForge",

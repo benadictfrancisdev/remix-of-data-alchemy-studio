@@ -2,6 +2,11 @@
 
 Phase 1 (docs) complete. Executing implementation slices per approved plan.
 
+## International + legal
+- [x] Country-neutral wording, no INR defaults; browser-locale formatting; per-dataset currency; day/month-first choice; Privacy, Terms, Refund (no refunds), Contact; account deletion; refund button removed. 85 tests, 47 routes at 375px with no sideways overflow, UK-locale browser run and database self-test passed.
+- [ ] Not exercised signed in: the Delete account dialog (re-sign-in, live deletion, sign-in removal) and Settings at 375px with real account data.
+- [ ] Owner to supply: legal business name, address and governing law for Terms/Privacy.
+
 ## Analytics 2.0
 - [x] Current Unkey request: dark/lime shared design across all routes, including workspace and portal controls; generated network-image homepage with pause/reduced-motion signal animation. Shared tokens/no overflow verified across 40 static routes, seven reduced-motion pages, desktop/mobile screenshots and manual Studio create/edit/filter/export/reload; 33 tests pass and no AI calls. Authenticated live content and external deployment are not certified.
 - [x] Current Builder design request: cyan technical public styling, product-focused homepage, 6px shared controls and presentation-only route/scroll motion. Verified desktop/mobile navigation, seven routes in reduced-motion mode, manual Studio create/edit/filter/export/reload with zero AI calls and 31 regression tests. Retained white workspace; authenticated cloud services and published deployment remain outside this presentation verification.

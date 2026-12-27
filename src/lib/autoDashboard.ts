@@ -19,14 +19,16 @@ export function localDashboardTiles(datasetId: string, fields: FieldInfo[]): Stu
   const rank = (n: string) => /revenue|sales|amount|income|turnover/i.test(n) ? 0 : /profit|total|value|cost|spend|expense/i.test(n) ? 1 : perUnit(n) ? 3 : 2;
   const measures = fields.filter(f => f.role === "measure" && f.type === "number").sort((x, y) => rank(x.name) - rank(y.name));
   const agg = (n: string) => perUnit(n) ? "avg" as const : "sum" as const;
+  // Money columns are shown in the dataset's own currency.
+  const money = (n: string) => rank(n) <= 1 || /price|fee|salary|payment|budget|tax/i.test(n) ? { formatting: { number: "currency" as const, color: "primary" as const, labels: false, showLegend: true } } : {};
   const dates = fields.filter(f => f.type === "date");
   const categories = fields.filter(f => f.type === "text" && f.distinct >= 2 && f.distinct <= 50).sort((a, b) => a.distinct - b.distinct);
   const anyField = [...fields].sort((a, b) => a.missing - b.missing)[0];
   const b = base(datasetId);
 
   const kpis: StudioTile[] = [{ ...b, kind: "kpi", title: "Total rows", measure: { field: anyField.name, agg: "count" } }];
-  for (const m of measures.slice(0, 3)) kpis.push({ ...b, kind: "kpi", title: `${agg(m.name) === "avg" ? "Average" : "Total"} ${m.name}`, measure: { field: m.name, agg: agg(m.name) } });
-  if (measures[0] && agg(measures[0].name) === "sum") kpis.push({ ...b, kind: "kpi", title: `Average ${measures[0].name}`, measure: { field: measures[0].name, agg: "avg" } });
+  for (const m of measures.slice(0, 3)) kpis.push({ ...b, ...money(m.name), kind: "kpi", title: `${agg(m.name) === "avg" ? "Average" : "Total"} ${m.name}`, measure: { field: m.name, agg: agg(m.name) } });
+  if (measures[0] && agg(measures[0].name) === "sum") kpis.push({ ...b, ...money(measures[0].name), kind: "kpi", title: `Average ${measures[0].name}`, measure: { field: measures[0].name, agg: "avg" } });
   for (const c of categories.slice(0, 2)) kpis.push({ ...b, kind: "kpi", title: `Different ${c.name} values`, measure: { field: c.name, agg: "distinct" } });
 
   const value = (i: number, fallback: FieldInfo) => measures[i] ? { field: measures[i].name, agg: agg(measures[i].name) } : measures[0] ? { field: measures[0].name, agg: agg(measures[0].name) } : { field: fallback.name, agg: "count" as const };

@@ -119,7 +119,7 @@ const BusinessAnalyticsReport = ({ data, columns, columnTypes, datasetName }: Bu
     return num.toFixed(2);
   };
 
-  const reportDate = new Date().toLocaleDateString("en-US", {
+  const reportDate = new Date().toLocaleDateString(undefined, {
     year: "numeric",
     month: "long",
     day: "numeric",

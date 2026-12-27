@@ -8,6 +8,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import PaymentHistory from "@/components/data-agent/PaymentHistory";
+import DeleteAccount from "@/components/DeleteAccount";
 import SEO from "@/components/SEO";
 import { creditUsage } from "@/lib/billingUsage";
 import { usageRows, type PlanUsage } from "@/lib/planLimits";
@@ -180,7 +181,9 @@ export default function Billing() {
             <PaymentHistory />
           </section>
 
-          <p className="mt-10 text-xs text-muted-foreground">Payment methods are managed at checkout and are not stored by SpaceForge.</p>
+          <p className="mt-10 text-xs text-muted-foreground">Payment methods are managed at checkout and are not stored by SpaceForge. Payments are not refunded; see the <Link to="/refund" className="underline underline-offset-4">Refund Policy</Link>.</p>
+
+          <DeleteAccount />
         </>
       )}
     </div>

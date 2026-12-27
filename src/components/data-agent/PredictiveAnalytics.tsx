@@ -229,7 +229,6 @@ const PredictiveAnalytics = ({ data, columns, columnTypes, datasetName }: Predic
         "Seasonality": result.seasonality?.detected ? result.seasonality.period : "Not detected",
         "Anomalies": result.anomalies?.length || 0,
         "Tokens Used": result.tokens_used,
-        "Cost": `₹${result.cost_inr?.toFixed(2)}`,
       },
       insights: (result.patterns || []).map((p) => ({
         title: p.title,
@@ -528,7 +527,7 @@ const PredictiveAnalytics = ({ data, columns, columnTypes, datasetName }: Predic
                         </Badge>
                       </div>
                       <p className="text-3xl font-bold text-primary mb-2">
-                        {f.predicted_value?.toLocaleString("en-IN", { maximumFractionDigits: 2 })}
+                        {f.predicted_value?.toLocaleString(undefined, { maximumFractionDigits: 2 })}
                       </p>
                       <div className="flex gap-4 text-xs text-muted-foreground">
                         <span>Lower: {f.lower_bound?.toFixed(2)}</span>

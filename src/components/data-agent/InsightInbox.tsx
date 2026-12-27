@@ -23,7 +23,7 @@ interface InsightPreview {
 }
 
 const SAMPLE_INSIGHTS: InsightPreview[] = [
-  { type: "anomaly", title: "Revenue spike detected", summary: "Revenue jumped 34% above the 30-day average on March 9. Primary driver: Category 'Electronics' (+₹2.4L).", urgency: "high" },
+  { type: "anomaly", title: "Revenue spike detected", summary: "Revenue jumped 34% above the 30-day average on March 9. Primary driver: Category 'Electronics' (+24%).", urgency: "high" },
   { type: "kpi_drift", title: "Customer retention declining", summary: "30-day retention rate dropped from 68% to 59% over the past 2 weeks. Cohort 'New Users' most affected.", urgency: "high" },
   { type: "opportunity", title: "Untapped segment found", summary: "Users from Tier-2 cities show 2.1x higher avg order value but represent only 8% of marketing spend.", urgency: "medium" },
 ];

@@ -468,7 +468,7 @@ const VisualizationReportGenerator = ({ data, columns, columnTypes, datasetName 
     }
   };
 
-  const reportDate = new Date().toLocaleDateString("en-US", {
+  const reportDate = new Date().toLocaleDateString(undefined, {
     year: "numeric",
     month: "long",
     day: "numeric"
