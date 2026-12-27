@@ -41,3 +41,5 @@ Phase 1 (docs) complete. Executing implementation slices per approved plan.
 - [x] Graphite redesign — monochrome near-black tokens on every route, glowing main button, split hero with hexagon spiral, framed product panel and bento sections; desktop/mobile homepage and workspace checked in browser.
 
 - [x] Six-item sidebar (Home, Data, Dashboards, Ask, Insights, Settings); other destinations hidden and redirected to Home, code kept.
+- [x] Visible sign-in errors, Home "Upload a file"/"Try sample data", upload summary and one-click "Create my dashboard" with local-rule fallback.
+- [ ] Signed-in check of the AI-planned dashboard and of a real new sign-up (needs a real account; not run to avoid creating accounts and spending credits).

@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsMobile } from "@/hooks/use-mobile";
 import Navbar from "@/components/Navbar";
+import UploadSummary from "@/components/data-agent/UploadSummary";
 import { DATA_NAV_GROUPS, DATA_PANEL_IDS } from "@/components/workspace/dataNavigation";
 import DataUpload from "@/components/data-agent/DataUpload";
 import CognitiveModeSelector, { CognitiveMode } from "@/components/data-agent/CognitiveModeSelector";
@@ -416,6 +417,7 @@ const DataAgent = () => {
               {/* ─── Preview ─── */}
               {activeTab === "preview" && dataset && (
                 <>
+                  <UploadSummary dataset={dataset} onUploadAnother={() => setActiveTab("upload")} />
                   <details className="mb-4"><summary className="cursor-pointer text-sm text-muted-foreground py-2">Local findings</summary><AutoInsightGenerator dataset={dataset} onNavigateToAnalyze={() => setActiveTab("analyze")} /></details>
                   <DataPreview dataset={dataset} onDataCleaned={handleDataCleaned} />
                 </>

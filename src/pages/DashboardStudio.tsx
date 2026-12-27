@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, useRef } from "react";
-import { Link } from "react-router-dom";
-import { Sparkles, ArrowDown, ArrowUp, LayoutGrid, Pencil, Plus, Save, Trash2, Undo2, Table2, Copy, ListFilter } from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
+import { Loader2, Sparkles, ArrowDown, ArrowUp, LayoutGrid, Pencil, Plus, Save, Trash2, Undo2, Table2, Copy, ListFilter } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -31,6 +31,11 @@ import { useFullStudioLibrary } from "@/hooks/useFullStudioLibrary";
 import EmployeeLinks from "@/components/studio/EmployeeLinks";
 import {saveFullDataset,importFullCSV} from "@/lib/fullDatasetStore";
 import * as XLSX from "xlsx";
+import { mergeDashboard, isKpi } from "@/lib/autoDashboard";
+import { invokeEdgeFunction } from "@/lib/edgeFunctions";
+import { validateSuggestions } from "../../supabase/functions/_shared/chartPlan";
+const AI_TIMEOUT_MS = 20000;
+type AutoBuild = { status: "idle" | "building" | "done" | "error"; message: string };
 const PAGE = 50;
 
 export default function DashboardStudio() {
@@ -56,6 +61,10 @@ export default function DashboardStudio() {
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [layoutRevision, setLayoutRevision] = useState(0);
   const dashboards = dataset ? listStudioDashboards(owner, dataset.id) : [];
+  const [params, setParams] = useSearchParams();
+  const autoRequested = params.get("auto") === "1";
+  const [autoBuild, setAutoBuild] = useState<AutoBuild>({ status: "idle", message: "" });
+  const autoStarted = useRef("");
 
   useEffect(() => { setDashboardId("default"); setDraftRows(null); setPage(0); setEditing(null); setRecordSelection(null); setNewDashboard(false); setDeleteId(null); }, [dataset?.id, owner]);
   useEffect(() => { setTiles(dataset ? loadDashboardTiles(owner, dataset.id, dashboardId) : []); setGlobalFilters(dataset ? loadStudioFilters(owner,dataset.id,dashboardId) : emptyStudioFilters("")); setRecordSelection(null); }, [dataset?.id, owner, dashboardId]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -70,6 +79,48 @@ export default function DashboardStudio() {
     try { saveDashboardTiles(owner, dataset.id, dashboardId, next); setTiles(next); setLayoutRevision(n => n + 1); return true; }
     catch { toast.error("Dashboard could not be saved", { description: "Your browser storage is full. Your existing saved dashboard is unchanged." }); return false; }
   };
+
+  // "Create my dashboard": AI plans the layout when it can; local rules cover every other case.
+  // Either way the numbers come from the full rows through the query engine.
+  useEffect(() => {
+    if (!autoRequested || !dataset || fullLibrary.loading) return;
+    const runKey = `${owner}:${dataset.id}`;
+    if (autoStarted.current === runKey) return;
+    autoStarted.current = runKey;
+    const datasetId = dataset.id, name = dataset.name, capturedOwner = owner;
+    const done = () => setParams(prev => { const next = new URLSearchParams(prev); next.delete("auto"); return next; }, { replace: true });
+    if (!baseRows.length || !fields.length) { setAutoBuild({ status: "error", message: `${name} has no rows to chart. Upload a file with data, then create the dashboard again.` }); done(); return; }
+    setAutoBuild({ status: "building", message: `Building your dashboard from ${baseRows.length.toLocaleString()} rows…` });
+    (async () => {
+      let suggested: StudioTile[] = [], aiNote = capturedOwner === "guest" ? "" : "AI planning was unavailable";
+      if (capturedOwner !== "guest") {
+        try {
+          const request = { prompt: "Build an overview dashboard for this dataset with up to 4 KPI cards and up to 4 charts that show the most useful totals, trends and category comparisons.", dataset: { id: datasetId, name: name.slice(0, 200), fields: fields.slice(0, 300).map(f => ({ name: f.name, type: f.type })) }, overrides: {} };
+          const result = await Promise.race([
+            invokeEdgeFunction<{ success: boolean; error?: string; data?: { visuals: unknown[]; warnings: string[] } }>("data-agent", { action: "studio_plan", ...request }),
+            new Promise<never>((_, reject) => setTimeout(() => reject(new Error("AI planning took too long")), AI_TIMEOUT_MS)),
+          ]);
+          if (result.error || !result.data?.success || !result.data.data) throw new Error(result.data?.error ?? result.error?.message ?? "AI planning was unavailable");
+          suggested = validateSuggestions(result.data.data, request).visuals;
+          if (!suggested.length) aiNote = "AI returned no usable charts";
+        } catch (e) { aiNote = e instanceof Error && e.message ? e.message : "AI planning was unavailable"; }
+      }
+      if (getDatasetOwner() !== capturedOwner) return;
+      try {
+        const { tiles: built, aiUsed } = mergeDashboard(suggested, datasetId, fields);
+        if (!built.length) throw new Error("No column in this file can be charted. Add your own visualization below.");
+        const withIds = built.map(t => ({ ...t, id: newTileId() }));
+        const existing = loadDashboardTiles(capturedOwner, datasetId, "default");
+        const target = existing.length ? createStudioDashboard(capturedOwner, datasetId, `Overview ${new Date().toLocaleDateString()}`).id : "default";
+        saveDashboardTiles(capturedOwner, datasetId, target, withIds);
+        setDashboardId(target); setTiles(withIds); setLayoutRevision(n => n + 1); setTab("dashboard");
+        const counts = `${withIds.filter(isKpi).length} key numbers and ${withIds.filter(t => !isKpi(t)).length} charts from all ${baseRows.length.toLocaleString()} rows`;
+        setAutoBuild({ status: "done", message: aiUsed ? `Dashboard ready: ${counts}. ${aiUsed === withIds.length ? "Planned with AI." : "Planned with AI and completed with local rules."}` : `Dashboard ready: ${counts}. Built with local rules${aiNote ? ` because AI could not be used (${aiNote.replace(/\.$/, "")})` : ""}.` });
+      } catch (e) {
+        setAutoBuild({ status: "error", message: e instanceof Error && /quota|storage/i.test(e.message) ? "Your browser storage is full, so the dashboard could not be saved. Remove an older dataset and try again." : e instanceof Error ? e.message : "The dashboard could not be created." });
+      } finally { done(); }
+    })();
+  }, [autoRequested, dataset?.id, owner, fullLibrary.loading]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const openNew = (kind: TileKind) => {
     const m = fields.find(f => f.role === "measure");
@@ -157,7 +208,10 @@ export default function DashboardStudio() {
           <p className="mt-3 text-xs text-muted-foreground">Saved in this browser · {rows.length.toLocaleString()} available rows{sampled ? ` of ${dataset.rowCount?.toLocaleString()} — results cover a partial copy` : ""}</p>
           <DashboardFilters state={globalFilters} rows={rows} fields={fields} onChange={changeFilters}/>
           <EmployeeLinks library={library} state={globalFilters} onChange={changeFilters}/>
-          {tiles.length === 0 ? (
+          {autoBuild.status === "building" && <div role="status" className="mt-5 flex items-center gap-3 rounded-lg border border-border bg-card p-4 text-sm"><Loader2 className="h-4 w-4 animate-spin" />{autoBuild.message}</div>}
+          {autoBuild.status === "done" && <div role="status" className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card p-4 text-sm"><span>{autoBuild.message}</span><Button size="sm" variant="ghost" onClick={() => setAutoBuild({ status: "idle", message: "" })}>Dismiss</Button></div>}
+          {autoBuild.status === "error" && <div role="alert" className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-sm"><span>{autoBuild.message}</span><Button size="sm" variant="outline" onClick={() => { autoStarted.current = ""; setAutoBuild({ status: "idle", message: "" }); setParams(prev => { const next = new URLSearchParams(prev); next.set("auto", "1"); return next; }, { replace: true }); }}>Try again</Button></div>}
+          {autoBuild.status === "building" ? null : tiles.length === 0 ? (
             <div className="mt-6 rounded-lg border border-dashed border-border p-10 text-center">
               <p className="font-medium">Your dashboard is empty</p>
               <Button className="mt-3" onClick={() => openNew("bar")}><Plus className="h-4 w-4 mr-2" />Add first visualization</Button>

@@ -7,7 +7,8 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
-import { Loader2, Mail, Lock, User } from "lucide-react";
+import { Loader2, Mail, Lock, User, AlertCircle } from "lucide-react";
+import { authErrorMessage } from "@/lib/authErrors";
 import Logo from "@/components/Logo";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -28,10 +29,17 @@ const Auth = () => {
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+  // Every failure is shown on the page itself, not only as a passing toast.
+  const [formError, setFormError] = useState("");
+  const fail = (error: unknown, action: "login" | "signup" | "google") => {
+    const message = authErrorMessage(error, action);
+    setFormError(message);
+    toast.error(message);
+  };
 
   useEffect(() => {
     if (user) {
-      navigate("/data-agent");
+      navigate("/overview");
     }
   }, [user, navigate]);
 
@@ -49,6 +57,7 @@ const Auth = () => {
     }
     
     setErrors(newErrors);
+    if (Object.keys(newErrors).length) setFormError("Fix the highlighted fields, then try again.");
     return Object.keys(newErrors).length === 0;
   };
 
@@ -57,18 +66,18 @@ const Auth = () => {
     if (!validateForm()) return;
     
     setIsLoading(true);
-    const { error } = await signIn(email, password);
-    setIsLoading(false);
-    
-    if (error) {
-      if (error.message.includes("Invalid login credentials")) {
-        toast.error("Invalid email or password");
-      } else {
-        toast.error(error.message);
+    setFormError("");
+    try {
+      const { error } = await signIn(email, password);
+      if (error) fail(error, "login");
+      else {
+        toast.success("Welcome back!");
+        navigate("/overview");
       }
-    } else {
-      toast.success("Welcome back!");
-      navigate("/data-agent");
+    } catch (error) {
+      fail(error, "login");
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -77,30 +86,35 @@ const Auth = () => {
     if (!validateForm()) return;
     
     setIsLoading(true);
-    const { error } = await signUp(email, password, displayName);
-    setIsLoading(false);
-    
-    if (error) {
-      if (error.message.includes("already registered")) {
-        toast.error("This email is already registered. Try logging in.");
-      } else {
-        toast.error(error.message);
+    setFormError("");
+    try {
+      const { error } = await signUp(email, password, displayName);
+      if (error) fail(error, "signup");
+      else {
+        toast.success("Account created successfully!");
+        navigate("/overview");
       }
-    } else {
-      toast.success("Account created successfully!");
-      navigate("/data-agent");
+    } catch (error) {
+      fail(error, "signup");
+    } finally {
+      setIsLoading(false);
     }
   };
 
   const handleGoogleSignIn = async () => {
     setIsLoading(true);
-    const { error } = await signInWithGoogle();
-    setIsLoading(false);
-    if (error) {
-      toast.error(error.message);
-    } else {
-      toast.success("Welcome!");
-      navigate("/data-agent");
+    setFormError("");
+    try {
+      const { error } = await signInWithGoogle();
+      if (error) fail(error, "google");
+      else {
+        toast.success("Welcome!");
+        navigate("/overview");
+      }
+    } catch (error) {
+      fail(error, "google");
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -136,7 +150,14 @@ const Auth = () => {
             </CardDescription>
           </CardHeader>
 
-          <Tabs value={activeTab} onValueChange={setActiveTab}>
+          {formError && (
+            <div role="alert" className="mx-6 mb-4 flex items-start gap-2 rounded-md border border-destructive/50 bg-destructive/10 px-3 py-2.5 text-sm text-foreground">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
+              <span>{formError}</span>
+            </div>
+          )}
+
+          <Tabs value={activeTab} onValueChange={(tab) => { setActiveTab(tab); setFormError(""); setErrors({}); }}>
             <TabsList className="grid w-full grid-cols-2 mx-auto max-w-[280px] bg-muted/50">
               <TabsTrigger value="login">Login</TabsTrigger>
               <TabsTrigger value="signup">Sign Up</TabsTrigger>
