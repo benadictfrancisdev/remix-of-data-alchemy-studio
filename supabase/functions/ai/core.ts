@@ -10,9 +10,12 @@ export interface AiDeps {
   /** null: the check could not run. allowed=false: no credits left (extra carries the plan details). */
   charge: (userId: string) => Promise<{ allowed: boolean; extra?: Record<string, unknown> } | null>;
   refund: (userId: string) => Promise<void>;
-  /** Returns the model's raw text; throws Error("TIMEOUT") when the deadline passes. null when AI is not configured. */
+  /** Returns the model's raw text. null when AI is not configured. */
   callModel: ((system: string, user: string, signal: AbortSignal) => Promise<string>) | null;
+  /** Optional deadline. Left unset for Lovable AI, whose calls run to completion (a cut-off call would still be billed). */
   timeoutMs?: number;
+  /** Called with the error of a failed model call, for logging. */
+  onError?: (error: unknown) => void;
 }
 
 const fail = (status: number, code: string, message: string, extra: Record<string, unknown> = {}): AiResult => ({ status, body: { ok: false, code, message, ...extra } });
@@ -40,7 +43,7 @@ export async function runAi(input: unknown, deps: AiDeps): Promise<AiResult> {
   if (!charge.allowed) return fail(402, "INSUFFICIENT_CREDITS", "You have used all of this month's AI credits.", charge.extra);
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), deps.timeoutMs ?? 30_000);
+  const timer = deps.timeoutMs ? setTimeout(() => controller.abort(), deps.timeoutMs) : undefined;
   const system = systemPrompt(task);
   const user = JSON.stringify(payload.value);
   try {
@@ -57,10 +60,12 @@ export async function runAi(input: unknown, deps: AiDeps): Promise<AiResult> {
     await deps.refund(deps.userId);
     return fail(502, "INVALID_OUTPUT", "AI did not return a usable answer. Your credit was returned.");
   } catch (e) {
+    deps.onError?.(e);
     await deps.refund(deps.userId);
     const timedOut = controller.signal.aborted || (e instanceof Error && e.message === "TIMEOUT");
+    if (e instanceof Error && e.message === "CONTENT_FILTERED") return fail(422, "CONTENT_FILTERED", "AI declined this request. Your credit was returned.");
     return timedOut
-      ? fail(504, "TIMEOUT", "AI took longer than 30 seconds. Your credit was returned.")
+      ? fail(504, "TIMEOUT", "AI took too long to answer. Your credit was returned.")
       : fail(502, "AI_FAILED", "AI could not be reached. Your credit was returned.");
   } finally {
     clearTimeout(timer);

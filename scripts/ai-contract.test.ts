@@ -101,6 +101,10 @@ test("a failed or slow call refunds the credit, and no credits means no call", a
   expect((await runAi(askBody, broken.d)).body).toMatchObject({ ok: false, code: "AI_FAILED" });
   expect(broken.log).toMatchObject({ charged: 1, refunded: 1 });
 
+  const filtered = deps({ callModel: async () => { throw new Error("CONTENT_FILTERED"); } });
+  expect((await runAi(askBody, filtered.d)).body).toMatchObject({ ok: false, code: "CONTENT_FILTERED" });
+  expect(filtered.log).toMatchObject({ charged: 1, refunded: 1 });
+
   const slow = deps({ timeoutMs: 20, callModel: (_s, _u, signal) => new Promise((_, reject) => signal.addEventListener("abort", () => reject(new Error("aborted")))) });
   const res = await runAi(askBody, slow.d);
   expect(res.status).toBe(504);

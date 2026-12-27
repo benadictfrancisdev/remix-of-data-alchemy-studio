@@ -5,36 +5,37 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3.25.76";
 import { getVerifiedUserId } from "../_shared/firebaseAuth.ts";
 import { chargeCredits, refundCredits, creditLimitBody, type CreditCharge } from "../_shared/planCredits.ts";
+import type {} from "../_shared/ai-gateway/models.d.ts";
+import { streamResponse, GatewayError } from "npm:@lovable.dev/ai-gateway@0.4.1";
 import { runAi } from "./core.ts";
 import { TASKS } from "./contract.ts";
 
+const MODEL = "openai/gpt-6-astra";
 const ADMIN_EMAIL = "benadictfrancis.dev@gmail.com";
 const Envelope = z.object({ task: z.enum(TASKS), datasetId: z.string().min(1).max(200), payload: z.record(z.unknown()) }).strict();
 
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
-/** Calls Gemini asking for JSON. The key and the model come from the project's secrets. */
-function geminiCaller(apiKey: string, model: string) {
-  return async (system: string, user: string, signal: AbortSignal): Promise<string> => {
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-      method: "POST",
-      signal,
-      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: system }] },
-        contents: [{ role: "user", parts: [{ text: user }] }],
-        generationConfig: { responseMimeType: "application/json", temperature: 0, maxOutputTokens: 2048 },
-      }),
+/** One Lovable AI call in JSON mode. The reply is read to its end; the sign-in key is handled by the SDK. */
+async function callModel(system: string, user: string): Promise<string> {
+  let text = "", completed = false;
+  try {
+    const stream = await streamResponse({
+      model: MODEL,
+      input: [{ role: "developer", content: system }, { role: "user", content: user }],
+      text: { format: { type: "json_object" } },
     });
-    if (!response.ok) {
-      await response.body?.cancel();
-      throw new Error(`MODEL_HTTP_${response.status}`);
+    for await (const event of stream) {
+      if (event.type === "response.output_text.delta") text += event.delta;
+      else if (event.type === "response.completed") completed = true;
     }
-    const data = await response.json();
-    const text = data?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? "").join("") ?? "";
-    if (!text) throw new Error("MODEL_EMPTY");
-    return text;
-  };
+  } catch (e) {
+    // A filtered request is final: it is not retried, and the credit is given back.
+    if (e instanceof GatewayError && e.remote?.code === "content_filter") throw new Error("CONTENT_FILTERED");
+    throw e;
+  }
+  if (!completed || !text) throw new Error("MODEL_INCOMPLETE");
+  return text;
 }
 
 Deno.serve(async (req) => {
@@ -54,8 +55,6 @@ Deno.serve(async (req) => {
   }
 
   const db = createClient(url, serviceKey);
-  const apiKey = Deno.env.get("GEMINI_API_KEY");
-  const model = Deno.env.get("GEMINI_MODEL") || "gemini-2.5-flash";
   const admin = identity?.email?.toLowerCase() === ADMIN_EMAIL;
   const feature = `ai_${(input as { task?: string })?.task ?? "unknown"}`;
   let charged: CreditCharge | null = null;
@@ -75,8 +74,8 @@ Deno.serve(async (req) => {
       return charged.allowed ? { allowed: true } : { allowed: false, extra: (({ limit, max, used, cost, plan, balance }) => ({ limit, max, used, cost, plan, balance }))(creditLimitBody(charged)) };
     },
     refund: async (userId) => { await refundCredits(db, userId, charged, feature); },
-    callModel: apiKey ? geminiCaller(apiKey, model) : null,
-    timeoutMs: 30_000,
+    callModel: Deno.env.get("LOVABLE_API_KEY") ? callModel : null,
+    onError: (e) => console.error("[ai] model call failed", e instanceof GatewayError ? JSON.stringify({ code: e.code, http: e.httpStatus, ids: e.ids }) : e instanceof Error ? e.message : "unknown"),
   });
 
   const body = result.body as { ok: boolean; code?: string };
