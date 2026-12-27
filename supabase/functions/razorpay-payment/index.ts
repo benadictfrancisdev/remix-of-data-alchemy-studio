@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getVerifiedUserId } from "../_shared/firebaseAuth.ts";
+import { PRO_PRICE, RazorpayError, modeOf, razorpayApi } from "../_shared/razorpaySubscription.ts";
 
 // Server-side admin list (mirrors src/utils/adminConfig.ts); admins are never charged.
 const ADMIN_EMAILS = ["benadictfrancis.dev@gmail.com"];
@@ -80,7 +81,7 @@ Deno.serve(async (req) => {
     if (action === "payment-history") {
       const { data: payments } = await supabase
         .from("payments")
-        .select("id, razorpay_order_id, razorpay_payment_id, amount_inr, status, created_at, subscription_id")
+        .select("id, razorpay_order_id, razorpay_payment_id, amount_inr, status, created_at, subscription_id, metadata")
         .eq("user_id", userId)
         .order("created_at", { ascending: false })
         .limit(50);
@@ -168,10 +169,21 @@ Deno.serve(async (req) => {
         planInfo = plan;
       }
 
+      // The auto-renewing Pro subscription, if any (state is written only by the webhook).
+      const { data: billing } = await supabase
+        .from("razorpay_subscriptions")
+        .select("status, current_end, cancel_at_cycle_end, created_at")
+        .eq("user_id", userId)
+        .in("status", ["authenticated", "active", "pending"])
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
       return jsonRes({
         credits,
         subscription: activeSub ? { ...activeSub, plan: planInfo } : null,
         plan_usage: planUsage ?? null,
+        billing: billing ?? null,
       });
     }
     // ─── DEDUCT CREDITS ──────────────────────────────────────
@@ -185,34 +197,26 @@ Deno.serve(async (req) => {
     }
 
     // ─── CANCEL SUBSCRIPTION ──────────────────────────────────
+    // Asks Razorpay to stop renewing. The plan itself changes only when the webhook reports it.
     if (action === "cancel-subscription") {
-      const { subscription_id } = body;
-      if (!subscription_id) return errRes("Missing subscription_id", "MISSING_FIELD");
-
-      const { data: sub } = await supabase
-        .from("user_subscriptions")
-        .select("*")
-        .eq("id", subscription_id)
+      const { data: sub, error: subErr } = await supabase
+        .from("razorpay_subscriptions")
+        .select("id, status, current_end, cancel_at_cycle_end")
         .eq("user_id", userId)
-        .eq("status", "active")
+        .in("status", ["authenticated", "active", "pending"])
+        .order("created_at", { ascending: false })
+        .limit(1)
         .maybeSingle();
+      if (subErr) return errRes("Your subscription could not be loaded. Please try again.", "DB_ERROR", 500);
+      if (!sub) return errRes("There is no Pro subscription to cancel on this account.", "NOT_FOUND", 404);
+      if (sub.cancel_at_cycle_end) return jsonRes({ success: true, already: true, cancels_at: sub.current_end });
 
-      if (!sub) return errRes("Active subscription not found", "NOT_FOUND", 404);
-
-      const { error: updateErr } = await supabase
-        .from("user_subscriptions")
-        .update({ status: "cancelled", expires_at: new Date().toISOString() })
-        .eq("id", subscription_id);
-
-      if (updateErr) return errRes("Failed to cancel subscription", "DB_ERROR", 500);
-      await supabase.from("subscriptions").update({ status: "cancelled" }).eq("user_id", userId);
-
-      await supabase
-        .from("user_credits")
-        .update({ plan_slug: "free", monthly_credits: 50 })
-        .eq("user_id", userId);
-
-      return jsonRes({ success: true, message: "Subscription cancelled" });
+      // A running billing cycle ends at its paid date; one not yet charged ends at once.
+      const atCycleEnd = sub.status !== "authenticated";
+      await razorpayApi(`subscriptions/${sub.id}/cancel`, { method: "POST", body: { cancel_at_cycle_end: atCycleEnd ? 1 : 0 } });
+      const { error: markErr } = await supabase.from("razorpay_subscriptions").update({ cancel_at_cycle_end: true, updated_at: new Date().toISOString() }).eq("id", sub.id);
+      if (markErr) console.error("Failed to mark cancellation:", markErr.message);
+      return jsonRes({ success: true, cancels_at: atCycleEnd ? sub.current_end : null });
     }
 
     // ─── REFUND ───────────────────────────────────────────────
@@ -257,73 +261,69 @@ Deno.serve(async (req) => {
       return jsonRes({ success: true, refund_id: rzData.id });
     }
 
-    // ─── CREATE SUBSCRIPTION (auto-renewal) ────────────────────
+    // ─── CREATE SUBSCRIPTION (Pro, auto-renewing) ──────────────
+    // Creates the Razorpay subscription for checkout. It grants nothing: Pro starts when the webhook confirms payment.
     if (action === "create-subscription") {
       if (!RAZORPAY_KEY_ID || !RAZORPAY_KEY_SECRET) {
-        return errRes("Payment gateway not configured", "GATEWAY_NOT_CONFIGURED", 500);
+        return errRes("Payments are not set up yet.", "GATEWAY_NOT_CONFIGURED", 500);
+      }
+      const mode = modeOf(RAZORPAY_KEY_ID);
+      const checkout = (id: string) => jsonRes({
+        subscription_id: id, razorpay_key_id: RAZORPAY_KEY_ID, plan_name: PRO_PRICE.name,
+        amount: PRO_PRICE.amount, currency: PRO_PRICE.currency, period: PRO_PRICE.period,
+      });
+
+      const { data: current } = await supabase.from("razorpay_subscriptions").select("id, status")
+        .eq("user_id", userId).eq("mode", mode).in("status", ["authenticated", "active", "pending"]).limit(1).maybeSingle();
+      if (current) {
+        return current.status === "authenticated"
+          ? errRes("Your payment is being confirmed. Pro switches on as soon as it clears.", "ACTIVATION_PENDING", 409)
+          : errRes("This account already has a Pro subscription.", "ALREADY_SUBSCRIBED", 409);
       }
 
-      const { plan_slug, is_annual } = body;
-      if (!plan_slug) return errRes("Missing plan_slug", "MISSING_FIELD");
-      if (!VALID_PLAN_SLUGS.includes(plan_slug) || plan_slug === "free") {
-        return errRes("Invalid plan for subscription", "INVALID_PLAN");
+      // A second click reuses the checkout that was already started.
+      const { data: pending } = await supabase.from("razorpay_subscriptions").select("id")
+        .eq("user_id", userId).eq("mode", mode).eq("status", "created").maybeSingle();
+      if (pending) {
+        const remote = await razorpayApi(`subscriptions/${pending.id}`);
+        if (remote.status === "created") return checkout(pending.id);
+        if (["authenticated", "active", "pending"].includes(remote.status)) {
+          return errRes("Your payment was received. Pro switches on as soon as it is confirmed.", "ACTIVATION_PENDING", 409);
+        }
+        // Ended without payment: record that (grants nothing) and start a new one.
+        await supabase.from("razorpay_subscriptions").update({ status: remote.status, updated_at: new Date().toISOString() }).eq("id", pending.id).eq("status", "created");
       }
 
-      const { data: plan } = await supabase.from("subscription_plans").select("*").eq("slug", plan_slug).single();
-      if (!plan) return errRes("Plan not found", "NOT_FOUND", 404);
+      // The Razorpay plan is created once per mode and price, then reused.
+      const planKey = { tier: PRO_PRICE.tier, mode, amount: PRO_PRICE.amount, currency: PRO_PRICE.currency, period: PRO_PRICE.period };
+      let { data: storedPlan } = await supabase.from("razorpay_plans").select("razorpay_plan_id").match(planKey).maybeSingle();
+      if (!storedPlan) {
+        const rzPlan = await razorpayApi("plans", {
+          method: "POST",
+          body: { period: PRO_PRICE.period, interval: 1, item: { name: PRO_PRICE.name, amount: PRO_PRICE.amount, currency: PRO_PRICE.currency, description: "SpaceForge Pro, billed monthly" } },
+        });
+        const { error: planErr } = await supabase.from("razorpay_plans").insert({ ...planKey, razorpay_plan_id: rzPlan.id });
+        if (planErr) {
+          // Another request stored one first; use that.
+          const { data: again } = await supabase.from("razorpay_plans").select("razorpay_plan_id").match(planKey).maybeSingle();
+          storedPlan = again ?? { razorpay_plan_id: rzPlan.id };
+        } else storedPlan = { razorpay_plan_id: rzPlan.id };
+      }
 
-      const amount = Math.round((is_annual ? plan.annual_price_usd : plan.price_usd) * 100);
-      const period = is_annual ? "yearly" : "monthly";
-
-      const planRes = await fetch("https://api.razorpay.com/v1/plans", {
+      const rzSub = await razorpayApi("subscriptions", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Basic " + btoa(`${RAZORPAY_KEY_ID}:${RAZORPAY_KEY_SECRET}`),
-        },
-        body: JSON.stringify({
-          period,
-          interval: 1,
-          item: {
-            name: `${plan.name} ${is_annual ? "Annual" : "Monthly"}`,
-            amount,
-            currency: "USD",
-            description: `SpaceForge ${plan.name} Plan`,
-          },
-        }),
+        body: { plan_id: storedPlan.razorpay_plan_id, total_count: 120, quantity: 1, customer_notify: 1, notes: { user_id: userId, tier: PRO_PRICE.tier } },
       });
-      const rzPlan = await planRes.json();
-      if (!planRes.ok) {
-        console.error("Razorpay plan creation failed:", JSON.stringify(rzPlan));
-        return errRes("Failed to create subscription plan", "RAZORPAY_ERROR", 500);
+      const { error: saveErr } = await supabase.from("razorpay_subscriptions").insert({ id: rzSub.id, user_id: userId, tier: PRO_PRICE.tier, mode, status: "created" });
+      if (saveErr) {
+        // A checkout was started at the same moment; drop this one and use the stored one.
+        await razorpayApi(`subscriptions/${rzSub.id}/cancel`, { method: "POST", body: { cancel_at_cycle_end: 0 } }).catch(() => {});
+        const { data: other } = await supabase.from("razorpay_subscriptions").select("id")
+          .eq("user_id", userId).eq("mode", mode).eq("status", "created").maybeSingle();
+        if (!other) return errRes("Checkout could not be started. Please try again.", "DB_ERROR", 500);
+        return checkout(other.id);
       }
-
-      const subRes = await fetch("https://api.razorpay.com/v1/subscriptions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Basic " + btoa(`${RAZORPAY_KEY_ID}:${RAZORPAY_KEY_SECRET}`),
-        },
-        body: JSON.stringify({
-          plan_id: rzPlan.id,
-          total_count: is_annual ? 10 : 120,
-          quantity: 1,
-          notes: { user_id: userId, plan_slug },
-        }),
-      });
-      const rzSub = await subRes.json();
-      if (!subRes.ok) {
-        console.error("Razorpay subscription creation failed:", JSON.stringify(rzSub));
-        return errRes("Failed to create subscription", "RAZORPAY_ERROR", 500);
-      }
-
-      return jsonRes({
-        subscription_id: rzSub.id,
-        razorpay_key_id: RAZORPAY_KEY_ID,
-        plan_name: plan.name,
-        amount,
-        short_url: rzSub.short_url,
-      });
+      return checkout(rzSub.id);
     }
 
     // ─── CREATE ORDER ─────────────────────────────────────────
@@ -340,6 +340,8 @@ Deno.serve(async (req) => {
       if (!isTopup && !isPlan) return errRes("Invalid plan_slug", "INVALID_PLAN");
       // Monthly AI credits now come from the plan; refuse top-ups before any money is taken.
       if (isTopup) return errRes("Credit top-ups are not available. Upgrade your plan for more monthly AI credits.", "TOPUP_UNAVAILABLE", 400);
+      // Plans are sold only as the Pro subscription, which the webhook activates.
+      return errRes("One-time plan payments are no longer available. Subscribe to Pro from the Pricing page.", "USE_SUBSCRIPTION", 400);
 
       let amount = 0;
       let planName = "";
@@ -459,9 +461,7 @@ Deno.serve(async (req) => {
           expires_at: expiresAt.toISOString(),
         });
 
-        // Every paid plan maps to the server-enforced "pro" plan.
-        const { error: planErr } = await supabase.from("subscriptions").upsert({ user_id: userId, plan_id: "pro", status: "active", period_end: expiresAt.toISOString() }, { onConflict: "user_id" });
-        if (planErr) console.error("Failed to activate pro plan:", planErr.message);
+// The browser callback never changes the plan; only the verified webhook does.
 
         const monthlyCredits = PLAN_CREDITS[plan_slug] || 50;
         const { data: existing } = await supabase.from("user_credits").select("*").eq("user_id", userId).maybeSingle();
@@ -486,6 +486,7 @@ Deno.serve(async (req) => {
     return errRes("Invalid action", "INVALID_ACTION");
   } catch (err) {
     console.error("Edge function error:", (err as Error).message);
+    if (err instanceof RazorpayError) return errRes(err.message, "RAZORPAY_ERROR", 502);
     return errRes((err as Error).message, "INTERNAL_ERROR", 500);
   }
 });

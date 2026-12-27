@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Loader2, RefreshCw } from "lucide-react";
+import { useRazorpay } from "@/hooks/useRazorpay";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
@@ -14,6 +16,7 @@ interface Status {
   credits: { balance: number | null; monthly_credits: number | null; plan_slug: string | null; credits_reset_at?: string | null } | null;
   subscription: { status: string; starts_at: string | null; expires_at: string | null; plan: { name: string; slug: string } | null } | null;
   plan_usage?: PlanUsage | null;
+  billing?: { status: string; current_end: string | null; cancel_at_cycle_end: boolean } | null;
 }
 
 const fmtDate = (d?: string | null) => (d ? new Date(d).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "—");
@@ -34,8 +37,20 @@ export default function Billing() {
   }, [user]);
   useEffect(() => { load(); }, [load]);
 
+  const { cancelPro } = useRazorpay();
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState<string | null>(null);
+  const cancel = async () => {
+    setCancelling(true); setCancelError(null);
+    try { await cancelPro(); await load(); }
+    catch (e) { setCancelError(e instanceof Error ? e.message : "The subscription could not be cancelled. Please try again."); }
+    finally { setCancelling(false); }
+  };
+
   const sub = data?.subscription;
-  const planName = sub?.plan?.name || (data?.credits?.plan_slug ? data.credits.plan_slug.charAt(0).toUpperCase() + data.credits.plan_slug.slice(1) : null);
+  const billing = data?.billing;
+  const isPro = data?.plan_usage?.plan?.id === "pro";
+  const planName = (isPro ? "Pro" : null) || sub?.plan?.name || (data?.credits?.plan_slug ? data.credits.plan_slug.charAt(0).toUpperCase() + data.credits.plan_slug.slice(1) : null);
   const usage = creditUsage(data?.credits?.balance, data?.credits?.monthly_credits);
   const isAdmin = data?.credits?.plan_slug === "admin";
 
@@ -68,11 +83,33 @@ export default function Billing() {
                 <>
                   <p className="mt-3 text-3xl font-semibold text-foreground">{planName ?? "Unavailable"}</p>
                   <dl className="mt-6 grid grid-cols-2 gap-4 text-sm">
-                    <div><dt className="text-muted-foreground">Status</dt><dd className="mt-1 text-foreground capitalize">{sub?.status ?? (planName ? "Free plan" : "—")}</dd></div>
-                    <div><dt className="text-muted-foreground">Started</dt><dd className="mt-1 text-foreground">{fmtDate(sub?.starts_at)}</dd></div>
-                    <div><dt className="text-muted-foreground">Renews / expires</dt><dd className="mt-1 text-foreground">{fmtDate(sub?.expires_at)}</dd></div>
+                    <div><dt className="text-muted-foreground">Status</dt><dd className="mt-1 text-foreground">{isAdmin ? "Active" : billing?.status === "pending" ? "Payment retrying" : billing?.status === "authenticated" ? "Confirming payment" : isPro ? "Active" : "Free plan"}</dd></div>
+                    <div><dt className="text-muted-foreground">{billing?.cancel_at_cycle_end ? "Ends on" : billing ? "Renews on" : "Pro until"}</dt><dd className="mt-1 text-foreground">{fmtDate(billing?.current_end ?? (isPro ? data?.plan_usage?.subscription?.period_end : null))}</dd></div>
                   </dl>
-                  <Button asChild className="mt-6"><Link to="/pricing">Manage plan <ArrowRight className="h-4 w-4" /></Link></Button>
+                  {billing?.cancel_at_cycle_end ? (
+                    <p className="mt-6 text-sm text-muted-foreground" data-testid="cancel-scheduled">Cancellation is scheduled. Pro stays on until {fmtDate(billing.current_end)}, then the account moves to Free. You will not be charged again.</p>
+                  ) : billing ? (
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button variant="outline" className="mt-6" disabled={cancelling}>{cancelling && <Loader2 className="h-4 w-4 animate-spin" />}Cancel subscription</Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Cancel Pro?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            {billing.status === "authenticated" ? "Your subscription will be cancelled before the first charge." : `You will not be charged again. Pro stays on until ${fmtDate(billing.current_end)}, then the account moves to the Free plan and its limits.`}
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Keep Pro</AlertDialogCancel>
+                          <AlertDialogAction onClick={cancel}>Cancel subscription</AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  ) : !isAdmin ? (
+                    <Button asChild className="mt-6"><Link to="/pricing">{isPro ? "View plans" : "Upgrade to Pro"} <ArrowRight className="h-4 w-4" /></Link></Button>
+                  ) : null}
+                  {cancelError && <p role="alert" className="mt-3 text-sm text-destructive">{cancelError}</p>}
                 </>
               )}
             </div>
@@ -132,7 +169,7 @@ export default function Billing() {
 
           <section className="mt-12">
             <h2 className="text-xl font-semibold text-foreground">Plan changes</h2>
-            <p className="mt-2 text-sm text-muted-foreground">Upgrades are handled through secure checkout on the pricing page. Cancellations and refunds are available on each subscription below and ask for confirmation first.</p>
+            <p className="mt-2 text-sm text-muted-foreground">Upgrades are handled through secure checkout on the pricing page. You can cancel Pro above at any time; it stays on until the end of the period you paid for.</p>
             <div className="mt-4 flex flex-wrap gap-3">
               <Button asChild variant="outline"><Link to="/pricing">View plans</Link></Button>
             </div>

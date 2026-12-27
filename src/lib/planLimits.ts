@@ -99,3 +99,31 @@ export function usageRows(u: PlanUsage): { name: LimitName; label: string; used:
     row("pdf_export", null, null, u.plan.pdf_export ? "Included" : "Not included"),
   ];
 }
+
+/** Pro is billed monthly in US dollars; the server holds the charged amount (supabase/functions/_shared/razorpaySubscription.ts). */
+export const PRO_PRICE_USD = 19;
+/** The limits used when the plans table cannot be read, so Pricing never shows blanks. */
+export const DEFAULT_PLANS: Record<"free" | "pro", Plan> = {
+  free: { id: "free", max_datasets: 3, max_rows: 10000, monthly_ai_credits: 20, max_dashboards: 3, max_share_links: 1, pdf_export: false },
+  pro: { id: "pro", max_datasets: 50, max_rows: 100000, monthly_ai_credits: 500, max_dashboards: null, max_share_links: 25, pdf_export: true },
+};
+/** What a plan includes, as shown on the Pricing page. */
+export function planFeatureRows(plan: Plan): { name: LimitName; label: string; value: string; included: boolean }[] {
+  const n = (v: number | null) => (v === null ? "Unlimited" : v.toLocaleString("en-US"));
+  return [
+    { name: "max_datasets", label: "Saved datasets", value: n(plan.max_datasets), included: true },
+    { name: "max_rows", label: "Rows per dataset", value: plan.max_rows === null ? "Unlimited" : `Up to ${n(plan.max_rows)}`, included: true },
+    { name: "monthly_ai_credits", label: "AI credits per month", value: n(plan.monthly_ai_credits), included: true },
+    { name: "max_dashboards", label: "Dashboards", value: n(plan.max_dashboards), included: true },
+    { name: "max_share_links", label: "Share links", value: n(plan.max_share_links), included: true },
+    { name: "pdf_export", label: "PDF export", value: plan.pdf_export ? "Included" : "Not included", included: plan.pdf_export },
+  ];
+}
+/** Both public plans, from the database. */
+export async function fetchPlans(): Promise<Record<"free" | "pro", Plan>> {
+  const { data, error } = await supabase.from("plans").select("*").in("id", ["free", "pro"]);
+  if (error) throw new Error(error.message);
+  const by = Object.fromEntries((data ?? []).map((p) => [p.id, p as Plan]));
+  if (!by.free || !by.pro) throw new Error("Plans are missing");
+  return { free: by.free, pro: by.pro };
+}

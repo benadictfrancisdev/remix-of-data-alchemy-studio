@@ -1712,6 +1712,121 @@ export type Database = {
         }
         Relationships: []
       }
+      razorpay_plans: {
+        Row: {
+          amount: number
+          created_at: string
+          currency: string
+          id: string
+          mode: string
+          period: string
+          razorpay_plan_id: string
+          tier: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          currency: string
+          id?: string
+          mode: string
+          period: string
+          razorpay_plan_id: string
+          tier: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          mode?: string
+          period?: string
+          razorpay_plan_id?: string
+          tier?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "razorpay_plans_tier_fkey"
+            columns: ["tier"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      razorpay_subscriptions: {
+        Row: {
+          cancel_at_cycle_end: boolean
+          created_at: string
+          current_end: string | null
+          granted_access: boolean
+          id: string
+          mode: string
+          status: string
+          tier: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cancel_at_cycle_end?: boolean
+          created_at?: string
+          current_end?: string | null
+          granted_access?: boolean
+          id: string
+          mode: string
+          status?: string
+          tier: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          cancel_at_cycle_end?: boolean
+          created_at?: string
+          current_end?: string | null
+          granted_access?: boolean
+          id?: string
+          mode?: string
+          status?: string
+          tier?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "razorpay_subscriptions_tier_fkey"
+            columns: ["tier"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      razorpay_webhook_events: {
+        Row: {
+          event: string
+          event_id: string
+          processed_at: string | null
+          received_at: string
+          subscription_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          event: string
+          event_id: string
+          processed_at?: string | null
+          received_at?: string
+          subscription_id?: string | null
+        }
+        Update: {
+          event?: string
+          event_id?: string
+          processed_at?: string | null
+          received_at?: string
+          subscription_id?: string | null
+        }
+        Relationships: []
+      }
       saved_queries: {
         Row: {
           connection_id: string | null
@@ -2284,6 +2399,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      apply_razorpay_subscription: {
+        Args: {
+          _current_end: string
+          _grants: boolean
+          _id: string
+          _period_end: string
+          _status: string
+        }
+        Returns: Json
+      }
       can_access_dashboard: {
         Args: { _dash: string; _uid: string }
         Returns: boolean

@@ -32,8 +32,8 @@
     "description": "SpaceForge's executive reporting turns finance and operations data into board-ready summaries, KPI statements and PDF reports."
   },
   "/pricing": {
-    "title": "Pricing — SpaceForge AI | Free, Starter, Pro & Team Plans",
-    "description": "Transparent pricing for SpaceForge AI. Start free with 50 credits/month. Starter from $3.99/mo and Pro from $11.99/mo unlock advanced AI analytics, forecasting, anomaly detection and CEO Mode."
+    "title": "Pricing — SpaceForge | Free and Pro plans",
+    "description": "SpaceForge is free to start. Pro is $19 a month: 50 datasets, 100,000 rows per dataset, 500 AI credits a month, unlimited dashboards, 25 share links and PDF export."
   },
   "/use-cases": {
     "title": "Use Cases — AI Analytics for E-Commerce, SaaS, Manufacturing & More | SpaceForge AI",

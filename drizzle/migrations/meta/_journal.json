@@ -8,6 +8,13 @@
       "when": 1798381049359,
       "tag": "0000_server_enforced_plans",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798381733321,
+      "tag": "0001_razorpay_pro_subscriptions",
+      "breakpoints": true
     }
   ]
 }

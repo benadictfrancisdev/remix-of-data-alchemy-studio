@@ -1,7 +1,7 @@
 import { useState, useCallback } from "react";
 import { useAuth } from "@/hooks/useAuth";
-import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { clearPlanUsage, fetchPlanUsage } from "@/lib/planLimits";
 
 declare global {
   interface Window {
@@ -21,74 +21,75 @@ const loadRazorpayScript = (): Promise<boolean> => {
 };
 
 async function callPaymentApi(body: Record<string, unknown>) {
-  const { data, error } = await supabase.functions.invoke("razorpay-payment", {
-    body,
-  });
-  if (error) throw new Error(error.message || "Request failed");
+  const { data, error } = await supabase.functions.invoke("razorpay-payment", { body });
+  if (error) {
+    // The real reason is in the response body, not in the generic client message.
+    let message = error.message || "Request failed";
+    try {
+      const ctx = (error as { context?: Response }).context;
+      const parsed = ctx && typeof ctx.clone === "function" ? await ctx.clone().json() : null;
+      if (parsed?.error) message = parsed.error;
+    } catch { /* keep the generic message */ }
+    throw new Error(message);
+  }
   if (data?.error) throw new Error(data.error);
   return data;
 }
 
+export type CheckoutPhase = "idle" | "starting" | "paying" | "confirming" | "active" | "waiting";
+const wait = (ms: number) => new Promise<void>((r) => { setTimeout(r, ms); });
+
+/** Asks the server for the account's plan until the payment confirmation has switched it to Pro. */
+async function waitForPro(attempts = 10, gapMs = 3000): Promise<boolean> {
+  for (let i = 0; i < attempts; i++) {
+    clearPlanUsage();
+    try { if ((await fetchPlanUsage()).plan.id === "pro") return true; } catch { /* try again */ }
+    await wait(gapMs);
+  }
+  return false;
+}
+
 export const useRazorpay = () => {
-  const [loading, setLoading] = useState(false);
+  const [phase, setPhase] = useState<CheckoutPhase>("idle");
+  const [error, setError] = useState<string | null>(null);
   const { user } = useAuth();
-  const { toast } = useToast();
 
-  const openCheckout = useCallback(
-    async (planSlug: string, isAnnual: boolean) => {
-      if (!user) {
-        toast({ title: "Please sign in first", variant: "destructive" });
-        return;
-      }
-      setLoading(true);
-      try {
-        const loaded = await loadRazorpayScript();
-        if (!loaded) throw new Error("Failed to load payment gateway");
+  /**
+   * Opens Razorpay Checkout for the Pro subscription. The checkout callback changes nothing on
+   * the account: Pro is switched on by the server once Razorpay confirms the payment, and this
+   * only waits for that to show up.
+   */
+  const subscribePro = useCallback(async () => {
+    if (!user) return;
+    setError(null); setPhase("starting");
+    try {
+      if (!(await loadRazorpayScript())) throw new Error("The payment window could not be loaded. Check your connection and try again.");
+      const sub = await callPaymentApi({ action: "create-subscription" });
+      const confirm = async () => { setPhase("confirming"); setPhase((await waitForPro()) ? "active" : "waiting"); };
+      const rzp = new window.Razorpay({
+        key: sub.razorpay_key_id,
+        subscription_id: sub.subscription_id,
+        name: "SpaceForge",
+        description: "Pro, billed monthly",
+        prefill: { email: user.email },
+        handler: () => { void confirm(); },
+        modal: { ondismiss: () => setPhase((p) => (p === "paying" ? "idle" : p)) },
+        theme: { color: "#111111" },
+      });
+      rzp.on("payment.failed", (res: any) => { setError(res?.error?.description || "The payment did not go through. You have not been charged."); setPhase("idle"); });
+      setPhase("paying");
+      rzp.open();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Checkout could not be started. Please try again.");
+      setPhase("idle");
+    }
+  }, [user]);
 
-        const orderData = await callPaymentApi({
-          action: "create-order",
-          plan_slug: planSlug,
-          is_annual: isAnnual,
-          userId: user.id,
-        });
-
-        const options = {
-          key: orderData.razorpay_key_id,
-          amount: orderData.amount,
-          currency: orderData.currency,
-          name: "SpaceForge",
-          description: `${orderData.plan_name} Plan ${isAnnual ? "(Annual)" : "(Monthly)"}`,
-          order_id: orderData.order_id,
-          prefill: { email: user.email },
-          handler: async (response: any) => {
-            try {
-              await callPaymentApi({
-                action: "verify-payment",
-                razorpay_order_id: response.razorpay_order_id,
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_signature: response.razorpay_signature,
-                plan_slug: planSlug,
-                is_annual: isAnnual,
-                userId: user.id,
-              });
-              toast({ title: "Payment successful!", description: `Your ${orderData.plan_name} plan is now active.` });
-            } catch (err: any) {
-              toast({ title: "Verification failed", description: err.message, variant: "destructive" });
-            }
-          },
-          theme: { color: "#1a6ff4" },
-        };
-
-        const rzp = new window.Razorpay(options);
-        rzp.open();
-      } catch (err: any) {
-        toast({ title: "Payment error", description: err.message, variant: "destructive" });
-      } finally {
-        setLoading(false);
-      }
-    },
-    [user, toast]
-  );
+  /** Asks the server to stop the Pro renewal. Throws with a readable reason on failure. */
+  const cancelPro = useCallback(async () => {
+    if (!user) throw new Error("Sign in to manage your subscription.");
+    return callPaymentApi({ action: "cancel-subscription" });
+  }, [user]);
 
   const getPaymentHistory = useCallback(async () => {
     if (!user) return null;
@@ -100,77 +101,10 @@ export const useRazorpay = () => {
     return callPaymentApi({ action: "subscription-status", userId: user.id });
   }, [user]);
 
-  const cancelSubscription = useCallback(async (subscriptionId: string) => {
-    if (!user) return null;
-    return callPaymentApi({ action: "cancel-subscription", subscription_id: subscriptionId, userId: user.id });
-  }, [user]);
-
   const requestRefund = useCallback(async (paymentId: string) => {
     if (!user) return null;
     return callPaymentApi({ action: "refund", payment_id: paymentId, userId: user.id });
   }, [user]);
 
-  const createSubscription = useCallback(
-    async (planSlug: string, isAnnual: boolean) => {
-      if (!user) {
-        toast({ title: "Please sign in first", variant: "destructive" });
-        return;
-      }
-      setLoading(true);
-      try {
-        const loaded = await loadRazorpayScript();
-        if (!loaded) throw new Error("Failed to load payment gateway");
-
-        const subData = await callPaymentApi({
-          action: "create-subscription",
-          plan_slug: planSlug,
-          is_annual: isAnnual,
-          userId: user.id,
-        });
-
-        const options = {
-          key: subData.razorpay_key_id,
-          subscription_id: subData.subscription_id,
-          name: "SpaceForge",
-          description: `${subData.plan_name} Plan (Auto-Renew)`,
-          prefill: { email: user.email },
-          handler: async (response: any) => {
-            try {
-              await callPaymentApi({
-                action: "verify-payment",
-                razorpay_order_id: response.razorpay_order_id || subData.subscription_id,
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_signature: response.razorpay_signature,
-                plan_slug: planSlug,
-                is_annual: isAnnual,
-                userId: user.id,
-              });
-              toast({ title: "Subscription activated!", description: `Your ${subData.plan_name} plan will auto-renew.` });
-            } catch (err: any) {
-              toast({ title: "Verification failed", description: err.message, variant: "destructive" });
-            }
-          },
-          theme: { color: "#1a6ff4" },
-        };
-
-        const rzp = new window.Razorpay(options);
-        rzp.open();
-      } catch (err: any) {
-        toast({ title: "Subscription error", description: err.message, variant: "destructive" });
-      } finally {
-        setLoading(false);
-      }
-    },
-    [user, toast]
-  );
-
-  return {
-    openCheckout,
-    createSubscription,
-    getPaymentHistory,
-    getSubscriptionStatus,
-    cancelSubscription,
-    requestRefund,
-    loading,
-  };
+  return { subscribePro, cancelPro, getPaymentHistory, getSubscriptionStatus, requestRefund, phase, error, loading: phase === "starting" || phase === "confirming" };
 };
