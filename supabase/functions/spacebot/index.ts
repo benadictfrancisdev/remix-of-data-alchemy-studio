@@ -68,6 +68,8 @@ serve(async (req) => {
     // The identity comes from a *verified* Firebase ID token only. Anything the
     // caller puts in the body is untrusted and never used for identity.
     const verified = await getVerifiedUserId(req);
+    // Every reply costs paid AI usage, so it is for signed-in accounts only.
+    if (!verified) return err("Sign in to chat with SpaceAgent.", 401);
     const limit = await checkRateLimit(
       verified
         ? { identity: `user:${verified.userId}`, scope: "spacebot", maxRequests: USER_LIMIT_PER_HOUR, windowSeconds: 3600 }

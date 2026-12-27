@@ -134,6 +134,11 @@ serve(async (req) => {
     let userId: string | undefined = verified?.userId;
     const userEmail = verified?.email ?? "";
 
+    // Forecasts use paid AI, so they are for signed-in accounts only.
+    if (!userId) {
+      return jsonResponse({ ok: false, success: false, error: "Sign in to run forecasts.", code: "AUTH_REQUIRED" }, 401);
+    }
+
     // ─── Rate limit before doing any AI work ───
     const rateLimit = await checkRateLimit(
       userId

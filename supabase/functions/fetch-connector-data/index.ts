@@ -2,6 +2,7 @@ import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getVerifiedUserId } from "../_shared/firebaseAuth.ts";
+import { safeFetch } from "../_shared/safeFetch.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -71,14 +72,14 @@ async function fetchGoogleSheets(cfg: Record<string, string>) {
   const id = extractSheetId(cfg.url);
   if (!id) throw new Error("Invalid Google Sheets URL");
   const url = `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(cfg.sheet||"Sheet1")}`;
-  const res = await fetch(url);
+  const res = await safeFetch(url);
   if (!res.ok) throw new Error(`Google Sheets error ${res.status} — make sure the sheet is publicly shared`);
   return parseCSVRobust(await res.text(), true);
 }
 
 async function fetchCSVUrl(cfg: Record<string, string>) {
   if (!cfg.url) throw new Error("CSV URL is required");
-  const res = await fetch(cfg.url);
+  const res = await safeFetch(cfg.url);
   if (!res.ok) throw new Error(`CSV fetch failed: ${res.status} ${res.statusText}`);
   return parseCSVRobust(await res.text(), cfg.hasHeaders !== "false");
 }
@@ -87,7 +88,7 @@ async function fetchJsonApi(cfg: Record<string, string>) {
   if (!cfg.url) throw new Error("API URL is required");
   const headers: Record<string,string> = { "Content-Type": "application/json" };
   if (cfg.apiKey) headers["Authorization"] = `Bearer ${cfg.apiKey}`;
-  const res = await fetch(cfg.url, { method: cfg.method || "GET", headers });
+  const res = await safeFetch(cfg.url, { method: cfg.method || "GET", headers });
   if (!res.ok) throw new Error(`API error: ${res.status} ${res.statusText}`);
   const raw = await res.json();
   const data = cfg.jsonPath ? getAtPath(raw, cfg.jsonPath) : raw;
@@ -103,7 +104,7 @@ async function fetchAirtable(cfg: Record<string, string>) {
   let offset: string | undefined;
   do {
     const url = `https://api.airtable.com/v0/${cfg.baseId}/${encodeURIComponent(cfg.tableId)}${offset?`?offset=${offset}`:""}`;
-    const res = await fetch(url, { headers: { Authorization: `Bearer ${cfg.apiKey}` } });
+    const res = await safeFetch(url, { headers: { Authorization: `Bearer ${cfg.apiKey}` } });
     if (!res.ok) throw new Error(`Airtable error: ${res.status}`);
     const data = await res.json();
     (data.records||[]).forEach((r:any)=>all.push({ _id:r.id, _created:r.createdTime, ...r.fields }));
@@ -117,7 +118,7 @@ async function fetchNotion(cfg: Record<string, string>) {
   const all: Record<string,unknown>[] = [];
   let cursor: string | undefined;
   do {
-    const res = await fetch(`https://api.notion.com/v1/databases/${cfg.databaseId}/query`, {
+    const res = await safeFetch(`https://api.notion.com/v1/databases/${cfg.databaseId}/query`, {
       method: "POST",
       headers: { Authorization:`Bearer ${cfg.apiKey}`, "Content-Type":"application/json", "Notion-Version":"2022-06-28" },
       body: JSON.stringify(cursor ? { start_cursor: cursor } : {}),
@@ -161,7 +162,7 @@ async function fetchS3(cfg: Record<string, string>) {
 
   // Option 1: Pre-signed URL (works for private buckets without credentials)
   if (presignedUrl) {
-    const res = await fetch(presignedUrl);
+    const res = await safeFetch(presignedUrl);
     if (!res.ok) throw new Error(`S3 pre-signed URL fetch failed: ${res.status} — the URL may have expired`);
     const ct = res.headers.get("content-type") || presignedUrl;
     if (ct.includes("json") || presignedUrl.split("?")[0].endsWith(".json")) {
@@ -211,7 +212,7 @@ async function fetchS3(cfg: Record<string, string>) {
     const signature = Array.from(new Uint8Array(await hmacSha256(signingKey, stringToSign))).map(b => b.toString(16).padStart(2, "0")).join("");
 
     const authHeader = `AWS4-HMAC-SHA256 Credential=${accessKeyId}/${credentialScope}, SignedHeaders=${signedHeaders}, Signature=${signature}`;
-    const res = await fetch(`https://${host}/${fileKey}`, {
+    const res = await safeFetch(`https://${host}/${fileKey}`, {
       headers: {
         "Host": host,
         "x-amz-date": dateStamp,
@@ -229,7 +230,7 @@ async function fetchS3(cfg: Record<string, string>) {
 
   // Option 3: Public bucket access (no auth)
   const baseUrl = `https://${bucket}.s3.${region||"us-east-1"}.amazonaws.com`;
-  const res = await fetch(`${baseUrl}/${fileKey}`);
+  const res = await safeFetch(`${baseUrl}/${fileKey}`);
   if (!res.ok) throw new Error(`S3 access failed: ${res.status} — bucket may be private. Provide AWS credentials or a pre-signed URL.`);
   if (fileKey.endsWith(".json")) {
     const data = await res.json();
@@ -249,7 +250,7 @@ async function fetchZohoBooks(cfg: Record<string, string>) {
   const url = zohoModule.startsWith("reports")
     ? `https://books.zoho.in/api/v3/${zohoModule}?organization_id=${cfg.orgId}`
     : `https://books.zoho.in/api/v3/${zohoModule}?organization_id=${cfg.orgId}&per_page=200`;
-  const res = await fetch(url, { headers: { Authorization: `Zoho-oauthtoken ${cfg.token}`, "Content-Type": "application/json" } });
+  const res = await safeFetch(url, { headers: { Authorization: `Zoho-oauthtoken ${cfg.token}`, "Content-Type": "application/json" } });
   if (!res.ok) throw new Error(`Zoho Books error: ${res.status} — verify your org ID and token`);
   const data = await res.json();
   const key = zohoModule.split("/").pop()!;
@@ -273,7 +274,7 @@ async function fetchTallyPrime(cfg: Record<string, string>) {
   if (url.includes("localhost") || url.includes("127.0.0.1")) {
     const xmlRequest = `<ENVELOPE><HEADER><TALLYREQUEST>Export Data</TALLYREQUEST></HEADER><BODY><EXPORTDATA><REQUESTDESC><REPORTNAME>${reportType || "List of Ledgers"}</REPORTNAME>${companyName ? `<STATICVARIABLES><SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY></STATICVARIABLES>` : ""}</REQUESTDESC></EXPORTDATA></BODY></ENVELOPE>`;
     try {
-      const res = await fetch(url, {
+      const res = await safeFetch(url, {
         method: "POST",
         headers: { "Content-Type": "text/xml" },
         body: xmlRequest,
@@ -298,7 +299,7 @@ async function fetchTallyPrime(cfg: Record<string, string>) {
   }
 
   // Otherwise treat as exported file URL
-  const res = await fetch(url);
+  const res = await safeFetch(url);
   if (!res.ok) throw new Error(`Tally export fetch failed: ${res.status}`);
   const ct = res.headers.get("content-type") || "";
   if (ct.includes("json")) {
@@ -318,7 +319,7 @@ async function fetchBusy(cfg: Record<string, string>) {
     "5. Upload the exported file to a cloud storage and paste the URL here\n" +
     "\nAlternatively, use Busy's HTTP API if enabled (consult Busy documentation)"
   );
-  const res = await fetch(cfg.url);
+  const res = await safeFetch(cfg.url);
   if (!res.ok) throw new Error(`Busy export fetch failed: ${res.status}`);
   const ct = res.headers.get("content-type") || "";
   if (ct.includes("json")) {
@@ -338,7 +339,7 @@ async function fetchVyapar(cfg: Record<string, string>) {
     "5. Get the shareable link and paste it here\n" +
     "\nSupported formats: CSV, Excel, JSON"
   );
-  const res = await fetch(cfg.url);
+  const res = await safeFetch(cfg.url);
   if (!res.ok) throw new Error(`Vyapar fetch failed: ${res.status}`);
   const ct = res.headers.get("content-type") || "";
   if (ct.includes("json")) {

@@ -2,6 +2,7 @@ import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getVerifiedUserId } from "../_shared/firebaseAuth.ts";
+import { safeFetch } from "../_shared/safeFetch.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -57,7 +58,7 @@ async function fetchGoogleSheets(config: Record<string, string>) {
 async function fetchCSVUrl(config: Record<string, string>) {
   const { url, hasHeaders } = config;
   if (!url) throw new Error('CSV URL is required');
-  const res = await fetch(url);
+  const res = await safeFetch(url);
   if (!res.ok) throw new Error(`Failed to fetch CSV: ${res.status}`);
   return parseCSV(await res.text(), hasHeaders !== 'false');
 }
@@ -67,7 +68,7 @@ async function fetchJsonApi(config: Record<string, string>) {
   if (!url) throw new Error('API URL is required');
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   if (apiKey) headers['Authorization'] = `Bearer ${apiKey}`;
-  const res = await fetch(url, { method: method || 'GET', headers });
+  const res = await safeFetch(url, { method: method || 'GET', headers });
   if (!res.ok) throw new Error(`API request failed: ${res.status}`);
   const data = await res.json();
   let result = jsonPath ? getAtPath(data, jsonPath) : data;

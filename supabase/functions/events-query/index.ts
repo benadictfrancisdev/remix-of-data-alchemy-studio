@@ -44,6 +44,12 @@ Deno.serve(async (req) => {
     }
     if (!orgId) return json({ success: false, error: 'no_org' }, 400, rid);
 
+    // The organization comes from the request, so the caller must belong to it.
+    const { data: membership, error: memberErr } = await admin
+      .from('org_members').select('id').eq('org_id', orgId).eq('user_id', userId).maybeSingle();
+    if (memberErr) throw memberErr;
+    if (!membership) return json({ success: false, error: 'forbidden' }, 403, rid);
+
     const limit = Math.min(Math.max(body.limit ?? 50, 1), 200);
     const sort = body.sort ?? 'occurred_at.desc';
     const desc = sort.endsWith('desc');

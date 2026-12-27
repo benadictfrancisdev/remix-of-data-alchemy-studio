@@ -97,6 +97,10 @@ const SpaceAgentWidget = () => {
         toast.error("Rate limit exceeded. Please wait and try again.");
         return;
       }
+      if (resp.status === 401) {
+        toast.error("Sign in to chat with SpaceAgent.");
+        return;
+      }
       if (resp.status === 402) {
         if (reportIfPlanLimit(await resp.clone().json().catch(() => null))) return;
         toast.error("AI credits exhausted. Please add credits to continue.");

@@ -1,3 +1,4 @@
+import { safeFetch, assertPublicHost } from "../_shared/safeFetch.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { chargeCredits, refundCredits, creditLimitBody, CREDIT_CHECK_FAILED, planLimitBody, type CreditCharge } from "../_shared/planCredits.ts";
@@ -112,6 +113,7 @@ async function executePostgresQuery(
   encryptionKey: string,
   params: unknown[] = []
 ): Promise<{ results: Record<string, unknown>[]; rowCount: number }> {
+  await assertPublicHost(connection.host);
   const password = await decryptPassword(connection.encrypted_password, encryptionKey);
   const client = new PostgresClient({
     hostname: connection.host,
@@ -138,6 +140,7 @@ async function executeMySQLQuery(
   sql: string,
   encryptionKey: string
 ): Promise<{ results: Record<string, unknown>[]; rowCount: number }> {
+  await assertPublicHost(connection.host);
   const password = await decryptPassword(connection.encrypted_password, encryptionKey);
   const client = await new MySQLClient().connect({
     hostname: connection.host,
@@ -171,7 +174,7 @@ async function executeSQLiteQuery(
   }
 
   console.log('[DB-Connect] SQLite/Turso executing query via HTTP API');
-  const response = await fetch(`${baseUrl}/v2/pipeline`, {
+  const response = await safeFetch(`${baseUrl}/v2/pipeline`, {
     method: 'POST',
     headers: {
       'Authorization': `Bearer ${authToken}`,
@@ -254,7 +257,7 @@ async function executeMongoDBQuery(
     : `https://data.mongodb-api.com/app/data-${connection.database_name}/endpoint/data/v1`;
 
   console.log('[DB-Connect] MongoDB executing query via Data API');
-  const response = await fetch(`${dataApiUrl}/action/find`, {
+  const response = await safeFetch(`${dataApiUrl}/action/find`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -383,6 +386,10 @@ async function testConnection(connection: ConnectionRequest['connection']): Prom
   if (!host || !database_name) return { success: false, message: 'Missing required connection parameters (host and database name)' };
   if (db_type !== 'sqlite' && db_type !== 'mongodb' && !username) return { success: false, message: 'Username is required' };
   if (db_type !== 'sqlite' && (port < 1 || port > 65535)) return { success: false, message: 'Invalid port number' };
+  if (db_type === 'postgresql' || db_type === 'mysql') {
+    try { await assertPublicHost(host); }
+    catch { return { success: false, message: 'That host is not allowed. Use the public address of your database.' }; }
+  }
 
   if (db_type === 'postgresql') {
     const client = new PostgresClient({
@@ -424,7 +431,7 @@ async function testConnection(connection: ConnectionRequest['connection']): Prom
     try {
       let baseUrl = host;
       if (!baseUrl.startsWith('http')) baseUrl = `https://${baseUrl}`;
-      const response = await fetch(`${baseUrl}/v2/pipeline`, {
+      const response = await safeFetch(`${baseUrl}/v2/pipeline`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${password}`,
@@ -458,7 +465,7 @@ async function testConnection(connection: ConnectionRequest['connection']): Prom
       const dataApiUrl = baseUrl.includes('data.mongodb-api.com')
         ? baseUrl
         : `https://data.mongodb-api.com/app/data-${database_name}/endpoint/data/v1`;
-      const response = await fetch(`${dataApiUrl}/action/find`, {
+      const response = await safeFetch(`${dataApiUrl}/action/find`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

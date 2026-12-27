@@ -37,6 +37,22 @@ serve(async (req) => {
 
     const { action, whatsappNumber, email, insights, datasetName } = body;
 
+    // Messages go out from the app's own sender. There is no way yet to prove a
+    // number belongs to the caller, so sending is limited to administrators.
+    if (whatsappNumber) {
+      const { data: isAdmin, error: roleErr } = await supabase.rpc('has_role', { _uid: userId, _role: 'admin' });
+      if (roleErr || isAdmin !== true) {
+        return new Response(JSON.stringify({ success: false, error: 'WhatsApp delivery is not available for this account yet.', step: 'authorization' }), {
+          status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        });
+      }
+      if (typeof whatsappNumber !== 'string' || !/^\+?[0-9\s-]{8,20}$/.test(whatsappNumber)) {
+        return new Response(JSON.stringify({ success: false, error: 'Enter a valid phone number with country code.', step: 'validation' }), {
+          status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        });
+      }
+    }
+
     if (action === 'send_test' || action === 'send_daily') {
       const insightsList = insights || [
         { title: "Revenue spike detected", summary: "Revenue jumped 34% above the 30-day average.", urgency: "high" },

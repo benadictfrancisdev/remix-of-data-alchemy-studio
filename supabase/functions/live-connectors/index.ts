@@ -1,5 +1,6 @@
 // Live Data Connectors — manages 10 source types (Sheets, Postgres, MySQL, Airtable,
 // Shopify, S3, RDS, Redshift, REST API, Webhook). Stores credentials AES-256-GCM encrypted.
+import { safeFetch, assertPublicHost } from "../_shared/safeFetch.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getVerifiedUserId } from "../_shared/firebaseAuth.ts";
@@ -153,6 +154,7 @@ async function fetchGoogleSheets(cfg: Record<string, string>): Promise<Fetched> 
 }
 
 async function fetchPostgres(cfg: Record<string, string>, secrets: Record<string, string>): Promise<Fetched> {
+  await assertPublicHost(cfg.host);
   const client = new PostgresClient({
     hostname: cfg.host, port: parseInt(cfg.port || "5432"),
     database: cfg.database, user: cfg.username, password: secrets.password,
@@ -168,6 +170,7 @@ async function fetchPostgres(cfg: Record<string, string>, secrets: Record<string
 }
 
 async function fetchMySQL(cfg: Record<string, string>, secrets: Record<string, string>): Promise<Fetched> {
+  await assertPublicHost(cfg.host);
   const client = await new MySQLClient().connect({
     hostname: cfg.host, port: parseInt(cfg.port || "3306"),
     db: cfg.database, username: cfg.username, password: secrets.password,
@@ -196,9 +199,12 @@ async function fetchShopify(cfg: Record<string, string>, secrets: Record<string,
   if (!cfg.shopDomain) throw new Error("Shop domain required");
   if (!secrets.adminApiKey) throw new Error("Admin API key required");
   const resource = cfg.resource || "orders"; // orders|products|customers|inventory_items
-  const domain = cfg.shopDomain.replace(/^https?:\/\//, "").replace(/\/$/, "");
+  const domain = cfg.shopDomain.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/$/, "");
+  // The Admin API lives only on the store's own myshopify.com address.
+  if (!/^[a-z0-9][a-z0-9-]*\.myshopify\.com$/.test(domain)) throw new Error("Enter your store address in the form your-store.myshopify.com");
+  if (!/^[a-z_]+$/.test(resource)) throw new Error("Unsupported Shopify resource");
   const url = `https://${domain}/admin/api/2024-04/${resource}.json?limit=250`;
-  const r = await fetch(url, { headers: { "X-Shopify-Access-Token": secrets.adminApiKey } });
+  const r = await fetch(url, { headers: { "X-Shopify-Access-Token": secrets.adminApiKey }, redirect: "error" });
   if (!r.ok) throw new Error(`Shopify failed: ${r.status} ${await r.text()}`);
   const data = await r.json();
   const rows = (data[resource] || []) as Record<string, unknown>[];
@@ -227,6 +233,7 @@ async function fetchS3(cfg: Record<string, string>, secrets: Record<string, stri
 
 async function fetchRedshift(cfg: Record<string, string>, secrets: Record<string, string>): Promise<Fetched> {
   // Redshift is wire-compatible with Postgres
+  await assertPublicHost(cfg.host);
   const client = new PostgresClient({
     hostname: cfg.host, port: parseInt(cfg.port || "5439"),
     database: cfg.database, user: cfg.username, password: secrets.password,
@@ -251,7 +258,7 @@ async function fetchRestApi(cfg: Record<string, string>, secrets: Record<string,
   } catch { /* ignore malformed headers */ }
   if (secrets.apiKey) headers["Authorization"] = `Bearer ${secrets.apiKey}`;
   const method = (cfg.method || "GET").toUpperCase();
-  const r = await fetch(cfg.url, {
+  const r = await safeFetch(cfg.url, {
     method,
     headers,
     body: method !== "GET" && cfg.body ? cfg.body : undefined,
@@ -287,7 +294,7 @@ async function fetchWebhook(connectorId: string, supabase: ReturnType<typeof cre
 // TALLY — POST a TDL XML request to the Tally HTTP/XML Gateway and parse the response
 async function fetchTally(cfg: Record<string, string>): Promise<Fetched> {
   const url = (cfg.gatewayUrl || "").trim();
-  if (!url) throw new Error("Tally Gateway URL is required (e.g. http://localhost:9000)");
+  if (!url) throw new Error("Tally Gateway URL is required (a public address that forwards to your Tally gateway)");
   const report = (cfg.report || "sales").toLowerCase();
   const REPORT_MAP: Record<string, string> = {
     sales: "Sales Register",
@@ -314,7 +321,7 @@ async function fetchTally(cfg: Record<string, string>): Promise<Fetched> {
 
   let res: Response;
   try {
-    res = await fetch(url, { method: "POST", headers: { "Content-Type": "text/xml" }, body: xml });
+    res = await safeFetch(url, { method: "POST", headers: { "Content-Type": "text/xml" }, body: xml });
   } catch (e) {
     throw new Error(`Cannot reach Tally at ${url}. Make sure Tally is running and the Gateway/ODBC port is enabled (F1 → Configure → Connectivity). For remote sync, expose via tunnel (ngrok/cloudflared). [${(e as Error).message}]`);
   }
@@ -354,7 +361,8 @@ async function fetchZohoBooks(cfg: Record<string, string>, secrets: Record<strin
   if (!secrets.clientId || !secrets.clientSecret || !secrets.refreshToken) {
     throw new Error("Zoho OAuth credentials missing — provide Client ID, Secret and Refresh Token");
   }
-  const region = (cfg.region || "in").trim();
+  const region = (cfg.region || "in").trim().toLowerCase();
+  if (!["in", "com", "eu", "com.au", "jp", "sa"].includes(region)) throw new Error("Unsupported Zoho region");
   const accountsHost = `https://accounts.zoho.${region}`;
   const apiHost = `https://www.zohoapis.${region}`;
 
@@ -395,7 +403,7 @@ async function fetchVyapar(cfg: Record<string, string>): Promise<Fetched> {
 
   let res: Response;
   try {
-    res = await fetch(url, { redirect: "follow" });
+    res = await safeFetch(url);
   } catch (e) {
     throw new Error(`Cannot fetch Vyapar export from URL. ${(e as Error).message}`);
   }
@@ -432,7 +440,7 @@ async function fetchBusy(cfg: Record<string, string>, secrets: Record<string, st
 
   let res: Response;
   try {
-    res = await fetch(url, { headers });
+    res = await safeFetch(url, { headers });
   } catch (e) {
     throw new Error(`Cannot reach Busy at ${endpoint}. If using on-prem Busy, expose the Web Service via tunnel (ngrok/cloudflared) and use that public URL. [${(e as Error).message}]`);
   }
@@ -604,12 +612,15 @@ serve(async (req) => {
           const dsName = `Live: ${conn.name}`;
           let datasetId = conn.dataset_id as string | null;
           if (datasetId) {
-            await supabase.from("datasets").update({
+            const { data: owned } = await supabase.from("datasets").update({
               raw_data: fetched.rows, columns: fetched.columns,
               row_count: fetched.rows.length, column_count: fetched.columns.length,
               status: "uploaded", updated_at: new Date().toISOString(),
-            }).eq("id", datasetId);
-          } else {
+            }).eq("id", datasetId).eq("user_id", userId).select("id");
+            // dataset_id is writable by the connector owner, so it only counts when the dataset is theirs.
+            if (!owned?.length) datasetId = null;
+          }
+          if (!datasetId) {
             const { data: ds, error: dErr } = await supabase.from("datasets").insert({
               user_id: userId, name: dsName, original_filename: `${conn.source_type}.json`,
               raw_data: fetched.rows, columns: fetched.columns,
@@ -667,7 +678,7 @@ serve(async (req) => {
           .select("dataset_id,name").eq("id", id).eq("user_id", userId).maybeSingle();
         if (!conn?.dataset_id) return json(404, { success: false, error: "No dataset yet — run Sync first" });
         const { data: ds, error } = await supabase.from("datasets")
-          .select("id,name,raw_data,columns").eq("id", conn.dataset_id).maybeSingle();
+          .select("id,name,raw_data,columns").eq("id", conn.dataset_id).eq("user_id", userId).maybeSingle();
         if (error || !ds) return json(404, { success: false, error: "Dataset not found" });
         return json(200, { success: true, data: ds });
       }

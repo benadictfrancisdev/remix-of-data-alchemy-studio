@@ -3039,11 +3039,14 @@ serve(async (req) => {
           diagnostics: { step: "auth", note: "anonymous_fallback" },
         }), 200, limitHeaders);
       }
-      // Other actions still run anonymously (the public "try with sample data"
-      // demo depends on it) but are throttled by IP above.
-      console.warn("[AUTH] No verified user — anonymous mode for action:", requestedAction);
-      userId = `anon_${crypto.randomUUID()}`;
-      (body as Record<string, unknown>).__anonymous = true;
+      // Every other action calls paid AI, so it is for signed-in accounts only.
+      console.warn("[AUTH] No verified user — refusing action:", requestedAction);
+      return jsonResponse({
+        success: false,
+        error: "Sign in to use AI analysis.",
+        code: "AUTH_REQUIRED",
+        step: "auth",
+      }, 401, limitHeaders);
     }
 
     if (isReportAction) {
