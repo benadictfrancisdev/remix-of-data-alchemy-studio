@@ -2886,10 +2886,11 @@ serve(async (req) => {
       version: FUNCTION_VERSION,
       uptime_seconds: Math.round((Date.now() - FUNCTION_BOOTED_AT) / 1000),
       timestamp: new Date().toISOString(),
+      // One overall answer: which individual keys are set is not public information.
       environment: {
-        lovable_api_key: lovableKey,
-        supabase_url: supaUrl,
-        supabase_service_role: supaKey,
+        lovable_api_key: lovableKey && supaUrl && supaKey,
+        supabase_url: lovableKey && supaUrl && supaKey,
+        supabase_service_role: lovableKey && supaUrl && supaKey,
       },
       stats: {
         total_invocations: total,
@@ -2952,10 +2953,7 @@ serve(async (req) => {
         version: FUNCTION_VERSION,
         echo: body.echo ?? null,
         roundtrip_ms: elapsed,
-        environment_ready: {
-          lovable_api_key: !!Deno.env.get("LOVABLE_API_KEY"),
-          supabase_service_role: !!Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),
-        },
+        environment_ready: !!Deno.env.get("LOVABLE_API_KEY") && !!Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),
       });
     }
 

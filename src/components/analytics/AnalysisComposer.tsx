@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowUp } from "lucide-react";
@@ -39,9 +40,9 @@ export default function AnalysisComposer({ columns, columnTypes }: { columns: st
           placeholder="Ask a question about this dataset…"
           className="min-w-0 flex-1 bg-transparent px-2 py-2 text-base text-foreground placeholder:text-muted-foreground focus:outline-none"
         />
-        <button type="submit" disabled={!q.trim()} aria-label="Ask" className="sf-btn-silver inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md disabled:opacity-40">
+        <Button type="submit" size="icon" disabled={!q.trim()} aria-label="Ask" className="h-9 w-9 shrink-0">
           <ArrowUp className="h-4 w-4" />
-        </button>
+        </Button>
       </form>
       {suggestions.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-2 px-2 pb-1">

@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { getVerifiedUserId } from "../_shared/firebaseAuth.ts";
 import { chargeCredits, refundCredits, creditLimitBody, CREDIT_CHECK_FAILED, planLimitBody, type CreditCharge } from "../_shared/planCredits.ts";
 
 
@@ -50,8 +51,15 @@ serve(async (req) => {
     // Step 2: Fetch due jobs
     let jobs: any[] = [];
 
-    if (action === "run_single" && singleJobId) {
-      const { data } = await supabase.from("agent_jobs").select("*").eq("id", singleJobId).single();
+    // Running one job on demand spends its owner's credits: only the verified owner may.
+    const verified = await getVerifiedUserId(req);
+    if (action === "run_single") {
+      if (!verified) {
+        return new Response(JSON.stringify({ success: false, error: "Sign in to run this job" }), {
+          status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      const { data } = await supabase.from("agent_jobs").select("*").eq("id", String(singleJobId ?? "")).eq("user_id", verified.userId).maybeSingle();
       if (data) jobs = [data];
     } else {
       const { data } = await supabase.from("agent_jobs")

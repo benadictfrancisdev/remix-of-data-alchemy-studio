@@ -1,6 +1,7 @@
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { getVerifiedUserId } from "../_shared/firebaseAuth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -146,11 +147,11 @@ async function fetchNotion(cfg: Record<string, string>) {
   return all;
 }
 
-async function fetchWebhook(cfg: Record<string, string>) {
+async function fetchWebhook(cfg: Record<string, string>, userId: string) {
   const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const limit = parseInt(cfg.limit) || 100;
   const { data, error } = await supabase.from("webhook_data").select("payload,received_at,source_ip")
-    .eq("webhook_id", cfg.webhookId).order("received_at", { ascending: false }).limit(limit);
+    .eq("webhook_id", cfg.webhookId).eq("user_id", userId).order("received_at", { ascending: false }).limit(limit);
   if (error) throw new Error(`Webhook data error: ${error.message}`);
   return (data||[]).map(r=>({ ...(typeof r.payload==="object"?r.payload:{data:r.payload}), _received_at:r.received_at, _source_ip:r.source_ip }));
 }
@@ -350,6 +351,14 @@ async function fetchVyapar(cfg: Record<string, string>) {
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
+  // Fetches arbitrary addresses on the caller's behalf, so it is for signed-in users only.
+  const verified = await getVerifiedUserId(req);
+  if (!verified) {
+    return new Response(JSON.stringify({ success: false, error: "Sign in to use connectors" }), {
+      status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
   try {
     const { type, config, testOnly = false }: ConnectorRequest = await req.json();
     console.log(`Connector: type=${type} testOnly=${testOnly}`);
@@ -361,7 +370,7 @@ serve(async (req) => {
       case "json_api":      data = await fetchJsonApi(config); break;
       case "airtable":      data = await fetchAirtable(config); break;
       case "notion":        data = await fetchNotion(config); break;
-      case "webhook":       data = await fetchWebhook(config); break;
+      case "webhook":       data = await fetchWebhook(config, verified.userId); break;
       case "s3":            data = await fetchS3(config); break;
       case "zoho_books":    data = await fetchZohoBooks(config); break;
       case "tally":         data = await fetchTallyPrime(config); break;

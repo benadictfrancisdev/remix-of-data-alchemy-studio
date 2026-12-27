@@ -45,7 +45,7 @@ const WaveBackground = () => {
         {[...Array(8)].map((_, i) => (
           <div
             key={i}
-            className="absolute rounded-full bg-white/20 dark:bg-white/10 animate-bubble"
+            className="absolute rounded-full bg-foreground/20 dark:bg-foreground/10 animate-bubble"
             style={{
               width: `${8 + Math.random() * 16}px`,
               height: `${8 + Math.random() * 16}px`,

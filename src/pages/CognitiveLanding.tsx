@@ -22,7 +22,7 @@ const CognitiveLanding = () => {
       icon: BarChart3,
       tagline: "Facts & Patterns",
       description: "Explore data with statistical rigor, hypothesis testing, and AI-powered pattern detection.",
-      color: theme === "dark" ? "#00c8ff" : "#ACB9CC",
+      color: "#fafafa", // one accent: modes differ by icon and label, not colour
       features: ["NLP Engine", "Statistics", "ML Workbench", "Dashboards"],
     },
     {
@@ -31,7 +31,7 @@ const CognitiveLanding = () => {
       icon: FlaskConical,
       tagline: "Discovery & Rigor",
       description: "Design experiments, engineer features, and build reproducible research workflows.",
-      color: theme === "dark" ? "#39ff14" : "#008000",
+      color: "#fafafa", // one accent: modes differ by icon and label, not colour
       features: ["Hypothesis Builder", "Model Arena", "Feature Engineering", "Research Papers"],
     },
     {
@@ -40,7 +40,7 @@ const CognitiveLanding = () => {
       icon: Rocket,
       tagline: "Decisions & Growth",
       description: "Business KPIs, risk scoring, scenario simulation, and investor-ready reporting.",
-      color: theme === "dark" ? "#ff073a" : "#cc0000",
+      color: "#fafafa", // one accent: modes differ by icon and label, not colour
       features: ["Risk Engine", "Investor Report", "Scenario Sim", "Actions"],
     },
     {
@@ -49,7 +49,7 @@ const CognitiveLanding = () => {
       icon: Building2,
       tagline: "Ops & Strategy",
       description: "Full enterprise suite combining analyst depth with founder-level business intelligence.",
-      color: theme === "dark" ? "#ffe600" : "#be29ec",
+      color: "#fafafa", // one accent: modes differ by icon and label, not colour
       features: ["All Analyst Tools", "All Founder Tools", "Team Collaboration", "Automation"],
     },
   ];

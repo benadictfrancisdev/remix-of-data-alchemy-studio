@@ -17,28 +17,28 @@ const getModeColors = (theme: "dark" | "light") => [
     label: "Analyst",
     icon: BarChart3,
     tagline: "Facts & Patterns",
-    color: theme === "dark" ? "#00c8ff" : "#ACB9CC",
+    color: "#fafafa", // one accent: modes differ by icon and label, not colour
   },
   {
     value: "scientist" as const,
     label: "Scientist",
     icon: FlaskConical,
     tagline: "Discovery & Rigor",
-    color: theme === "dark" ? "#39ff14" : "#008000",
+    color: "#fafafa", // one accent: modes differ by icon and label, not colour
   },
   {
     value: "founder" as const,
     label: "Founder",
     icon: Rocket,
     tagline: "Decisions & Growth",
-    color: theme === "dark" ? "#ff073a" : "#cc0000",
+    color: "#fafafa", // one accent: modes differ by icon and label, not colour
   },
   {
     value: "organization" as const,
     label: "Organization",
     icon: Building2,
     tagline: "Ops & Strategy",
-    color: theme === "dark" ? "#ffe600" : "#be29ec",
+    color: "#fafafa", // one accent: modes differ by icon and label, not colour
   },
 ];
 

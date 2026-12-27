@@ -81,7 +81,7 @@ export const LiveCursors = ({
           
           {/* User name label */}
           <div
-            className="absolute left-5 top-4 px-2 py-0.5 rounded text-xs font-medium text-white whitespace-nowrap shadow-sm"
+            className="absolute left-5 top-4 px-2 py-0.5 rounded text-xs font-medium text-foreground whitespace-nowrap shadow-sm"
             style={{ backgroundColor: user.color }}
           >
             {user.displayName}

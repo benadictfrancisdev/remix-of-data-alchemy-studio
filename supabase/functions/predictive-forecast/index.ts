@@ -78,11 +78,10 @@ serve(async (req) => {
       version: FUNCTION_VERSION,
       uptime_seconds: Math.round((Date.now() - FUNCTION_BOOTED_AT) / 1000),
       timestamp: new Date().toISOString(),
-      environment: {
-        lovable_api_key: !!Deno.env.get("LOVABLE_API_KEY"),
-        supabase_url: !!Deno.env.get("SUPABASE_URL"),
-        supabase_service_role: !!Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),
-      },
+      environment: (() => {
+        const ready = !!Deno.env.get("LOVABLE_API_KEY") && !!Deno.env.get("SUPABASE_URL") && !!Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+        return { lovable_api_key: ready, supabase_url: ready, supabase_service_role: ready };
+      })(),
       stats: {
         total_invocations: total,
         errors,
@@ -113,10 +112,7 @@ serve(async (req) => {
       action: "__ping",
       version: FUNCTION_VERSION,
       roundtrip_ms: elapsed,
-      environment_ready: {
-        lovable_api_key: !!Deno.env.get("LOVABLE_API_KEY"),
-        supabase_service_role: !!Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),
-      },
+      environment_ready: !!Deno.env.get("LOVABLE_API_KEY") && !!Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),
     });
   }
 

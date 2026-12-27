@@ -105,7 +105,7 @@ const IntentDashboardBuilder = ({ data, columns, datasetName, cognitiveMode, onT
               onClick={() => !isGenerating && handleGenerate(intent.id)}
             >
               <CardContent className="p-3 flex items-center gap-3">
-                <div className={`p-2 rounded-lg bg-gradient-to-br ${intent.color} text-white`}>
+                <div className={`p-2 rounded-lg bg-gradient-to-br ${intent.color} text-foreground`}>
                   <intent.icon className="h-4 w-4" />
                 </div>
                 <div className="flex-1 min-w-0">

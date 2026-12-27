@@ -1,7 +1,11 @@
 // SpaceForge — Shareable Dashboards edge function
-// Handles: create | get | verify_password | revoke | list | leaderboard
+// Public: get | verify_password. Verified owner only: create | list | revoke | delete.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { z } from "npm:zod@3.23.8";
 import { planLimitBody } from "../_shared/planCredits.ts";
+import { getVerifiedUserId } from "../_shared/firebaseAuth.ts";
+import { checkRateLimit, getClientIp, rateLimitHeaders } from "../_shared/rateLimit.ts";
+import { hasRawRows, sanitizeSnapshot } from "./snapshot.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -10,11 +14,61 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const json = (body: unknown, status = 200) =>
+const json = (body: unknown, status = 200, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    headers: { ...corsHeaders, ...extra, "Content-Type": "application/json" },
   });
+
+const MAX_SNAPSHOT_BYTES = 200_000;
+const MIN_PASSWORD = 8;
+const PBKDF2_ROUNDS = 100_000;
+
+const hex = (bytes: Uint8Array) => Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join("");
+const unhex = (s: string) => new Uint8Array((s.match(/../g) ?? []).map((b) => parseInt(b, 16)));
+
+async function pbkdf2(password: string, salt: Uint8Array, rounds: number): Promise<string> {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: rounds }, key, 256);
+  return hex(new Uint8Array(bits));
+}
+/** Salted, slow hash: `pbkdf2$<rounds>$<salt>$<hash>`. */
+async function hashPassword(password: string): Promise<string> {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  return `pbkdf2$${PBKDF2_ROUNDS}$${hex(salt)}$${await pbkdf2(password, salt, PBKDF2_ROUNDS)}`;
+}
+function sameText(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+async function passwordMatches(password: string, stored: string | null): Promise<boolean> {
+  if (!stored) return false;
+  const parts = stored.split("$");
+  if (parts.length === 4 && parts[0] === "pbkdf2") {
+    return sameText(await pbkdf2(password, unhex(parts[2]), Number(parts[1]) || PBKDF2_ROUNDS), parts[3]);
+  }
+  return sameText(await sha256(password), stored); // links protected before salted hashes
+}
+
+const tokenField = z.string().min(8).max(128).regex(/^[A-Za-z0-9_-]+$/);
+const bodySchema = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("get"), token: tokenField }),
+  z.object({ action: z.literal("verify_password"), token: tokenField, password: z.string().min(1).max(200) }),
+  z.object({
+    action: z.literal("create"),
+    title: z.string().trim().min(1).max(160).optional(),
+    description: z.string().max(500).nullish(),
+    dataset_name: z.string().max(200).nullish(),
+    snapshot: z.record(z.unknown()),
+    password: z.string().min(MIN_PASSWORD).max(200).nullish(),
+    expires_in_days: z.number().int().min(1).max(365).nullish(),
+  }),
+  z.object({ action: z.literal("list") }),
+  z.object({ action: z.literal("revoke"), id: z.string().uuid() }),
+  z.object({ action: z.literal("delete"), id: z.string().uuid() }),
+]);
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -101,48 +155,19 @@ async function maybeIncrementViewCount(
   }
 }
 
-async function getUserIdFromAuth(req: Request): Promise<string | null> {
-  // Firebase Bearer token — decode payload to extract sub (uid). We trust because
-  // sensitive ops also re-check ownership via admin client filters.
-  const auth = req.headers.get("Authorization") || req.headers.get("authorization");
-  if (!auth?.startsWith("Bearer ")) return null;
-  const token = auth.slice(7);
-  try {
-    const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
-    return payload.sub || payload.user_id || null;
-  } catch {
-    return null;
-  }
-}
-
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
-    const body = await req.json().catch(() => ({}));
-    const action = String(body.action || "");
-
-    // ---------- PUBLIC: leaderboard ----------
-    if (action === "leaderboard") {
-      const limit = Math.min(Math.max(Number(body.limit) || 20, 1), 50);
-      const { data, error } = await admin
-        .from("shared_dashboards")
-        .select("share_token, title, description, dataset_name, view_count, created_at, last_viewed_at")
-        .eq("is_active", true)
-        .eq("is_password_protected", false)
-        .or("expires_at.is.null,expires_at.gt." + new Date().toISOString())
-        .gt("view_count", 0)
-        .order("view_count", { ascending: false })
-        .order("last_viewed_at", { ascending: false, nullsFirst: false })
-        .limit(limit);
-      if (error) return json({ success: false, error: error.message }, 500);
-      return json({ success: true, data: data ?? [] });
+    const parsed = bodySchema.safeParse(await req.json().catch(() => ({})));
+    if (!parsed.success) {
+      return json({ success: false, error: "Invalid request", fields: parsed.error.flatten().fieldErrors }, 400);
     }
+    const body = parsed.data;
 
     // ---------- PUBLIC: get share by token ----------
-    if (action === "get") {
-      const token = String(body.token || "");
-      if (!token) return json({ success: false, error: "token required" }, 400);
+    if (body.action === "get") {
+      const token = body.token;
 
       const { data, error } = await admin.rpc("get_shared_dashboard", { p_token: token });
       if (error) return json({ success: false, error: error.message }, 500);
@@ -170,14 +195,26 @@ Deno.serve(async (req) => {
       // Bot-aware, IP-deduped view increment
       await maybeIncrementViewCount(req, { id: row.id, view_count: (row as any).view_count ?? 0 });
 
-      return json({ success: true, data: row });
+      // Links made before the tiles-only rule still hold dataset rows: never
+      // send them, and replace the stored copy the first time the link is opened.
+      const snapshot = sanitizeSnapshot(row.snapshot);
+      if (hasRawRows(row.snapshot)) {
+        const { error: rewriteError } = await admin.from("shared_dashboards").update({ snapshot }).eq("id", row.id);
+        if (rewriteError) console.warn("[share-dashboard] could not rewrite stored snapshot:", rewriteError.message);
+      }
+      return json({ success: true, data: { ...row, snapshot } });
     }
 
     // ---------- PUBLIC: verify password ----------
-    if (action === "verify_password") {
-      const token = String(body.token || "");
-      const password = String(body.password || "");
-      if (!token || !password) return json({ success: false, error: "token and password required" }, 400);
+    if (body.action === "verify_password") {
+      const { token, password } = body;
+      // Guessing is limited per visitor and per link, whatever the answer.
+      const perVisitor = await checkRateLimit({ identity: `${getClientIp(req)}:${token}`, scope: "share_password", maxRequests: 5, windowSeconds: 900 });
+      const perLink = await checkRateLimit({ identity: token, scope: "share_password_link", maxRequests: 30, windowSeconds: 3600 });
+      const blocked = !perVisitor.allowed ? perVisitor : !perLink.allowed ? perLink : null;
+      if (blocked) {
+        return json({ success: false, error: "Too many attempts. Try again later.", code: "RATE_LIMITED" }, 429, rateLimitHeaders(blocked));
+      }
 
       const { data: row, error } = await admin
         .from("shared_dashboards")
@@ -190,29 +227,33 @@ Deno.serve(async (req) => {
       if (row.expires_at && new Date(row.expires_at) < new Date())
         return json({ success: false, error: "Share has expired" }, 403);
 
-      const hash = await sha256(password);
-      if (hash !== row.password_hash) return json({ success: false, error: "Incorrect password" }, 401);
+      if (!(await passwordMatches(password, row.password_hash))) return json({ success: false, error: "Incorrect password" }, 401);
 
       await maybeIncrementViewCount(req, { id: row.id, view_count: row.view_count ?? 0 });
 
-      const { password_hash, is_active, ...safe } = row as any;
-      return json({ success: true, data: safe });
+      const { password_hash: _hash, is_active: _active, ...safe } = row;
+      return json({ success: true, data: { ...safe, snapshot: sanitizeSnapshot(row.snapshot) } });
     }
 
     // ---------- AUTHED actions below ----------
-    const userId = await getUserIdFromAuth(req);
-    if (!userId) return json({ success: false, error: "Unauthorized" }, 401);
+    // The caller is whoever a verified sign-in token says it is, never the request body.
+    const verified = await getVerifiedUserId(req);
+    if (!verified) return json({ success: false, error: "Sign in to manage shared links", code: "UNAUTHORIZED" }, 401);
+    const userId = verified.userId;
 
-    if (action === "create") {
-      const title = String(body.title || "Shared Dashboard");
-      const description = body.description ? String(body.description) : null;
-      const dataset_name = body.dataset_name ? String(body.dataset_name) : null;
-      const snapshot = body.snapshot || {};
-      const password = body.password ? String(body.password) : null;
-      const expires_in_days = body.expires_in_days ? Number(body.expires_in_days) : null;
+    if (body.action === "create") {
+      const title = body.title || "Shared Dashboard";
+      const description = body.description || null;
+      const dataset_name = body.dataset_name || null;
+      const snapshot = sanitizeSnapshot(body.snapshot);
+      if (JSON.stringify(snapshot).length > MAX_SNAPSHOT_BYTES) {
+        return json({ success: false, error: "This dashboard is too large to share", code: "SNAPSHOT_TOO_LARGE" }, 413);
+      }
+      const password = body.password || null;
+      const expires_in_days = body.expires_in_days ?? null;
 
       const share_token = makeToken();
-      const password_hash = password ? await sha256(password) : null;
+      const password_hash = password ? await hashPassword(password) : null;
       const expires_at = expires_in_days && expires_in_days > 0
         ? new Date(Date.now() + expires_in_days * 24 * 60 * 60 * 1000).toISOString()
         : null;
@@ -239,7 +280,7 @@ Deno.serve(async (req) => {
       return json({ success: true, data });
     }
 
-    if (action === "list") {
+    if (body.action === "list") {
       const { data, error } = await admin
         .from("shared_dashboards")
         .select("id, share_token, title, description, dataset_name, is_password_protected, is_active, expires_at, view_count, last_viewed_at, created_at")
@@ -250,27 +291,30 @@ Deno.serve(async (req) => {
       return json({ success: true, data });
     }
 
-    if (action === "revoke") {
-      const id = String(body.id || "");
-      if (!id) return json({ success: false, error: "id required" }, 400);
-      const { error } = await admin
+    if (body.action === "revoke") {
+      const { data, error } = await admin
         .from("shared_dashboards")
         .update({ is_active: false })
-        .eq("id", id)
-        .eq("user_id", userId);
+        .eq("id", body.id)
+        .eq("user_id", userId)
+        .select("id");
       if (error) return json({ success: false, error: error.message }, 500);
+      if (!data?.length) return json({ success: false, error: "Link not found", code: "NOT_FOUND" }, 404);
       return json({ success: true });
     }
 
-    if (action === "delete") {
-      const id = String(body.id || "");
-      if (!id) return json({ success: false, error: "id required" }, 400);
-      const { error } = await admin
+    if (body.action === "delete") {
+      const { data: owned } = await admin.from("shared_dashboards").select("id").eq("id", body.id).eq("user_id", userId).maybeSingle();
+      if (!owned) return json({ success: false, error: "Link not found", code: "NOT_FOUND" }, 404);
+      await admin.from("share_view_log").delete().eq("share_id", owned.id);
+      const { data, error } = await admin
         .from("shared_dashboards")
         .delete()
-        .eq("id", id)
-        .eq("user_id", userId);
+        .eq("id", body.id)
+        .eq("user_id", userId)
+        .select("id");
       if (error) return json({ success: false, error: error.message }, 500);
+      if (!data?.length) return json({ success: false, error: "Link not found", code: "NOT_FOUND" }, 404);
       return json({ success: true });
     }
 

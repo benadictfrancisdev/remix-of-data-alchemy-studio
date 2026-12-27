@@ -1,6 +1,7 @@
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { getVerifiedUserId } from "../_shared/firebaseAuth.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -145,6 +146,9 @@ function calculateNextRun(scheduleType: string): Date {
   }
 }
 
+const denied = (status: number, error: string) =>
+  new Response(JSON.stringify({ success: false, error }), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -155,6 +159,17 @@ serve(async (req) => {
   try {
     const { action, jobId } = await req.json();
     console.log(`scheduled-sync: action=${action}, jobId=${jobId}`);
+
+    // Running or reading one job returns that job's data, so the caller must be
+    // its verified owner. The timer's "run_due_jobs" only runs what is already
+    // due and reports counts, never data.
+    if (action === 'run_job' || action === 'get_history') {
+      const verified = await getVerifiedUserId(req);
+      if (!verified) return denied(401, 'Sign in to manage scheduled jobs');
+      if (typeof jobId !== 'string' || !/^[0-9a-f-]{36}$/i.test(jobId)) return denied(400, 'Invalid job');
+      const { data: owned } = await supabase.from('scheduled_jobs').select('id').eq('id', jobId).eq('user_id', verified.userId).maybeSingle();
+      if (!owned) return denied(404, 'Job not found');
+    }
 
     if (action === 'run_job' && jobId) {
       const { data: job, error: jobError } = await supabase
@@ -250,7 +265,11 @@ serve(async (req) => {
         }
       }
 
-      return new Response(JSON.stringify({ success: true, jobsProcessed: results.length, results, liveConnectors: liveResults }), {
+      const ok = (list: unknown[]) => list.filter((r) => (r as { success?: boolean; ok?: boolean }).success || (r as { ok?: boolean }).ok).length;
+      return new Response(JSON.stringify({
+        success: true, jobsProcessed: results.length, jobsSucceeded: ok(results),
+        liveConnectorsProcessed: liveResults.length, liveConnectorsSucceeded: ok(liveResults),
+      }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }

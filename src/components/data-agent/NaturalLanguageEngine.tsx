@@ -462,7 +462,7 @@ const NaturalLanguageEngine = ({
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl bg-gradient-to-br from-primary to-primary/80 shadow-lg">
-              <Sparkles className="h-5 w-5 text-white" />
+              <Sparkles className="h-5 w-5 text-foreground" />
             </div>
             <div>
               <CardTitle className="text-lg flex items-center gap-2">
@@ -552,7 +552,7 @@ const NaturalLanguageEngine = ({
                   : "bg-gradient-to-br from-muted to-muted/80"
               }`}>
                 {message.role === "user" ? (
-                  <User className="h-4 w-4 text-white" />
+                  <User className="h-4 w-4 text-foreground" />
                 ) : (
                   <Bot className="h-4 w-4" />
                 )}
@@ -562,7 +562,7 @@ const NaturalLanguageEngine = ({
                 {/* Message Content */}
                 <div className={`inline-block p-4 rounded-2xl shadow-sm ${
                   message.role === "user"
-                    ? "bg-gradient-to-br from-primary to-primary/90 text-white"
+                    ? "bg-gradient-to-br from-primary to-primary/90 text-primary-foreground"
                     : "bg-card border border-border/50"
                 }`}>
                   <p className="text-sm whitespace-pre-wrap">{cleanMarkdown(message.content)}</p>

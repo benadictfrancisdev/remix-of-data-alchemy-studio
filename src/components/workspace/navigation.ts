@@ -14,7 +14,7 @@ export const WORKSPACE_NAV = [
 ];
 
 // Hidden destinations: their pages stay in the codebase, but every visit redirects to Home.
-export const HIDDEN_ROUTE_PREFIXES = ["/explore", "/dashboards", "/decisions", "/app/events"];
+export const HIDDEN_ROUTE_PREFIXES = ["/explore", "/dashboards", "/decisions", "/app/events", "/leaderboard"];
 export const HIDDEN_DATA_TABS = [
   "live_connectors", "ai_scientist", "hypothesis", "master_dashboard", "narrative_full", "anomaly_watch", "decision_intel",
   "ibi_churn", "ibi_inventory", "ibi_revenue", "ibi_segments", "ibi_sales",

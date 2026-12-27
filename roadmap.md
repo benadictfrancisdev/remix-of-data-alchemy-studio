@@ -51,3 +51,12 @@ Phase 1 (docs) complete. Executing implementation slices per approved plan.
 - [x] Server-enforced plans (plans/subscriptions/usage), atomic AI credits with refund, DB limits, upgrade dialog, usage in Settings.
 - [ ] Signed-in check of Settings usage and a real AI charge/refund (needs a real account).
 - [ ] Pricing page still lists Starter/Pro/Team; only free and pro exist on the server (waits on owner).
+
+## Security follow-ups (deep scan, Dec 27 2026) — waiting on the owner's go-ahead
+- Connector, database-connection and sync features let a signed-in user make the backend contact any address (hidden screens today).
+- Demo mode lets signed-out visitors use AI answers, analysis and forecasts (rate-limited, by design); decide whether to require sign-in.
+- WhatsApp insight sending accepts any phone number; events screens have cross-organization gaps (hidden today).
+- Policy helper checks (role and organization membership) can be called by visitors; removing that needs the hidden dashboards/events queries reworked first.
+- Timer runs every 5 minutes for one active scheduled job and uses the public key; move it to the managed scheduler secret or pause it.
+- Dependencies: vite 5 (dev-server advisory, needs v6) and jspdf 3 (needs v4) are major upgrades.
+- Raw-button chips on Ask and older hidden screens, fixed colours in exports and optional chart palettes still bypass the shared theme.

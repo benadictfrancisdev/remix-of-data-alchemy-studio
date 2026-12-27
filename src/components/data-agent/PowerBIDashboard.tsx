@@ -1149,7 +1149,7 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
                 return (
                   <div
                     key={idx}
-                    className="rounded flex items-center justify-center text-white text-xs font-medium p-1 truncate"
+                    className="rounded flex items-center justify-center text-foreground text-xs font-medium p-1 truncate"
                     style={{
                       backgroundColor: POWER_BI_COLORS[idx % POWER_BI_COLORS.length],
                       opacity: 0.5 + ratio * 0.5,
@@ -1174,7 +1174,7 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
                 return (
                   <div key={idx} className="flex items-center gap-2">
                     <div 
-                      className="h-6 rounded-r-full flex items-center justify-end pr-2 text-white text-xs font-medium transition-all"
+                      className="h-6 rounded-r-full flex items-center justify-end pr-2 text-foreground text-xs font-medium transition-all"
                       style={{
                         width: `${width}%`,
                         backgroundColor: POWER_BI_COLORS[idx % POWER_BI_COLORS.length],
@@ -1324,7 +1324,7 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
                   <div key={idx} className="flex flex-col items-center relative" style={{ height: '100%' }}>
                     <div className="absolute w-px bg-muted-foreground" style={{ bottom: `${scale(item.min || 0)}px`, height: `${scale((item.max || 0) - (item.min || 0))}px` }} />
                     <div className="absolute w-8 rounded" style={{ bottom: `${scale(item.q1 || 0)}px`, height: `${scale((item.q3 || 0) - (item.q1 || 0))}px`, backgroundColor: POWER_BI_COLORS[idx % POWER_BI_COLORS.length] }} />
-                    <div className="absolute w-8 h-0.5 bg-white" style={{ bottom: `${scale(item.median || 0)}px` }} />
+                    <div className="absolute w-8 h-0.5 bg-foreground" style={{ bottom: `${scale(item.median || 0)}px` }} />
                     <span className="absolute -bottom-5 text-[10px] text-muted-foreground truncate max-w-12">{item.name}</span>
                   </div>
                 );
@@ -1358,7 +1358,7 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
                     />
                     {/* Median line */}
                     <div 
-                      className="absolute w-8 h-0.5 bg-white"
+                      className="absolute w-8 h-0.5 bg-foreground"
                       style={{
                         bottom: `${scale(item.median || 0)}px`
                       }}
@@ -1384,7 +1384,7 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
             <div className="flex items-center gap-2 sm:gap-3">
               <div className="p-2 sm:p-3 rounded-lg sm:rounded-xl bg-gradient-to-br from-[hsl(var(--accent-cool))] to-[hsl(var(--success))] shadow-lg shadow-[hsl(var(--accent-cool))]/25">
-                <LayoutDashboard className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
+                <LayoutDashboard className="h-5 w-5 sm:h-6 sm:w-6 text-foreground" />
               </div>
               <div>
                 <CardTitle className="text-base sm:text-xl flex items-center gap-2 flex-wrap">
@@ -1541,7 +1541,7 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-[hsl(var(--accent-cool))]">
-                  <Edit3 className="h-5 w-5 text-white" />
+                  <Edit3 className="h-5 w-5 text-foreground" />
                 </div>
                 <div>
                   <CardTitle className="text-lg">Data Editor</CardTitle>
@@ -1866,7 +1866,7 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
                   <CardContent className="p-4">
                     <div className="flex items-start gap-3">
                       <div className={`p-2.5 rounded-lg bg-gradient-to-br ${template.color} shadow-lg`}>
-                        <IconComponent className="h-5 w-5 text-white" />
+                        <IconComponent className="h-5 w-5 text-foreground" />
                       </div>
                       <div className="flex-1">
                         <h3 className="font-semibold text-sm flex items-center gap-2">

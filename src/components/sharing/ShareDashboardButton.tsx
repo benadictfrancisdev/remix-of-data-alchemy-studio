@@ -1,3 +1,4 @@
+import { sanitizeSnapshot } from "../../../supabase/functions/share-dashboard/snapshot";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -46,8 +47,8 @@ const ShareDashboardButton = ({
       toast.error("Sign in to share dashboards");
       return;
     }
-    if (usePassword && password.length < 4) {
-      toast.error("Password must be at least 4 characters");
+    if (usePassword && password.length < 8) {
+      toast.error("Password must be at least 8 characters");
       return;
     }
 
@@ -63,7 +64,7 @@ const ShareDashboardButton = ({
         title,
         description: description || null,
         dataset_name: datasetName || null,
-        snapshot,
+        snapshot: sanitizeSnapshot(snapshot),
         password: usePassword ? password : null,
         expires_in_days,
       });
@@ -146,7 +147,7 @@ const ShareDashboardButton = ({
             {usePassword && (
               <div className="space-y-1.5">
                 <Label htmlFor="share-pw" className="text-xs">Password</Label>
-                <Input id="share-pw" type="text" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 4 characters" />
+                <Input id="share-pw" type="text" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 8 characters" />
               </div>
             )}
 

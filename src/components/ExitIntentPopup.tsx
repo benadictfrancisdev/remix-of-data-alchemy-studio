@@ -39,15 +39,12 @@ const ExitIntentPopup = () => {
   if (!show) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm animate-fade-in">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-background/60 backdrop-blur-sm animate-fade-in">
       <div className="relative max-w-md w-full mx-4 rounded-2xl border border-border bg-card p-8 shadow-2xl">
 
-        <button
-          onClick={handleDismiss}
-          className="absolute top-4 right-4 text-muted-foreground hover:text-foreground transition-colors"
-        >
+        <Button variant="ghost" size="icon" onClick={handleDismiss} aria-label="Close" className="absolute top-3 right-3 text-muted-foreground">
           <X className="w-5 h-5" />
-        </button>
+        </Button>
 
         <div className="text-center">
           <div className="inline-flex items-center gap-2 text-xs font-bold tracking-widest uppercase text-primary bg-primary/10 rounded-full px-4 py-1.5 mb-5">
@@ -68,12 +65,9 @@ const ExitIntentPopup = () => {
             </Button>
           </Link>
 
-          <button
-            onClick={handleDismiss}
-            className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-          >
+          <Button variant="link" size="sm" onClick={handleDismiss} className="text-xs text-muted-foreground">
             No thanks, I'll pass on free insights
-          </button>
+          </Button>
         </div>
       </div>
     </div>

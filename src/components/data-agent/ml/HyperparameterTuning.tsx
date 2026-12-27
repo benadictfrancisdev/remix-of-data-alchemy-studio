@@ -206,7 +206,7 @@ const HyperparameterTuning = ({
         <CardHeader>
           <div className="flex items-center gap-3">
             <div className="p-3 rounded-xl bg-[hsl(var(--primary))] shadow-lg">
-              <Settings2 className="h-6 w-6 text-white" />
+              <Settings2 className="h-6 w-6 text-foreground" />
             </div>
             <div>
               <CardTitle className="text-xl flex items-center gap-2">

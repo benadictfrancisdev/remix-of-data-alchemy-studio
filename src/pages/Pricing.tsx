@@ -1,29 +1,14 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Check, Loader2, Minus } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SEO from "@/components/SEO";
+import PlanLimits from "@/components/pricing/PlanLimits";
 import { useAuth } from "@/hooks/useAuth";
 import { useRazorpay } from "@/hooks/useRazorpay";
-import { DEFAULT_PLANS, PRO_PRICE_USD, fetchPlans, fetchPlanUsage, planFeatureRows, type Plan } from "@/lib/planLimits";
-
-function PlanLimits({ plan }: { plan: Plan }) {
-  return (
-    <ul className="mt-8 space-y-3 border-t border-border pt-6 text-sm">
-      {planFeatureRows(plan).map((row) => (
-        <li key={row.name} className="flex items-center justify-between gap-4">
-          <span className="flex items-center gap-2 text-muted-foreground">
-            {row.included ? <Check className="h-4 w-4 text-foreground" aria-hidden="true" /> : <Minus className="h-4 w-4" aria-hidden="true" />}
-            {row.label}
-          </span>
-          <span className={`tabular-nums ${row.included ? "font-medium text-foreground" : "text-muted-foreground"}`}>{row.value}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
+import { DEFAULT_PLANS, PRO_PRICE_USD, fetchPlans, fetchPlanUsage } from "@/lib/planLimits";
 
 const Pricing = () => {
   const { user } = useAuth();

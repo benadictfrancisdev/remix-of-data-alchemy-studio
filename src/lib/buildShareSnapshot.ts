@@ -1,5 +1,7 @@
 // Builds a public-viewer-compatible snapshot from current in-app state.
-// Shape matches SharedDashboard.tsx's SharedSnapshot interface.
+// Only the tiles and the aggregated values they display are shared: dataset
+// rows never leave the browser (see supabase/functions/share-dashboard/snapshot.ts).
+import { sanitizeSnapshot, type SafeSnapshot } from "../../supabase/functions/share-dashboard/snapshot";
 
 export interface ShareTile {
   id: string;
@@ -11,15 +13,7 @@ export interface ShareTile {
   insight?: string;
 }
 
-export interface ShareSnapshot {
-  data?: Record<string, unknown>[];
-  columns?: string[];
-  tiles?: ShareTile[];
-  insights?: string[];
-  summary?: string;
-}
-
-const MAX_ROWS = 2000;
+export type ShareSnapshot = SafeSnapshot;
 
 const isNumeric = (rows: Record<string, unknown>[], col: string) => {
   let n = 0, ok = 0;
@@ -44,7 +38,7 @@ export function buildAnalyticsSnapshot(args: {
   summary?: string;
 }): ShareSnapshot {
   const { name, columns, rows, insights, summary } = args;
-  const sample = rows.slice(0, MAX_ROWS);
+  const sample = rows;
 
   const numericCols = columns.filter((c) => isNumeric(sample, c));
   const categoricalCols = columns.filter((c) => !numericCols.includes(c));
@@ -81,13 +75,14 @@ export function buildAnalyticsSnapshot(args: {
     });
   }
 
-  return {
-    data: sample,
-    columns,
+  // sanitizeSnapshot turns the rows into each tile's aggregated values and drops them.
+  return sanitizeSnapshot({
+    data: rows,
     tiles,
     insights: insights?.filter(Boolean).slice(0, 8),
     summary: summary || `Live analytics snapshot for ${name} (${rows.length.toLocaleString()} rows).`,
-  };
+    rowCount: rows.length,
+  });
 }
 
 /** Build a snapshot from a Decision Feed result. */
@@ -123,9 +118,9 @@ export function buildDecisionFeedSnapshot(result: {
     })),
   ];
 
-  return {
+  return sanitizeSnapshot({
     tiles,
     insights: top.map((d) => `${d.problem} → ${d.action} (${d.impact})`),
     summary: `${result.scoreSummary} · ${result.decisions.length} ranked decisions.`,
-  };
+  });
 }

@@ -69,9 +69,9 @@ const severityStyles: Record<string, string> = {
 
 const severityBadge: Record<string, string> = {
   critical: "bg-destructive text-destructive-foreground",
-  warning: "bg-[hsl(var(--primary))] text-white",
+  warning: "bg-[hsl(var(--primary))] text-primary-foreground",
   info: "bg-primary text-primary-foreground",
-  positive: "bg-[hsl(var(--success))] text-white",
+  positive: "bg-[hsl(var(--success))] text-foreground",
 };
 
 const trendIcon = (trend: string) =>

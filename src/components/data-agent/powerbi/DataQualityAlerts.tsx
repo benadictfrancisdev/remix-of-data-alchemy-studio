@@ -250,7 +250,7 @@ export const DataQualityAlerts = ({ columnProfiles, data, onDismiss }: DataQuali
               warningCount > 0 ? "bg-[hsl(var(--primary))] shadow-[hsl(var(--primary))]/25" :
               "bg-[hsl(var(--success))] shadow-[hsl(var(--success))]/25"
             }`}>
-              <Shield className="h-6 w-6 text-white" />
+              <Shield className="h-6 w-6 text-foreground" />
             </div>
             <div>
               <CardTitle className="text-xl flex items-center gap-2">

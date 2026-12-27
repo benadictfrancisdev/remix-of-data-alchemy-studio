@@ -186,7 +186,7 @@ const MLWorkbench = ({ data, columns, columnTypes, datasetName }: MLWorkbenchPro
           <div className="flex items-center justify-between flex-wrap gap-4">
             <div className="flex items-center gap-3">
               <div className="p-3 rounded-xl bg-gradient-to-br from-primary to-accent shadow-lg">
-                <Brain className="h-6 w-6 text-white" />
+                <Brain className="h-6 w-6 text-foreground" />
               </div>
               <div>
                 <CardTitle className="text-xl flex items-center gap-2">

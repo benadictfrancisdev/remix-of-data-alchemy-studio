@@ -24,7 +24,8 @@ export default {
       fontFamily: {
         sans: ['"Inter Tight"', 'system-ui', 'sans-serif'],
         display: ['"Inter Tight"', 'system-ui', 'sans-serif'],
-        mono: ['"Geist Mono"', 'monospace'],
+        // One typeface everywhere; "mono" keeps its tabular look through font-variant in index.css.
+        mono: ['"Inter Tight"', 'system-ui', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -103,8 +104,13 @@ export default {
         },
       },
       borderRadius: {
+        // One corner size for cards, buttons, inputs and panels; "sm" is for small marks, "full" for pills.
+        "3xl": "var(--radius)",
+        "2xl": "var(--radius)",
+        xl: "var(--radius)",
         lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
+        md: "var(--radius)",
+        DEFAULT: "var(--radius)",
         sm: "calc(var(--radius) - 4px)",
       },
       keyframes: {

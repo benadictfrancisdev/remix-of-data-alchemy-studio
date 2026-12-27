@@ -162,7 +162,7 @@ const HypothesisTestingPanel = ({ data, columns, columnTypes, datasetName }: Hyp
       <div className="space-y-6">
         <div className="flex flex-col items-center justify-center py-8 space-y-4">
           <div className="w-16 h-16 rounded-2xl bg-[hsl(var(--accent-cool))] flex items-center justify-center shadow-lg">
-            <FlaskConical className="w-8 h-8 text-white" />
+            <FlaskConical className="w-8 h-8 text-foreground" />
           </div>
           <div className="text-center">
             <h3 className="text-xl font-semibold mb-1">Hypothesis Testing</h3>

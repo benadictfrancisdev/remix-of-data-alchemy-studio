@@ -404,7 +404,7 @@ export const DraggableTile = ({
                 const maxValue = Math.max(...tile.data!.map(d => d.value || 0));
                 const ratio = (item.value || 0) / maxValue;
                 return (
-                  <div key={idx} className="rounded flex items-center justify-center text-white text-xs font-medium p-1 truncate"
+                  <div key={idx} className="rounded flex items-center justify-center text-foreground text-xs font-medium p-1 truncate"
                     style={{ backgroundColor: POWER_BI_COLORS[idx % POWER_BI_COLORS.length], opacity: 0.5 + ratio * 0.5, gridColumn: ratio > 0.5 ? 'span 2' : 'span 1', gridRow: ratio > 0.7 ? 'span 2' : 'span 1' }}
                     title={`${item.name}: ${item.value?.toFixed(2)}`}
                   >
@@ -422,7 +422,7 @@ export const DraggableTile = ({
                 const width = ((item.value || 0) / maxValue) * 100;
                 return (
                   <div key={idx} className="flex items-center gap-2">
-                    <div className="h-6 rounded-r-full flex items-center justify-end pr-2 text-white text-xs font-medium transition-all"
+                    <div className="h-6 rounded-r-full flex items-center justify-end pr-2 text-foreground text-xs font-medium transition-all"
                       style={{ width: `${width}%`, backgroundColor: POWER_BI_COLORS[idx % POWER_BI_COLORS.length], minWidth: '40px' }}
                     >
                       {item.value?.toFixed(0)}
@@ -584,7 +584,7 @@ export const DraggableTile = ({
                   <div key={idx} className="flex flex-col items-center relative" style={{ height: '100%' }}>
                     <div className="absolute w-px bg-muted-foreground" style={{ bottom: `${scale(item.min || 0)}px`, height: `${scale((item.max || 0) - (item.min || 0))}px` }} />
                     <div className="absolute w-8 rounded" style={{ bottom: `${scale(item.q1 || 0)}px`, height: `${scale((item.q3 || 0) - (item.q1 || 0))}px`, backgroundColor: POWER_BI_COLORS[idx % POWER_BI_COLORS.length] }} />
-                    <div className="absolute w-8 h-0.5 bg-white" style={{ bottom: `${scale(item.median || 0)}px` }} />
+                    <div className="absolute w-8 h-0.5 bg-foreground" style={{ bottom: `${scale(item.median || 0)}px` }} />
                     <span className="absolute -bottom-5 text-[10px] text-muted-foreground truncate max-w-12">{item.name}</span>
                   </div>
                 );

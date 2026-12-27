@@ -183,7 +183,7 @@ Sample stats: ${stats.slice(0, 3).map(s => `${s.column}(avg:${s.avg})`).join(", 
         <div className="flex items-center justify-between">
           <CardTitle className="text-base font-medium flex items-center gap-2">
             <div className={`p-1.5 rounded-lg bg-gradient-to-r ${selectedColor.value}`}>
-              <Sparkles className="h-4 w-4 text-white" />
+              <Sparkles className="h-4 w-4 text-foreground" />
             </div>
             Visualization AI Assistant
           </CardTitle>
@@ -230,7 +230,7 @@ Sample stats: ${stats.slice(0, 3).map(s => `${s.column}(avg:${s.avg})`).join(", 
                   : "bg-muted"
               }`}>
                 {message.role === "user" ? (
-                  <User className="h-4 w-4 text-white" />
+                  <User className="h-4 w-4 text-foreground" />
                 ) : (
                   <Bot className="h-4 w-4" />
                 )}
@@ -238,7 +238,7 @@ Sample stats: ${stats.slice(0, 3).map(s => `${s.column}(avg:${s.avg})`).join(", 
               <div className={`flex-1 space-y-2 ${message.role === "user" ? "text-right" : ""}`}>
                 <div className={`inline-block p-3 rounded-xl max-w-[85%] ${
                   message.role === "user"
-                    ? `bg-gradient-to-r ${selectedColor.value} text-white`
+                    ? `bg-gradient-to-r ${selectedColor.value} text-foreground`
                     : "bg-muted"
                 }`}>
                   <p className="text-sm whitespace-pre-wrap">{cleanMarkdown(message.content)}</p>

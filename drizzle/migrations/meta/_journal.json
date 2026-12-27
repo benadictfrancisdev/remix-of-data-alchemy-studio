@@ -22,6 +22,13 @@
       "when": 1798382411143,
       "tag": "0002_delete_user_data",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798383265109,
+      "tag": "0003_lock_down_share_and_helper_functions",
+      "breakpoints": true
     }
   ]
 }

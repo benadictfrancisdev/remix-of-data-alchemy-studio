@@ -167,7 +167,7 @@ export const CollaborationPanel = ({
                     <AvatarImage src={user.avatarUrl} />
                     <AvatarFallback 
                       style={{ backgroundColor: user.color }}
-                      className="text-white text-xs"
+                      className="text-foreground text-xs"
                     >
                       {user.displayName.charAt(0).toUpperCase()}
                     </AvatarFallback>
@@ -228,14 +228,14 @@ export const CollaborationPanel = ({
                       <AvatarImage src={user.avatarUrl} />
                       <AvatarFallback 
                         style={{ backgroundColor: user.color }}
-                        className="text-white text-xs"
+                        className="text-foreground text-xs"
                       >
                         {user.displayName.charAt(0).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
                     {user.isTyping && (
                       <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 bg-[hsl(var(--accent-cool))] rounded-full flex items-center justify-center">
-                        <span className="animate-pulse text-white text-[8px]">...</span>
+                        <span className="animate-pulse text-foreground text-[8px]">...</span>
                       </span>
                     )}
                     {user.id === currentUser?.id && (
@@ -300,13 +300,13 @@ export const CollaborationPanel = ({
                 )}>
                   <Avatar className="h-7 w-7 flex-shrink-0">
                     {msg.isAI ? (
-                      <AvatarFallback className="bg-[hsl(var(--accent-cool))] text-white">
+                      <AvatarFallback className="bg-[hsl(var(--accent-cool))] text-foreground">
                         <Sparkles className="h-3.5 w-3.5" />
                       </AvatarFallback>
                     ) : (
                       <AvatarFallback 
                         style={{ backgroundColor: msg.userColor }}
-                        className="text-white text-xs"
+                        className="text-foreground text-xs"
                       >
                         {msg.userName.charAt(0).toUpperCase()}
                       </AvatarFallback>
@@ -343,7 +343,7 @@ export const CollaborationPanel = ({
             {isAITyping && (
               <div className="flex gap-2">
                 <Avatar className="h-7 w-7 flex-shrink-0">
-                  <AvatarFallback className="bg-[hsl(var(--accent-cool))] text-white">
+                  <AvatarFallback className="bg-[hsl(var(--accent-cool))] text-foreground">
                     <Sparkles className="h-3.5 w-3.5" />
                   </AvatarFallback>
                 </Avatar>

@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { ChevronDown, ChevronUp } from "lucide-react";
@@ -97,12 +98,9 @@ const MobileCardView = ({
 
       {/* Load More */}
       {visibleCount < data.length && (
-        <button
-          onClick={() => setVisibleCount(prev => Math.min(prev + maxVisible, data.length))}
-          className="w-full py-3 text-sm text-primary font-medium hover:bg-primary/5 rounded-lg transition-colors"
-        >
+        <Button variant="ghost" className="w-full" onClick={() => setVisibleCount(prev => Math.min(prev + maxVisible, data.length))}>
           Load more ({Math.min(maxVisible, data.length - visibleCount)} remaining)
-        </button>
+        </Button>
       )}
     </div>
   );

@@ -16,8 +16,7 @@ import DataScatterChart from "@/components/data-agent/charts/DataScatterChart";
 import { ViralShareActions, ViralConversionCTA } from "@/components/sharing/ViralShareActions";
 
 interface SharedSnapshot {
-  data?: Record<string, unknown>[];
-  columns?: string[];
+  rowCount?: number;
   tiles?: Array<{
     id: string;
     type: string;
@@ -26,6 +25,7 @@ interface SharedSnapshot {
     value?: number;
     change?: number;
     insight?: string;
+    data?: Record<string, unknown>[];
   }>;
   insights?: string[];
   summary?: string;
@@ -241,7 +241,7 @@ const SharedDashboard = () => {
   }
 
   const snap = meta?.snapshot || {};
-  const data = Array.isArray(snap.data) ? snap.data : [];
+  const rowCount = typeof snap.rowCount === "number" ? snap.rowCount : 0;
   const tiles = Array.isArray(snap.tiles) ? snap.tiles : [];
   const insights = Array.isArray(snap.insights) ? snap.insights : [];
 
@@ -256,7 +256,7 @@ const SharedDashboard = () => {
         {meta?.description && <p className="text-sm text-muted-foreground mt-1">{meta.description}</p>}
         <div className="flex items-center gap-3 mt-2 text-[11px] text-muted-foreground flex-wrap">
           {meta?.dataset_name && <span>Dataset: <strong>{meta.dataset_name}</strong></span>}
-          {data.length > 0 && <span>· {data.length.toLocaleString()} rows</span>}
+          {rowCount > 0 && <span>· {rowCount.toLocaleString()} rows</span>}
           {typeof meta?.view_count === "number" && meta.view_count > 0 && (
             <span className="flex items-center gap-1"><Eye className="w-3 h-3" /> {meta.view_count.toLocaleString()} views</span>
           )}
@@ -290,7 +290,7 @@ const SharedDashboard = () => {
 
       {tiles.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {tiles.map((t) => <div key={t.id}>{renderTile(t, data)}</div>)}
+          {tiles.map((t) => <div key={t.id}>{renderTile(t, Array.isArray(t.data) ? t.data : [])}</div>)}
         </div>
       ) : (
         <Card className="linear-card">

@@ -21,7 +21,7 @@ test("hidden features redirect: connectors, events, Indian Intel, AI Data Scient
     expect(isHiddenLocation("/data-agent", tab)).toBe(true);
     expect(DATA_PANEL_IDS).not.toContain(tab);
   }
-  for (const path of ["/app/events", "/app/events/explorer/abc", "/app/events/settings/", "/explore", "/dashboards", "/decisions", "/analytics/anomalies", "/analytics/recommendations"]) {
+  for (const path of ["/leaderboard", "/app/events", "/app/events/explorer/abc", "/app/events/settings/", "/explore", "/dashboards", "/decisions", "/analytics/anomalies", "/analytics/recommendations"]) {
     expect(isHiddenLocation(path, null)).toBe(true);
   }
 });

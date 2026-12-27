@@ -188,7 +188,7 @@ const CohortAnalysisPanel = ({ data, columns, columnTypes, datasetName }: Props)
   };
 
   const getRetentionColor = (retention: number) => {
-    if (retention >= 70) return "bg-[hsl(var(--success))]/80 text-white";
+    if (retention >= 70) return "bg-[hsl(var(--success))]/80 text-foreground";
     if (retention >= 40) return "bg-[hsl(var(--success))]/40 text-foreground";
     if (retention >= 20) return "bg-[hsl(var(--primary))]/30 text-foreground";
     if (retention >= 5) return "bg-[hsl(var(--destructive))]/20 text-foreground";

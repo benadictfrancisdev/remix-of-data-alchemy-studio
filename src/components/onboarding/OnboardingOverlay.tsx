@@ -172,13 +172,9 @@ const OnboardingOverlay = () => {
         )}
         
         {/* Close button */}
-        <button
-          onClick={skipOnboarding}
-          className="absolute top-3 right-3 text-muted-foreground hover:text-foreground transition-colors"
-          aria-label="Skip onboarding"
-        >
+        <Button variant="ghost" size="icon" onClick={skipOnboarding} aria-label="Skip onboarding" className="absolute top-2 right-2 h-8 w-8 text-muted-foreground">
           <X className="w-4 h-4" />
-        </button>
+        </Button>
         
         {/* Content */}
         <div className="mb-6">

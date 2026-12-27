@@ -357,7 +357,7 @@ const Dashboards = () => {
   const exportPNG = async () => {
     if (!activeDataset || datasetLoading || datasetError) { toast.error("Load a dataset before exporting"); return; }
     if (!canvasRef.current) return;
-    const dataUrl = await toPng(canvasRef.current, { cacheBust: true, backgroundColor: "#0a0e1a" });
+    const dataUrl = await toPng(canvasRef.current, { cacheBust: true, backgroundColor: "#0a0a0a" });
     const link = document.createElement("a");
     link.download = `${dashName}.png`;
     link.href = dataUrl;
@@ -370,7 +370,7 @@ const Dashboards = () => {
     const node = canvasRef.current;
     const w = node.scrollWidth;
     const h = node.scrollHeight;
-    const dataUrl = await toJpeg(node, { backgroundColor: "#0a0e1a", quality: 0.95, pixelRatio: 2 });
+    const dataUrl = await toJpeg(node, { backgroundColor: "#0a0a0a", quality: 0.95, pixelRatio: 2 });
     const pdf = new jsPDF({ orientation: "landscape", unit: "px", format: [w, h] });
     pdf.addImage(dataUrl, "JPEG", 0, 0, w, h);
     pdf.save(`${dashName}.pdf`);
@@ -409,22 +409,8 @@ const Dashboards = () => {
         toast.error("No share token returned");
       }
     } catch {
-      if (!user) { toast.error("Sign in to share"); return; }
-      // Fallback: insert directly
-      const token = Math.random().toString(36).slice(2, 14);
-      const { error } = await (supabase.from("shared_dashboards") as unknown as { insert: (p: unknown) => Promise<{ error: Error | null }> }).insert({
-        user_id: user.id,
-        title: dashName,
-        share_token: token,
-        snapshot: doc,
-        dataset_name: activeDataset?.name,
-      });
-      if (error && reportIfPlanLimit(error.message)) return;
-      if (error) { toast.error("Share failed"); return; }
-      const url = `${window.location.origin}/shared/${token}`;
-      setShareLink(url);
-      navigator.clipboard.writeText(url).catch(() => {});
-      toast.success("Link copied");
+      // Links are only ever created by the share-link backend, which checks the caller and the plan limit.
+      toast.error(user ? "Share failed" : "Sign in to share");
     }
   };
 

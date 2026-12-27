@@ -93,7 +93,7 @@ const Navbar = () => {
             ) : (
               <>
                 <Button asChild variant="outline" size="sm"><Link to="/auth">Log in</Link></Button>
-                <Button asChild variant="hero" size="sm"><Link to="/auth">Sign up <ArrowRight className="w-3.5 h-3.5" /></Link></Button>
+                <Button asChild variant="hero" size="sm"><Link to="/auth">Start free <ArrowRight className="w-3.5 h-3.5" /></Link></Button>
               </>
             )}
           </div>
@@ -139,7 +139,7 @@ const Navbar = () => {
                       <Button variant="outline" size="sm" className="w-full min-h-[44px]">Log in</Button>
                     </Link>
                     <Link to="/auth" className="flex-1">
-                      <Button size="sm" className="w-full min-h-[44px]">Sign up</Button>
+                      <Button size="sm" className="w-full min-h-[44px]">Start free</Button>
                     </Link>
                   </>
                 )}

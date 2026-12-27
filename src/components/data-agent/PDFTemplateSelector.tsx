@@ -297,7 +297,7 @@ const PDFTemplateSelector = ({
                     backgroundColor: `rgb(${template.colors.headerBg.join(",")})`,
                   }}
                 >
-                  <Icon className="h-6 w-6 text-white" />
+                  <Icon className="h-6 w-6 text-foreground" />
                 </div>
 
                 {/* Color Palette Preview */}
