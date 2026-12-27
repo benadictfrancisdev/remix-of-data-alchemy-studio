@@ -1,11 +1,11 @@
-# SpaceForge — Unkey-inspired application design
+# SpaceForge — Graphite-inspired application design
 
-Adapted from the latest user-provided Unkey reference (unkey.com, captured June 2, 2026). Supersedes Builder and Lotus; preserve SpaceForge identity and business workflows.
+Adapted from the user-provided Graphite reference (graphite.dev, captured May 1, 2026). Supersedes Unkey, Builder and Lotus; preserve SpaceForge identity and business workflows.
 
-- Every route: near-black surfaces, charcoal panels, lime emphasis, readable light-gray text, thin neutral dividers. No separate white workspace.
-- Workspace: same dark tokens for navigation, dialogs, charts, data grids and account pages; selected controls use lime with dark foreground.
-- Typography: existing Inter Tight, regular-weight sentence-case display headings and tabular monospaced labels. Letter spacing stays zero.
-- Geometry: 6px controls and repeated items, unframed page sections. Full circular geometry remains only where function or the branded dial requires it.
-- Identity: preserve SpaceForge S raster artwork and existing photography. Generated technical data-network artwork anchors the homepage; no Unkey identity or API-platform copy.
-- Interaction: diagram signals travel along the network, visible sections reveal once and route content enters gently. No content depends on motion; reduced-motion cancels active reveals and disables signals. Stable control sizes, 44px touch targets and pause support remain. Manual Dashboard Studio remains manual.
-- Implementation: semantic HSL tokens in the global stylesheet, shared Button variants and route-level shell. No new data, AI, billing or cloud operations.
+- Every route: #0a0a0a background, near-black panels, #262626 dividers, white text and gray supporting text. No separate white workspace.
+- Emphasis is monochrome: primary actions are near-white with dark text; the main call-to-action adds a soft warm/blue glow; secondary actions are dark filled with a thin border. Green is reserved for status. Charts use white, green, muted gold and grays.
+- Typography: Inter Tight, medium-weight sentence-case headings with tight tracking; monospaced labels for data.
+- Geometry: 8px controls and cards, double-framed product panels, centered section headings above bordered bento cards.
+- Identity: SpaceForge S raster artwork stays. The homepage signature is a glowing white wireframe hexagon spiral drawn in SVG; no Graphite identity or code-review copy.
+- Interaction: the spiral turns slowly, sections reveal once, route content enters gently. Nothing depends on motion; pause and reduced-motion freeze it. 44px touch targets. Manual Dashboard Studio remains manual.
+- Implementation: semantic HSL tokens in the global stylesheet, shared Button variants and the route-level shell. No new data, AI, billing or cloud operations.

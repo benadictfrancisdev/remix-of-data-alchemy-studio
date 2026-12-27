@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Menu, X, LogOut, User, ArrowUpRight } from "lucide-react";
+import { Menu, X, LogOut, User, ArrowRight } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
@@ -39,8 +39,16 @@ const Navbar = () => {
     <nav
       className="sf-public-nav fixed top-0 left-0 right-0 z-50 border-b border-border bg-background/95 backdrop-blur-md"
     >
+      {location.pathname === "/" && (
+        <div className="sf-gr-banner px-4 py-2 text-center text-xs sm:text-sm">
+          <span className="font-medium text-foreground">Dashboard Studio is here.</span>{" "}
+          <span className="hidden sm:inline text-foreground">Build your own dashboards from any spreadsheet.</span>{" "}
+          <Link to="/studio" className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground transition-colors">Open Studio <ArrowRight className="h-3.5 w-3.5" /></Link>
+        </div>
+      )}
       <div className="container mx-auto px-4 sm:px-6 py-3">
         <div className="flex items-center justify-between">
+          <div className="flex items-center gap-12 lg:gap-20">
           <Link to="/" className="flex items-center">
             <Logo size="md" />
           </Link>
@@ -51,6 +59,7 @@ const Navbar = () => {
             <a href="/pricing" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Pricing</a>
             <a href="/docs" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Docs</a>
             <a href="/blog" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Resources</a>
+          </div>
           </div>
 
           <div className="hidden md:flex items-center gap-3">
@@ -83,8 +92,8 @@ const Navbar = () => {
               </DropdownMenu>
             ) : (
               <>
-                <Button asChild variant="ghost" size="sm"><Link to="/auth">Sign in</Link></Button>
-                <Button asChild size="sm"><Link to="/auth">Get started <ArrowUpRight className="w-3.5 h-3.5" /></Link></Button>
+                <Button asChild variant="outline" size="sm"><Link to="/auth">Log in</Link></Button>
+                <Button asChild variant="hero" size="sm"><Link to="/auth">Sign up <ArrowRight className="w-3.5 h-3.5" /></Link></Button>
               </>
             )}
           </div>
@@ -112,14 +121,14 @@ const Navbar = () => {
                 <a
                   key={item.href}
                   href={item.href}
-                  className="px-3 py-3 min-h-[44px] flex items-center text-sm text-foreground/90 hover:bg-secondary rounded-lg transition-colors"
+                  className="px-3 py-3 min-h-[44px] flex items-center text-sm text-foreground/90 hover:bg-secondary rounded-md transition-colors"
                 >
                   {item.label}
                 </a>
               ))}
-              <Link to="/pricing" className="px-3 py-3 min-h-[44px] flex items-center text-sm text-foreground/90 hover:bg-secondary rounded-lg transition-colors">Pricing</Link>
-              <Link to="/docs" className="px-3 py-3 min-h-[44px] flex items-center text-sm text-foreground/90 hover:bg-secondary rounded-lg transition-colors">Docs</Link>
-                            <Link to="/data-agent" className="px-3 py-3 min-h-[44px] flex items-center text-sm text-foreground/90 hover:bg-secondary rounded-lg transition-colors">Analyze Data</Link>
+              <Link to="/pricing" className="px-3 py-3 min-h-[44px] flex items-center text-sm text-foreground/90 hover:bg-secondary rounded-md transition-colors">Pricing</Link>
+              <Link to="/docs" className="px-3 py-3 min-h-[44px] flex items-center text-sm text-foreground/90 hover:bg-secondary rounded-md transition-colors">Docs</Link>
+                            <Link to="/data-agent" className="px-3 py-3 min-h-[44px] flex items-center text-sm text-foreground/90 hover:bg-secondary rounded-md transition-colors">Analyze Data</Link>
               <div className="flex gap-2 pt-3 mt-2 border-t border-border items-center">
                 <ThemeToggle showLabel />
                 {user ? (
@@ -127,10 +136,10 @@ const Navbar = () => {
                 ) : (
                   <>
                     <Link to="/auth" className="flex-1">
-                      <Button variant="outline" size="sm" className="w-full rounded-full min-h-[44px]">Sign in</Button>
+                      <Button variant="outline" size="sm" className="w-full min-h-[44px]">Log in</Button>
                     </Link>
                     <Link to="/auth" className="flex-1">
-                      <Button size="sm" className="w-full rounded-full min-h-[44px] bg-primary text-primary-foreground">Get started</Button>
+                      <Button size="sm" className="w-full min-h-[44px]">Sign up</Button>
                     </Link>
                   </>
                 )}

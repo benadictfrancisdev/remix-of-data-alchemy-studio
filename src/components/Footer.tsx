@@ -56,7 +56,7 @@ const Footer = () => {
 
   return (
     <footer className="relative z-10 py-16 border-t border-border bg-card/95 backdrop-blur-xl">
-      <div className="container mx-auto px-6">
+      <div className="container mx-auto max-w-6xl px-5 sm:px-6">
         {/* Achievements — Editorial / Elite */}
         <div className="mb-16 pb-14 border-b border-border">
           <div className="flex items-end justify-between mb-10 gap-6 flex-wrap">

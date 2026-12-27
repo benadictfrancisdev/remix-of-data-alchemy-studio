@@ -37,3 +37,5 @@ Phase 1 (docs) complete. Executing implementation slices per approved plan.
 - [x] Slice 3 implementation report — docs/ui-ux/SLICE_3_COMPLETION_REPORT.md; full-reconstruction certification not claimed.
 - [x] Obsidian & Silver: landing, app theme, Analytics composer, Usage & Billing (signed-in billing unverified)
 - [x] Logo and homepage refresh — silver-blue orbital logo, centered branded opening, Outfit typography, matching browser icons.
+
+- [x] Graphite redesign — monochrome near-black tokens on every route, glowing main button, split hero with hexagon spiral, framed product panel and bento sections; desktop/mobile homepage and workspace checked in browser.

@@ -11,11 +11,11 @@ const buttonVariants = cva(
       variant: {
         default: "rounded-md bg-primary text-primary-foreground hover:bg-primary/90 shadow-button",
         destructive: "rounded-md bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        outline: "rounded-md border border-border bg-transparent hover:bg-secondary hover:text-secondary-foreground hover:border-accent-cool/40",
+        outline: "rounded-md border border-border bg-secondary/60 text-foreground hover:bg-secondary hover:border-foreground/25",
         secondary: "rounded-md bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "rounded-md hover:bg-secondary hover:text-secondary-foreground",
         link: "text-primary underline-offset-4 hover:underline",
-        hero: "rounded-md bg-primary text-primary-foreground font-semibold hover:bg-primary/90 shadow-button",
+        hero: "sf-cta-glow rounded-md bg-primary text-primary-foreground font-medium hover:bg-primary/90",
         glass: "rounded-md border border-border bg-card/80 text-foreground hover:bg-secondary hover:border-accent-cool/40",
         accent: "rounded-md bg-accent text-accent-foreground hover:bg-accent/90 shadow-button",
         glow: "rounded-md bg-primary/10 text-primary border border-primary/30 hover:bg-primary/20 hover:border-primary/50",
