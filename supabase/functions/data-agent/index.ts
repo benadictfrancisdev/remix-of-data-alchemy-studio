@@ -4,6 +4,7 @@ import { chargeCredits, refundCredits, creditLimitBody, CREDIT_CHECK_FAILED, typ
 import { getVerifiedUserId } from "../_shared/firebaseAuth.ts";
 import { checkRateLimit, getClientIp, rateLimitHeaders } from "../_shared/rateLimit.ts";
 import { studioPlan } from "./studioPlan.ts";
+import { aiRetired, LEGACY_AI_RETIRED } from "../_shared/aiRetired.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -2927,6 +2928,8 @@ serve(async (req) => {
     const parsedBody = await req.json();
     body = isPlainObject(parsedBody) ? parsedBody : {};
     requestedAction = typeof body.action === "string" ? body.action : "";
+    // Retired: every AI feature now goes through the `ai` function.
+    if (requestedAction === "studio_plan") return aiRetired(corsHeaders);
     if (requestedAction === "studio_plan") {
       const { action: _action, modelMode: _mode, ...planningBody } = body;
       return studioPlan(req, planningBody, corsHeaders);
@@ -3141,6 +3144,8 @@ serve(async (req) => {
     const estInputTokens = Math.round(inputChars / 4);
     console.log(`[AI] action=${action} tier=${tier} model=${activeModel} est_input_tokens=~${estInputTokens}`);
 
+    // Retired: every AI feature now goes through the `ai` function. Nothing below is reached.
+    if (LEGACY_AI_RETIRED) return aiRetired(corsHeaders);
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {
       return isReportAction

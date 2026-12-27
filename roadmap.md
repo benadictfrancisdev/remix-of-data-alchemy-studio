@@ -2,6 +2,11 @@
 
 Phase 1 (docs) complete. Executing implementation slices per approved plan.
 
+## Single AI function (Ask + Insights)
+- [x] One `ai` function for ask/insights/report with sign-in, dataset ownership, atomic 1-credit charge and refund, JSON validation with one retry, 30s timeout; older AI entry points retired (410). Ask and Insights rebuilt; 106 tests pass; guest browser run passed with zero backend calls.
+- [ ] Waiting on owner: a valid GEMINI_API_KEY (the saved GOOGLE_GEMINI_API_KEY is rejected by Google). Until then AI answers return NOT_CONFIGURED and Ask uses built-in rules.
+- [ ] Not exercised: a live signed-in AI answer (needs the key and a test account).
+
 ## International + legal
 - [x] Country-neutral wording, no INR defaults; browser-locale formatting; per-dataset currency; day/month-first choice; Privacy, Terms, Refund (no refunds), Contact; account deletion; refund button removed. 85 tests, 47 routes at 375px with no sideways overflow, UK-locale browser run and database self-test passed.
 - [ ] Not exercised signed in: the Delete account dialog (re-sign-in, live deletion, sign-in removal) and Settings at 375px with real account data.

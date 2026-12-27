@@ -92,7 +92,7 @@ export default function DashboardStudio() {
     return true;
   };
 
-  // "Create my dashboard": AI plans the layout when it can; local rules cover every other case.
+  // "Create my dashboard": local rules plan the layout.
   // Either way the numbers come from the full rows through the query engine.
   useEffect(() => {
     if (!autoRequested || !dataset || fullLibrary.loading) return;
@@ -105,19 +105,8 @@ export default function DashboardStudio() {
     if (!baseRows.length || !fields.length) { setAutoBuild({ status: "error", message: `${name} has no rows to chart. Upload a file with data, then create the dashboard again.` }); done(); return; }
     setAutoBuild({ status: "building", message: `Building your dashboard from ${baseRows.length.toLocaleString()} rows…` });
     (async () => {
-      let suggested: StudioTile[] = [], aiNote = capturedOwner === "guest" ? "" : "AI planning was unavailable";
-      if (capturedOwner !== "guest") {
-        try {
-          const request = { prompt: "Build an overview dashboard for this dataset with up to 4 KPI cards and up to 4 charts that show the most useful totals, trends and category comparisons.", dataset: { id: datasetId, name: name.slice(0, 200), fields: fields.slice(0, 300).map(f => ({ name: f.name, type: f.type })) }, overrides: {} };
-          const result = await Promise.race([
-            invokeEdgeFunction<{ success: boolean; error?: string; data?: { visuals: unknown[]; warnings: string[] } }>("data-agent", { action: "studio_plan", ...request }),
-            new Promise<never>((_, reject) => setTimeout(() => reject(new Error("AI planning took too long")), AI_TIMEOUT_MS)),
-          ]);
-          if (result.error || !result.data?.success || !result.data.data) throw new Error(result.data?.error ?? result.error?.message ?? "AI planning was unavailable");
-          suggested = validateSuggestions(result.data.data, request).visuals;
-          if (!suggested.length) aiNote = "AI returned no usable charts";
-        } catch (e) { aiNote = e instanceof Error && e.message ? e.message : "AI planning was unavailable"; }
-      }
+      // Planned with local rules only: AI now lives on the Ask and Insights pages.
+      const suggested: StudioTile[] = []; const aiNote: string = "";
       if (getDatasetOwner() !== capturedOwner) return;
       try {
         const { tiles: built, aiUsed } = mergeDashboard(suggested, datasetId, fields);
@@ -213,7 +202,6 @@ export default function DashboardStudio() {
             <Select value={dashboardId} onValueChange={setDashboardId}><SelectTrigger className="w-52" aria-label="Dashboard"><SelectValue /></SelectTrigger><SelectContent>{dashboards.map(d => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}</SelectContent></Select>
             <Button size="sm" variant="outline" onClick={() => { if (!dashboardLimitHit()) setNewDashboard(true); }}><LayoutGrid className="h-4 w-4 mr-1" />Create dashboard</Button>
             <Button size="sm" onClick={() => openNew("bar")}><Plus className="h-4 w-4 mr-1" />Add visualization</Button>
-            <Button size="sm" variant="outline" onClick={() => setAiOpen(true)}><Sparkles className="h-4 w-4 mr-1" />Generate with AI</Button>
             {KINDS.map(k => <Button key={k.v} size="sm" variant={k.v === "kpi" ? "default" : "outline"} onClick={() => openNew(k.v)}><Plus className="h-4 w-4 mr-1" />{k.label}</Button>)}
           </div>
           <input type="file" ref={importInput} className="hidden" accept=".csv,.xlsx,.xls,.json" aria-label="Restore full source file" onChange={e=>{const f=e.target.files?.[0];e.target.value="";if(f)void reimportFull(f)}}/>

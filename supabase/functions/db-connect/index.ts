@@ -5,6 +5,7 @@ import { chargeCredits, refundCredits, creditLimitBody, CREDIT_CHECK_FAILED, pla
 import { getVerifiedUserId } from "../_shared/firebaseAuth.ts";
 import { Client as PostgresClient } from "https://deno.land/x/postgres@v0.17.0/mod.ts";
 import { Client as MySQLClient } from "https://deno.land/x/mysql@v2.12.1/mod.ts";
+import { aiRetired, LEGACY_AI_RETIRED } from "../_shared/aiRetired.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -628,6 +629,8 @@ serve(async (req) => {
       }
 
       case 'nl-query': {
+        // Retired: every AI feature now goes through the `ai` function.
+        if (LEGACY_AI_RETIRED) return aiRetired(corsHeaders);
         if (!body.naturalLanguageQuery) return new Response(JSON.stringify({ error: 'Natural language query required' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
         const { data: connection } = await supabase.from('database_connections').select('*').eq('id', body.connectionId).eq('user_id', userId).single();
         if (!connection) return new Response(JSON.stringify({ error: 'Connection not found' }), { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });

@@ -3,6 +3,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getVerifiedUserId } from "../_shared/firebaseAuth.ts";
 import { chargeCredits, refundCredits, creditLimitBody, CREDIT_CHECK_FAILED, type CreditCharge } from "../_shared/planCredits.ts";
+import { aiRetired, LEGACY_AI_RETIRED } from "../_shared/aiRetired.ts";
 
 const ADMIN_EMAIL = "benadictfrancis.dev@gmail.com";
 const corsHeaders = {
@@ -64,6 +65,8 @@ Deno.serve(async (req) => {
     if (!preSummary && (!Array.isArray(data) || !data.length)) {
       return new Response(JSON.stringify({ success: false, error: "No data provided" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
+    // Retired: every AI feature now goes through the `ai` function.
+    if (LEGACY_AI_RETIRED) return aiRetired(corsHeaders);
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
 

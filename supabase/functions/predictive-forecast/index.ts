@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { chargeCredits, refundCredits, creditLimitBody, CREDIT_CHECK_FAILED, type CreditCharge } from "../_shared/planCredits.ts";
 import { getVerifiedUserId } from "../_shared/firebaseAuth.ts";
 import { checkRateLimit, getClientIp, rateLimitHeaders } from "../_shared/rateLimit.ts";
+import { aiRetired, LEGACY_AI_RETIRED } from "../_shared/aiRetired.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -188,6 +189,9 @@ serve(async (req) => {
         confidence_score: 0,
       }, 400);
     }
+
+    // Retired: every AI feature now goes through the `ai` function.
+    if (LEGACY_AI_RETIRED) return aiRetired(corsHeaders);
 
     // ─── Credits: checked and deducted atomically before the AI call (skip admins and anonymous) ───
     if (!isAdmin && !isAnonymous) {

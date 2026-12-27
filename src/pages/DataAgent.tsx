@@ -44,7 +44,7 @@ import DatasetContextIndicator from "@/components/analytics/DatasetContextIndica
 
 // ─── Lazy imports ───
 const AnalysisPanel = lazy(() => import("@/components/data-agent/AnalysisPanel"));
-const DataChat = lazy(() => import("@/components/data-agent/DataChat"));
+const AskPanel = lazy(() => import("@/components/ask/AskPanel"));
 const VisualizationDashboard = lazy(() => import("@/components/data-agent/VisualizationDashboard"));
 const ReportGenerator = lazy(() => import("@/components/data-agent/ReportGenerator"));
 const PredictiveAnalytics = lazy(() => import("@/components/data-agent/PredictiveAnalytics"));
@@ -398,10 +398,10 @@ const DataAgent = () => {
             </div>
 
             <nav aria-label="Analysis workflow" className="flex gap-2 overflow-x-auto pb-3 mb-2 text-xs">
-              {[{tab:"upload",label:"Bring in data"},{tab:"preview",label:"Understand"},{tab:"chat",label:"Analyze"},{tab:"analyze",label:"Findings"},{tab:"report",label:"Save / share"}].map(step => <Button key={step.tab} variant={activeTab===step.tab ? "secondary" : "ghost"} size="sm" className="shrink-0" disabled={step.tab!=="upload" && !dataset} onClick={() => setActiveTab(step.tab)}>{step.label}</Button>)}
+              {[{tab:"upload",label:"Bring in data"},{tab:"preview",label:"Understand"},{tab:"chat",label:"Ask"},{tab:"analyze",label:"Statistics"},{tab:"report",label:"Save / share"}].map(step => <Button key={step.tab} variant={activeTab===step.tab ? "secondary" : "ghost"} size="sm" className="shrink-0" disabled={step.tab!=="upload" && !dataset} onClick={() => setActiveTab(step.tab)}>{step.label}</Button>)}
             </nav>
             {analysisContext && <DatasetContextIndicator context={analysisContext} />}
-            {dataset && activeTab === "chat" && <Button asChild variant="ghost" size="sm" className="mb-3"><Link to="/analytics">Metrics, trends & advanced analytics</Link></Button>}
+            
             {!dataset && activeTab !== "upload" && activeTab !== "live_connectors" && activeTab !== "system_status" && activeTab !== "history" && <div className="py-12"><h2 className="text-lg font-semibold">Choose a dataset to begin</h2><Button className="mt-4" onClick={() => setActiveTab("upload")}>Bring in data</Button></div>}
             <div key={`${activeTab}:${analysisContext ? contextKey(analysisContext) : "empty"}:${activeSource.owner}`} className="animate-fade-in tab-content-enter">
               {/* ─── Upload ─── */}
@@ -436,11 +436,9 @@ const DataAgent = () => {
 
               {/* ─── Chat with Data ─── */}
               {activeTab === "chat" && dataset && (
-                <FeatureGate feature="Chat with Data" creditCost={1} requiredPlan="free">
-                  <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
-                    <DataChat dataset={dataset} />
-                  </Suspense></ErrorBoundary>
-                </FeatureGate>
+                <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
+                  <AskPanel />
+                </Suspense></ErrorBoundary>
               )}
 
               {/* ─── Predict ─── */}

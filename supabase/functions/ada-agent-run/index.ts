@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getVerifiedUserId } from "../_shared/firebaseAuth.ts";
 import { chargeCredits, refundCredits, creditLimitBody, CREDIT_CHECK_FAILED, planLimitBody, type CreditCharge } from "../_shared/planCredits.ts";
+import { LEGACY_AI_RETIRED } from "../_shared/aiRetired.ts";
 
 
 const corsHeaders = {
@@ -151,6 +152,11 @@ serve(async (req) => {
         // === Step 5: CHECK CREDITS ===
         const creditCost = Math.min(100, Math.max(2, Math.ceil((dataSizeKB / 10) * 5)));
 
+        // Retired: every AI feature now goes through the `ai` function, so scheduled AI analysis no longer runs.
+        if (LEGACY_AI_RETIRED) {
+          await failJob(job.id, "Scheduled AI analysis has been retired", "analyse");
+          continue;
+        }
         if (!lovableApiKey) {
           await failJob(job.id, "LOVABLE_API_KEY not configured", "analyse");
           continue;

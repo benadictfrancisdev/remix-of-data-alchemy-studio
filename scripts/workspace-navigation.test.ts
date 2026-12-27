@@ -21,13 +21,13 @@ test("hidden features redirect: connectors, events, Indian Intel, AI Data Scient
     expect(isHiddenLocation("/data-agent", tab)).toBe(true);
     expect(DATA_PANEL_IDS).not.toContain(tab);
   }
-  for (const path of ["/leaderboard", "/app/events", "/app/events/explorer/abc", "/app/events/settings/", "/explore", "/dashboards", "/decisions", "/analytics/anomalies", "/analytics/recommendations"]) {
+  for (const path of ["/leaderboard", "/app/events", "/app/events/explorer/abc", "/app/events/settings/", "/explore", "/dashboards", "/decisions", "/analytics/anomalies", "/analytics/recommendations", "/analytics/forecast", "/analytics/ceo"]) {
     expect(isHiddenLocation(path, null)).toBe(true);
   }
 });
 
 test("shared links, public pages and the six sections are never redirected", () => {
-  for (const path of ["/shared/abc123", "/", "/pricing", "/auth", "/overview", "/studio", "/billing", "/analytics", "/analytics/forecast"]) {
+  for (const path of ["/shared/abc123", "/", "/pricing", "/auth", "/overview", "/studio", "/billing", "/analytics"]) {
     expect(isHiddenLocation(path, null)).toBe(false);
   }
   for (const tab of ["upload", "preview", "chat", "analyze", "visualize", "report"]) expect(isHiddenLocation("/data-agent", tab)).toBe(false);

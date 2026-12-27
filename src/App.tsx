@@ -97,7 +97,9 @@ const ProductFrame = ({ children }: { children: React.ReactNode }) => {
 
 const ContextualAssistant = () => {
   const { pathname } = useLocation();
-  return isWorkspacePath(pathname) ? null : <SpaceAgentWidget />;
+  // The floating assistant called AI on its own; AI now runs only through Ask and Insights.
+  void pathname; void SpaceAgentWidget;
+  return null;
 };
 
 const App = () => (

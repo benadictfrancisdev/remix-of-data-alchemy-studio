@@ -18,8 +18,11 @@ export const HIDDEN_ROUTE_PREFIXES = ["/explore", "/dashboards", "/decisions", "
 export const HIDDEN_DATA_TABS = [
   "live_connectors", "ai_scientist", "hypothesis", "master_dashboard", "narrative_full", "anomaly_watch", "decision_intel",
   "ibi_churn", "ibi_inventory", "ibi_revenue", "ibi_segments", "ibi_sales",
+  // Older AI-only screens: every AI feature now runs through Ask and Insights.
+  "predict", "nlp_engine", "forecast_chat",
 ];
-export const HIDDEN_ANALYTICS_MODULES = ["anomalies", "recommendations"];
+// Insights is one page now; the older module screens called AI on their own and stay hidden.
+export const HIDDEN_ANALYTICS_MODULES = ["overview", "kpis", "insights", "trends", "forecast", "anomalies", "segments", "compare", "recommendations", "ceo"];
 
 export function isHiddenLocation(path: string, tab: string | null) {
   const clean = path.length > 1 ? path.replace(/\/+$/, "") : path;

@@ -89,7 +89,7 @@ serve(async (req) => {
         const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
         const TWILIO_API_KEY = Deno.env.get('TWILIO_API_KEY');
 
-        if (LOVABLE_API_KEY && TWILIO_API_KEY) {
+        if (LOVABLE_API_KEY && TWILIO_API_KEY) { // message delivery through the connector gateway, not a model call
           // Use Lovable connector gateway
           const GATEWAY_URL = 'https://connector-gateway.lovable.dev/twilio';
           

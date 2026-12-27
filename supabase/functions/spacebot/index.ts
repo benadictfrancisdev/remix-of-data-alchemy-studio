@@ -3,6 +3,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { chargeCredits, refundCredits, creditLimitBody, CREDIT_CHECK_FAILED, type CreditCharge } from "../_shared/planCredits.ts";
 import { getVerifiedUserId } from "../_shared/firebaseAuth.ts";
 import { checkRateLimit, getClientIp, rateLimitHeaders } from "../_shared/rateLimit.ts";
+import { aiRetired, LEGACY_AI_RETIRED } from "../_shared/aiRetired.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -63,6 +64,9 @@ serve(async (req) => {
 
     // Health check
     if (body.message === "__health__") return ok({ status: "ok" });
+
+    // Retired: every AI feature now goes through the `ai` function.
+    if (LEGACY_AI_RETIRED) return aiRetired(corsHeaders);
 
     // ─── Identity + rate limit (protects AI credits from anonymous abuse) ───
     // The identity comes from a *verified* Firebase ID token only. Anything the
