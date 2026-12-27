@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import { reportIfPlanLimit } from "@/lib/planLimits";
 import { SEO } from "@/components/SEO";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -298,6 +299,7 @@ const Dashboards = () => {
         if (error) throw error;
       } else {
         const { data, error } = await client.from("dashboards").insert(payload).select("id").single();
+        if (error) reportIfPlanLimit(error.message);
         if (error) throw error;
         if (generation !== dashboardLoadGeneration.current || selection !== requestGeneration.current) return;
         setDoc(d => d === snapshot ? { ...d, id: data.id } : d);
@@ -417,6 +419,7 @@ const Dashboards = () => {
         snapshot: doc,
         dataset_name: activeDataset?.name,
       });
+      if (error && reportIfPlanLimit(error.message)) return;
       if (error) { toast.error("Share failed"); return; }
       const url = `${window.location.origin}/shared/${token}`;
       setShareLink(url);

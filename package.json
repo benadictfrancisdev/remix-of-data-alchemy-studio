@@ -95,6 +95,9 @@
     "@lovable.dev/vite-plugin-hmr-gate": "^1.8.3",
     "@types/react-grid-layout": "^2.1.0",
     "@types/three": "^0.185.4",
-    "fake-indexeddb": "^6.2.7"
+    "drizzle-kit": "0.x",
+    "drizzle-orm": "0.x",
+    "fake-indexeddb": "^6.2.7",
+    "postgres": "^4.4.0"
   }
 }

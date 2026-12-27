@@ -15,6 +15,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { auth } from "@/lib/firebase";
 import { getActiveDataset, getEffectiveRows } from "@/lib/datasetLibrary";
 import { createAnalysisContext, describeScope } from "@/lib/analysisContext";
+import { reportIfPlanLimit } from "@/lib/planLimits";
 
 // Capture a single FunctionsClient and pin it (the prototype getter would
 // otherwise hand out a fresh, unpatched client on every property access).
@@ -112,6 +113,8 @@ functionsClient.invoke = (async (functionName: string, options?: any) => {
         if (response.status === 429) {
           console.warn(`[PatchFn] ${functionName} rate limited (retry in ${parsed.retry_after_seconds ?? "?"}s)`);
         }
+        // A plan refusal from any function opens the upgrade dialog naming the limit.
+        if (response.status === 402) reportIfPlanLimit(parsed);
         return { data: parsed, error: null } as any;
       }
     } catch (bridgeErr) {

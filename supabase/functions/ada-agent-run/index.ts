@@ -1,5 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { chargeCredits, refundCredits, creditLimitBody, CREDIT_CHECK_FAILED, planLimitBody, type CreditCharge } from "../_shared/planCredits.ts";
+
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -27,7 +29,11 @@ serve(async (req) => {
     await supabase.from("agent_run_logs").insert(log);
   }
 
+  // Plan credits for the job being processed: taken before the AI call, given back by failJob.
+  let jobCharge: CreditCharge | null = null;
+  let jobChargeUser = "";
   async function failJob(jobId: string, error: string, step: string) {
+    if (jobCharge) { const c = jobCharge; jobCharge = null; await refundCredits(supabase, jobChargeUser, c, "ada_agent_run"); }
     await logStep({ job_id: jobId, step, status: "failed", message: error });
     await supabase.from("agent_jobs").update({
       last_status: "failed",
@@ -135,18 +141,22 @@ serve(async (req) => {
         await logStep({ job_id: job.id, step: "preprocess", status: "success", duration_ms: Date.now() - stepStart, message: `Sampled ${sampled.length} rows, ${columns.length} cols, ~${dataSizeKB}KB` });
 
         // === Step 5: CHECK CREDITS ===
-        const creditCost = Math.max(2, Math.ceil((dataSizeKB / 10) * 5));
+        const creditCost = Math.min(100, Math.max(2, Math.ceil((dataSizeKB / 10) * 5)));
 
-        const { data: creditData } = await supabase.from("user_credits")
-          .select("balance")
-          .eq("user_id", job.user_id)
-          .single();
-
-        if (!creditData || creditData.balance < creditCost) {
-          await supabase.from("agent_jobs").update({ is_active: false, last_status: "paused", last_error: "Insufficient credits" }).eq("id", job.id);
-          await logStep({ job_id: job.id, step: "deduct_credits", status: "failed", message: `Need ${creditCost} credits, have ${creditData?.balance || 0}` });
+        if (!lovableApiKey) {
+          await failJob(job.id, "LOVABLE_API_KEY not configured", "analyse");
           continue;
         }
+        // Atomic check-and-deduct against the owner's plan; any later failure refunds through failJob.
+        jobCharge = null; jobChargeUser = job.user_id;
+        const charged = await chargeCredits(supabase, job.user_id, creditCost, "ada_agent_run");
+        if (!charged || !charged.allowed) {
+          const reason = charged ? `Need ${creditCost} credits, ${Math.max(0, charged.limit - charged.used)} left this month on the ${charged.plan} plan` : "Credits could not be checked";
+          await supabase.from("agent_jobs").update({ is_active: charged ? false : true, last_status: charged ? "paused" : "error", last_error: charged ? "Insufficient credits" : reason }).eq("id", job.id);
+          await logStep({ job_id: job.id, step: "deduct_credits", status: "failed", message: reason });
+          continue;
+        }
+        jobCharge = charged;
 
         // === Step 5: ANALYSE with AI ===
         stepStart = Date.now();
@@ -331,18 +341,9 @@ serve(async (req) => {
         // === Step 8: DELIVER (Realtime is auto via table insert) ===
         await logStep({ job_id: job.id, step: "deliver", status: "success", message: "Realtime event emitted via agent_reports insert" });
 
-        // === Step 9: DEDUCT CREDITS ===
+        // === Step 9: credits were deducted before the AI call; the run succeeded, so keep the charge. ===
         stepStart = Date.now();
-        await logStep({ job_id: job.id, step: "deduct_credits", status: "running" });
-
-        const newBalance = (creditData?.balance || 0) - creditCost;
-        await supabase.from("user_credits").update({ balance: newBalance }).eq("user_id", job.user_id);
-        await supabase.from("credit_transactions").insert({
-          user_id: job.user_id,
-          amount: -creditCost,
-          action: "deduct",
-          feature: "ada_agent_run",
-        });
+        jobCharge = null;
 
         await logStep({ job_id: job.id, step: "deduct_credits", status: "success", duration_ms: Date.now() - stepStart, message: `Deducted ${creditCost} credits` });
 

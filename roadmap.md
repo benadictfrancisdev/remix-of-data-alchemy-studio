@@ -43,3 +43,6 @@ Phase 1 (docs) complete. Executing implementation slices per approved plan.
 - [x] Six-item sidebar (Home, Data, Dashboards, Ask, Insights, Settings); other destinations hidden and redirected to Home, code kept.
 - [x] Visible sign-in errors, Home "Upload a file"/"Try sample data", upload summary and one-click "Create my dashboard" with local-rule fallback.
 - [ ] Signed-in check of the AI-planned dashboard and of a real new sign-up (needs a real account; not run to avoid creating accounts and spending credits).
+- [x] Server-enforced plans (plans/subscriptions/usage), atomic AI credits with refund, DB limits, upgrade dialog, usage in Settings.
+- [ ] Signed-in check of Settings usage and a real AI charge/refund (needs a real account).
+- [ ] Pricing page still lists Starter/Pro/Team; only free and pro exist on the server (waits on owner).

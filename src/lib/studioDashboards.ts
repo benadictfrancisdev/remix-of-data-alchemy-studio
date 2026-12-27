@@ -26,3 +26,7 @@ export function saveDashboardTiles(owner: string, datasetId: string, dashboardId
   localStorage.setItem(indexKey(owner, datasetId), JSON.stringify(dashboards));
   saveTiles(owner, scope(datasetId, dashboardId), tiles.map(t => ({ ...t, datasetId: t.datasetId ?? datasetId })));
 }
+/** Dashboards kept in this browser for an account: named ones plus each dataset's default once it holds a visual. */
+export function countStudioDashboards(owner: string, datasetIds: string[]): number {
+  return datasetIds.reduce((total, id) => total + listStudioDashboards(owner, id).filter(d => d.id !== "default" || loadTiles(owner, id).length > 0).length, 0);
+}

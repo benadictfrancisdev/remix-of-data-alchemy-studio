@@ -140,6 +140,8 @@ Deno.serve(async (req) => {
           .update({ expires_at: newExpiry.toISOString() })
           .eq("id", sub.id);
 
+        await supabase.from("subscriptions").upsert({ user_id: sub.user_id, plan_id: "pro", status: "active", period_end: newExpiry.toISOString() }, { onConflict: "user_id" });
+
         // Reset monthly credits
         const planSlug = (sub as any).subscription_plans?.slug || "free";
         const monthlyCredits = PLAN_CREDITS[planSlug] || 50;
@@ -178,10 +180,12 @@ Deno.serve(async (req) => {
     if (event === "subscription.cancelled") {
       const rzSubId = entity.id;
 
-      await supabase
+      const { data: cancelled } = await supabase
         .from("user_subscriptions")
         .update({ status: "cancelled" })
-        .eq("razorpay_payment_id", rzSubId);
+        .eq("razorpay_payment_id", rzSubId)
+        .select("user_id");
+      for (const row of cancelled ?? []) await supabase.from("subscriptions").update({ status: "cancelled" }).eq("user_id", row.user_id);
 
       console.log(`Subscription cancelled: ${rzSubId}`);
     }

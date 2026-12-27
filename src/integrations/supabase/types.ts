@@ -1572,6 +1572,37 @@ export type Database = {
           },
         ]
       }
+      plans: {
+        Row: {
+          id: string
+          max_dashboards: number | null
+          max_datasets: number | null
+          max_rows: number | null
+          max_share_links: number | null
+          monthly_ai_credits: number
+          pdf_export: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          id: string
+          max_dashboards?: number | null
+          max_datasets?: number | null
+          max_rows?: number | null
+          max_share_links?: number | null
+          monthly_ai_credits?: number
+          pdf_export?: boolean
+        }
+        Update: {
+          id?: string
+          max_dashboards?: number | null
+          max_datasets?: number | null
+          max_rows?: number | null
+          max_share_links?: number | null
+          monthly_ai_credits?: number
+          pdf_export?: boolean
+        }
+        Relationships: []
+      }
       processing_history: {
         Row: {
           at: string
@@ -1980,6 +2011,42 @@ export type Database = {
         }
         Relationships: []
       }
+      subscriptions: {
+        Row: {
+          created_at: string
+          period_end: string | null
+          plan_id: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          period_end?: string | null
+          plan_id: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          period_end?: string | null
+          plan_id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscriptions_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tenants: {
         Row: {
           created_at: string
@@ -2008,6 +2075,25 @@ export type Database = {
           plan?: string
           slug?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      usage: {
+        Row: {
+          ai_credits_used: number
+          period_start: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          ai_credits_used?: number
+          period_start: string
+          user_id: string
+        }
+        Update: {
+          ai_credits_used?: number
+          period_start?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -2215,6 +2301,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      consume_ai_credits: {
+        Args: { _cost: number; _feature?: string; _uid: string }
+        Returns: Json
+      }
       consume_ai_rate_limit: {
         Args: {
           _identity_hash: string
@@ -2223,6 +2313,24 @@ export type Database = {
           _window_seconds: number
         }
         Returns: Json
+      }
+      effective_plan: {
+        Args: { _uid: string }
+        Returns: {
+          id: string
+          max_dashboards: number | null
+          max_datasets: number | null
+          max_rows: number | null
+          max_share_links: number | null
+          monthly_ai_credits: number
+          pdf_export: boolean
+        }
+        SetofOptions: {
+          from: "*"
+          to: "plans"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       ensure_default_workspace: {
         Args: { _email?: string; _uid: string }
@@ -2266,6 +2374,16 @@ export type Database = {
       }
       is_org_member: { Args: { _org: string; _uid: string }; Returns: boolean }
       is_owner: { Args: { row_user_id: string }; Returns: boolean }
+      plan_usage: { Args: { _uid: string }; Returns: Json }
+      refund_ai_credits: {
+        Args: {
+          _cost: number
+          _feature?: string
+          _period?: string
+          _uid: string
+        }
+        Returns: Json
+      }
       user_org_ids: { Args: { _uid: string }; Returns: string[] }
     }
     Enums: {

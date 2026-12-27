@@ -30,6 +30,8 @@ interface DataContext {
   sampleData?: Record<string, unknown>[];
 }
 
+import { auth } from "@/lib/firebase";
+import { reportIfPlanLimit } from "@/lib/planLimits";
 const SPACEBOT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/spacebot`;
 
 const SpaceAgentWidget = () => {
@@ -78,12 +80,15 @@ const SpaceAgentWidget = () => {
       const dataContext = getDataContext();
       const controller = new AbortController();
       requestRef.current = controller;
+      // Signed-in accounts are identified by their verified token so replies count against their plan.
+      const idToken = await auth.currentUser?.getIdToken().catch(() => null);
       const resp = await fetch(SPACEBOT_URL, {
         signal: controller.signal,
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          Authorization: `Bearer ${idToken ?? import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
         },
         body: JSON.stringify({ messages: userMessages, dataContext }),
       });
@@ -93,6 +98,7 @@ const SpaceAgentWidget = () => {
         return;
       }
       if (resp.status === 402) {
+        if (reportIfPlanLimit(await resp.clone().json().catch(() => null))) return;
         toast.error("AI credits exhausted. Please add credits to continue.");
         return;
       }

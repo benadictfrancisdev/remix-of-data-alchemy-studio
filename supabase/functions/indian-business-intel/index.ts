@@ -1,5 +1,10 @@
 // Indian Business Sync & Intelligence Layer - 5 AI modules in one edge function
 // Modules: churn, inventory, revenue_drop, segmentation, sales_performance
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { getVerifiedUserId } from "../_shared/firebaseAuth.ts";
+import { chargeCredits, refundCredits, creditLimitBody, CREDIT_CHECK_FAILED, type CreditCharge } from "../_shared/planCredits.ts";
+
+const ADMIN_EMAIL = "benadictfrancis.dev@gmail.com";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-request-id",
@@ -44,6 +49,13 @@ function summarizeForAI(data: Record<string, unknown>[], columns: string[], maxR
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+  // Identity comes only from the verified token; each run costs 1 plan credit.
+  const identity = await getVerifiedUserId(req);
+  if (!identity) return reply({ success: false, error: "Sign in to run this analysis.", code: "AUTH_REQUIRED" }, 401);
+  const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  let charge: CreditCharge | null = null;
+  const refund = async () => { const c = charge; charge = null; await refundCredits(db, identity.userId, c, "indian_business_intel"); };
   try {
     const { module, data, columns, datasetName, summary: preSummary } = await req.json();
     if (!module || !PROMPTS[module]) {
@@ -59,6 +71,13 @@ Deno.serve(async (req) => {
     if (JSON.stringify(summary).length > 12000) return new Response(JSON.stringify({ success: false, error: "Summary too large" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     const userMsg = `Dataset: ${datasetName || "unnamed"}\nSummary:\n${JSON.stringify(summary)}\n\nReturn compact JSON only, max 4 insights, max 5 list items. No markdown.`;
 
+    if (identity.email?.toLowerCase() !== ADMIN_EMAIL) {
+      const charged = await chargeCredits(db, identity.userId, 1, "indian_business_intel");
+      if (!charged) return reply(CREDIT_CHECK_FAILED, 503);
+      if (!charged.allowed) return reply(creditLimitBody(charged), 402);
+      charge = charged;
+    }
+
     const aiResp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
@@ -70,6 +89,7 @@ Deno.serve(async (req) => {
       }),
     });
 
+    if (!aiResp.ok) await refund();
     if (aiResp.status === 429) return new Response(JSON.stringify({ success: false, error: "Rate limit reached. Try again in a minute." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     if (aiResp.status === 402) return new Response(JSON.stringify({ success: false, error: "AI credits exhausted. Add credits in Workspace settings." }), { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     if (!aiResp.ok) {
@@ -80,10 +100,12 @@ Deno.serve(async (req) => {
     const raw = json?.choices?.[0]?.message?.content ?? "{}";
     let parsed: unknown = {};
     try { parsed = JSON.parse(raw); } catch {
+      await refund();
       return new Response(JSON.stringify({ success: false, error: "AI returned an unreadable response. Please retry.", code: "AI_PARSE_FAILED" }), { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
     return new Response(JSON.stringify({ success: true, data: parsed, summary: { rows: summary.rows } }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
   } catch (e) {
+    await refund();
     console.error("indian-business-intel error", e);
     return new Response(JSON.stringify({ success: false, error: e instanceof Error ? e.message : "Unknown error" }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   }

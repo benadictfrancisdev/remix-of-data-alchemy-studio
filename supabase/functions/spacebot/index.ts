@@ -1,4 +1,6 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { chargeCredits, refundCredits, creditLimitBody, CREDIT_CHECK_FAILED, type CreditCharge } from "../_shared/planCredits.ts";
 import { getVerifiedUserId } from "../_shared/firebaseAuth.ts";
 import { checkRateLimit, getClientIp, rateLimitHeaders } from "../_shared/rateLimit.ts";
 
@@ -51,6 +53,8 @@ About SpaceForge:
 - GitHub: https://github.com/benadictfrancisdev
 If anyone asks who founded, created, built, owns, or developed SpaceForge — the answer is Benadict Francis.D.`;
 
+const ADMIN_EMAIL = "benadictfrancis.dev@gmail.com";
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -84,6 +88,19 @@ serve(async (req) => {
     const { messages, dataContext } = body;
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) return err("AI service not configured", 500);
+
+    // Signed-in accounts pay 1 plan credit per reply, taken atomically and given back if no reply is produced.
+    // Signed-out visitors have no account to charge and stay on the hourly preview limit above.
+    let charge: CreditCharge | null = null;
+    const db = verified ? createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!) : null;
+    const refund = async () => { const c = charge; charge = null; if (db && verified) await refundCredits(db, verified.userId, c, "spaceagent"); };
+    if (db && verified && verified.email?.toLowerCase() !== ADMIN_EMAIL) {
+      const charged = await chargeCredits(db, verified.userId, 1, "spaceagent");
+      if (!charged) return new Response(JSON.stringify(CREDIT_CHECK_FAILED), { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      if (!charged.allowed) return new Response(JSON.stringify(creditLimitBody(charged)), { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      charge = charged;
+    }
+    try {
 
     let systemContent = SYSTEM_PROMPT;
     if (dataContext) {
@@ -127,6 +144,7 @@ serve(async (req) => {
         const body2 = await response.text().catch(() => "");
         console.error(`SpaceAgent: ${model} attempt ${attempt} → ${status}`, body2.slice(0, 200));
 
+        if (status === 402 || status === 401) await refund();
         if (status === 402) return err("AI credits exhausted. Please top up in Settings.", 402);
         if (status === 401) return err("AI gateway authentication error. Please contact support.", 401);
         if (status === 429) {
@@ -137,7 +155,12 @@ serve(async (req) => {
       }
     }
 
+    await refund();
     return err("SpaceAgent is temporarily unavailable. Please try again in a moment.", 502);
+    } catch (inner) {
+      await refund();
+      throw inner;
+    }
   } catch (e) {
     console.error("spacebot error:", e);
     return err(e instanceof Error ? e.message : "Unexpected error", 500);

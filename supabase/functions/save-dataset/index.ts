@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { planLimitBody } from "../_shared/planCredits.ts";
 import { getVerifiedUserId } from "../_shared/firebaseAuth.ts";
 
 const corsHeaders = {
@@ -75,6 +76,15 @@ serve(async (req) => {
       .insert(payload)
       .select("id, name, status")
       .single();
+
+    // The database refuses inserts past the account's plan limits; name the limit for the upgrade dialog.
+    const planLimit = error ? planLimitBody(error.message) : null;
+    if (planLimit) {
+      return new Response(JSON.stringify({ ...planLimit, step: "plan_limit" }), {
+        status: 402,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     if (error) {
       console.error("[save-dataset] Insert failed:", error);

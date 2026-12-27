@@ -1,4 +1,7 @@
 import { useCallback } from "react";
+import { currentPlan, notifyPlanLimit } from "@/lib/planLimits";
+import { auth } from "@/lib/firebase";
+import { isAdminEmail } from "@/utils/adminConfig";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { toast } from "sonner";
@@ -44,8 +47,17 @@ const DEFAULT_COLORS = {
   headerBg: [99, 102, 241] as [number, number, number],
 };
 
+// Screen-side check only: PDFs are built in the browser, so the plan's pdf_export flag is applied here.
+const pdfBlocked = () => {
+  const plan = currentPlan();
+  if (!plan || plan.pdf_export || isAdminEmail(auth.currentUser?.email)) return false;
+  notifyPlanLimit({ limit: "pdf_export", max: null, plan: plan.id });
+  return true;
+};
+
 export const usePdfExport = () => {
   const exportToPdf = useCallback((options: ExportOptions, templateColors?: typeof DEFAULT_COLORS) => {
+    if (pdfBlocked()) return;
     try {
       const colors = templateColors || DEFAULT_COLORS;
       const pdf = new jsPDF();
@@ -343,6 +355,7 @@ export const usePdfExport = () => {
 
   // Export chat conversation to PDF
   const exportChatToPdf = useCallback((messages: ChatMessage[], datasetName: string, sessionTitle?: string) => {
+    if (pdfBlocked()) return;
     try {
       const pdf = new jsPDF();
       const pageWidth = pdf.internal.pageSize.getWidth();
@@ -452,6 +465,7 @@ export const usePdfExport = () => {
     datasetName: string,
     dashboardTitle?: string
   ) => {
+    if (pdfBlocked()) return;
     try {
       const pdf = new jsPDF("landscape");
       const pageWidth = pdf.internal.pageSize.getWidth();

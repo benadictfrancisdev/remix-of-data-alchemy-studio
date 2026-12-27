@@ -8,10 +8,12 @@ import { Progress } from "@/components/ui/progress";
 import PaymentHistory from "@/components/data-agent/PaymentHistory";
 import SEO from "@/components/SEO";
 import { creditUsage } from "@/lib/billingUsage";
+import { usageRows, type PlanUsage } from "@/lib/planLimits";
 
 interface Status {
   credits: { balance: number | null; monthly_credits: number | null; plan_slug: string | null; credits_reset_at?: string | null } | null;
   subscription: { status: string; starts_at: string | null; expires_at: string | null; plan: { name: string; slug: string } | null } | null;
+  plan_usage?: PlanUsage | null;
 }
 
 const fmtDate = (d?: string | null) => (d ? new Date(d).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "—");
@@ -96,10 +98,36 @@ export default function Billing() {
                   ) : (
                     <p className="mt-3 text-sm text-muted-foreground">No included limit is set for this plan.</p>
                   )}
-                  {data?.credits?.credits_reset_at && <p className="mt-1 text-sm text-muted-foreground">Last reset {fmtDate(data.credits.credits_reset_at)}</p>}
+                  {data?.plan_usage?.period_end && <p className="mt-1 text-sm text-muted-foreground">Resets {fmtDate(data.plan_usage.period_end)}</p>}
                 </>
               )}
             </div>
+          </section>
+
+          <section className="mt-12" aria-labelledby="usage-heading" aria-busy={loading}>
+            <h2 id="usage-heading" className="text-xl font-semibold text-foreground">Current usage</h2>
+            <p className="mt-2 text-sm text-muted-foreground">What your account has used against what your plan includes. These limits are enforced on our servers.</p>
+            {loading && !data ? <Loader2 className="mt-4 h-5 w-5 animate-spin text-muted-foreground" /> : isAdmin ? (
+              <p className="mt-4 text-sm text-muted-foreground">Admin accounts are not charged AI credits.</p>
+            ) : data?.plan_usage ? (
+              <ul className="mt-5 grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
+                {usageRows(data.plan_usage).map(row => {
+                  const pct = row.used !== null && row.max ? Math.min(100, Math.round((row.used / row.max) * 100)) : null;
+                  const full = row.used !== null && row.max !== null && row.used >= row.max;
+                  return (
+                    <li key={row.name} className="bg-card p-5">
+                      <p className="text-sm text-muted-foreground">{row.label}</p>
+                      <p className={`mt-2 text-lg font-medium tabular-nums ${full ? "text-destructive" : "text-foreground"}`}>{row.text}</p>
+                      {pct !== null && <Progress value={pct} className="mt-3 h-1.5" aria-label={`${row.label}: ${pct}% used`} />}
+                      {full && <p className="mt-2 text-xs text-destructive">Limit reached</p>}
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : !error ? (
+              <p className="mt-4 text-sm text-muted-foreground">No usage to show yet.</p>
+            ) : null}
+            {data?.plan_usage && <p className="mt-3 text-xs text-muted-foreground">Dashboards counts those saved to your account; dashboards built in Dashboard Studio are kept in this browser and counted there.</p>}
           </section>
 
           <section className="mt-12">

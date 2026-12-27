@@ -1,6 +1,7 @@
 // SpaceForge — Shareable Dashboards edge function
 // Handles: create | get | verify_password | revoke | list | leaderboard
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { planLimitBody } from "../_shared/planCredits.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -232,6 +233,8 @@ Deno.serve(async (req) => {
         .select("id, share_token, title, expires_at, is_password_protected, created_at")
         .single();
 
+      const planLimit = error ? planLimitBody(error.message) : null;
+      if (planLimit) return json(planLimit, 402);
       if (error) return json({ success: false, error: error.message }, 500);
       return json({ success: true, data });
     }

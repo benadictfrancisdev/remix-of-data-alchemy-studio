@@ -141,6 +141,14 @@ Deno.serve(async (req) => {
         }
       }
 
+      // The plans/subscriptions/usage tables are the authority for limits and AI credits.
+      const { data: planUsage } = await supabase.rpc("plan_usage", { _uid: userId });
+      if (planUsage?.plan) {
+        const limit = Number(planUsage.plan.monthly_ai_credits) || 0;
+        const used = Number(planUsage.usage?.ai_credits_used) || 0;
+        credits = { ...credits, balance: Math.max(0, limit - used), monthly_credits: limit, plan_slug: planUsage.plan.id, credits_reset_at: planUsage.period_start };
+      }
+
       const { data: activeSub } = await supabase
         .from("user_subscriptions")
         .select("id, plan_id, status, starts_at, expires_at")
@@ -163,33 +171,17 @@ Deno.serve(async (req) => {
       return jsonRes({
         credits,
         subscription: activeSub ? { ...activeSub, plan: planInfo } : null,
+        plan_usage: planUsage ?? null,
       });
     }
     // ─── DEDUCT CREDITS ──────────────────────────────────────
     if (action === "deduct-credits") {
-      const { amount, feature } = body;
-      if (!amount || amount <= 0) return errRes("Invalid amount", "INVALID_AMOUNT");
-
-      const { data: existing } = await supabase
-        .from("user_credits")
-        .select("*")
-        .eq("user_id", userId)
-        .maybeSingle();
-
-      if (!existing || existing.balance < amount) {
-        return errRes("Insufficient credits", "INSUFFICIENT_CREDITS");
-      }
-
-      const newBalance = existing.balance - amount;
-      await supabase.from("user_credits").update({ balance: newBalance }).eq("user_id", userId);
-      await supabase.from("credit_transactions").insert({
-        user_id: userId,
-        amount: -amount,
-        action: "deduct",
-        feature: feature || "unknown",
-      });
-
-      return jsonRes({ success: true, balance: newBalance });
+      // Credits are only ever deducted by the AI functions themselves, atomically on the server.
+      // This browser-triggered path no longer changes any balance.
+      const { data: planUsage } = await supabase.rpc("plan_usage", { _uid: userId });
+      const limit = Number(planUsage?.plan?.monthly_ai_credits) || 0;
+      const used = Number(planUsage?.usage?.ai_credits_used) || 0;
+      return jsonRes({ success: true, balance: Math.max(0, limit - used), deducted: 0 });
     }
 
     // ─── CANCEL SUBSCRIPTION ──────────────────────────────────
@@ -213,6 +205,7 @@ Deno.serve(async (req) => {
         .eq("id", subscription_id);
 
       if (updateErr) return errRes("Failed to cancel subscription", "DB_ERROR", 500);
+      await supabase.from("subscriptions").update({ status: "cancelled" }).eq("user_id", userId);
 
       await supabase
         .from("user_credits")
@@ -345,6 +338,8 @@ Deno.serve(async (req) => {
       const isTopup = VALID_TOPUP_SLUGS.includes(plan_slug);
       const isPlan = VALID_PLAN_SLUGS.includes(plan_slug);
       if (!isTopup && !isPlan) return errRes("Invalid plan_slug", "INVALID_PLAN");
+      // Monthly AI credits now come from the plan; refuse top-ups before any money is taken.
+      if (isTopup) return errRes("Credit top-ups are not available. Upgrade your plan for more monthly AI credits.", "TOPUP_UNAVAILABLE", 400);
 
       let amount = 0;
       let planName = "";
@@ -463,6 +458,10 @@ Deno.serve(async (req) => {
           starts_at: now.toISOString(),
           expires_at: expiresAt.toISOString(),
         });
+
+        // Every paid plan maps to the server-enforced "pro" plan.
+        const { error: planErr } = await supabase.from("subscriptions").upsert({ user_id: userId, plan_id: "pro", status: "active", period_end: expiresAt.toISOString() }, { onConflict: "user_id" });
+        if (planErr) console.error("Failed to activate pro plan:", planErr.message);
 
         const monthlyCredits = PLAN_CREDITS[plan_slug] || 50;
         const { data: existing } = await supabase.from("user_credits").select("*").eq("user_id", userId).maybeSingle();

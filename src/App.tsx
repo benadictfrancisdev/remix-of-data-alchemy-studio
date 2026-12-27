@@ -15,6 +15,7 @@ import { UniversalShareButton } from "@/components/sharing/UniversalShareButton"
 import WorkspaceShell from "@/components/workspace/WorkspaceShell";
 import { isWorkspacePath, isHiddenLocation, HOME_PATH } from "@/components/workspace/navigation";
 import ApplicationMotion from "@/components/ApplicationMotion";
+import UpgradeDialog from "@/components/UpgradeDialog";
 
 const SHARE_BUTTON_HIDDEN_PATHS = ["/auth", "/privacy", "/terms", "/data-agent", "/app"];
 const GlobalShareButton = () => {
@@ -117,6 +118,9 @@ const App = () => (
                   <Suspense fallback={null}>
                     <ContextualAssistant />
                   </Suspense>
+                </ErrorBoundary>
+                <ErrorBoundary name="UpgradeDialog">
+                  <UpgradeDialog />
                 </ErrorBoundary>
                 <ErrorBoundary name="GlobalShareButton">
                   <GlobalShareButton />

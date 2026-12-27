@@ -161,6 +161,8 @@ const plans = [
   },
 ];
 
+// The server refuses top-up orders: monthly AI credits come from the plan.
+const TOPUPS_AVAILABLE = false;
 const topups = [
   { name: "Micro", slug: "micro", price: 2.99, credits: 100 },
   { name: "Power", slug: "power", price: 9.99, credits: 500 },
@@ -536,8 +538,8 @@ const Pricing = () => {
             </div>
           </div>
 
-          {/* ── Top-Up Credits ── */}
-          <div className="mb-20">
+          {/* ── Top-Up Credits: kept in code, hidden while AI credits come from the plan ── */}
+          {TOPUPS_AVAILABLE && <div className="mb-20">
             <h2 className="text-2xl font-bold text-foreground text-center mb-2">Top-Up Credits</h2>
             <p className="text-muted-foreground text-center mb-8">Need more AI credits? Buy additional packs anytime.</p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto">
@@ -555,7 +557,7 @@ const Pricing = () => {
                 </Card>
               ))}
             </div>
-          </div>
+          </div>}
 
           {/* ── Cognitive Lens Feature Comparison ── */}
           <div>

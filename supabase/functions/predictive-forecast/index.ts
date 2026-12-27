@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { chargeCredits, refundCredits, creditLimitBody, CREDIT_CHECK_FAILED, type CreditCharge } from "../_shared/planCredits.ts";
 import { getVerifiedUserId } from "../_shared/firebaseAuth.ts";
 import { checkRateLimit, getClientIp, rateLimitHeaders } from "../_shared/rateLimit.ts";
 
@@ -119,6 +120,15 @@ serve(async (req) => {
     });
   }
 
+  // Plan credits: charged before the AI call, refunded on any failure after it.
+  let creditCharge: CreditCharge | null = null;
+  let creditUserId = "";
+  const refundCharge = async () => {
+    const charge = creditCharge;
+    if (!charge) return;
+    creditCharge = null;
+    await refundCredits(createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!), creditUserId, charge, "predictive_forecast");
+  };
   try {
     // ─── Auth: verified Firebase ID token only ───
     // Identity supplied in the request body is caller-controlled and is ignored:
@@ -178,27 +188,15 @@ serve(async (req) => {
       }, 400);
     }
 
-    // ─── Credit check (skip for admins and anonymous) ───
-    let currentBalance = 999999;
+    // ─── Credits: checked and deducted atomically before the AI call (skip admins and anonymous) ───
     if (!isAdmin && !isAnonymous) {
-      const { data: creditRow } = await supabase
-        .from("user_credits")
-        .select("balance")
-        .eq("user_id", userId)
-        .maybeSingle();
-      currentBalance = creditRow?.balance ?? 0;
-      if (currentBalance < CREDIT_COST) {
+      const charge = await chargeCredits(supabase, userId, CREDIT_COST, "predictive_forecast");
+      if (!charge || !charge.allowed) {
         const elapsed = Date.now() - startTime;
-        recordInvocation({ ts: Date.now(), status: "error", http_status: 402, duration_ms: elapsed, user_mode: "authenticated", error: "insufficient_credits" });
-        return jsonResponse({
-          ok: false,
-          error: `Insufficient credits. This action needs ${CREDIT_COST} credit. Top up to continue forecasting.`,
-          code: "INSUFFICIENT_CREDITS",
-          confidence_score: 0,
-          balance: currentBalance,
-          cost: CREDIT_COST,
-        }, 402);
+        recordInvocation({ ts: Date.now(), status: "error", http_status: charge ? 402 : 503, duration_ms: elapsed, user_mode: "authenticated", error: charge ? "insufficient_credits" : "credit_check_failed" });
+        return jsonResponse({ ...(charge ? creditLimitBody(charge) : CREDIT_CHECK_FAILED), confidence_score: 0 }, charge ? 402 : 503);
       }
+      creditCharge = charge; creditUserId = userId;
     } else if (isAdmin) {
       console.log(`[ADMIN] Bypassing credits for ${userEmail}`);
     }
@@ -230,6 +228,7 @@ Sample(${sampleData.length} rows): ${JSON.stringify(sampleData)}`;
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {
+      await refundCharge();
       const elapsed = Date.now() - startTime;
       recordInvocation({ ts: Date.now(), status: "error", http_status: 500, duration_ms: elapsed, user_mode: isAnonymous ? "anonymous" : "authenticated", error: "missing_api_key" });
       return jsonResponse({
@@ -275,6 +274,7 @@ Sample(${sampleData.length} rows): ${JSON.stringify(sampleData)}`;
     }
 
     if (!aiResponse || !aiResponse.ok) {
+      await refundCharge();
       const elapsed = Date.now() - startTime;
       recordInvocation({ ts: Date.now(), status: "error", http_status: 502, duration_ms: elapsed, user_mode: isAnonymous ? "anonymous" : "authenticated", error: "ai_unavailable" });
       return jsonResponse({
@@ -304,15 +304,8 @@ Sample(${sampleData.length} rows): ${JSON.stringify(sampleData)}`;
       parsed.confidence_score = null;
     }
 
-    // Deduct credits (skip admin & anonymous)
-    let newBalance = currentBalance;
-    if (!isAdmin && !isAnonymous) {
-      newBalance = currentBalance - CREDIT_COST;
-      await supabase.from("user_credits").update({ balance: newBalance }).eq("user_id", userId);
-      await supabase.from("credit_transactions").insert({
-        user_id: userId, amount: -CREDIT_COST, action: "deduct", feature: "predictive_forecast",
-      });
-    }
+    // Credits were already deducted up front.
+    const newBalance = creditCharge ? Math.max(0, creditCharge.limit - creditCharge.used) : 0;
 
     // Save forecast (non-blocking, only for authenticated)
     if (!isAnonymous) {
@@ -361,6 +354,7 @@ Sample(${sampleData.length} rows): ${JSON.stringify(sampleData)}`;
     });
 
   } catch (e) {
+    await refundCharge();
     const elapsed = Date.now() - startTime;
     const message = e instanceof Error ? e.message : "Unknown error";
     console.error("predictive-forecast error:", e);

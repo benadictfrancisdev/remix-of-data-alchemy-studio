@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { chargeCredits, refundCredits, creditLimitBody, CREDIT_CHECK_FAILED, planLimitBody, type CreditCharge } from "../_shared/planCredits.ts";
 import { getVerifiedUserId } from "../_shared/firebaseAuth.ts";
 import { Client as PostgresClient } from "https://deno.land/x/postgres@v0.17.0/mod.ts";
 import { Client as MySQLClient } from "https://deno.land/x/mysql@v2.12.1/mod.ts";
@@ -625,7 +626,22 @@ serve(async (req) => {
         if (!connection) return new Response(JSON.stringify({ error: 'Connection not found' }), { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 
         const tableContext = body.tableContext || [];
-        const { sql, explanation } = await naturalLanguageToSQL(body.naturalLanguageQuery, tableContext, connection.db_type);
+        // 1 plan credit, taken atomically before the AI call and given back if no query is produced.
+        const nlAdmin = verified?.email?.toLowerCase() === "benadictfrancis.dev@gmail.com";
+        let nlCharge: CreditCharge | null = null;
+        if (!nlAdmin) {
+          nlCharge = await chargeCredits(supabase, userId, 1, "nl_to_sql");
+          if (!nlCharge) return new Response(JSON.stringify(CREDIT_CHECK_FAILED), { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+          if (!nlCharge.allowed) return new Response(JSON.stringify(creditLimitBody(nlCharge)), { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+        }
+        let sql: string | undefined, explanation: string | undefined;
+        try {
+          ({ sql, explanation } = await naturalLanguageToSQL(body.naturalLanguageQuery, tableContext, connection.db_type));
+        } catch (aiError) {
+          await refundCredits(supabase, userId, nlCharge, "nl_to_sql");
+          throw aiError;
+        }
+        if (!sql) await refundCredits(supabase, userId, nlCharge, "nl_to_sql");
         if (!sql) return new Response(JSON.stringify({ error: 'Failed to generate query' }), { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 
         if (connection.db_type === 'mongodb') {

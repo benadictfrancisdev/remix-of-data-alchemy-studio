@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { chargeCredits, refundCredits, creditLimitBody, CREDIT_CHECK_FAILED, type CreditCharge } from "../_shared/planCredits.ts";
 import { getVerifiedUserId } from "../_shared/firebaseAuth.ts";
 import { checkRateLimit, getClientIp, rateLimitHeaders } from "../_shared/rateLimit.ts";
 import { studioPlan } from "./studioPlan.ts";
@@ -2911,6 +2912,16 @@ serve(async (req) => {
   let body: Record<string, unknown> = {};
   let requestedAction = "";
 
+  // Plan credits: charged atomically right before the AI call, refunded on any failure after it.
+  let creditCharge: CreditCharge | null = null;
+  let creditUserId = "";
+  let creditFeature = "data_agent";
+  const refundCharge = async (amount?: number) => {
+    const charge = creditCharge;
+    if (!charge) return;
+    if (amount === undefined) creditCharge = null;
+    await refundCredits(supabase, creditUserId, charge, creditFeature, amount);
+  };
   try {
     const parsedBody = await req.json();
     body = isPlainObject(parsedBody) ? parsedBody : {};
@@ -3067,32 +3078,7 @@ serve(async (req) => {
     const selectedModel = resolveModel(action, (body as Record<string, unknown>).modelMode);
     const creditCost = selectedModel.includes("pro") || selectedModel.includes("gemini-3") ? 2 : 1;
 
-    if (userId && !adminBypass && !isAnonymousRequest) {
-      const { data: credits } = await supabase
-        .from("user_credits")
-        .select("balance")
-        .eq("user_id", userId)
-        .maybeSingle();
-
-      const balance = credits?.balance ?? 0;
-
-      if (balance < creditCost) {
-        const creditError = {
-          success: false,
-          error: `Insufficient credits. This action costs ${creditCost} credits but you have ${balance}. Please top up.`,
-          code: "INSUFFICIENT_CREDITS",
-          step: "credit_check",
-          balance,
-          cost: creditCost,
-        };
-        return isReportAction
-          ? jsonResponse(createReportEnvelope(actionModule, false, {
-              error: creditError.error,
-              diagnostics: { step: "credit_check", balance, cost: creditCost },
-            }))
-          : jsonResponse(creditError, 402);
-      }
-    }
+    const chargeUser = Boolean(userId && !adminBypass && !isAnonymousRequest);
 
     const datasetName = (typeof body.datasetName === "string" ? body.datasetName : "") || "unknown";
     // Hash all retained request evidence and context. Endpoint samples are not content identity.
@@ -3161,6 +3147,19 @@ serve(async (req) => {
         : jsonResponse({ success: false, error: "AI service is not configured. Please check your project settings.", step: "config" }, 500);
     }
 
+    // Cached answers above cost nothing; a real AI call is paid for up front, atomically.
+    if (chargeUser && userId) {
+      creditUserId = userId; creditFeature = action;
+      const charge = await chargeCredits(supabase, userId, creditCost, action);
+      if (!charge || !charge.allowed) {
+        const refusal = charge ? creditLimitBody(charge) : CREDIT_CHECK_FAILED;
+        return isReportAction
+          ? jsonResponse(createReportEnvelope(actionModule, false, { error: refusal.error, diagnostics: { step: "credit_check", ...refusal } }), charge ? 402 : 503)
+          : jsonResponse({ ...refusal, step: "credit_check" }, charge ? 402 : 503);
+      }
+      creditCharge = charge;
+    }
+
     const maxTokens = getMaxTokens(action);
     // Report actions get more time — they involve complex multi-section JSON generation
     const requestTimeoutMs = isReportAction ? 45000 : 55000;
@@ -3226,6 +3225,7 @@ serve(async (req) => {
         }
 
         if (lastStatus === 402) {
+          await refundCharge();
           return isReportAction
             ? jsonResponse(createReportEnvelope(actionModule, false, {
                 error: "AI credits exhausted. Please add credits in Settings > Workspace > Usage.",
@@ -3255,6 +3255,7 @@ serve(async (req) => {
     }
 
     if (!aiResponse || !aiResponse.ok) {
+      await refundCharge();
       if (isReportAction) {
         const reason = callFailure?.name === "AbortError"
           ? `the report request exceeded the ${requestTimeoutMs / 1000}s timeout`
@@ -3322,26 +3323,8 @@ serve(async (req) => {
 
 
     const actualCreditCost = usedModel.includes("pro") || usedModel === MODE_MODELS.deep ? 2 : 1;
-    // Deduct from the *verified* user — never from an id supplied in the body.
-    if (!adminBypass && !isAnonymousRequest) {
-      const { data: currentCredits } = await supabase
-        .from("user_credits")
-        .select("balance")
-        .eq("user_id", userId)
-        .maybeSingle();
-
-      if (currentCredits) {
-        const newBalance = Math.max(0, currentCredits.balance - actualCreditCost);
-        await supabase.from("user_credits").update({ balance: newBalance }).eq("user_id", userId);
-        await supabase.from("credit_transactions").insert({
-          user_id: userId,
-          amount: -actualCreditCost,
-          action: "deduct",
-          feature: action,
-        });
-        console.log(`[Credits] Deducted ${actualCreditCost} from user ${userId}, new balance: ${newBalance}`);
-      }
-    }
+    // Already paid up front for the verified user; a cheaper fallback model gives the difference back.
+    if (creditCharge && actualCreditCost < creditCharge.cost) await refundCharge(creditCharge.cost - actualCreditCost);
 
     let reportData: unknown = parsed;
     let reportFallback = false;
@@ -3421,6 +3404,7 @@ serve(async (req) => {
 
     return jsonResponse(result);
   } catch (e) {
+    await refundCharge();
     console.error("EDGE FUNCTION ERROR:", e);
     const message = e instanceof Error ? e.message : "Unknown error";
     recordInvocation({

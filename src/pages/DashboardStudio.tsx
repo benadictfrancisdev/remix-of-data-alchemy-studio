@@ -26,12 +26,15 @@ import AIChartBuilder from "@/components/studio/AIChartBuilder";
 import DashboardFilters from "@/components/studio/DashboardFilters";
 import SupportingRecords from "@/components/studio/SupportingRecords";
 import { applyStudioFilters, loadStudioFilters, saveStudioFilters, emptyStudioFilters, studioFields, linkedStudioRows, type StudioFilterState } from "@/lib/studioFilters";
-import { createStudioDashboard, listStudioDashboards, loadDashboardTiles, saveDashboardTiles } from "@/lib/studioDashboards";
+import { countStudioDashboards, createStudioDashboard, listStudioDashboards, loadDashboardTiles, saveDashboardTiles } from "@/lib/studioDashboards";
 import { useFullStudioLibrary } from "@/hooks/useFullStudioLibrary";
 import EmployeeLinks from "@/components/studio/EmployeeLinks";
 import {saveFullDataset,importFullCSV} from "@/lib/fullDatasetStore";
 import * as XLSX from "xlsx";
 import { mergeDashboard, isKpi } from "@/lib/autoDashboard";
+import { currentPlan, dashboardLimitReached, notifyPlanLimit } from "@/lib/planLimits";
+import { isAdminEmail } from "@/utils/adminConfig";
+import { auth } from "@/lib/firebase";
 import { invokeEdgeFunction } from "@/lib/edgeFunctions";
 import { validateSuggestions } from "../../supabase/functions/_shared/chartPlan";
 const AI_TIMEOUT_MS = 20000;
@@ -80,6 +83,14 @@ export default function DashboardStudio() {
     catch { toast.error("Dashboard could not be saved", { description: "Your browser storage is full. Your existing saved dashboard is unchanged." }); return false; }
   };
 
+  // Studio dashboards live in this browser, so this limit is checked on screen (cloud dashboards are checked by the database).
+  const dashboardLimitHit = () => {
+    const plan = currentPlan();
+    if (isAdminEmail(auth.currentUser?.email) || !dashboardLimitReached(plan, countStudioDashboards(owner, active.library.map(d => d.id)))) return false;
+    notifyPlanLimit({ limit: "max_dashboards", max: plan?.max_dashboards ?? null, plan: plan?.id ?? "free" });
+    return true;
+  };
+
   // "Create my dashboard": AI plans the layout when it can; local rules cover every other case.
   // Either way the numbers come from the full rows through the query engine.
   useEffect(() => {
@@ -89,6 +100,7 @@ export default function DashboardStudio() {
     autoStarted.current = runKey;
     const datasetId = dataset.id, name = dataset.name, capturedOwner = owner;
     const done = () => setParams(prev => { const next = new URLSearchParams(prev); next.delete("auto"); return next; }, { replace: true });
+    if (dashboardLimitHit()) { setAutoBuild({ status: "error", message: "You've reached the number of dashboards your plan includes. Remove a dashboard's visuals or upgrade, then try again." }); done(); return; }
     if (!baseRows.length || !fields.length) { setAutoBuild({ status: "error", message: `${name} has no rows to chart. Upload a file with data, then create the dashboard again.` }); done(); return; }
     setAutoBuild({ status: "building", message: `Building your dashboard from ${baseRows.length.toLocaleString()} rows…` });
     (async () => {
@@ -197,7 +209,7 @@ export default function DashboardStudio() {
         <section className="mt-5">
           <div className="flex flex-wrap gap-2 items-center">
             <Select value={dashboardId} onValueChange={setDashboardId}><SelectTrigger className="w-52" aria-label="Dashboard"><SelectValue /></SelectTrigger><SelectContent>{dashboards.map(d => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}</SelectContent></Select>
-            <Button size="sm" variant="outline" onClick={() => setNewDashboard(true)}><LayoutGrid className="h-4 w-4 mr-1" />Create dashboard</Button>
+            <Button size="sm" variant="outline" onClick={() => { if (!dashboardLimitHit()) setNewDashboard(true); }}><LayoutGrid className="h-4 w-4 mr-1" />Create dashboard</Button>
             <Button size="sm" onClick={() => openNew("bar")}><Plus className="h-4 w-4 mr-1" />Add visualization</Button>
             <Button size="sm" variant="outline" onClick={() => setAiOpen(true)}><Sparkles className="h-4 w-4 mr-1" />Generate with AI</Button>
             {KINDS.map(k => <Button key={k.v} size="sm" variant={k.v === "kpi" ? "default" : "outline"} onClick={() => openNew(k.v)}><Plus className="h-4 w-4 mr-1" />{k.label}</Button>)}
