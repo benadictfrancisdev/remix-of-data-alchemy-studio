@@ -18,6 +18,7 @@ import BusinessHealthHub from "./BusinessHealthHub";
 import AnalysisComposer from "./AnalysisComposer";
 
 // Lazy-load every panel — Hub stays fast, only the opened module pays the cost
+import { HIDDEN_ANALYTICS_MODULES } from "@/components/workspace/navigation";
 const AutoInsightGenerator = lazy(() => import("@/components/data-agent/AutoInsightGenerator"));
 const KPIIntelligenceLayer = lazy(() => import("@/components/data-agent/KPIIntelligenceLayer"));
 const TimeIntelligenceEngine = lazy(() => import("@/components/data-agent/TimeIntelligenceEngine"));
@@ -223,7 +224,7 @@ const AnalyticsShell = () => {
             <p className="text-xs text-muted-foreground truncate">{dataset.name}</p>
           </div>
           <nav className="flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible">
-            {ANALYTICS_MODULES.map((m) => {
+            {ANALYTICS_MODULES.filter((m) => !HIDDEN_ANALYTICS_MODULES.includes(m.id)).map((m) => {
               const Icon = m.icon;
               const isActive = active === m.id;
               return (

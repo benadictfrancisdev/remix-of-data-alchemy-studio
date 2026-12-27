@@ -29,8 +29,8 @@ const steps: [string, string][] = [
 
 const destinations: [string, string, string][] = [
   ["Analytics", "Trends, comparisons, distributions and correlations on the dataset you have open.", "/analytics"],
-  ["Decisions", "Unusual changes, forecasts and suggested next steps, each with the data behind it.", "/decisions"],
-  ["Dashboards & reports", "Pin charts into a dashboard, export a PDF or share a read-only link.", "/dashboards"],
+  ["Decisions", "Unusual changes, forecasts and suggested next steps, each with the data behind it.", "/analytics/insights"],
+  ["Dashboards & reports", "Pin charts into a dashboard, export a PDF or share a read-only link.", "/studio"],
 ];
 
 const privacy: [typeof Lock, string, string][] = [

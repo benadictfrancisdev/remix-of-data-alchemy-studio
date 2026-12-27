@@ -386,7 +386,7 @@ const Founder = () => (
                 {[
                   { to: "/data-agent", label: "AI Data Agent", desc: "Upload data, get dashboards and insights." },
                   { to: "/analytics", label: "Analytics Hub", desc: "KPIs, trends, forecasting and business health." },
-                  { to: "/decisions", label: "Decision Feed", desc: "Prioritised recommendations with reasoning." },
+                  { to: "/studio", label: "Dashboard Studio", desc: "Build your own dashboards from your data." },
                   { to: "/blog", label: "Blog", desc: "Writing on AI, analytics and decision intelligence." },
                 ].map((p) => (
                   <li key={p.to}>

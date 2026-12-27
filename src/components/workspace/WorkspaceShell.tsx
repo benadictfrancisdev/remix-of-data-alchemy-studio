@@ -8,6 +8,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { WORKSPACE_NAV, activeWorkspaceDestination } from "./navigation";
 import { cn } from "@/lib/utils";
 
+// The sidebar shows only the primary destinations; Help and Plans links stay in code but hidden.
+const SHOW_SIDEBAR_EXTRAS = false;
 const COLLAPSE_KEY = "spaceforge-sidebar-collapsed";
 
 export default function WorkspaceShell({ children }: { children: ReactNode }) {
@@ -39,16 +41,16 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
           </Button>
         </div>
         <nav aria-label="Workspace" className="p-3 space-y-1 flex-1 overflow-y-auto">{links(collapsed)}</nav>
-        <div className="p-2 border-t border-border space-y-0.5">
+        {SHOW_SIDEBAR_EXTRAS && <div className="p-2 border-t border-border space-y-0.5">
           <Button asChild variant="ghost" title="Help & documentation" className={cn("w-full text-muted-foreground", collapsed ? "justify-center px-0" : "justify-start gap-2.5")}><Link to="/docs" aria-label={collapsed ? "Help & documentation" : undefined}><BookOpen className="h-4 w-4" />{!collapsed && <>Help <ArrowUpRight className="h-3.5 w-3.5 ml-auto" /></>}</Link></Button>
           <Button asChild variant="ghost" title="Plans & credits" className={cn("w-full text-muted-foreground", collapsed ? "justify-center px-0" : "justify-start gap-2.5")}><Link to="/pricing" aria-label={collapsed ? "Plans & credits" : undefined}><CreditCard className="h-4 w-4" />{!collapsed && "Plans & credits"}</Link></Button>
-        </div>
+        </div>}
       </aside>
       <div className="flex-1 min-w-0 flex flex-col">
         <header className="h-14 shrink-0 flex items-center gap-3 px-4 sm:px-6 border-b border-border bg-card">
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild><Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open workspace navigation"><Menu className="h-5 w-5" /></Button></SheetTrigger>
-            <SheetContent side="left" className="w-[min(20rem,90vw)]"><SheetHeader><SheetTitle>SpaceForge workspace</SheetTitle></SheetHeader><nav aria-label="Mobile workspace" className="mt-6 space-y-1">{links()}<Button asChild variant="ghost" className="w-full justify-start"><Link to="/pricing" onClick={() => setOpen(false)}>Plans & credits</Link></Button><Button asChild variant="ghost" className="w-full justify-start"><Link to="/docs" onClick={() => setOpen(false)}>Help & documentation</Link></Button></nav></SheetContent>
+            <SheetContent side="left" className="w-[min(20rem,90vw)]"><SheetHeader><SheetTitle>SpaceForge workspace</SheetTitle></SheetHeader><nav aria-label="Mobile workspace" className="mt-6 space-y-1">{links()}{SHOW_SIDEBAR_EXTRAS && <><Button asChild variant="ghost" className="w-full justify-start"><Link to="/pricing" onClick={() => setOpen(false)}>Plans & credits</Link></Button><Button asChild variant="ghost" className="w-full justify-start"><Link to="/docs" onClick={() => setOpen(false)}>Help & documentation</Link></Button></>}</nav></SheetContent>
           </Sheet>
           <Link to="/overview" className="lg:hidden min-w-0"><Logo size="sm" /></Link>
           <span className="hidden lg:block text-xs font-mono uppercase text-muted-foreground">{active ?? "Workspace"}</span>

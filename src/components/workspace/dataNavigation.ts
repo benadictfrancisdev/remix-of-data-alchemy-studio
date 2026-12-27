@@ -1,6 +1,7 @@
+import { HIDDEN_DATA_TABS } from "./navigation";
 import { Upload, Plug, Table, BarChart3, MessageSquare, Activity, Brain, FlaskConical, Search, FileText, Target, TrendingUp, Users, Package, TrendingDown, LayoutDashboard, Grid3X3, PieChart, FileBarChart, History, ServerCog } from "lucide-react";
-// One panel definition for desktop, mobile and direct URLs.
-export const DATA_NAV_GROUPS = [
+// Every panel that exists in the code, including hidden ones.
+export const ALL_DATA_NAV_GROUPS = [
   {
     label: "DATA",
     items: [
@@ -53,5 +54,10 @@ export const DATA_NAV_GROUPS = [
     ],
   },
 ];
+
+// One panel definition for desktop, mobile and direct URLs: hidden panels are left out.
+export const DATA_NAV_GROUPS = ALL_DATA_NAV_GROUPS
+  .map(g => ({ ...g, items: g.items.filter(i => !HIDDEN_DATA_TABS.includes(i.value)) }))
+  .filter(g => g.items.length > 0);
 
 export const DATA_PANEL_IDS = DATA_NAV_GROUPS.flatMap(g => g.items.map(i => i.value));

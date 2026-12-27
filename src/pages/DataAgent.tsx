@@ -397,7 +397,7 @@ const DataAgent = () => {
             </div>
 
             <nav aria-label="Analysis workflow" className="flex gap-2 overflow-x-auto pb-3 mb-2 text-xs">
-              {[{tab:"upload",label:"Bring in data"},{tab:"preview",label:"Understand"},{tab:"chat",label:"Analyze"},{tab:"decision_intel",label:"Findings"},{tab:"report",label:"Save / share"}].map(step => <Button key={step.tab} variant={activeTab===step.tab ? "secondary" : "ghost"} size="sm" className="shrink-0" disabled={step.tab!=="upload" && !dataset} onClick={() => setActiveTab(step.tab)}>{step.label}</Button>)}
+              {[{tab:"upload",label:"Bring in data"},{tab:"preview",label:"Understand"},{tab:"chat",label:"Analyze"},{tab:"analyze",label:"Findings"},{tab:"report",label:"Save / share"}].map(step => <Button key={step.tab} variant={activeTab===step.tab ? "secondary" : "ghost"} size="sm" className="shrink-0" disabled={step.tab!=="upload" && !dataset} onClick={() => setActiveTab(step.tab)}>{step.label}</Button>)}
             </nav>
             {analysisContext && <DatasetContextIndicator context={analysisContext} />}
             {dataset && activeTab === "chat" && <Button asChild variant="ghost" size="sm" className="mb-3"><Link to="/analytics">Metrics, trends & advanced analytics</Link></Button>}

@@ -39,3 +39,5 @@ Phase 1 (docs) complete. Executing implementation slices per approved plan.
 - [x] Logo and homepage refresh — silver-blue orbital logo, centered branded opening, Outfit typography, matching browser icons.
 
 - [x] Graphite redesign — monochrome near-black tokens on every route, glowing main button, split hero with hexagon spiral, framed product panel and bento sections; desktop/mobile homepage and workspace checked in browser.
+
+- [x] Six-item sidebar (Home, Data, Dashboards, Ask, Insights, Settings); other destinations hidden and redirected to Home, code kept.

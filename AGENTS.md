@@ -26,3 +26,4 @@
 - Studio supporting records reuse chart bucket/filter semantics, and each tile may bind only to an available owner-scoped source; this prevents misleading drill-through or unauthorized cross-source reuse.
 - Full imported rows are atomically versioned in owner-scoped IndexedDB chunks while the existing browser library retains compact previews; Studio hydrates full copies with account/generation guards, so no new cloud raw-data transfer is required.
 - Cross-dataset Studio employee filters require user-confirmed matching identifier fields and use exact semi-joins revalidated against current sources; duplicate source IDs never multiply target rows and missing mappings fail closed.
+- Hidden workspace destinations are declared once in `src/components/workspace/navigation.ts` and redirected to Home by the route frame in `App.tsx`; their pages and routes stay in code so re-enabling is a list edit (checked by `scripts/workspace-navigation.test.ts`).
