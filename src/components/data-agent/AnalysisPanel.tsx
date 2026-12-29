@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { useFeatureHistory } from "@/hooks/useFeatureHistory";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -28,6 +27,19 @@ import {
 import { toast } from "sonner";
 import type { DatasetState } from "@/pages/DataAgent";
 import { computeDatasetProfile, type DatasetProfile } from "@/lib/statisticsEngine";
+import { auth } from "@/lib/firebase";
+import { callAI, isAccountDataset } from "@/lib/ai";
+import { computeFacts, factsPayload, type InsightFact } from "@/lib/insightFacts";
+import { studioFields } from "@/lib/studioFilters";
+import { formatNumber } from "@/lib/format";
+import type { Row } from "@/lib/queryEngine";
+
+/** One calculated result as a sentence; the figure always comes from the browser's own calculation. */
+const factLine = (f: InsightFact) => {
+  const figure = f.items ? f.items.map(i => `${i.label} ${formatNumber(i.value, { maximumFractionDigits: 2 })}`).join(", ")
+    : f.value === null ? "—" : f.unit === "percent" ? `${f.value > 0 ? "+" : ""}${formatNumber(f.value, { maximumFractionDigits: 1 })}%` : formatNumber(f.value, { maximumFractionDigits: 2 });
+  return `${f.label}: ${figure}${f.detail ? ` (${f.detail})` : ""}`;
+};
 
 interface AnalysisPanelProps {
   dataset: DatasetState;
@@ -163,50 +175,6 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
     return arr.map(toText).filter((s) => s && s.trim().length > 0);
   };
 
-  const callAgent = async (action: string, extra: Record<string, unknown> = {}) => {
-    const dataToAnalyze = dataset.cleanedData || dataset.rawData;
-    // Pre-compute local stats to send alongside reduced data — AI skips recalculating
-    const profile = computeDatasetProfile(dataToAnalyze, dataset.columns);
-    const preComputedStats = {
-      totalRows: profile.rowCount,
-      totalColumns: profile.columnCount,
-      numericColumns: profile.numericStats.map(c => c.column),
-      categoricalColumns: profile.categoricalStats.map(c => c.column),
-      columnSummaries: [
-        ...profile.numericStats.map(ns => ({
-          name: ns.column,
-          type: "numeric",
-          mean: ns.mean,
-          median: ns.median,
-          std: ns.stdDev,
-          min: ns.min,
-          max: ns.max,
-          missing: ns.missing,
-        })),
-        ...profile.categoricalStats.map(cs => ({
-          name: cs.column,
-          type: "categorical",
-          uniqueCount: cs.unique,
-          topValues: cs.topValues.slice(0, 3),
-          missing: cs.missing,
-        })),
-      ].slice(0, 30),
-    };
-    const { data, error } = await supabase.functions.invoke("data-agent", {
-      body: {
-        action,
-        data: dataToAnalyze.slice(0, 10),
-        columns: dataset.columns.slice(0, 30),
-        datasetName: dataset.name,
-        preComputedStats,
-        ...extra,
-      },
-    });
-    if (error) throw error;
-    if (data?.error) throw new Error(typeof data.error === "string" ? data.error : "AI service error");
-    return data;
-  };
-
   const buildLocalEda = (profile: DatasetProfile): EdaResult => {
     const orderedColumns = dataset.columns;
     const columnInfoMap = new Map<string, { name: string; type: string; missing_count: number; missing_pct: number; unique_count: number }>();
@@ -333,7 +301,7 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
     setProgressLabel("Starting comprehensive analysis...");
 
     const result: FullAnalysis = { insights: null, eda: null, correlations: null, anomalies: null };
-    let aiAvailable = true;
+    let aiAvailable = false;
     const profile = computeDatasetProfile(dataset.cleanedData || dataset.rawData, dataset.columns);
 
     try {
@@ -345,76 +313,45 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
       result.anomalies = buildLocalAnomalies(profile);
       setProgress(40);
 
-      // Step 2: AI Insights (skip if AI is unavailable)
-      if (aiAvailable) {
-        setProgressLabel("Generating AI Insights...");
-        try {
-          const insightsData = await callAgent("insights", {
-            focusAreas: ["patterns", "outliers", "business value", "data quality"],
-          });
-          let insights = insightsData?.insights || insightsData;
-          // Salvage: if model returned a fenced JSON blob, parse it client-side
-          if (insights?.raw_response && (!insights.key_findings || insights.key_findings.length === 0)) {
-            const raw = String(insights.raw_response);
-            const stripped = raw.replace(/^\s*```(?:json)?\s*/i, "").replace(/```\s*$/i, "").trim();
-            try {
-              const reparsed = JSON.parse(stripped);
-              if (reparsed && typeof reparsed === "object") {
-                insights = { ...reparsed, raw_response: undefined };
-              }
-            } catch {
-              // try greedy { ... } extraction
-              const first = raw.indexOf("{");
-              const last = raw.lastIndexOf("}");
-              if (first !== -1 && last > first) {
-                try {
-                  const reparsed = JSON.parse(raw.slice(first, last + 1));
-                  if (reparsed && typeof reparsed === "object") {
-                    insights = { ...reparsed, raw_response: undefined };
-                  }
-                } catch { /* keep raw_response */ }
-              }
-            }
-          }
-          result.insights = insights;
-        } catch {
-          result.insights = null;
-          aiAvailable = false;
-        }
-      }
+      // Step 2: Insights. Every figure is calculated here from the rows; AI only words what they show.
+      setProgressLabel("Finding what stands out...");
+      const rows = (dataset.cleanedData || dataset.rawData) as Row[];
+      const fields = studioFields(dataset.columns, rows);
+      const facts = computeFacts(rows, fields);
+      const byKey = new Map(facts.map(f => [f.key, f]));
+      const pick = (...kinds: string[]) => facts.filter(f => kinds.includes(f.kind)).map(factLine);
+      result.insights = {
+        key_findings: pick("total", "top").slice(0, 8),
+        trends: pick("change"),
+        data_quality_issues: pick("missing", "outliers"),
+      };
       setProgress(65);
 
-      // Step 3: Correlations
-      if (aiAvailable) {
-        setProgressLabel("Analyzing Correlations...");
-        try {
-          const corrData = await callAgent("correlations");
-          if (corrData?.top_correlations?.length) result.correlations = corrData;
-        } catch {
-          // Keep local correlation output
+      // Step 3: AI explanations through the one shared AI service (signed-in accounts, saved datasets).
+      let aiNote = "";
+      if (!facts.length) aiNote = "";
+      else if (!auth.currentUser) aiNote = "Sign in to add AI explanations.";
+      else if (!dataset.id || !isAccountDataset(dataset.id)) aiNote = "This dataset is kept only in this browser, so AI explanations are not available for it.";
+      else {
+        setProgressLabel("Writing AI explanations...");
+        const response = await callAI("insights", dataset.id, factsPayload(facts, fields));
+        if (response.ok === false) aiNote = response.message;
+        else {
+          const used = response.data.insights.filter(i => byKey.has(i.evidenceKey));
+          if (used.length) {
+            result.insights.key_findings = used.map(i => `${i.title} — ${factLine(byKey.get(i.evidenceKey) as InsightFact)}. ${i.explanation}`);
+            result.insights.recommendations = used.map(i => i.suggestedAction);
+            aiAvailable = true;
+          } else aiNote = "AI found nothing more to highlight in these results.";
         }
       }
-      setProgress(82);
-
-      // Step 4: Anomaly Detection
-      if (aiAvailable) {
-        setProgressLabel("Detecting Anomalies...");
-        try {
-          const anomalyData = await callAgent("anomaly");
-          if (anomalyData?.anomalies?.length || anomalyData?.anomaly_count != null) result.anomalies = anomalyData;
-        } catch {
-          // Keep local anomaly output
-        }
-      }
+      if (!aiAvailable && !aiNote) aiNote = "";
       setProgress(100);
-      setProgressLabel(aiAvailable ? "Analysis complete!" : "Local analysis complete (AI unavailable)");
+      setProgressLabel("Analysis complete!");
 
       setAnalysis(result);
-      if (aiAvailable) {
-        toast.success("Comprehensive analysis complete!");
-      } else {
-        toast.info("AI service unavailable — showing local statistical analysis");
-      }
+      if (aiAvailable) toast.success("Analysis complete with AI explanations");
+      else toast.info(`Analysis complete, calculated from your data.${aiNote ? ` ${aiNote}` : ""}`);
       // Save to history (best-effort)
       history.save(result, { rows: dataset.rawData.length, columns: dataset.columns.length }).catch(() => {});
     } catch (error) {
@@ -423,7 +360,7 @@ const AnalysisPanel = ({ dataset }: AnalysisPanelProps) => {
       result.correlations = buildLocalCorrelations(profile);
       result.anomalies = buildLocalAnomalies(profile);
       setAnalysis(result);
-      toast.info("AI service unavailable — showing local statistical analysis");
+      toast.info("Analysis complete, calculated from your data.");
       history.save(result, { rows: dataset.rawData.length, columns: dataset.columns.length, fallback: true }).catch(() => {});
     } finally {
       setTimeout(() => setIsAnalyzing(false), 500);

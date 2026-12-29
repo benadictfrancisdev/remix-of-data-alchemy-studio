@@ -50,7 +50,7 @@ functionsClient.invoke = (async (functionName: string, options?: any) => {
   const oldAI = ["data-agent", "spacebot", "predictive-forecast", "indian-business-intel", "ada-agent-run"];
   const health = ["health", "__ping", "__health", "__health__"].includes(opts.body?.action ?? opts.body?.message);
   if ((oldAI.includes(functionName) && !health) || (functionName === "db-connect" && opts.body?.action === "nl-query")) {
-    return { data: { ok: false, success: false, code: "AI_RETIRED", error: "Use Ask or Insights for AI.", message: "Use Ask or Insights for AI." }, error: null } as any;
+    return { data: { ok: false, success: false, code: "AI_RETIRED", error: "This older AI tool is switched off. Use Ask or Insights for AI answers.", message: "This older AI tool is switched off. Use Ask or Insights for AI answers." }, error: null } as any;
   }
 
   if (functionName === "data-agent" && opts.body && Array.isArray(opts.body.data) && !opts.body.analysisContext) {
