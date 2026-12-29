@@ -5,7 +5,11 @@ Phase 1 (docs) complete. Executing implementation slices per approved plan.
 ## Single AI function (Ask + Insights)
 - [x] One `ai` function for ask/insights/report with sign-in, dataset ownership, atomic 1-credit charge and refund, JSON validation with one retry, 30s timeout; older AI entry points retired (410). Ask and Insights rebuilt; 109 tests pass; full-row availability and canonical column ownership checked; guest browser run passed (Ask chart/table, save/reopen, Insights totals/change/categories/missing, 375px) with zero backend calls.
 - [x] Owner chose Lovable AI over an own Gemini key; real model replies for ask, insights and report passed the validators.
+- [x] AI path of Ask and Insights checked in the browser with a stand-in reply (`scripts/verify-ai-path.py`): plan → browser-calculated chart/table, save, cannot-answer, no-credits fallback + upgrade dialog, insights/report figures from browser facts, unknown evidence dropped, failure state; no rows or personal columns sent. Deployed function refuses signed-out and forged callers (401); older AI entry points answer retired.
 - [ ] Not exercised: a live signed-in AI answer through the deployed function (needs a test account). The 30-second cut-off is not applied to Lovable AI calls (a cut-off call still bills).
+
+## Payments
+- [ ] Pro checkout fails with Razorpay "Currency provided is not supported" for USD; waits on the owner's choice (enable international payments on the Razorpay account, or charge in INR).
 
 ## International + legal
 - [x] Country-neutral wording, no INR defaults; browser-locale formatting; per-dataset currency; day/month-first choice; Privacy, Terms, Refund (no refunds), Contact; account deletion; refund button removed. 85 tests, 47 routes at 375px with no sideways overflow, UK-locale browser run and database self-test passed.
