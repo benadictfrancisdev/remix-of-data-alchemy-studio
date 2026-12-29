@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, LoadingState } from "@/components/spaceforge";
 import { useActiveDataset } from "@/hooks/useActiveDataset";
 import { useFullStudioLibrary } from "@/hooks/useFullStudioLibrary";
-import { getEffectiveRows } from "@/lib/datasetLibrary";
+import { getEffectiveRows, getDatasetVersion } from "@/lib/datasetLibrary";
 import { studioFields } from "@/lib/studioFilters";
 import { formatNumber } from "@/lib/format";
 import { callAI, isAccountDataset } from "@/lib/ai";
@@ -44,7 +44,7 @@ function Evidence({ fact }: { fact: InsightFact }) {
 }
 
 /** Insights: the browser calculates every figure from the full rows; AI only words what they show. */
-export default function InsightsPanel() {
+function InsightsPanelContent() {
   const { dataset, library, owner } = useActiveDataset();
   const full = useFullStudioLibrary(owner, library);
   const active = full.items.find(d => d.id === dataset?.id) ?? dataset;
@@ -148,4 +148,10 @@ export default function InsightsPanel() {
       </section>
     </div>
   );
+}
+
+// Switching dataset or account remounts the page, so an old reply cannot appear on the new data.
+export default function InsightsPanel() {
+  const { dataset, owner } = useActiveDataset();
+  return <InsightsPanelContent key={`${owner}:${dataset ? getDatasetVersion(dataset) : "empty"}`} />;
 }

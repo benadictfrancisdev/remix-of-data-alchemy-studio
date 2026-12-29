@@ -7,6 +7,8 @@ export interface AiDeps {
   /** Verified caller, or null. */
   userId: string | null;
   ownsDataset: (userId: string, datasetId: string) => Promise<boolean>;
+  /** Canonical column names from the owned dataset record, not from the caller. */
+  datasetColumns?: () => string[];
   /** null: the check could not run. allowed=false: no credits left (extra carries the plan details). */
   charge: (userId: string) => Promise<{ allowed: boolean; extra?: Record<string, unknown> } | null>;
   refund: (userId: string) => Promise<void>;
@@ -36,6 +38,10 @@ export async function runAi(input: unknown, deps: AiDeps): Promise<AiResult> {
   if (payload.ok === false) return fail(400, "INVALID_REQUEST", payload.errors.join("; "));
   // Ownership before anything is charged or sent. Browser-only datasets have no account record.
   if (!UUID.test(body.datasetId) || !(await deps.ownsDataset(deps.userId, body.datasetId))) return fail(404, "DATASET_NOT_FOUND", "This dataset is not saved to your account, so AI cannot be used with it.");
+  if (deps.datasetColumns) {
+    const names = new Set(deps.datasetColumns());
+    if (payload.value.columns.some(c => !names.has(c.name))) return fail(400, "UNKNOWN_COLUMN", "One or more columns are not in this dataset. Select the dataset again.");
+  }
   if (!deps.callModel) return fail(503, "NOT_CONFIGURED", "AI is not set up yet. Nothing was charged.");
 
   const charge = await deps.charge(deps.userId);

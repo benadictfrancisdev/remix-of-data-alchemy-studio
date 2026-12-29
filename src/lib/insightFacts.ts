@@ -27,9 +27,9 @@ export function computeFacts(rows: Row[], fields: FieldInfo[]): InsightFact[] {
   const facts: InsightFact[] = [];
   if (!rows.length) return facts;
   const usable = fields.filter(f => !isPersonalColumn(f.name));
-  const numbers = usable.filter(f => f.type === "number").slice(0, 6);
+  const numbers = usable.filter(f => f.type === "number");
   const date = usable.find(f => f.type === "date");
-  const categories = usable.filter(f => f.type === "text" && f.distinct >= 2 && f.distinct <= 200).slice(0, 3);
+  const categories = usable.filter(f => f.type === "text" && f.distinct >= 2);
   facts.push({ key: "rows.total", kind: "total", label: "Rows in this dataset", value: rows.length, unit: "count" });
 
   for (const n of numbers) {
@@ -43,7 +43,7 @@ export function computeFacts(rows: Row[], fields: FieldInfo[]): InsightFact[] {
       const sorted = [...values].sort((a, b) => a - b);
       const q = (p: number) => { const i = (sorted.length - 1) * p, lo = Math.floor(i); return sorted[lo] + (sorted[Math.min(lo + 1, sorted.length - 1)] - sorted[lo]) * (i - lo); };
       const q1 = q(0.25), q3 = q(0.75), iqr = q3 - q1;
-      if (iqr > 0) {
+      if (iqr >= 0) {
         const low = q1 - 1.5 * iqr, high = q3 + 1.5 * iqr;
         const count = values.filter(v => v < low || v > high).length;
         if (count) facts.push({ key: `outliers.${n.name}`, kind: "outliers", label: `Unusual values in ${n.name}`, value: count, unit: "count", detail: `Outside the usual range of ${round(low)} to ${round(high)}` });
@@ -52,7 +52,7 @@ export function computeFacts(rows: Row[], fields: FieldInfo[]): InsightFact[] {
   }
 
   // Latest period against the one before it, by calendar month.
-  if (date) for (const n of numbers.slice(0, 3)) {
+  if (date) for (const n of numbers) {
     try {
       const label = `Total ${n.name}`;
       const series = runQuery(rows, { dimensions: [date.name], measures: [{ field: n.name, agg: "sum" }], filters: [], dateGrain: "month", sort: { by: date.name, dir: "asc" } }, fields).rows

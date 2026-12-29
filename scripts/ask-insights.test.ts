@@ -69,3 +69,8 @@ test("period change is not invented across a missing month", () => {
   const data = [{ Revenue: 100, Date: "2024-01-01" }, { Revenue: 200, Date: "2024-03-01" }];
   expect(computeFacts(data, inferFields(["Revenue", "Date"], data)).some(f => f.kind === "change")).toBe(false);
 });
+
+test("an outlier is counted even when most values are identical", () => {
+  const data = [10,10,10,10,10,10,10,10,10,500].map(Amount => ({Amount}));
+  expect(computeFacts(data, inferFields(["Amount"],data)).find(f=>f.key==="outliers.Amount")?.value).toBe(1);
+});

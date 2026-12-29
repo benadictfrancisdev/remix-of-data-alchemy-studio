@@ -3,7 +3,7 @@
 Phase 1 (docs) complete. Executing implementation slices per approved plan.
 
 ## Single AI function (Ask + Insights)
-- [x] One `ai` function for ask/insights/report with sign-in, dataset ownership, atomic 1-credit charge and refund, JSON validation with one retry, 30s timeout; older AI entry points retired (410). Ask and Insights rebuilt; 106 tests pass; guest browser run passed with zero backend calls.
+- [x] One `ai` function for ask/insights/report with sign-in, dataset ownership, atomic 1-credit charge and refund, JSON validation with one retry, 30s timeout; older AI entry points retired (410). Ask and Insights rebuilt; 109 tests pass; full-row availability and canonical column ownership checked; guest browser run passed (Ask chart/table, save/reopen, Insights totals/change/categories/missing, 375px) with zero backend calls.
 - [x] Owner chose Lovable AI over an own Gemini key; real model replies for ask, insights and report passed the validators.
 - [ ] Not exercised: a live signed-in AI answer through the deployed function (needs a test account). The 30-second cut-off is not applied to Lovable AI calls (a cut-off call still bills).
 

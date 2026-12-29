@@ -121,3 +121,10 @@ test("a failed or slow call refunds the credit, and no credits means no call", a
   expect((await runAi(askBody, unset.d)).body).toMatchObject({ ok: false, code: "NOT_CONFIGURED" });
   expect(unset.log.charged).toBe(0);
 });
+
+test("the server rejects caller-invented columns using the owned dataset's metadata", async () => {
+  const out = deps({ datasetColumns: () => ["Region"] });
+  expect((await runAi(askBody,out.d)).body).toMatchObject({ok:false,code:"UNKNOWN_COLUMN"});
+  expect(out.log.charged).toBe(0);
+  expect(out.log.calls.length).toBe(0);
+});

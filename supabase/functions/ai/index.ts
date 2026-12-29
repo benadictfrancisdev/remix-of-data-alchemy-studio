@@ -56,14 +56,17 @@ Deno.serve(async (req) => {
   const db = createClient(url, serviceKey);
   const feature = `ai_${(input as { task?: string })?.task ?? "unknown"}`;
   let charged: CreditCharge | null = null;
+  let canonicalColumns: string[] = [];
   const started = Date.now();
 
   const result = await runAi(input, {
     userId: identity?.userId ?? null,
     ownsDataset: async (userId, datasetId) => {
-      const { data, error } = await db.from("datasets").select("id").eq("id", datasetId).eq("user_id", userId).maybeSingle();
+      const { data, error } = await db.from("datasets").select("id, columns").eq("id", datasetId).eq("user_id", userId).maybeSingle();
+      canonicalColumns = Array.isArray(data?.columns) ? data.columns.map((c: unknown) => typeof c === "string" ? c : typeof c === "object" && c !== null && "name" in c ? String(c.name) : "").filter(Boolean) : [];
       return !error && Boolean(data);
     },
+    datasetColumns: () => canonicalColumns,
     // One credit, taken in a single atomic database step before the model is called.
     charge: async (userId) => {
       charged = await chargeCredits(db, userId, 1, feature);

@@ -8,7 +8,7 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/spaceforge";
 import VisualChart, { formatValue } from "@/components/studio/VisualChart";
 import { useActiveDataset } from "@/hooks/useActiveDataset";
 import { useFullStudioLibrary } from "@/hooks/useFullStudioLibrary";
-import { getEffectiveRows } from "@/lib/datasetLibrary";
+import { getEffectiveRows, getDatasetVersion } from "@/lib/datasetLibrary";
 import { studioFields } from "@/lib/studioFilters";
 import { measureLabel, planFromQuestion } from "@/lib/queryEngine";
 import { addTile, computeTile, newTileId, type StudioTile } from "@/lib/studioLayout";
@@ -29,7 +29,7 @@ const OP_WORD: Record<string, string> = { eq: "is", neq: "is not", gt: "is great
 const AGG_WORD: Record<string, string> = { sum: "Sum", avg: "Average", count: "Count", min: "Minimum", max: "Maximum", distinct: "Distinct count", median: "Median", stddev: "Standard deviation" };
 
 /** Ask: a question becomes a query definition; the browser calculates the answer from the full rows. */
-export default function AskPanel() {
+function AskPanelContent() {
   const { dataset, library, owner } = useActiveDataset();
   const full = useFullStudioLibrary(owner, library);
   const active = full.items.find(d => d.id === dataset?.id) ?? dataset;
@@ -141,10 +141,10 @@ export default function AskPanel() {
             <VisualChart tile={tile.kind === "table" ? { ...tile, kind: "bar" } : tile} rows={rows} fields={fields} currency={active?.currency} />
           </div>
 
-          {tile.dimension && result.data.length > 0 && (
+          {result.data.length > 0 && (
             <div className="overflow-x-auto rounded-md border border-border">
               <table className="w-full text-sm">
-                <thead><tr className="border-b border-border text-left text-xs text-muted-foreground"><th className="p-3 font-medium">{tile.dimension}</th><th className="p-3 text-right font-medium">{measureLabel(tile.measure)}</th></tr></thead>
+                <thead><tr className="border-b border-border text-left text-xs text-muted-foreground"><th className="p-3 font-medium">{tile.dimension ?? "Measure"}</th><th className="p-3 text-right font-medium">{measureLabel(tile.measure)}</th></tr></thead>
                 <tbody>{result.data.map((d, i) => <tr key={`${d.label}-${i}`} className="border-b border-border last:border-0"><td className="p-3">{d.label}</td><td className="p-3 text-right tabular-nums">{formatValue(d.value, tile, active?.currency)}</td></tr>)}</tbody>
               </table>
             </div>
@@ -164,4 +164,10 @@ export default function AskPanel() {
       )}
     </div>
   );
+}
+
+// Switching dataset or account remounts the page, so an old reply cannot appear on the new data.
+export default function AskPanel() {
+  const { dataset, owner } = useActiveDataset();
+  return <AskPanelContent key={`${owner}:${dataset ? getDatasetVersion(dataset) : "empty"}`} />;
 }

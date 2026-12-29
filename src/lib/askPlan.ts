@@ -28,7 +28,7 @@ export function tileFromPlan(raw: unknown, fields: FieldInfo[], datasetId: strin
     ...(plan.groupBy ? { dimension: plan.groupBy } : {}),
     filters: plan.filters.map(f => ({ field: f.column, op: f.op, value: f.value })), filterLogic: "and",
     ...(isDate ? { dateGrain: "month" as const } : {}),
-    ...(plan.sort && !isDate ? { sort: { by: "value" as const, dir: plan.sort } } : {}),
+    ...(plan.sort ? { sort: { by: "value" as const, dir: plan.sort } } : {}),
     limit: plan.limit ?? (isDate ? 60 : 12), width: "normal", height: "normal",
   };
   const errors = tileErrors(tile, fields);
@@ -65,7 +65,7 @@ export function tileFromQueryPlan(plan: QueryPlan, fields: FieldInfo[], datasetI
     id: newTileId(), datasetId, title: `${m.agg === "count" ? "Count of" : m.agg === "avg" ? "Average" : m.agg === "min" ? "Lowest" : m.agg === "max" ? "Highest" : "Total"} ${m.field}${dimension ? ` by ${dimension}` : ""}`,
     kind: !dimension ? "kpi" : isDate ? "line" : "bar", measure: m, ...(dimension ? { dimension } : {}),
     filters: plan.filters, filterLogic: plan.filterLogic ?? "and", ...(isDate ? { dateGrain: plan.dateGrain ?? "month" } : {}),
-    ...(plan.sort && !isDate ? { sort: { by: "value" as const, dir: plan.sort.dir } } : {}), limit: plan.limit ?? (isDate ? 60 : 12), width: "normal", height: "normal",
+    ...(plan.sort ? { sort: { by: "value" as const, dir: plan.sort.dir } } : {}), limit: plan.limit ?? (isDate ? 60 : 12), width: "normal", height: "normal",
   };
   const errors = tileErrors(tile, fields);
   return errors.length ? { tile: null, errors } : { tile, errors: [] };
