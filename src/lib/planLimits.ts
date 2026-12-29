@@ -100,8 +100,8 @@ export function usageRows(u: PlanUsage): { name: LimitName; label: string; used:
   ];
 }
 
-/** Pro is billed monthly in US dollars; the server holds the charged amount (supabase/functions/_shared/razorpaySubscription.ts). */
-export const PRO_PRICE_USD = 19;
+/** Pro is billed monthly in Indian rupees; the server holds the charged amount (supabase/functions/_shared/razorpaySubscription.ts). */
+export const PRO_PRICE_INR = 999;
 /** The limits used when the plans table cannot be read, so Pricing never shows blanks. */
 export const DEFAULT_PLANS: Record<"free" | "pro", Plan> = {
   free: { id: "free", max_datasets: 3, max_rows: 10000, monthly_ai_credits: 20, max_dashboards: 3, max_share_links: 1, pdf_export: false },

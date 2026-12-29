@@ -2,8 +2,8 @@
 // Pro is granted or removed only by the webhook, after its signature is verified.
 // deno-lint-ignore-file no-explicit-any
 
-/** The Pro plan's price. Amount is in the smallest unit (cents). */
-export const PRO_PRICE = { tier: "pro", name: "SpaceForge Pro", amount: 1900, currency: "USD", period: "monthly" } as const;
+/** The Pro plan's price. Amount is in the smallest unit (paise for INR). */
+export const PRO_PRICE = { tier: "pro", name: "SpaceForge Pro", amount: 99900, currency: "INR", period: "monthly" } as const;
 /** Days of access kept after a period ends while Razorpay collects the renewal. */
 export const RENEWAL_GRACE_DAYS = 2;
 

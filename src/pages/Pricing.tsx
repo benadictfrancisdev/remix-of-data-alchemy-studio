@@ -8,7 +8,7 @@ import SEO from "@/components/SEO";
 import PlanLimits from "@/components/pricing/PlanLimits";
 import { useAuth } from "@/hooks/useAuth";
 import { useRazorpay } from "@/hooks/useRazorpay";
-import { DEFAULT_PLANS, PRO_PRICE_USD, fetchPlans, fetchPlanUsage } from "@/lib/planLimits";
+import { DEFAULT_PLANS, PRO_PRICE_INR, fetchPlans, fetchPlanUsage } from "@/lib/planLimits";
 
 const Pricing = () => {
   const { user } = useAuth();
@@ -30,14 +30,14 @@ const Pricing = () => {
     <div className="min-h-screen bg-background">
       <SEO
         title="Pricing — SpaceForge | Free and Pro plans"
-        description={`SpaceForge is free to start. Pro is $${PRO_PRICE_USD} a month: 50 datasets, 100,000 rows per dataset, 500 AI credits a month, unlimited dashboards, 25 share links and PDF export.`}
+        description={`SpaceForge is free to start. Pro is ₹${PRO_PRICE_INR} a month: 50 datasets, 100,000 rows per dataset, 500 AI credits a month, unlimited dashboards, 25 share links and PDF export.`}
       />
       <Navbar />
       <main className="mx-auto w-full max-w-5xl px-5 pb-24 pt-32 sm:px-8">
         <header className="max-w-2xl">
           <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">Pricing</p>
           <h1 className="sf-display mt-4 text-4xl text-foreground sm:text-5xl">Start free. Upgrade when you outgrow it.</h1>
-          <p className="mt-4 text-muted-foreground">Two plans. Pro is billed monthly in US dollars and can be cancelled at any time from Settings.</p>
+          <p className="mt-4 text-muted-foreground">Two plans. Pro is billed monthly in Indian rupees and can be cancelled at any time from Settings.</p>
         </header>
 
         {plans.isError && (
@@ -49,7 +49,7 @@ const Pricing = () => {
         <section className="mt-10 grid gap-px overflow-hidden rounded-lg border border-border bg-border md:grid-cols-2" aria-busy={plans.isLoading}>
           <article className="flex flex-col bg-card p-7" aria-labelledby="plan-free">
             <h2 id="plan-free" className="text-lg font-semibold text-foreground">Free</h2>
-            <p className="mt-4 text-4xl font-semibold text-foreground tabular-nums">$0</p>
+            <p className="mt-4 text-4xl font-semibold text-foreground tabular-nums">₹0</p>
             <p className="mt-2 text-sm text-muted-foreground">For trying SpaceForge on your own data.</p>
             <PlanLimits plan={shown.free} />
             <div className="mt-auto pt-8">
@@ -64,7 +64,7 @@ const Pricing = () => {
           <article className="flex flex-col bg-card p-7" aria-labelledby="plan-pro">
             <h2 id="plan-pro" className="text-lg font-semibold text-foreground">Pro</h2>
             <p className="mt-4 text-4xl font-semibold text-foreground tabular-nums">
-              ${PRO_PRICE_USD}<span className="text-base font-normal text-muted-foreground"> / month</span>
+              ₹{PRO_PRICE_INR}<span className="text-base font-normal text-muted-foreground"> / month</span>
             </p>
             <p className="mt-2 text-sm text-muted-foreground">For teams that report from larger files every week.</p>
             <PlanLimits plan={shown.pro} />
@@ -92,7 +92,7 @@ const Pricing = () => {
         </section>
 
         <section className="mt-12 grid gap-8 text-sm sm:grid-cols-3" aria-label="Billing details">
-          <div><h3 className="font-medium text-foreground">Renews monthly</h3><p className="mt-2 text-muted-foreground">Pro is charged ${PRO_PRICE_USD} every month until you cancel.</p></div>
+          <div><h3 className="font-medium text-foreground">Renews monthly</h3><p className="mt-2 text-muted-foreground">Pro is charged ₹{PRO_PRICE_INR} every month until you cancel.</p></div>
           <div><h3 className="font-medium text-foreground">Cancel any time</h3><p className="mt-2 text-muted-foreground">Cancel in Settings. Pro stays on until the end of the month you paid for.</p></div>
           <div><h3 className="font-medium text-foreground">Limits are enforced fairly</h3><p className="mt-2 text-muted-foreground">AI credits reset on the first of each month. Uploading and building dashboards never uses credits.</p></div>
         </section>

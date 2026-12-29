@@ -66,7 +66,7 @@ Deno.serve(async (req) => {
           const { error: payErr } = await db.from("payments").upsert({
             user_id: known.user_id, razorpay_order_id: payEntity.order_id ?? `sub_${known.id}`,
             razorpay_payment_id: payEntity.id, amount_inr: Math.round(Number(payEntity.amount ?? 0) / 100), status: "captured",
-            metadata: { currency: payEntity.currency ?? "USD", razorpay_subscription_id: known.id },
+            metadata: { currency: payEntity.currency ?? "INR", razorpay_subscription_id: known.id },
           }, { onConflict: "razorpay_payment_id", ignoreDuplicates: true });
           if (payErr) throw new Error(`payment record failed: ${payErr.message}`);
         }

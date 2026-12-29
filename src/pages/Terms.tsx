@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import LegalPage, { CONTACT_EMAIL } from "@/components/LegalPage";
-import { PRO_PRICE_USD } from "@/lib/planLimits";
+import { PRO_PRICE_INR } from "@/lib/planLimits";
 
 const Terms = () => (
   <LegalPage
@@ -22,7 +22,7 @@ const Terms = () => (
     </section>
     <section>
       <h2>Plans and billing</h2>
-      <p>SpaceForge has a Free plan and a Pro plan. Pro costs ${PRO_PRICE_USD} per month, charged in US dollars through Razorpay, and renews automatically each month until you cancel. Current limits for both plans are on the <Link to="/pricing">Pricing</Link> page.</p>
+      <p>SpaceForge has a Free plan and a Pro plan. Pro costs ₹{PRO_PRICE_INR} per month, charged in Indian rupees through Razorpay, and renews automatically each month until you cancel. Current limits for both plans are on the <Link to="/pricing">Pricing</Link> page.</p>
       <p>You can cancel Pro at any time in <Link to="/billing">Settings</Link>. Pro stays active until the end of the month you have paid for and is not charged again. Payments are not refunded; see the <Link to="/refund">Refund Policy</Link>.</p>
       <p>Taxes that apply where you live may be added by your bank or payment provider. If we change the price, the new price applies from your next renewal after we have told you.</p>
     </section>

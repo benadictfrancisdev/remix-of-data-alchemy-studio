@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import LegalPage, { CONTACT_EMAIL } from "@/components/LegalPage";
-import { PRO_PRICE_USD } from "@/lib/planLimits";
+import { PRO_PRICE_INR } from "@/lib/planLimits";
 
 const Refund = () => (
   <LegalPage
@@ -10,7 +10,7 @@ const Refund = () => (
   >
     <section>
       <h2>No refunds</h2>
-      <p>Pro is ${PRO_PRICE_USD} per month. Once a month has been charged, that payment is not refunded, in full or in part, including when you cancel partway through the month or do not use the service.</p>
+      <p>Pro is ₹{PRO_PRICE_INR} per month. Once a month has been charged, that payment is not refunded, in full or in part, including when you cancel partway through the month or do not use the service.</p>
     </section>
     <section>
       <h2>Cancel any time</h2>

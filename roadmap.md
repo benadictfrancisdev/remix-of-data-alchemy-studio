@@ -9,7 +9,7 @@ Phase 1 (docs) complete. Executing implementation slices per approved plan.
 - [ ] Not exercised: a live signed-in AI answer through the deployed function (needs a test account). The 30-second cut-off is not applied to Lovable AI calls (a cut-off call still bills).
 
 ## Payments
-- [ ] Pro checkout fails with Razorpay "Currency provided is not supported" for USD; waits on the owner's choice (enable international payments on the Razorpay account, or charge in INR).
+- [x] Pro checkout now charges INR 999 per month (Razorpay rejected USD on this account); the pricing, legal and metadata copy follows.
 
 ## International + legal
 - [x] Country-neutral wording, no INR defaults; browser-locale formatting; per-dataset currency; day/month-first choice; Privacy, Terms, Refund (no refunds), Contact; account deletion; refund button removed. 85 tests, 47 routes at 375px with no sideways overflow, UK-locale browser run and database self-test passed.

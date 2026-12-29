@@ -2,15 +2,15 @@ import { expect, test, mock } from "bun:test";
 import { createHmac } from "node:crypto";
 mock.module("@/integrations/supabase/client", () => ({ supabase: {} }));
 const { PRO_PRICE, accessFor, verifyWebhookSignature, webhookEventId, modeOf } = await import("../supabase/functions/_shared/razorpaySubscription.ts");
-const { PRO_PRICE_USD, DEFAULT_PLANS, planFeatureRows } = await import("../src/lib/planLimits");
+const { PRO_PRICE_INR, DEFAULT_PLANS, planFeatureRows } = await import("../src/lib/planLimits");
 
 const NOW = Date.UTC(2026, 11, 27);
 const DAY = 86_400_000;
 const sec = (ms: number) => Math.floor(ms / 1000);
 
-test("Pro is charged USD 19 every month, and the page shows the same price", () => {
-  expect(PRO_PRICE).toMatchObject({ tier: "pro", amount: 1900, currency: "USD", period: "monthly" });
-  expect(PRO_PRICE_USD * 100).toBe(PRO_PRICE.amount);
+test("Pro is charged INR 999 every month, and the page shows the same price", () => {
+  expect(PRO_PRICE).toMatchObject({ tier: "pro", amount: 99900, currency: "INR", period: "monthly" });
+  expect(PRO_PRICE_INR * 100).toBe(PRO_PRICE.amount);
 });
 
 test("a webhook is accepted only with the signature of its exact body", async () => {

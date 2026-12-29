@@ -3,7 +3,7 @@ import { ArrowRight, LayoutGrid, MessageSquareText, Upload, type LucideIcon } fr
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import PlanLimits from "@/components/pricing/PlanLimits";
-import { DEFAULT_PLANS, PRO_PRICE_USD, fetchPlans } from "@/lib/planLimits";
+import { DEFAULT_PLANS, PRO_PRICE_INR, fetchPlans } from "@/lib/planLimits";
 
 const Heading = ({ title, sub }: { title: string; sub: string }) => (
   <div className="mx-auto max-w-2xl text-center">
@@ -49,14 +49,14 @@ export default function LandingSections() {
         <div className="mx-auto mt-14 grid max-w-4xl gap-4 md:grid-cols-2" aria-busy={plans.isLoading}>
           <article className="sf-gr-card flex flex-col p-7" aria-labelledby="home-plan-free">
             <h3 id="home-plan-free" className="text-lg font-semibold text-foreground">Free</h3>
-            <p className="mt-4 text-4xl font-semibold tabular-nums text-foreground">$0</p>
+            <p className="mt-4 text-4xl font-semibold tabular-nums text-foreground">₹0</p>
             <p className="mt-2 text-sm text-muted-foreground">For trying SpaceForge on your own data.</p>
             <PlanLimits plan={shown.free} />
           </article>
           <article className="sf-gr-card flex flex-col p-7" aria-labelledby="home-plan-pro">
             <h3 id="home-plan-pro" className="text-lg font-semibold text-foreground">Pro</h3>
             <p className="mt-4 text-4xl font-semibold tabular-nums text-foreground">
-              ${PRO_PRICE_USD}<span className="text-base font-normal text-muted-foreground"> / month</span>
+              ₹{PRO_PRICE_INR}<span className="text-base font-normal text-muted-foreground"> / month</span>
             </p>
             <p className="mt-2 text-sm text-muted-foreground">For teams that report from larger files every week.</p>
             <PlanLimits plan={shown.pro} />

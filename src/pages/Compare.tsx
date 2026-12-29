@@ -20,7 +20,7 @@ const features: { name: string; spaceforge: Status; tableau: Status; powerbi: St
   { name: "Accounting-export analysis",   spaceforge: "yes",     tableau: "no",      powerbi: "no",      akkio: "no" },
   { name: "Client-Side Privacy",       spaceforge: "yes",     tableau: "no",      powerbi: "no",      akkio: "no" },
   { name: "Free Tier Available",       spaceforge: "yes",     tableau: "no",      powerbi: "no",      akkio: "yes" },
-  { name: "Pro at $19/mo",        spaceforge: "yes",     tableau: "no",      powerbi: "partial",  akkio: "no" },
+  { name: "Pro at ₹999/mo",        spaceforge: "yes",     tableau: "no",      powerbi: "partial",  akkio: "no" },
   { name: "Causal Discovery AI",      spaceforge: "yes",     tableau: "no",      powerbi: "no",      akkio: "no" },
   { name: "CEO Mode Briefing",        spaceforge: "yes",     tableau: "no",      powerbi: "no",      akkio: "no" },
 ];
@@ -82,7 +82,7 @@ const Compare = () => {
         <section className="container mx-auto px-6 mt-16">
           <div className="max-w-3xl mx-auto grid sm:grid-cols-2 lg:grid-cols-4 gap-4 text-center">
             {[
-              { name: "SpaceForge", price: "Free / $19", highlight: true },
+              { name: "SpaceForge", price: "Free / ₹999", highlight: true },
               { name: "Tableau", price: "$75/user/mo", highlight: false },
               { name: "Power BI", price: "$10/user/mo", highlight: false },
               { name: "Akkio", price: "$49/mo", highlight: false },

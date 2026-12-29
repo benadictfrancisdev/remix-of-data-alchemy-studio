@@ -370,7 +370,7 @@ Deno.serve(async (req) => {
           "Content-Type": "application/json",
           Authorization: "Basic " + btoa(`${RAZORPAY_KEY_ID}:${RAZORPAY_KEY_SECRET}`),
         },
-        body: JSON.stringify({ amount, currency: "USD", receipt: `${plan_slug}_${userId.slice(0, 8)}` }),
+        body: JSON.stringify({ amount, currency: "INR", receipt: `${plan_slug}_${userId.slice(0, 8)}` }),
       });
 
       const rzOrder = await rzRes.json();
