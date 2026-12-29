@@ -95,8 +95,8 @@ async def main():
             if usage_response.status == 200 and usage_body.get("success"):
                 used = usage_body["data"]["usage"]["ai_credits_used"]
                 print("credits used by temporary account:", used)
-                if len(ai_calls) == 5 and used != 5:
-                    raise RuntimeError(f"Expected 5 AI credits to be used, backend reported {used}")
+                if not test_error and used != len(ai_calls):
+                    raise RuntimeError(f"Expected {len(ai_calls)} AI credits to be used, backend reported {used}")
             button = page.get_by_role("button", name="Delete my account", exact=True)
             await expect(button).to_be_visible()
             await button.click()
@@ -141,6 +141,34 @@ async def main():
             print("check 2 ok: 120-row account dataset uploaded and saved")
             await page.screenshot(path=str(SHOTS / "1_upload.png"))
 
+            if os.environ.get("ONLY_BRIEFS"):
+                meter = page.get_by_test_id("credit-meter").filter(visible=True)
+                tools = [("narrative_full", "Full Narrative", "Write the narrative", "report"),
+                         ("anomaly_watch", "Anomaly Watch", "Explain with AI", "insights"),
+                         ("decision_intel", "Decisions", "Suggest next steps", "insights"),
+                         ("ai_scientist", "AI Scientist", "Explain with AI", "insights")]
+                for n, (tab, heading, button, task) in enumerate(tools, start=1):
+                    await page.goto(BASE + f"/data-agent?tab={tab}", wait_until="domcontentloaded")
+                    brief = page.get_by_test_id("ai-brief")
+                    await expect(brief.get_by_role("heading", name=heading, exact=True)).to_be_visible()
+                    await expect(meter).to_contain_text(f"{n - 1} used / {21 - n} remaining")
+                    await click_ai(brief.get_by_role("button", name=button, exact=True), task)
+                    if task == "report":
+                        region = brief.get_by_role("region", name="Report", exact=True)
+                        await expect(region.get_by_role("button", name="Copy", exact=True)).to_be_visible()
+                    else:
+                        region = brief.get_by_role("region", name="AI explanations", exact=True)
+                        await expect(region.locator("article").first).to_contain_text("Suggested next step:")
+                    await expect(brief).not_to_contain_text("AI wording was not added")
+                    # The box must catch up on this same screen, without moving anywhere.
+                    await expect(meter).to_contain_text(f"{n} used / {20 - n} remaining")
+                    await brief.screenshot(path=str(SHOTS / f"brief_{tab}.png"))
+                    await meter.screenshot(path=str(SHOTS / f"meter_{tab}.png"))
+                    print(f"brief check {n} ok: {heading} returned real AI wording; AI Credits box shows {n} used on the same screen")
+                if page_errors:
+                    raise RuntimeError(f"Page errors occurred: {page_errors}")
+                print("all live brief checks passed; AI calls:", ai_calls)
+                return
             await page.goto(BASE + "/analytics", wait_until="domcontentloaded")
             insights = page.get_by_test_id("insights-panel")
             await expect(insights).to_contain_text("Calculated from all 120 rows")

@@ -61,6 +61,19 @@ export function reportIfPlanLimit(data: unknown): boolean {
   return Boolean(hit);
 }
 
+/** Fired after every AI request so anything showing credits reloads them from the server. */
+export const AI_USED_EVENT = "spaceforge:ai-used";
+export function notifyAiUsed() {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(AI_USED_EVENT));
+}
+/** What the AI Credits box shows; a plan without a monthly cap (admin) is unlimited. */
+export function creditMeter(u: PlanUsage): { unlimited: boolean; used: number; max: number; remaining: number; pct: number; low: boolean } {
+  const max = u.plan.monthly_ai_credits, used = Math.max(0, u.usage.ai_credits_used);
+  if (u.is_admin || max === null) return { unlimited: true, used, max: 0, remaining: 0, pct: 100, low: false };
+  const remaining = Math.max(0, max - used), pct = max > 0 ? Math.round((remaining / max) * 100) : 0;
+  return { unlimited: false, used, max, remaining, pct, low: pct < 20 };
+}
+
 let cached: PlanUsage | null = null;
 export const getCachedPlanUsage = () => cached;
 export const clearPlanUsage = () => { cached = null; };

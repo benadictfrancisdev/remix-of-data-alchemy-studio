@@ -44,3 +44,15 @@ test("Settings shows usage against the plan", () => {
   expect(proRows[2].text).toBe("9 used · unlimited");
   expect(proRows[5].text).toBe("Included");
 });
+
+test("AI Credits box: used and remaining come from the plan record", async () => {
+  const { creditMeter } = await import("../src/lib/planLimits");
+  const usage = (used: number) => ({ ai_credits_used: used, datasets: 0, dashboards: 0, share_links: 0 });
+  const base = { subscription: null, period_start: "", period_end: "" };
+  expect(creditMeter({ ...base, plan: free, usage: usage(0) })).toMatchObject({ used: 0, remaining: 20, pct: 100, low: false, unlimited: false });
+  expect(creditMeter({ ...base, plan: free, usage: usage(1) })).toMatchObject({ used: 1, remaining: 19, pct: 95 });
+  expect(creditMeter({ ...base, plan: free, usage: usage(17) })).toMatchObject({ remaining: 3, low: true });
+  expect(creditMeter({ ...base, plan: free, usage: usage(25) })).toMatchObject({ remaining: 0, pct: 0 });
+  expect(creditMeter({ ...base, plan: pro, usage: usage(100) })).toMatchObject({ used: 100, remaining: 400 });
+  expect(creditMeter({ ...base, is_admin: true, plan: { ...pro, monthly_ai_credits: null }, usage: usage(9) }).unlimited).toBe(true);
+});

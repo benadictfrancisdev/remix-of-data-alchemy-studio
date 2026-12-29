@@ -1,7 +1,7 @@
 // The only place the app asks for AI. Every feature sends { task, datasetId, payload }
 // to the `ai` function and gets back { ok, data } or { ok: false, code, message }.
 import { supabase } from "@/integrations/supabase/client";
-import { reportIfPlanLimit } from "@/lib/planLimits";
+import { notifyAiUsed, reportIfPlanLimit } from "@/lib/planLimits";
 import type { AskAnswer, AskPayload, FactsPayload, InsightsAnswer, ReportAnswer, Task } from "../../supabase/functions/ai/contract";
 
 export type AiFailure = { ok: false; code: string; message: string };
@@ -28,5 +28,8 @@ export async function callAI<T extends Task>(task: T, datasetId: string, payload
     return { ok: false, code: "AI_FAILED", message: error?.message ? "AI could not be reached. Check your connection and try again." : "AI returned an unexpected reply." };
   } catch {
     return { ok: false, code: "AI_FAILED", message: "AI could not be reached. Check your connection and try again." };
+  } finally {
+    // A charge or a refund may have happened: reload the credits shown on screen.
+    notifyAiUsed();
   }
 }

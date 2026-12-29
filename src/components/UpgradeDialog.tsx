@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/hooks/useAuth";
-import { LIMIT_EVENT, LIMIT_LABEL, clearPlanUsage, fetchFreePlan, fetchPlanUsage, limitMessage, type LimitHit } from "@/lib/planLimits";
+import { AI_USED_EVENT, LIMIT_EVENT, LIMIT_LABEL, clearPlanUsage, fetchFreePlan, fetchPlanUsage, limitMessage, type LimitHit } from "@/lib/planLimits";
 
 /** Shown whenever the server refuses something because a plan limit was reached. */
 export default function UpgradeDialog() {
@@ -17,6 +18,13 @@ export default function UpgradeDialog() {
     window.addEventListener(LIMIT_EVENT, open);
     return () => window.removeEventListener(LIMIT_EVENT, open);
   }, []);
+  // After any AI request, reload the plan and credits wherever they are shown.
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    const refresh = () => void queryClient.invalidateQueries({ queryKey: ["plan-usage"] });
+    window.addEventListener(AI_USED_EVENT, refresh);
+    return () => window.removeEventListener(AI_USED_EVENT, refresh);
+  }, [queryClient]);
   // Keep the account's plan at hand for screen-side checks; the server decides either way.
   useEffect(() => { clearPlanUsage(); if (user) fetchPlanUsage().catch(() => {}); else fetchFreePlan().catch(() => {}); }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
