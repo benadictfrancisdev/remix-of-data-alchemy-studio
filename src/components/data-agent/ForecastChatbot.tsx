@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { MessageCircle, Send, Loader2, Bot, User, Sparkles } from "lucide-react";
-import { invokeEdgeFunction } from "@/lib/edgeFunctions";
+import { answerQuestion } from "@/lib/aiAssist";
 import { toast } from "sonner";
 
 interface Message {
@@ -21,10 +21,10 @@ interface ForecastChatbotProps {
 }
 
 const SUGGESTED_QUESTIONS = [
-  "What drives this trend?",
-  "When will it peak?",
+  "What trends stand out?",
   "What risks should I watch?",
-  "How confident is this forecast?",
+  "Which values are unusual?",
+  "Summarise the key findings",
 ];
 
 const ForecastChatbot = ({ forecastResult, datasetName, targetColumn, columns, data = [] }: ForecastChatbotProps) => {
@@ -46,42 +46,13 @@ const ForecastChatbot = ({ forecastResult, datasetName, targetColumn, columns, d
     setLoading(true);
 
     try {
-      // Build compact context from existing forecast result — no new heavy AI call
-      const context = forecastResult
-        ? `Forecast context for "${targetColumn}" in "${datasetName}":
-Trend: ${(forecastResult as any).trend?.direction || "unknown"} (${(forecastResult as any).trend?.magnitude_percent || 0}%)
-Confidence: ${forecastResult.confidence_score || 0}%
-Summary: ${(forecastResult as any).summary || ""}
-Seasonality: ${(forecastResult as any).seasonality?.detected ? (forecastResult as any).seasonality.period : "none"}
-Forecasts: ${JSON.stringify(((forecastResult as any).forecasts || []).slice(0, 3))}
-Anomalies: ${((forecastResult as any).anomalies || []).length} detected
-Columns: ${columns.join(", ")}`
-        : `Dataset: "${datasetName}", Target: "${targetColumn}", Columns: ${columns.join(", ")}. No forecast run yet.`;
-
-      const chatHistory = [...messages, userMsg].slice(-6); // keep last 6 messages for context
-
-      const { data: res, error } = await invokeEdgeFunction<Record<string, unknown>>("data-agent", {
-        action: "chat",
-        query: question,
-        datasetName,
-        columns,
-        data: data.slice(0, 100), // sample for context
-        additionalContext: context,
-        conversationHistory: chatHistory.map(m => ({ role: m.role, content: m.content })),
-      });
-
-      if (error) throw error;
-
-      const replyField = res?.response ?? res?.answer ?? res?.explanation;
-      const reply = typeof replyField === "string" && replyField.trim()
-        ? replyField
-        : "I couldn't generate a response. Please try rephrasing.";
-
-      setMessages(prev => [...prev, { role: "assistant", content: reply }]);
+      // The shared AI service words or plans the answer; every figure is calculated in the browser.
+      const answered = await answerQuestion(userMsg.content, data, columns);
+      setMessages(prev => [...prev, { role: "assistant", content: answered.text }]);
     } catch (err: any) {
       console.error("Forecast chat error:", err);
-      toast.error("Chat failed. Please try again.");
-      setMessages(prev => [...prev, { role: "assistant", content: "Sorry, I encountered an error. Please try again." }]);
+      toast.error("That question could not be answered. Try again.");
+      setMessages(prev => [...prev, { role: "assistant", content: "That question could not be answered. Try again, or name a column from your data." }]);
     } finally {
       setLoading(false);
     }
@@ -132,7 +103,7 @@ Columns: ${columns.join(", ")}`
                 msg.role === "user"
                   ? "bg-primary text-primary-foreground"
                   : "bg-muted text-foreground"
-              }`}>
+              } whitespace-pre-wrap`}>
                 {msg.content}
               </div>
               {msg.role === "user" && <User className="w-4 h-4 text-muted-foreground shrink-0 mt-1" />}

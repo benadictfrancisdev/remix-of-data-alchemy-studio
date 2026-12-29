@@ -4,7 +4,7 @@
 import { runQuery, toNumber, type FieldInfo, type Row } from "./queryEngine";
 import { isPersonalColumn, MAX_FACTS, type Fact, type FactsPayload } from "../../supabase/functions/ai/contract";
 
-export type FactKind = "total" | "change" | "top" | "bottom" | "outliers" | "missing";
+export type FactKind = "total" | "change" | "top" | "bottom" | "outliers" | "missing" | "forecast";
 export interface InsightFact {
   key: string; kind: FactKind; label: string;
   /** The figure shown on the page. */

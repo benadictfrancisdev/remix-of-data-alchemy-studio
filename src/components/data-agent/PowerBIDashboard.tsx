@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -69,6 +69,7 @@ import {
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { usePdfExport } from "@/hooks/usePdfExport";
+import { explainData, factColumn, factLine, type Explained } from "@/lib/aiAssist";
 import { DraggableTile, DashboardTile, POWER_BI_COLORS } from "./powerbi/DraggableTile";
 import TileEditor from "./powerbi/TileEditor";
 import AIDashboardEditor from "./powerbi/AIDashboardEditor";
@@ -314,29 +315,27 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
   const handleAIExplain = useCallback(async (tile: DashboardTile) => {
     setExplainingTileId(tile.id);
     try {
-      const { data: result, error } = await supabase.functions.invoke('data-agent', {
-        body: {
-          action: 'dashboard_explain',
-          tileTitle: tile.title,
-          tileType: tile.type,
-          tileData: tile.data?.slice(0, 15),
-          tileColumn: tile.column || tile.yAxis || tile.xAxis || '',
-          datasetName,
-        }
-      });
-
-      if (error) throw error;
-
-      const insight = result?.insight || result?.raw_response || "Unable to generate insight.";
-      setTiles(items => items.map(t => t.id === tile.id ? { ...t, aiInsight: insight } : t));
-      toast.success("AI insight generated");
+      // The figure comes from the browser's calculation; AI only words it.
+      const explained = await explainData(processedData.length > 0 ? processedData : data, columns);
+      const about = [tile.column, tile.yAxis, tile.xAxis].filter(Boolean) as string[];
+      const match = explained.insights.find(i => about.includes(factColumn(i.fact)));
+      const local = explained.facts.find(f => about.includes(factColumn(f)));
+      if (match) {
+        setTiles(items => items.map(t => t.id === tile.id ? { ...t, aiInsight: `${match.title}. ${match.line}. ${match.explanation} ${match.action}` } : t));
+        toast.success("AI insight generated");
+      } else if (local) {
+        setTiles(items => items.map(t => t.id === tile.id ? { ...t, aiInsight: factLine(local) } : t));
+        toast.info(explained.usedAI ? "AI had nothing to add for this tile; showing the calculated result." : `Showing the calculated result. ${explained.note}`.trim());
+      } else {
+        toast.info(explained.note || "There is nothing to explain for this tile.");
+      }
     } catch (err) {
       console.error("AI explain error:", err);
       toast.error("Failed to generate AI insight");
     } finally {
       setExplainingTileId(null);
     }
-  }, [datasetName]);
+  }, [data, processedData, columns]);
 
   const handleExportPdf = () => {
     exportToPdf({
@@ -510,6 +509,7 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
   };
 
   // Generate Power BI style dashboard based on template
+  const pendingInsights = useRef<Explained[]>([]);
   const generateDashboard = useCallback((template?: DashboardTemplate) => {
     setIsGenerating(true);
     const dataToUse = processedData.length > 0 ? processedData : data;
@@ -877,6 +877,13 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
         });
       }
 
+      // AI explanations requested by "AI dashboard" are attached to the tiles they are about.
+      const pending = pendingInsights.current;
+      pendingInsights.current = [];
+      newTiles.forEach(t => {
+        const hit = pending.find(i => [t.column, t.yAxis, t.xAxis].includes(factColumn(i.fact)) || t.title.includes(factColumn(i.fact)));
+        if (hit) t.aiInsight = `${hit.title}. ${hit.line}. ${hit.explanation}`;
+      });
       setTiles(newTiles);
       // Auto-save snapshot
       setSnapshots(prev => [{ id: `snap-${Date.now()}`, timestamp: new Date(), label: templateToUse ? templateToUse.name : "Auto Generated", tiles: newTiles, tileCount: newTiles.length }, ...prev].slice(0, 20));
@@ -892,50 +899,16 @@ const PowerBIDashboard = ({ data, columns, columnTypes, datasetName }: PowerBIDa
     const dataToUse = processedData.length > 0 ? processedData : data;
     
     try {
-      const { data: result, error } = await supabase.functions.invoke('data-agent', {
-        body: {
-          action: 'ai_dashboard',
-          data: dataToUse.slice(0, 200),
-          columns,
-          datasetName,
-        }
-      });
-
-      if (error) throw error;
-      if (result?.error) throw new Error(typeof result.error === "string" ? result.error : "AI service error");
-
-      if (result?.tiles && Array.isArray(result.tiles)) {
-        const aiTiles: DashboardTile[] = result.tiles.map((t: any, i: number) => ({
-          id: `ai-${t.type}-${i}-${Date.now()}`,
-          type: t.type,
-          title: t.title,
-          size: t.size || "medium",
-          data: t.data,
-          value: t.config?.value,
-          change: t.config?.change,
-          color: POWER_BI_COLORS[i % POWER_BI_COLORS.length],
-          aiInsight: t.insight,
-          config: t.config,
-          column: t.config?.subtitle,
-        }));
-        setTiles(aiTiles);
-        // Auto-save snapshot
-        setSnapshots(prev => [{ id: `snap-${Date.now()}`, timestamp: new Date(), label: "AI Generated", tiles: aiTiles, tileCount: aiTiles.length }, ...prev].slice(0, 20));
-        toast.success(`AI generated ${aiTiles.length} professional dashboard tiles`);
-        if (result.dashboardInsight) {
-          toast.info(result.dashboardInsight, { duration: 8000 });
-        }
-      } else {
-        toast.error("AI returned unexpected format, falling back to auto-generation");
-        generateDashboard();
-      }
+      // Tiles are built from the data with local rules; AI adds explanations to the tiles they describe.
+      const explained = await explainData(dataToUse, columns);
+      pendingInsights.current = explained.insights;
+      if (explained.usedAI) toast.success(`AI explained ${explained.insights.length} results on this dashboard`);
+      else toast.info(`Dashboard built from your data. ${explained.note}`.trim());
     } catch (err) {
       console.error("AI dashboard error:", err);
-      toast.error("AI dashboard generation failed, using auto-generation");
-      generateDashboard();
-    } finally {
-      setIsGenerating(false);
+      toast.info("Dashboard built from your data. AI explanations could not be added.");
     }
+    generateDashboard();
   }, [data, processedData, columns, datasetName, generateDashboard]);
 
   const renderTile = (tile: DashboardTile) => {

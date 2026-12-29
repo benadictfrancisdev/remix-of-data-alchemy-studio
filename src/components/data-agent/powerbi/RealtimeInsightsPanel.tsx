@@ -15,7 +15,8 @@ import {
   ChevronLeft,
   BarChart3,
 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { explainData, factLine, fieldsFor } from "@/lib/aiAssist";
+import { computeFacts, type InsightFact } from "@/lib/insightFacts";
 import type { DashboardTile } from "./DraggableTile";
 
 interface Insight {
@@ -45,49 +46,47 @@ const SEVERITY_COLORS = {
   low: "border-primary/30 bg-primary/5",
 };
 
+/** A calculated result as a card; the wording may come from AI, the figure never does. */
+const toInsight = (f: InsightFact, title?: string, text?: string): Insight => ({
+  type: f.kind === "change" || f.kind === "forecast" ? "trend" : f.kind === "outliers" || f.kind === "missing" ? "anomaly" : "summary",
+  title: title ?? f.label, description: text ?? factLine(f),
+  severity: f.kind === "outliers" ? "high" : f.kind === "change" ? "medium" : "low",
+});
+
 const RealtimeInsightsPanel = ({ tiles, data, columns, datasetName }: RealtimeInsightsPanelProps) => {
   const [insights, setInsights] = useState<Insight[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [note, setNote] = useState("");
   const debounceRef = useRef<ReturnType<typeof setTimeout>>();
   const lastTilesHash = useRef("");
 
+  // Free and automatic: the highlights calculated in the browser from the full rows.
+  const showCalculated = useCallback(() => {
+    if (tiles.length === 0 || data.length === 0) return;
+    const facts = computeFacts(data, fieldsFor(data, columns));
+    const order = ["change", "outliers", "top", "bottom", "total", "missing"];
+    setInsights([...facts].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind)).slice(0, 6).map(f => toInsight(f)));
+    setNote("Calculated from your data. Press refresh for AI explanations (uses one credit).");
+  }, [tiles.length, data, columns]);
+
+  // On request only (one credit): AI words the calculated results.
   const fetchInsights = useCallback(async () => {
     if (tiles.length === 0 || data.length === 0) return;
     setIsLoading(true);
-
     try {
-      const tileSummary = tiles.map(t => ({
-        type: t.type,
-        title: t.title,
-        column: t.column,
-        value: t.value,
-        change: t.change,
-        dataPointCount: t.data?.length,
-      }));
-
-      const { data: result, error } = await supabase.functions.invoke('data-agent', {
-        body: {
-          action: 'realtime_insights',
-          tiles: tileSummary,
-          data: data.slice(0, 50),
-          columns,
-          datasetName,
-        }
-      });
-
-      if (error) throw error;
-      if (result?.error) throw new Error(typeof result.error === "string" ? result.error : "AI service error");
-
-      if (result?.insights && Array.isArray(result.insights)) {
-        setInsights(result.insights);
-      }
+      const explained = await explainData(data, columns);
+      if (explained.usedAI) {
+        setInsights(explained.insights.map(i => toInsight(i.fact, i.title, `${i.line}. ${i.explanation} ${i.action}`)));
+        setNote("");
+      } else setNote(explained.note);
     } catch (err) {
       console.error("Insights error:", err);
+      setNote("AI explanations could not be added. Try again.");
     } finally {
       setIsLoading(false);
     }
-  }, [tiles, data, columns, datasetName]);
+  }, [tiles.length, data, columns]);
 
   // Auto-refresh with debounce when tiles change
   useEffect(() => {
@@ -97,13 +96,13 @@ const RealtimeInsightsPanel = ({ tiles, data, columns, datasetName }: RealtimeIn
 
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => {
-      fetchInsights();
-    }, 2000);
+      showCalculated();
+    }, 500);
 
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
-  }, [tiles, fetchInsights]);
+  }, [tiles, showCalculated]);
 
   if (isCollapsed) {
     return (
@@ -132,7 +131,7 @@ const RealtimeInsightsPanel = ({ tiles, data, columns, datasetName }: RealtimeIn
             {isLoading && <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />}
           </div>
           <div className="flex gap-1">
-            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={fetchInsights} disabled={isLoading}>
+            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={fetchInsights} disabled={isLoading} aria-label="Explain with AI (uses one credit)" title="Explain with AI (uses one credit)">
               <RefreshCw className={`h-3 w-3 ${isLoading ? "animate-spin" : ""}`} />
             </Button>
             <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setIsCollapsed(true)}>
@@ -142,6 +141,7 @@ const RealtimeInsightsPanel = ({ tiles, data, columns, datasetName }: RealtimeIn
         </div>
       </CardHeader>
       <CardContent className="p-3 pt-0">
+        {note && <p className="mb-2 text-[11px] text-muted-foreground" data-testid="insights-note">{note}</p>}
         <ScrollArea className="h-[400px]">
           {insights.length === 0 && !isLoading && (
             <div className="text-center py-8 text-muted-foreground">

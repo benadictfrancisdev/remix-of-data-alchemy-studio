@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Award, Loader2 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { scoreDashboard } from "@/lib/powerbiLocal";
 import { toast } from "sonner";
 import type { DashboardTile } from "./DraggableTile";
 
@@ -27,31 +27,13 @@ const DashboardScore = ({ tiles, data, columns, datasetName }: DashboardScorePro
   const [score, setScore] = useState<ScoreResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleScore = async () => {
+  // Scored with fixed rules from the tiles themselves; no AI call and no credit.
+  const handleScore = () => {
     if (tiles.length === 0) return;
     setIsLoading(true);
-    try {
-      const tileSummary = tiles.map(t => ({ type: t.type, title: t.title, size: t.size, column: t.column }));
-      const { data: result, error } = await supabase.functions.invoke('data-agent', {
-        body: {
-          action: 'dashboard_score',
-          tiles: tileSummary,
-          data: data.slice(0, 50),
-          columns,
-          datasetName,
-        }
-      });
-
-      if (error) throw error;
-      if (result?.error) throw new Error(typeof result.error === "string" ? result.error : "AI service error");
-      if (result?.overall !== undefined) {
-        setScore(result as ScoreResult);
-      }
-    } catch {
-      toast.error("Failed to score dashboard");
-    } finally {
-      setIsLoading(false);
-    }
+    try { setScore(scoreDashboard(tiles, columns)); }
+    catch { toast.error("This dashboard could not be scored."); }
+    finally { setIsLoading(false); }
   };
 
   const getScoreColor = (s: number) => {

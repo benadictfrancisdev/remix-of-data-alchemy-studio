@@ -15,6 +15,10 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { usePdfExport } from "@/hooks/usePdfExport";
+import { explainData, factColumn, fieldsFor } from "@/lib/aiAssist";
+import { forecastColumn } from "@/lib/forecast";
+import type { InsightFact } from "@/lib/insightFacts";
+import { formatNumber } from "@/lib/format";
 import { useCredits } from "@/hooks/useCredits";
 import { useAuth } from "@/hooks/useAuth";
 import { useFeatureHistory } from "@/hooks/useFeatureHistory";
@@ -32,6 +36,8 @@ interface PredictiveAnalyticsProps {
 }
 
 interface ForecastResult {
+  /** Observed periods the trend was drawn through (newer results only). */
+  history?: { label: string; value: number }[];
   confidence_score: number;
   summary: string;
   trend: { direction: string; magnitude_percent: number; description: string };
@@ -125,10 +131,9 @@ const PredictiveAnalytics = ({ data, columns, columnTypes, datasetName }: Predic
   const chartData = useMemo(() => {
     if (!result || !targetColumn) return [];
     const target = targetColumn || numericColumns[0];
-    const last20 = data.slice(-20).map((row, i) => ({
-      index: `Row ${data.length - 20 + i + 1}`,
-      actual: Number(row[target]) || 0,
-    }));
+    const last20 = result.history
+      ? result.history.slice(-24).map(h => ({ index: h.label, actual: h.value }))
+      : data.slice(-20).map((row, i) => ({ index: `Row ${data.length - 20 + i + 1}`, actual: Number(row[target]) || 0 }));
     const forecasted = (result.forecasts || []).map((f) => ({
       index: f.period,
       predicted: f.predicted_value,
@@ -139,79 +144,73 @@ const PredictiveAnalytics = ({ data, columns, columnTypes, datasetName }: Predic
   }, [result, data, targetColumn, numericColumns]);
 
   const runForecast = async () => {
-    // Sign-in is now optional — anonymous mode works for everyone.
-    // Only enforce credit gate when the user IS signed in.
-    if (user && credits.balance < 1) {
-      toast.error("Insufficient credits. You need at least 1 credit to forecast.");
-      return;
-    }
-
-    // Pre-flight: need enough numeric data
     const target = targetColumn || numericColumns[0];
     if (!target) {
-      toast.error("No numeric column found. Forecast needs at least one numeric column.");
-      return;
-    }
-    const numericVals = data.map((r) => Number(r[target])).filter((v) => Number.isFinite(v));
-    if (numericVals.length < 10) {
-      toast.error(`Need at least 10 numeric rows for ${target}. Found ${numericVals.length}.`);
+      toast.error("No number column found. A forecast needs at least one number column.");
       return;
     }
 
     setIsAnalyzing(true);
     setResult(null);
-
-    // Progress animation
-    for (let i = 0; i < PHASES.length; i++) {
-      setPhase(PHASES[i]);
-      setProgress(((i + 1) / PHASES.length) * 90);
-      await new Promise((r) => setTimeout(r, 400));
-    }
+    setPhase("Calculating the trend from your data...");
+    setProgress(30);
 
     try {
-      const { data: res, error } = await supabase.functions.invoke("predictive-forecast", {
-        body: {
-          data: data.slice(0, 200),
-          columns,
-          datasetName,
-          targetColumn: target,
-          horizon,
-          method,
-        },
-      });
-
-      // Network/edge-level failure (rare now since edge always returns 200)
-      if (error) {
-        const msg = error.message || "Edge function unavailable";
-        console.error("Forecast network error:", error);
-        toast.error(msg);
+      // The forecast is calculated here from the full rows; AI never produces a forecast figure.
+      const fields = fieldsFor(data, columns);
+      const steps = ({ next_period: 1, next_3_periods: 3, next_6_periods: 6, next_12_periods: 12 } as Record<string, number>)[horizon] ?? 3;
+      const attempt = forecastColumn(data, fields, target, steps);
+      if (attempt.ok === false) {
+        toast.error(attempt.error);
         return;
       }
+      const fc = attempt.forecast;
+      const n = (v: number) => formatNumber(v, { maximumFractionDigits: 2 });
+      const fitPct = Math.round(fc.fit * 100);
+      const unit = fc.basis === "month" ? "month" : "row";
+      const basisText = fc.basis === "month" ? `${fc.history.length} monthly totals` : `${fc.history.length} rows in file order`;
+      const last = fc.points[fc.points.length - 1];
+      const facts: InsightFact[] = [
+        { key: `forecast.${target}`, kind: "forecast", label: `Projected ${target} for ${last.period}`, value: last.value, unit: "number", column: target,
+          detail: `likely range ${last.lower} to ${last.upper}; straight-line trend through ${basisText}, explaining ${fitPct}% of the variation` },
+        { key: `forecast.trend.${target}`, kind: "forecast", label: `Projected change in ${target} by ${last.period}`, value: fc.changePercent, unit: "percent", column: target, detail: `direction: ${fc.direction}` },
+      ];
 
-      // Application-level failure surfaced via { ok: false, error }
-      if (res && (res.ok === false || (res.error && res.success !== true))) {
-        const friendlyMsg =
-          typeof res.error === "string"
-            ? res.error
-            : "Forecast failed. Please try again.";
-        toast.error(friendlyMsg);
-        return;
-      }
+      // AI (one credit, signed-in accounts with a saved dataset) words the calculated results.
+      setPhase("Writing explanations...");
+      setProgress(70);
+      const explained = await explainData(data, columns, facts);
 
-      setResult(res as ForecastResult);
+      const res: ForecastResult = {
+        history: fc.history,
+        confidence_score: fitPct,
+        summary: `${target} is projected at ${n(last.value)} for ${last.period} (likely range ${n(last.lower)} to ${n(last.upper)}). This continues the straight-line trend through ${basisText}, which explains ${fitPct}% of the variation.`,
+        trend: { direction: fc.direction === "flat" ? "stable" : fc.direction, magnitude_percent: fc.changePercent,
+          description: `${target} changes by about ${n(fc.slope)} per ${unit} on the trend line, ${n(fc.changePercent)}% over the forecast.` },
+        seasonality: { detected: false, period: "", description: "This forecast does not test for seasonal patterns." },
+        forecasts: fc.points.map(p => ({ period: p.period, predicted_value: p.value, lower_bound: p.lower, upper_bound: p.upper, confidence_score: fitPct })),
+        anomalies: fc.unusual.map(u => ({ description: `${u.label}: ${n(u.value)}, where the trend expected about ${n(u.expected)}`, severity: "medium", affected_rows: u.label, confidence_score: fitPct })),
+        patterns: explained.insights.map(i => ({ type: i.fact.kind, title: i.title, description: `${i.line}. ${i.explanation}`, affected_columns: [factColumn(i.fact)], confidence_score: fitPct })),
+        decomposition: { trend_component: `${n(fc.slope)} per ${unit}`, seasonal_component: "Not calculated", residual_component: `${100 - fitPct}% of the variation is not explained by the trend` },
+        recommendations: explained.usedAI
+          ? explained.insights.map(i => ({ action: i.action, rationale: `${i.title}: ${i.line}`, expected_impact: "", priority: "medium", confidence_score: fitPct }))
+          : [{ action: fitPct < 50 ? "Treat this projection as a rough direction only" : "Check the projection against what you know about the coming periods",
+              rationale: fitPct < 50 ? `The trend explains only ${fitPct}% of the variation, so actual values can land far from the projection.` : `It assumes ${target} keeps changing by about ${n(fc.slope)} per ${unit}.`,
+              expected_impact: "", priority: "medium", confidence_score: fitPct }],
+        narrative: explained.usedAI
+          ? explained.insights.map(i => `${i.title}\n${i.line}\n${i.explanation}`).join("\n\n")
+          : `The figures here are calculated from your data. ${explained.note}`.trim(),
+        credits_used: explained.usedAI ? 1 : 0, credits_remaining: 0, tokens_used: 0, cost_inr: 0,
+      };
+
+      setResult(res);
       setProgress(100);
-
-      // Save to history (best-effort, non-blocking)
       history.save(res, { targetColumn: target, horizon, method }).catch(() => {});
-
-      toast.success(
-        `Forecast complete! Confidence: ${res.confidence_score}%${
-          res.credits_used ? ` | Credits used: ${res.credits_used}` : ""
-        }`
-      );
+      if (explained.usedAI) toast.success("Forecast complete with AI explanations");
+      else toast.info(`Forecast calculated from your data. ${explained.note}`.trim());
     } catch (err: any) {
       console.error("Forecast error:", err);
-      toast.error(err?.message || "Failed to generate forecast");
+      toast.error("The forecast could not be calculated. Try again.");
     } finally {
       setIsAnalyzing(false);
     }
@@ -228,7 +227,6 @@ const PredictiveAnalytics = ({ data, columns, columnTypes, datasetName }: Predic
         "Trend": `${result.trend?.direction} (${result.trend?.magnitude_percent?.toFixed(1)}%)`,
         "Seasonality": result.seasonality?.detected ? result.seasonality.period : "Not detected",
         "Anomalies": result.anomalies?.length || 0,
-        "Tokens Used": result.tokens_used,
       },
       insights: (result.patterns || []).map((p) => ({
         title: p.title,
@@ -290,7 +288,7 @@ const PredictiveAnalytics = ({ data, columns, columnTypes, datasetName }: Predic
             <div className="flex items-center gap-2">
               <Badge variant="outline" className="text-xs">
                 <CreditCard className="h-3 w-3 mr-1" />
-                1 credit
+                AI explanation: 1 credit
               </Badge>
               {result && (
                 <Button variant="outline" size="sm" onClick={handleExportPdf}>
@@ -336,21 +334,18 @@ const PredictiveAnalytics = ({ data, columns, columnTypes, datasetName }: Predic
                 <Select value={method} onValueChange={setMethod}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="auto">Auto-detect</SelectItem>
-                    <SelectItem value="linear_regression">Linear Regression</SelectItem>
-                    <SelectItem value="exponential_smoothing">Exponential Smoothing</SelectItem>
-                    <SelectItem value="arima">ARIMA</SelectItem>
+                    <SelectItem value="auto">Straight-line trend</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
             </div>
             <Button onClick={runForecast} disabled={isAnalyzing || numericColumns.length === 0} className="w-full">
               <Zap className="h-4 w-4 mr-2" />
-              Generate AI Forecast (1 credit)
+              Generate forecast
             </Button>
             {numericColumns.length === 0 && (
               <p className="text-xs text-muted-foreground mt-2 text-center">
-                Forecasting needs at least one numeric column with 10+ rows.
+                Forecasting needs at least one number column with 6 or more months or rows.
               </p>
             )}
           </CardContent>
@@ -364,7 +359,7 @@ const PredictiveAnalytics = ({ data, columns, columnTypes, datasetName }: Predic
             <div className="max-w-md mx-auto space-y-6 text-center">
               <Loader2 className="h-12 w-12 animate-spin mx-auto text-primary" />
               <div className="space-y-2">
-                <h3 className="font-semibold">Generating AI Forecast...</h3>
+                <h3 className="font-semibold">Calculating forecast...</h3>
                 <p className="text-sm text-muted-foreground">{phase}</p>
               </div>
               <Progress value={progress} className="h-2" />
@@ -380,11 +375,11 @@ const PredictiveAnalytics = ({ data, columns, columnTypes, datasetName }: Predic
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <Card>
               <CardContent className="pt-4 pb-3 text-center">
-                <p className="text-xs text-muted-foreground mb-1">Forecast Confidence</p>
+                <p className="text-xs text-muted-foreground mb-1">Trend fit</p>
                 <p className="text-2xl font-bold text-primary">{result.confidence_score}%</p>
                 <Progress value={result.confidence_score} className="h-1 mt-2" />
                 <p className="text-[10px] text-muted-foreground mt-1.5">
-                  {result.confidence_score >= 80 ? "High reliability" : result.confidence_score >= 60 ? "Moderate reliability" : "Low — treat as directional"}
+                  {result.confidence_score >= 80 ? "The trend explains most of the variation" : result.confidence_score >= 50 ? "The trend explains part of the variation" : "Low — treat as a rough direction"}
                 </p>
               </CardContent>
             </Card>
@@ -405,9 +400,9 @@ const PredictiveAnalytics = ({ data, columns, columnTypes, datasetName }: Predic
             <Card>
               <CardContent className="pt-4 pb-3 text-center">
                 <p className="text-xs text-muted-foreground mb-1">Seasonality</p>
-                <p className="text-lg font-bold">{result.seasonality?.detected ? "Detected" : "Not detected"}</p>
+                <p className="text-lg font-bold">{result.seasonality?.detected ? "Detected" : "Not checked"}</p>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  {result.seasonality?.detected ? (result.seasonality.period || "Cyclical pattern") : "Treat as non-cyclical"}
+                  {result.seasonality?.detected ? (result.seasonality.period || "Cyclical pattern") : (result.seasonality?.description || "Not tested by this forecast")}
                 </p>
               </CardContent>
             </Card>
@@ -523,7 +518,7 @@ const PredictiveAnalytics = ({ data, columns, columnTypes, datasetName }: Predic
                       <div className="flex items-center justify-between mb-3">
                         <p className="font-medium text-sm">{f.period}</p>
                         <Badge variant="outline" className="text-xs">
-                          {f.confidence_score}% confidence
+                          {f.confidence_score}% trend fit
                         </Badge>
                       </div>
                       <p className="text-3xl font-bold text-primary mb-2">
@@ -548,7 +543,7 @@ const PredictiveAnalytics = ({ data, columns, columnTypes, datasetName }: Predic
                       <CardContent className="py-12 text-center">
                         <CheckCircle2 className="h-10 w-10 mx-auto text-primary mb-3" />
                         <p className="font-semibold">No Anomalies Detected</p>
-                        <p className="text-sm text-muted-foreground mt-1">Your data looks clean!</p>
+                        <p className="text-sm text-muted-foreground mt-1">No period is far from the trend line.</p>
                       </CardContent>
                     </Card>
                   ) : (
@@ -564,9 +559,6 @@ const PredictiveAnalytics = ({ data, columns, columnTypes, datasetName }: Predic
                               </div>
                             </div>
                             <div className="flex items-center gap-2">
-                              <Badge variant="outline" className="text-[10px]">
-                                {a.confidence_score}%
-                              </Badge>
                               <Badge variant={a.severity === "high" ? "destructive" : "secondary"} className="text-[10px]">
                                 {a.severity}
                               </Badge>
@@ -594,7 +586,6 @@ const PredictiveAnalytics = ({ data, columns, columnTypes, datasetName }: Predic
                             <div className="flex items-center justify-between mb-1">
                               <p className="text-sm font-medium">{r.action}</p>
                               <div className="flex items-center gap-1">
-                                <Badge variant="outline" className="text-[10px]">{r.confidence_score}%</Badge>
                                 <Badge variant={r.priority === "high" ? "default" : "secondary"} className="text-[10px]">{r.priority}</Badge>
                               </div>
                             </div>

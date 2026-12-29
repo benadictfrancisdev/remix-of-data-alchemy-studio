@@ -4,7 +4,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { GitBranch, Loader2, ChevronDown, ChevronRight } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { fieldsFor } from "@/lib/aiAssist";
+import { measureLinks } from "@/lib/powerbiLocal";
 import { toast } from "sonner";
 
 interface KPINode {
@@ -73,30 +74,16 @@ const KPIDependencyGraph = ({ data, columns, datasetName }: KPIDependencyGraphPr
   const [graph, setGraph] = useState<KPINode[] | null>(null);
   const [summary, setSummary] = useState("");
 
-  const handleGenerate = async () => {
+  // Links are correlations calculated in the browser from the full rows; no AI call.
+  const handleGenerate = () => {
     setIsLoading(true);
     try {
-      const { data: result, error } = await supabase.functions.invoke('data-agent', {
-        body: {
-          action: 'kpi_dependency',
-          data: data.slice(0, 200),
-          columns,
-          datasetName,
-        }
-      });
-
-      if (error) throw error;
-      if (result?.error) throw new Error(typeof result.error === "string" ? result.error : "AI service error");
-
-      if (result?.graph) {
-        setGraph(result.graph);
-        setSummary(result.summary || "");
-      } else {
-        toast.error("Unexpected response format");
-      }
+      const links = measureLinks(data, fieldsFor(data, columns));
+      setGraph(links.graph);
+      setSummary(links.summary);
     } catch (err) {
       console.error("KPI dependency error:", err);
-      toast.error("Failed to generate KPI dependency graph");
+      toast.error("The links between your measures could not be calculated.");
     } finally {
       setIsLoading(false);
     }

@@ -29,7 +29,7 @@ import {
   Shield,
   Wand2
 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { explainData } from "@/lib/aiAssist";
 import { toast } from "sonner";
 import { CorrelationHeatmap } from "./CorrelationHeatmap";
 import { DataQualityAlerts } from "./DataQualityAlerts";
@@ -335,72 +335,18 @@ export const DataProfilingPanel = ({
     setIsGeneratingInsights(true);
     
     try {
-      const profileSummary = {
-        datasetName,
-        rowCount: data.length,
-        columnCount: columns.length,
-        columns: columnProfiles.map(p => ({
-          name: p.name,
-          type: p.type,
-          nullPercentage: p.nullPercentage.toFixed(1),
-          uniqueCount: p.uniqueCount,
-          quality: p.quality,
-          ...(p.type === "numeric" && { min: p.min, max: p.max, mean: p.mean?.toFixed(2), stdDev: p.stdDev?.toFixed(2) })
-        })),
-        topCorrelations: correlations.slice(0, 5).map(c => ({
-          columns: `${c.column1} & ${c.column2}`,
-          coefficient: c.coefficient.toFixed(2),
-          strength: c.strength
-        })),
-        chartSuggestions: chartSuggestions.slice(0, 3).map(s => s.title)
-      };
-
-      const { data: response, error } = await supabase.functions.invoke('data-agent', {
-        body: {
-          action: 'nlp-query',
-          data: data.slice(0, 50),
-          query: `Analyze this dataset profile and provide 3-5 key insights. Focus on: data quality issues, interesting patterns, correlations, and actionable recommendations. Dataset summary: ${JSON.stringify(profileSummary)}`,
-          context: { columns, columnTypes, datasetName }
-        }
-      });
-
-      if (error) throw error;
-      if (response?.error) throw new Error(typeof response.error === "string" ? response.error : "AI service error");
-
-      // Parse LLM response into structured insights
-      const insightText = response.response || response.answer || "";
-      const insights: LLMInsight[] = [];
-
-      // Extract insights from response
-      const lines = insightText.split(/\n+/).filter((line: string) => line.trim());
-      lines.forEach((line: string, idx: number) => {
-        if (line.trim().length > 20) {
-          let type: LLMInsight["type"] = "insight";
-          let priority: LLMInsight["priority"] = "medium";
-
-          const lowerLine = line.toLowerCase();
-          if (lowerLine.includes("warning") || lowerLine.includes("issue") || lowerLine.includes("missing")) {
-            type = "warning";
-            priority = "high";
-          } else if (lowerLine.includes("recommend") || lowerLine.includes("suggest") || lowerLine.includes("consider")) {
-            type = "recommendation";
-          } else if (lowerLine.includes("pattern") || lowerLine.includes("trend") || lowerLine.includes("correlation")) {
-            type = "pattern";
-          }
-
-          insights.push({
-            title: `Insight ${idx + 1}`,
-            content: line.replace(/^[\d\.\-\*]+\s*/, "").trim(),
-            type,
-            priority
-          });
-        }
-      });
-
-      setLlmInsights(insights.slice(0, 5));
+      // Figures are calculated in the browser; the shared AI service only words them.
+      const explained = await explainData(data, columns);
+      if (!explained.usedAI) throw new Error(explained.note || "AI explanations are not available.");
+      setLlmInsights(explained.insights.map((i): LLMInsight => ({
+        title: i.title,
+        content: `${i.line}. ${i.explanation} ${i.action}`,
+        type: i.fact.kind === "missing" || i.fact.kind === "outliers" ? "warning" : i.fact.kind === "change" ? "pattern" : "insight",
+        priority: i.fact.kind === "outliers" || i.fact.kind === "change" ? "high" : "medium",
+      })));
       toast.success("AI insights generated successfully");
     } catch (error) {
-      console.error("Error generating insights:", error);
+      toast.info(`Showing findings calculated from your data. ${error instanceof Error ? error.message : ""}`.trim());
       // Generate fallback insights based on profile
       const fallbackInsights: LLMInsight[] = [];
       

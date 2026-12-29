@@ -69,3 +69,4 @@ Phase 1 (docs) complete. Executing implementation slices per approved plan.
 - Timer runs every 5 minutes for one active scheduled job and uses the public key; move it to the managed scheduler secret or pause it.
 - Dependencies: vite 5 (dev-server advisory, needs v6) and jspdf 3 (needs v4) are major upgrades.
 - Raw-button chips on Ask and older hidden screens, fixed colours in exports and optional chart palettes still bypass the shared theme.
+- [x] Older Data screens moved onto the shared AI service (2026-12-29): Charts AI chat and AI report, Full Report, Power BI (AI dashboard, tile explain, editor, goal dashboard, insights panel, profiling), Predict and Forecast. Figures are browser-calculated (`src/lib/aiAssist.ts`, `src/lib/forecast.ts`, `src/lib/powerbiLocal.ts`); `scripts/verify-older-ai.py` covers Charts, Full Report and Power BI with a stand-in reply. Predict/Forecast are admin-only and were not browser-checked signed in.

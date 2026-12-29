@@ -19,7 +19,7 @@ import {
   Server
 } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { answerQuestion } from "@/lib/aiAssist";
 import { cleanMarkdown } from "@/lib/cleanMarkdown";
 
 interface Message {
@@ -102,63 +102,20 @@ Sample stats: ${stats.slice(0, 3).map(s => `${s.column}(avg:${s.avg})`).join(", 
     setIsLoading(true);
 
     try {
-      const conversationHistory = messages.slice(-6).map(m => ({
-        role: m.role,
-        content: m.content
-      }));
-
-      // Use edge function for AI query
-      const { data: responseData, error } = await supabase.functions.invoke('data-agent', {
-        body: {
-          action: 'query',
-          data: data.slice(0, 20),
-          columns,
-          query: input.trim(),
-          conversationHistory
-        }
-      });
-
-      if (error) throw new Error(error.message || "Failed to get AI response");
-      if (!responseData?.success) throw new Error(responseData?.error || "Failed to get AI response");
-
-      // Clean markdown from response
-      let answerText = responseData.answer || "I analyzed your data and here are my insights...";
-      answerText = answerText.replace(/\*\*/g, '');
-      answerText = answerText.replace(/\*/g, '');
-      answerText = answerText.replace(/#{1,6}\s*/g, '');
-      answerText = answerText.replace(/`{1,3}/g, '');
-      answerText = answerText.replace(/__/g, '');
-      answerText = answerText.replace(/\n{3,}/g, '\n\n');
-      answerText = answerText.trim();
-
-      const assistantMessage: Message = {
-        role: "assistant",
-        content: answerText,
-        timestamp: new Date(),
-        suggestions: (responseData.suggested_charts || []).map((c: any) => `Create a ${c.type} chart`)
-      };
-
-      setMessages(prev => [...prev, assistantMessage]);
-
-      // Handle chart suggestions if available
-      if (responseData.suggested_charts?.length && onChartSuggestion) {
-        const chartType = responseData.suggested_charts[0].type;
-        const numericCols = columns.filter(c => columnTypes[c] === "numeric");
-        const categoricalCols = columns.filter(c => columnTypes[c] === "categorical");
-        
-        onChartSuggestion({
-          type: chartType,
-          xAxis: categoricalCols[0] || columns[0],
-          yAxis: numericCols[0] || columns[1] || columns[0]
-        });
+      // One shared AI service plans the query; the browser calculates the answer from the rows.
+      const answered = await answerQuestion(userMessage.content, data, columns);
+      setMessages(prev => [...prev, { role: "assistant", content: answered.text, timestamp: new Date() }]);
+      const tile = answered.tile;
+      if (tile?.dimension && onChartSuggestion && ["bar", "line", "pie", "area"].includes(tile.kind)) {
+        onChartSuggestion({ type: tile.kind, xAxis: tile.dimension, yAxis: tile.measure.field });
       }
 
     } catch (error) {
       console.error('Chat error:', error);
-      toast.error("Failed to get AI response");
+      toast.error("That question could not be answered. Try again.");
       setMessages(prev => [...prev, {
         role: "assistant",
-        content: "I apologize, I encountered an error. Please try again.",
+        content: "That question could not be answered. Try again, or name a column from your data.",
         timestamp: new Date()
       }]);
     } finally {

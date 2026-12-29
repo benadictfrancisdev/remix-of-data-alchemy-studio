@@ -259,6 +259,10 @@ export const DraggableTile = ({
             </button>
           )}
 
+          {typeof tile.config?.forecast?.text === "string" && (
+            <p className="mb-1.5 text-[11px] leading-relaxed text-muted-foreground" data-testid="tile-projection">{tile.config.forecast.text}</p>
+          )}
+
           {/* Chart Rendering */}
           {tile.type === "kpi" && (
             <div className="space-y-1 py-2">

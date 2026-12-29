@@ -1,9 +1,12 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Sparkles, Loader2, Send, RotateCcw } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { answerQuestion, fieldsFor } from "@/lib/aiAssist";
+import { exampleQuestions } from "@/lib/askPlan";
+import { tileFromStudio } from "@/lib/powerbiLocal";
+import { POWER_BI_COLORS } from "./DraggableTile";
 import { toast } from "sonner";
 import type { DashboardTile } from "./DraggableTile";
 
@@ -15,19 +18,12 @@ interface AIDashboardEditorProps {
   datasetName: string;
 }
 
-const SUGGESTED_COMMANDS = [
-  "Add churn by region",
-  "Compare with last quarter",
-  "Change to cumulative",
-  "Make KPI cards smaller",
-  "Add a moving average line",
-  "Show top 5 only",
-];
-
 const AIDashboardEditor = ({ tiles, onTilesUpdate, data, columns, datasetName }: AIDashboardEditorProps) => {
   const [instruction, setInstruction] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
   const [commandHistory, setCommandHistory] = useState<string[]>([]);
+  // Starter requests written from this dataset's own columns.
+  const SUGGESTED_COMMANDS = useMemo(() => exampleQuestions(fieldsFor(data, columns)), [data, columns]);
 
   const handleApply = async (cmd?: string) => {
     const command = cmd || instruction.trim();
@@ -35,65 +31,21 @@ const AIDashboardEditor = ({ tiles, onTilesUpdate, data, columns, datasetName }:
     setIsProcessing(true);
 
     try {
-      const tilesConfig = tiles.map(t => ({
-        id: t.id,
-        type: t.type,
-        title: t.title,
-        size: t.size,
-        column: t.column,
-        xAxis: t.xAxis,
-        yAxis: t.yAxis,
-        color: t.color,
-        value: t.value,
-        change: t.change,
-      }));
-
-      const { data: result, error } = await supabase.functions.invoke('data-agent', {
-        body: {
-          action: 'ai_edit_dashboard',
-          instruction: command,
-          tilesConfig,
-          data: data.slice(0, 100),
-          columns,
-          datasetName,
-        }
-      });
-
-      if (error) throw error;
-      if (result?.error) throw new Error(typeof result.error === "string" ? result.error : "AI service error");
-
-      if (result?.tiles && Array.isArray(result.tiles)) {
-        const updatedTiles: DashboardTile[] = result.tiles.map((aiTile: any) => {
-          const existing = tiles.find(t => t.id === aiTile.id);
-          if (existing) {
-            return { ...existing, ...aiTile, data: aiTile.data || existing.data };
-          }
-          return {
-            id: aiTile.id || `ai-edit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-            type: aiTile.type || "kpi",
-            title: aiTile.title || "New Tile",
-            size: aiTile.size || "medium",
-            data: aiTile.data,
-            value: aiTile.value,
-            change: aiTile.change,
-            color: aiTile.color,
-            column: aiTile.column,
-            xAxis: aiTile.xAxis,
-            yAxis: aiTile.yAxis,
-          };
-        });
-        onTilesUpdate(updatedTiles);
-
-        // Add to history
+      // AI turns the request into a query definition; the browser calculates the new tile from the rows.
+      const answered = await answerQuestion(command, data, columns);
+      const added = answered.tile ? tileFromStudio(answered.tile, data, answered.fields, POWER_BI_COLORS[tiles.length % POWER_BI_COLORS.length]) : null;
+      if (added) {
+        onTilesUpdate([...tiles, { ...added, id: `${added.id}-${Date.now()}` }]);
         setCommandHistory(prev => [command, ...prev.filter(c => c !== command)].slice(0, 5));
-        toast.success("Dashboard updated by AI");
+        if (answered.usedAI) toast.success(`Added "${added.title}"`);
+        else toast.info(`Added "${added.title}". ${answered.note}`.trim());
         setInstruction("");
       } else {
-        toast.error("AI returned unexpected format");
+        toast.info(answered.tile ? "That result cannot be drawn as a tile here." : answered.text.split("\n")[0], { description: "Describe a chart to add, such as a total by category. Resize, edit or remove tiles with the controls on each tile." });
       }
     } catch (err) {
       console.error("AI edit error:", err);
-      toast.error("Failed to apply AI edit");
+      toast.error("That chart could not be added. Try again.");
     } finally {
       setIsProcessing(false);
     }
@@ -106,7 +58,7 @@ const AIDashboardEditor = ({ tiles, onTilesUpdate, data, columns, datasetName }:
         <Input
           value={instruction}
           onChange={(e) => setInstruction(e.target.value)}
-          placeholder="Describe changes... e.g. 'make KPI cards smaller', 'add a moving average line'"
+          placeholder="Describe a chart to add, e.g. total sales by region"
           className="h-8 text-sm border-none bg-transparent focus-visible:ring-0"
           onKeyDown={(e) => e.key === "Enter" && !isProcessing && handleApply()}
           disabled={isProcessing}

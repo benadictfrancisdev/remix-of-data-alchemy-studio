@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { writeReport, factLine } from "@/lib/aiAssist";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -220,10 +221,6 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
   };
 
   const generateReport = async () => {
-    if (!user) {
-      toast.error("Please sign in to generate a full report.");
-      return;
-    }
     setIsGenerating(true);
     setGenerationProgress(5);
     setProgressLabel("Preparing analysis...");
@@ -233,8 +230,7 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
       const findingScope = captureFindingScope(dataset.name, dataset.columns, dataToAnalyze);
       const sampleData = dataToAnalyze.slice(0, 200);
       const scopeContext = createAnalysisContext({ ...dataset, rows: dataToAnalyze, state: dataset.cleanedData !== undefined ? "cleaned" : "raw" });
-      const scopeDisclosure = `${describeScope(scopeContext)}. Local statistics cover ${dataToAnalyze.length} retained rows; AI examples are limited to ${sampleData.length} rows and may be further truncated by the service.`;
-      const authBody = { userId: user.id, userEmail: user.email };
+      const scopeDisclosure = `${describeScope(scopeContext)}. Calculations cover all ${dataToAnalyze.length} retained rows; no rows are sent to AI, only the calculated results.`;
 
       // ─── Stats-First: build evidence packet locally before any AI call ───
       const numericColumns = dataset.columns.filter((c) => {
@@ -256,71 +252,29 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
       ];
       setHypotheses(localHypotheses);
 
-      // Step 1: Run 5 analysis calls in parallel (now passing preComputedStats)
-      setGenerationProgress(10);
-      setProgressLabel("Running analysis dashboard (EDA, insights, correlations, anomaly, forecast)...");
-
-      const baseBody = {
-        data: sampleData,
-        columns: dataset.columns,
-        datasetName: dataset.name,
-        preComputedStats: evidencePacket,
-        analysisContext: scopeContext,
-        additionalContext: scopeDisclosure,
-        ...authBody,
-      };
-
-      const [edaResult, insightsResult, correlationsResult, anomalyResult, forecastResult] = await Promise.allSettled([
-        supabase.functions.invoke('data-agent', { body: { action: 'eda', ...baseBody } }),
-        supabase.functions.invoke('data-agent', { body: { action: 'insights', ...baseBody } }),
-        supabase.functions.invoke('data-agent', { body: { action: 'correlations', ...baseBody } }),
-        supabase.functions.invoke('data-agent', { body: { action: 'anomaly', ...baseBody } }),
-        supabase.functions.invoke('data-agent', { body: { action: 'forecast', ...baseBody } }),
-      ]);
-
-      setGenerationProgress(50);
-      setProgressLabel("All 5 analyses complete. Generating comprehensive DS/DA report...");
-
-      const analysisResults = {
-        eda: edaResult.status === 'fulfilled' ? edaResult.value?.data : null,
-        insights: insightsResult.status === 'fulfilled' ? insightsResult.value?.data : null,
-        correlations: correlationsResult.status === 'fulfilled' ? correlationsResult.value?.data : null,
-        anomaly: anomalyResult.status === 'fulfilled' ? anomalyResult.value?.data : null,
-        forecast: forecastResult.status === 'fulfilled' ? forecastResult.value?.data : null,
-      };
-
-      // Step 2: Generate the report with all analysis context
-      const progressInterval = setInterval(() => {
-        setGenerationProgress(prev => Math.min(prev + 3, 85));
-      }, 1000);
-
-      const { data, error } = await supabase.functions.invoke('data-agent', {
-        body: {
-          action: 'generate-report',
-          data: sampleData,
-          datasetName: dataset.name,
-          projectDetails,
-          projectGoals,
-          projectStatus,
-          columns: dataset.columns,
-          analysisResults,
-          preComputedStats: evidencePacket,
-          analysisContext: scopeContext,
-          additionalContext: scopeDisclosure,
-          ...authBody,
-        }
-      });
-
-      clearInterval(progressInterval);
+      // Every figure is calculated in the browser; the one shared AI service writes the wording.
+      setGenerationProgress(30);
+      setProgressLabel("Calculating results from your data...");
+      const written = await writeReport(dataToAnalyze, dataset.columns);
       setGenerationProgress(90);
       setProgressLabel("Formatting report...");
 
-      if (error) throw error;
-      if (data?.success === false) throw new Error(typeof data.error === "string" ? data.error : "AI service error");
-
-      const responseData = data?.module === 'generate-report' || data?.module === 'full_report'
-        ? (data.data || {})
-        : (data || {});
+      const factLines = (...kinds: string[]) => written.facts.filter(f => kinds.includes(f.kind)).map(factLine);
+      const quality = written.facts.filter(f => f.kind === "missing" || f.kind === "outliers");
+      const responseData: Record<string, any> = {
+        title: written.usedAI ? written.title : `${dataset.name} Analysis Report`,
+        executiveSummary: written.usedAI ? written.summary
+          : `This report covers ${dataToAnalyze.length} rows and ${dataset.columns.length} columns of ${dataset.name}. Every figure is calculated from your data. ${written.note}`.trim(),
+        keyFindings: written.usedAI
+          ? written.sections.map(s => `${s.heading}: ${s.body}${s.lines.length ? ` (${s.lines.join("; ")})` : ""}`)
+          : [...factLines("change"), ...factLines("top", "bottom"), ...factLines("total")].slice(0, 10),
+        recommendations: quality.length
+          ? quality.slice(0, 6).map(f => f.kind === "missing" ? `Fill in or remove the missing values: ${factLine(f)}` : `Check whether these are errors or real: ${factLine(f)}`)
+          : ["Review the key findings and decide which ones need a closer look."],
+        methodology: "Totals, month-over-month change, top and bottom categories, unusual values and missing values are calculated in your browser from every row. AI, when used, only writes the wording around those figures.",
+        toolsAndTechnologies: ["In-browser calculation over the full dataset", "AI wording of calculated results"],
+        implementationSteps: ["Data upload", "Calculation in the browser", "Report writing"],
+      };
 
       const extractFindingText = (f: unknown): string => {
         if (typeof f === 'string') return f;
@@ -393,7 +347,8 @@ const ReportGenerator = ({ dataset }: ReportGeneratorProps) => {
 
       setGenerationProgress(100);
       setLastDataHash(calculateDataHash());
-      toast.success("Report generated successfully!");
+      if (written.usedAI) toast.success("Report generated with AI wording");
+      else toast.info(`Report calculated from your data. ${written.note}`.trim());
     } catch (error) {
       console.error("Report generation error:", error);
       toast.error(error instanceof Error ? error.message : "Failed to generate report");

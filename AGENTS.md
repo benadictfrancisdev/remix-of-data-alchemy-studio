@@ -7,10 +7,10 @@
 - Demo-mode file imports follow the browser-only sample path with local identifiers; signed-in normal-mode cloud saves remain unchanged, preventing guest uploads and incompatible cloud references.
 - Cloud dashboard datasets are lazy-loaded without an ID-only row cache and guarded by selection generation; this prevents stale out-of-order results.
 - Dashboard restoration preserves saved filters; browser-only sources cannot be saved as cloud dataset references, avoiding new uploads or incompatible identifiers.
-- Use pure analysis-context helpers and deterministic Bun checks for dataset ownership/scope rules; no paid AI or production mutations in regression tests.
-- Product routes share a route-level workspace shell and authoritative navigation definition; page-local navigation is contextual, preventing duplicate primary navigation and mobile omissions.
-- Data Agent panel destinations share one definition and URL selection state; preserve direct links and browser history while keeping account/context remount guards.
-- Browser UI certification uses isolated account-scoped fixtures and intercepts cloud operations; report live integration verification separately to avoid production mutations.
+- Dataset ownership/scope rules use pure helpers with deterministic Bun checks; no paid AI or production writes in tests.
+- Product routes share one workspace shell and navigation definition; page-local navigation is contextual only, avoiding duplicate or missing primary navigation.
+- Data Agent panels share one definition and URL selection state; keep direct links, browser history and account/context remount guards.
+- Browser UI checks use isolated account-scoped fixtures and intercept cloud calls; report live verification separately.
 - The shared Logo and homepage render the same "S" brand mark supplied as a rasterized image asset (not an inline SVG component); browser icons come from the same artwork so brand assets stay consistent.
 - The landing hero effect is CSS-only (`.sf-space` star field, paused by the shared motion preference); no canvas, WebGL, 3D library or video on any page, and no AI or cloud calls from motion.
 - Public routes get build-time static head tags from `seo/route-meta.json` (checked against the sitemap by `scripts/check-route-meta.ts`); non-JS social/search crawlers never run React, so add new public pages there too.
@@ -27,7 +27,7 @@
 - Full imported rows are atomically versioned in owner-scoped IndexedDB chunks while the existing browser library retains compact previews; Studio hydrates full copies with account/generation guards, so no new cloud raw-data transfer is required.
 - Cross-dataset Studio employee filters require user-confirmed matching identifier fields and use exact semi-joins revalidated against current sources; duplicate source IDs never multiply target rows and missing mappings fail closed.
 - Hidden workspace destinations are declared once in `src/components/workspace/navigation.ts` and redirected to Home by the route frame in `App.tsx`; their pages and routes stay in code so re-enabling is a list edit (checked by `scripts/workspace-navigation.test.ts`).
-- AI returns definitions and wording only, never figures: Ask plans become Studio tiles (`src/lib/askPlan.ts`), Insights cite browser-calculated facts by key (`src/lib/insightFacts.ts`), and one-click dashboards use only local rules (`src/lib/autoDashboard.ts`).
+- AI returns definitions and wording only, never figures: Ask plans become Studio tiles (`src/lib/askPlan.ts`), Insights cite browser-calculated facts by key (`src/lib/insightFacts.ts`), one-click dashboards use local rules (`src/lib/autoDashboard.ts`), older Data screens reach AI via `src/lib/aiAssist.ts`, forecasts come from `src/lib/forecast.ts`.
 - Plan limits are enforced server-side: AI functions call `chargeCredits`/`refundCredits` (`supabase/functions/_shared/planCredits.ts` over the `consume_ai_credits`/`refund_ai_credits` SQL functions) before/after the AI call, and insert triggers raise `PLAN_LIMIT:<limit>:<max>:<plan>`; never deduct credits from the browser or by read-then-write.
 - Firebase users have no database session, so plan/usage reads go through the `plan-usage` function with a verified token; a 402 carrying `PLAN_LIMIT`/`INSUFFICIENT_CREDITS` opens the global `UpgradeDialog` via `src/lib/planLimits.ts`.
 - Paid access is written only by `razorpay-webhook` after its signature check, by re-reading the subscription from Razorpay and applying it through the `apply_razorpay_subscription` SQL function (state-setting, deliveries logged by event id); checkout and cancel actions in `razorpay-payment` never touch `subscriptions`, so a forged or repeated browser/webhook call cannot grant Pro.

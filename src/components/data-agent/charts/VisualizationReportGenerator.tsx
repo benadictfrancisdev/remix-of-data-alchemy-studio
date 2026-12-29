@@ -29,7 +29,7 @@ import {
   ArrowDownRight,
   Minus
 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { explainData } from "@/lib/aiAssist";
 import { toast } from "sonner";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
@@ -47,7 +47,7 @@ interface AIInsight {
   title: string;
   description: string;
   impact: "high" | "medium" | "low";
-  confidence: number;
+  confidence?: number;
   category: string;
 }
 
@@ -136,27 +136,20 @@ const VisualizationReportGenerator = ({ data, columns, columnTypes, datasetName 
     setIsGenerating(true);
     
     try {
-      const dataSummary = {
-        totalRows: data.length,
-        columns: columns.length,
-        numericColumns: numericColumns.length,
-        categoricalColumns: categoricalColumns.length,
-        statistics: statistics?.slice(0, 5),
-        topCategories: categoryDistributions.slice(0, 3)
+      // Figures are calculated in the browser; the shared AI service only words what they show.
+      const explained = await explainData(data, columns);
+      if (!explained.usedAI) throw new Error(explained.note || "AI explanations are not available.");
+      const CATEGORY: Record<string, string> = { total: "Totals", change: "Change over time", top: "Top categories", bottom: "Lowest categories", outliers: "Unusual values", missing: "Data quality", forecast: "Forecast" };
+      const response = {
+        summary: `Analysis of ${datasetName}: ${data.length} records and ${columns.length} fields. Every figure below is calculated from your data.`,
+        insights: explained.insights.map((i): AIInsight => ({
+          type: i.fact.kind === "missing" || i.fact.kind === "outliers" ? "warning" : "insight",
+          title: i.title, description: `${i.line}. ${i.explanation}`,
+          impact: i.fact.kind === "change" || i.fact.kind === "top" ? "high" : "medium",
+          category: CATEGORY[i.fact.kind] ?? "Insight",
+        })),
+        recommendations: explained.insights.map(i => i.action),
       };
-
-      const { data: response, error } = await supabase.functions.invoke('data-agent', {
-        body: {
-          action: 'generate-visualization-report',
-          datasetName,
-          dataSummary: JSON.stringify(dataSummary),
-          columns,
-          columnTypes
-        }
-      });
-
-      if (error) throw error;
-      if (response?.error) throw new Error(typeof response.error === "string" ? response.error : "AI service error");
 
       setReportData({
         summary: response?.summary || `Analysis of ${datasetName} dataset with ${data.length} records and ${columns.length} fields.`,
@@ -174,12 +167,12 @@ const VisualizationReportGenerator = ({ data, columns, columnTypes, datasetName 
         })) || [],
         dataQuality: {
           completeness: calculateCompleteness(),
-          consistency: 85 + Math.random() * 10,
-          accuracy: 90 + Math.random() * 8
+          consistency: calculateConsistency(),
+          accuracy: calculateUsualRange()
         }
       });
 
-      toast.success("Report generated successfully!");
+      toast.success("Report generated with AI explanations");
     } catch (error) {
       console.error('Report generation error:', error);
       // Use local generation as fallback
@@ -200,11 +193,11 @@ const VisualizationReportGenerator = ({ data, columns, columnTypes, datasetName 
         })) || [],
         dataQuality: {
           completeness: calculateCompleteness(),
-          consistency: 85 + Math.random() * 10,
-          accuracy: 90 + Math.random() * 8
+          consistency: calculateConsistency(),
+          accuracy: calculateUsualRange()
         }
       });
-      toast.success("Report generated with local analysis");
+      toast.info(`Report calculated from your data. ${error instanceof Error ? error.message : ""}`.trim());
     } finally {
       setIsGenerating(false);
     }
@@ -270,6 +263,32 @@ const VisualizationReportGenerator = ({ data, columns, columnTypes, datasetName 
     }
 
     return insights.slice(0, 8);
+  };
+
+  /** Share of filled-in cells in number columns that really are numbers. */
+  const calculateConsistency = () => {
+    let filled = 0, numbers = 0;
+    data.forEach(row => numericColumns.forEach(col => {
+      const v = row[col];
+      if (v === null || v === undefined || v === "") return;
+      filled++;
+      if (Number.isFinite(Number(v))) numbers++;
+    }));
+    return filled ? (numbers / filled) * 100 : 100;
+  };
+
+  /** Share of number values inside the usual range (within 1.5 times the interquartile range). */
+  const calculateUsualRange = () => {
+    let total = 0, usual = 0;
+    numericColumns.forEach(col => {
+      const values = data.map(row => row[col]).filter(v => v !== null && v !== undefined && v !== "").map(Number).filter(Number.isFinite).sort((a, b) => a - b);
+      if (values.length < 4) { total += values.length; usual += values.length; return; }
+      const q = (p: number) => { const i = (values.length - 1) * p, lo = Math.floor(i); return values[lo] + (values[Math.min(lo + 1, values.length - 1)] - values[lo]) * (i - lo); };
+      const q1 = q(0.25), q3 = q(0.75), low = q1 - 1.5 * (q3 - q1), high = q3 + 1.5 * (q3 - q1);
+      total += values.length;
+      usual += values.filter(v => v >= low && v <= high).length;
+    });
+    return total ? (usual / total) * 100 : 100;
   };
 
   const calculateCompleteness = () => {
@@ -664,7 +683,7 @@ const VisualizationReportGenerator = ({ data, columns, columnTypes, datasetName 
                       <Badge variant="secondary" className="text-xs">
                         {insight.category}
                       </Badge>
-                      <div className="flex items-center gap-2">
+                      <div className={insight.confidence == null ? "hidden" : "flex items-center gap-2"}>
                         <span className="text-xs text-muted-foreground">Confidence</span>
                         <Progress value={insight.confidence} className="w-20 h-1.5" />
                         <span className="text-xs font-medium">{insight.confidence}%</span>
@@ -726,16 +745,16 @@ const VisualizationReportGenerator = ({ data, columns, columnTypes, datasetName 
                       <span className="text-sm font-bold">{reportData.dataQuality.consistency.toFixed(1)}%</span>
                     </div>
                     <Progress value={reportData.dataQuality.consistency} className="h-2" />
-                    <p className="text-xs text-muted-foreground mt-1">Data format and type consistency</p>
+                    <p className="text-xs text-muted-foreground mt-1">Filled-in cells in number columns that are numbers</p>
                   </div>
                   <Separator />
                   <div>
                     <div className="flex justify-between mb-2">
-                      <span className="text-sm font-medium">Accuracy</span>
+                      <span className="text-sm font-medium">Usual range</span>
                       <span className="text-sm font-bold">{reportData.dataQuality.accuracy.toFixed(1)}%</span>
                     </div>
                     <Progress value={reportData.dataQuality.accuracy} className="h-2" />
-                    <p className="text-xs text-muted-foreground mt-1">Estimated data accuracy score</p>
+                    <p className="text-xs text-muted-foreground mt-1">Number values that are not outliers</p>
                   </div>
                 </div>
               </CardContent>

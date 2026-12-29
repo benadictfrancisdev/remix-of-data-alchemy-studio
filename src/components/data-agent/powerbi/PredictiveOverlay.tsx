@@ -2,7 +2,9 @@ import { useState, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { TrendingUp, Loader2 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { fieldsFor } from "@/lib/aiAssist";
+import { forecastColumn } from "@/lib/forecast";
+import { formatNumber } from "@/lib/format";
 import { toast } from "sonner";
 import type { DashboardTile } from "./DraggableTile";
 
@@ -35,31 +37,25 @@ const PredictiveOverlay = ({ tiles, data, columns, datasetName, onTilesUpdate }:
 
     setIsLoading(true);
     try {
-      // Get forecasts for KPI tiles
+      // Projections are calculated in the browser from the full rows (straight-line trend); no AI is used.
       const kpiTiles = tiles.filter(t => t.type === "kpi" && t.column);
       const forecasts: Record<string, any> = {};
-
+      const fields = fieldsFor(data, columns);
+      const n = (v: number) => formatNumber(v, { maximumFractionDigits: 2 });
       for (const tile of kpiTiles.slice(0, 6)) {
-        try {
-          const { data: result } = await supabase.functions.invoke('data-agent', {
-            body: {
-              action: 'forecast',
-              data: data.slice(0, 200),
-              columns,
-              datasetName,
-              query: tile.column,
-            }
-          });
-          if (result?.forecasted_values) {
-            forecasts[tile.id] = {
-              forecast30: result.forecasted_values[0]?.value,
-              trend: result.trend_direction,
-              change: result.forecast_change_pct,
-            };
-          }
-        } catch {
-          // Skip individual forecast failures
-        }
+        const res = forecastColumn(data, fields, tile.column as string, 1);
+        if (res.ok === false) continue;
+        const next = res.forecast.points[0];
+        forecasts[tile.id] = {
+          value: next.value, trend: res.forecast.direction, change: res.forecast.changePercent,
+          text: res.forecast.basis === "month"
+            ? `Projected total for ${next.period}: ${n(next.value)} (likely range ${n(next.lower)} to ${n(next.upper)}), from the monthly trend.`
+            : `Projected next value: ${n(next.value)} (likely range ${n(next.lower)} to ${n(next.upper)}), from the trend in file order.`,
+        };
+      }
+      if (!Object.keys(forecasts).length) {
+        toast.info("No projection could be made: a figure tile needs a number column with at least 6 months or rows.");
+        return;
       }
 
       const updated = tiles.map(t => {
@@ -74,7 +70,7 @@ const PredictiveOverlay = ({ tiles, data, columns, datasetName, onTilesUpdate }:
 
       onTilesUpdate(updated);
       setIsActive(true);
-      toast.success(`Added predictions to ${Object.keys(forecasts).length} tiles`);
+      toast.success(`Added projections to ${Object.keys(forecasts).length} tiles`);
     } catch (err) {
       console.error("Prediction error:", err);
       toast.error("Failed to generate predictions");

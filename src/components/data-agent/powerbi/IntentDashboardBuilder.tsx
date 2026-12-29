@@ -4,7 +4,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { TrendingUp, Users, DollarSign, Settings2, Brain, Loader2, Target } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { answerQuestion, fieldsFor } from "@/lib/aiAssist";
+import { localDashboardTiles } from "@/lib/autoDashboard";
+import { tileFromStudio } from "@/lib/powerbiLocal";
 import { toast } from "sonner";
 import type { DashboardTile } from "./DraggableTile";
 import { POWER_BI_COLORS } from "./DraggableTile";
@@ -35,45 +37,27 @@ const IntentDashboardBuilder = ({ data, columns, datasetName, cognitiveMode, onT
     setIsGenerating(true);
 
     try {
-      const { data: result, error } = await supabase.functions.invoke('data-agent', {
-        body: {
-          action: 'intent_dashboard',
-          intent: intentId,
-          cognitiveMode: cognitiveMode || 'analyst',
-          data: data.slice(0, 200),
-          columns,
-          datasetName,
-        }
+      // Tiles are calculated from the rows with local rules; AI adds one chart chosen for the goal.
+      const intent = INTENTS.find(i => i.id === intentId);
+      const fields = fieldsFor(data, columns);
+      const tiles: DashboardTile[] = localDashboardTiles("local", fields).flatMap((t, i) => {
+        const tile = tileFromStudio({ ...t, id: `goal-${i}` }, data, fields, POWER_BI_COLORS[i % POWER_BI_COLORS.length]);
+        return tile ? [{ ...tile, id: `intent-${i}-${Date.now()}` }] : [];
       });
-
-      if (error) throw error;
-      if (result?.error) throw new Error(typeof result.error === "string" ? result.error : "AI service error");
-
-      if (result?.tiles && Array.isArray(result.tiles)) {
-        const tiles: DashboardTile[] = result.tiles.map((t: any, i: number) => ({
-          id: `intent-${t.type}-${i}-${Date.now()}`,
-          type: t.type || "kpi",
-          title: t.title || "Tile",
-          size: t.size || "medium",
-          data: t.data,
-          value: t.config?.value ?? t.value,
-          change: t.config?.change ?? t.change,
-          color: POWER_BI_COLORS[i % POWER_BI_COLORS.length],
-          aiInsight: t.insight,
-          config: t.config,
-          column: t.column,
-          xAxis: t.xAxis,
-          yAxis: t.yAxis,
-        }));
+      const answered = await answerQuestion(`Which single breakdown of this data is most useful for this goal: ${intent?.label} (${intent?.description})?`, data, columns);
+      const chosen = answered.usedAI && answered.tile ? tileFromStudio(answered.tile, data, answered.fields, POWER_BI_COLORS[tiles.length % POWER_BI_COLORS.length]) : null;
+      if (chosen && !tiles.some(t => t.title === chosen.title)) tiles.unshift({ ...chosen, id: `intent-ai-${Date.now()}`, size: "large" });
+      if (tiles.length) {
         onTilesGenerated(tiles);
         setIsOpen(false);
-        toast.success(`Generated ${tiles.length} tiles optimized for ${INTENTS.find(i => i.id === intentId)?.label}`);
+        if (chosen) toast.success(`Built ${tiles.length} tiles for ${intent?.label}, led by "${chosen.title}"`);
+        else toast.info(`Built ${tiles.length} tiles from your data. ${answered.usedAI ? "AI could not match this goal to your columns." : answered.note}`.trim());
       } else {
-        toast.error("AI returned unexpected format");
+        toast.info("This data has no columns a dashboard can be built from.");
       }
     } catch (err) {
       console.error("Intent dashboard error:", err);
-      toast.error("Failed to generate intent-based dashboard");
+      toast.error("The dashboard could not be built. Try again.");
     } finally {
       setIsGenerating(false);
       setSelectedIntent(null);
