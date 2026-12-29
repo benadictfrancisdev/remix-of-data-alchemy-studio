@@ -1,7 +1,7 @@
 // The single AI entry point. Every AI feature in the app calls this function with
 // { task, datasetId, payload }; nothing else in the project talks to a model.
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { corsHeaders } from "../_shared/cors.ts";
 import { z } from "npm:zod@3.25.76";
 import { getVerifiedUserId } from "../_shared/firebaseAuth.ts";
 import { chargeCredits, refundCredits, creditLimitBody, type CreditCharge } from "../_shared/planCredits.ts";

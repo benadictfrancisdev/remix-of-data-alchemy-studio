@@ -6,14 +6,14 @@ Phase 1 (docs) complete. Executing implementation slices per approved plan.
 - [x] One `ai` function for ask/insights/report with sign-in, dataset ownership, atomic 1-credit charge and refund, JSON validation with one retry, 30s timeout; older AI entry points retired (410). Ask and Insights rebuilt; 109 tests pass; full-row availability and canonical column ownership checked; guest browser run passed (Ask chart/table, save/reopen, Insights totals/change/categories/missing, 375px) with zero backend calls.
 - [x] Owner chose Lovable AI over an own Gemini key; real model replies for ask, insights and report passed the validators.
 - [x] AI path of Ask and Insights checked in the browser with a stand-in reply (`scripts/verify-ai-path.py`): plan → browser-calculated chart/table, save, cannot-answer, no-credits fallback + upgrade dialog, insights/report figures from browser facts, unknown evidence dropped, failure state; no rows or personal columns sent. Deployed function refuses signed-out and forged callers (401); older AI entry points answer retired.
-- [ ] Not exercised: a live signed-in AI answer through the deployed function (needs a test account). The 30-second cut-off is not applied to Lovable AI calls (a cut-off call still bills).
+- [x] Live signed-in Ask answer through the deployed function, with 1 credit charged (2026-12-29, temporary account, since deleted). The 30-second cut-off is not applied to Lovable AI calls (a cut-off call still bills).
 
 ## Payments
 - [x] Pro checkout now charges INR 999 per month (Razorpay rejected USD on this account); the pricing, legal and metadata copy follows.
 
 ## International + legal
 - [x] Country-neutral wording, no INR defaults; browser-locale formatting; per-dataset currency; day/month-first choice; Privacy, Terms, Refund (no refunds), Contact; account deletion; refund button removed. 85 tests, 47 routes at 375px with no sideways overflow, UK-locale browser run and database self-test passed.
-- [ ] Not exercised signed in: the Delete account dialog (re-sign-in, live deletion, sign-in removal) and Settings at 375px with real account data.
+- [x] Delete account dialog exercised live with a password account (2026-12-29). Not exercised: Google re-sign-in path, Settings at 375px with real account data.
 - [ ] Owner to supply: legal business name, address and governing law for Terms/Privacy.
 
 ## Analytics 2.0
@@ -71,4 +71,4 @@ Phase 1 (docs) complete. Executing implementation slices per approved plan.
 - Raw-button chips on Ask and older hidden screens, fixed colours in exports and optional chart palettes still bypass the shared theme.
 - [x] Older Data screens moved onto the shared AI service (2026-12-29): Charts AI chat and AI report, Full Report, Power BI (AI dashboard, tile explain, editor, goal dashboard, insights panel, profiling), Predict and Forecast. Figures are browser-calculated (`src/lib/aiAssist.ts`, `src/lib/forecast.ts`, `src/lib/powerbiLocal.ts`); `scripts/verify-older-ai.py` covers Charts, Full Report and Power BI with a stand-in reply. Predict/Forecast are admin-only and were not browser-checked signed in.
 - [x] Remaining Data tools on the shared AI service (2026-12-29): Stakeholder Report, Full Narrative, Anomaly Watch, Decisions, AI Scientist, Indian Intel ×5 via `AiBrief`; Hypothesis via `GroupComparison` (`src/lib/groupTest.ts`); NLP Engine opens Ask; Preview validation is local. `scripts/verify-ai-briefs.py`.
-- [ ] Still calling the switched-off service (admin-only or unlinked): Master Dashboard sub-panels, Predict ML panels (clustering, anomaly, prediction, tuning), founder/scientist/autonomous sub-tools, workflow orchestrator, collaboration AI. No signed-in real AI run confirmed yet.
+- [ ] Still calling the switched-off service (admin-only or unlinked): Master Dashboard sub-panels, Predict ML panels (clustering, anomaly, prediction, tuning), founder/scientist/autonomous sub-tools, workflow orchestrator, collaboration AI. Signed-in real AI confirmed for Ask only; Insights and reports not run live.

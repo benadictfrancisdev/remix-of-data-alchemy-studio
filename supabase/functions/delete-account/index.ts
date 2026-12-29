@@ -2,7 +2,7 @@
 // so an account can delete nothing but itself. Any running Pro subscription is stopped first,
 // so nobody is charged for an account that no longer exists.
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { corsHeaders } from "../_shared/cors.ts";
 import { z } from "npm:zod@3";
 import { getVerifiedUserId } from "../_shared/firebaseAuth.ts";
 import { razorpayApi } from "../_shared/razorpaySubscription.ts";
