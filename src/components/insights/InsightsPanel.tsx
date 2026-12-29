@@ -60,6 +60,9 @@ export default function InsightsPanel() {
 
   if (!dataset) return <EmptyState title="No data yet" description="Upload a file or try the sample data to see what stands out in it." action={<Button asChild><Link to="/data-agent?tab=upload">Upload a file</Link></Button>} />;
   if (full.loading) return <LoadingState label="Calculating from your data" />;
+
+  if (full.error) return <div role="alert" className="rounded-md border border-border p-4 text-sm">Your full data could not be loaded. Try reloading the page or re-uploading the original file.</div>;
+  if (active?.rowCount != null && rows.length < active.rowCount) return <div role="alert" className="rounded-md border border-border p-4 text-sm">Only {formatNumber(rows.length)} of {formatNumber(active.rowCount)} rows are available in this browser. Re-upload the original file to calculate from the full dataset.<Button asChild variant="outline" className="mt-3"><Link to="/data-agent?tab=upload">Upload a file</Link></Button></div>;
   if (!rows.length || !facts.length) return <EmptyState title="Nothing to calculate yet" description="This dataset has no rows. Upload a file that contains data." action={<Button asChild><Link to="/data-agent?tab=upload">Upload a file</Link></Button>} />;
 
   const blocked = owner === "guest" ? "Sign in to have AI explain these results." : !isAccountDataset(dataset.id) ? "AI explanations work with datasets saved to your account. This one is kept only in this browser, so the calculated results are shown below." : "";

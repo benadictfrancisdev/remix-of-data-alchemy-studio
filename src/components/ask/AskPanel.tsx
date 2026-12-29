@@ -46,6 +46,9 @@ export default function AskPanel() {
 
   if (!dataset) return <EmptyState title="No data yet" description="Upload a file or try the sample data, then ask questions about it here." action={<Button asChild><Link to="/data-agent?tab=upload">Upload a file</Link></Button>} />;
   if (full.loading) return <LoadingState label="Loading your data" />;
+
+  if (full.error) return <div role="alert" className="rounded-md border border-border p-4 text-sm">Your full data could not be loaded. Try reloading the page or re-uploading the original file.</div>;
+  if (active?.rowCount != null && rows.length < active.rowCount) return <div role="alert" className="rounded-md border border-border p-4 text-sm">Only {formatNumber(rows.length)} of {formatNumber(active.rowCount)} rows are available in this browser. Re-upload the original file to calculate from the full dataset.<Button asChild variant="outline" className="mt-3"><Link to="/data-agent?tab=upload">Upload a file</Link></Button></div>;
   if (!rows.length || !fields.length) return <EmptyState title="This dataset has no rows" description="Upload a file that contains data to ask questions about it." action={<Button asChild><Link to="/data-agent?tab=upload">Upload a file</Link></Button>} />;
 
   const ask = async (text: string) => {

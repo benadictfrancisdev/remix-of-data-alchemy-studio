@@ -2934,6 +2934,8 @@ serve(async (req) => {
       const { action: _action, modelMode: _mode, ...planningBody } = body;
       return studioPlan(req, planningBody, corsHeaders);
     }
+    // Block before cache reads as well: cached old AI replies must not bypass the shared function.
+    if (!["__ping", "__health"].includes(requestedAction)) return aiRetired(corsHeaders);
     const action = normalizeAction(requestedAction);
     const actionModule = getActionModule(requestedAction);
     const isReportAction = REPORT_ACTIONS.has(requestedAction);

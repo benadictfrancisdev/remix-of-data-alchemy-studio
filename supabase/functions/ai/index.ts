@@ -11,7 +11,6 @@ import { runAi } from "./core.ts";
 import { TASKS } from "./contract.ts";
 
 const MODEL = "openai/gpt-6-astra";
-const ADMIN_EMAIL = "benadictfrancis.dev@gmail.com";
 const Envelope = z.object({ task: z.enum(TASKS), datasetId: z.string().min(1).max(200), payload: z.record(z.unknown()) }).strict();
 
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
@@ -55,7 +54,6 @@ Deno.serve(async (req) => {
   }
 
   const db = createClient(url, serviceKey);
-  const admin = identity?.email?.toLowerCase() === ADMIN_EMAIL;
   const feature = `ai_${(input as { task?: string })?.task ?? "unknown"}`;
   let charged: CreditCharge | null = null;
   const started = Date.now();
@@ -68,7 +66,6 @@ Deno.serve(async (req) => {
     },
     // One credit, taken in a single atomic database step before the model is called.
     charge: async (userId) => {
-      if (admin) return { allowed: true };
       charged = await chargeCredits(db, userId, 1, feature);
       if (!charged) return null;
       return charged.allowed ? { allowed: true } : { allowed: false, extra: (({ limit, max, used, cost, plan, balance }) => ({ limit, max, used, cost, plan, balance }))(creditLimitBody(charged)) };

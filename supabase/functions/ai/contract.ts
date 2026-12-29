@@ -135,6 +135,7 @@ export function checkInsightsAnswer(raw: unknown, facts: Fact[]): Checked<Insigh
   if (raw.insights.length > MAX_INSIGHTS) return { ok: false, errors: [`return at most ${MAX_INSIGHTS} insights`] };
   const keys = new Set(facts.map(f => f.key));
   const errors: string[] = [];
+  if (onlyKeys(raw, ["insights"]).length) errors.push("Only insights is allowed");
   const insights: Insight[] = [];
   raw.insights.forEach((item, i) => {
     if (!isObj(item) || onlyKeys(item, ["title", "explanation", "evidenceKey", "suggestedAction"]).length) { errors.push(`insight ${i + 1} needs only title, explanation, evidenceKey and suggestedAction`); return; }

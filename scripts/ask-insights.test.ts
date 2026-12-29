@@ -64,3 +64,8 @@ test("outliers are counted with the interquartile rule", () => {
   const f = inferFields(["Amount"], data, "mdy");
   expect(computeFacts(data, f).find(x => x.key === "outliers.Amount")?.value).toBe(1);
 });
+
+test("period change is not invented across a missing month", () => {
+  const data = [{ Revenue: 100, Date: "2024-01-01" }, { Revenue: 200, Date: "2024-03-01" }];
+  expect(computeFacts(data, inferFields(["Revenue", "Date"], data)).some(f => f.kind === "change")).toBe(false);
+});

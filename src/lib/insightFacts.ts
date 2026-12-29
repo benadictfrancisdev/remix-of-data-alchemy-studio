@@ -59,6 +59,9 @@ export function computeFacts(rows: Row[], fields: FieldInfo[]): InsightFact[] {
         .filter(r => /^\d{4}-\d{2}/.test(String(r[date.name])) && typeof r[label] === "number");
       if (series.length < 2) continue;
       const last = series[series.length - 1], prev = series[series.length - 2];
+      // Compare only adjacent calendar months: a gap is not a period-over-period change.
+      const monthIndex = (value: unknown) => { const [y,m] = String(value).slice(0,7).split("-").map(Number); return y*12+m; };
+      if (monthIndex(last[date.name]) - monthIndex(prev[date.name]) !== 1) continue;
       const a = prev[label] as number, b = last[label] as number;
       if (a === 0) continue;
       facts.push({ key: `change.${n.name}`, kind: "change", label: `${n.name}: ${String(last[date.name])} compared with ${String(prev[date.name])}`, value: round(((b - a) / Math.abs(a)) * 100), unit: "percent", detail: `${round(b)} in ${String(last[date.name])}, ${round(a)} in ${String(prev[date.name])}` });
@@ -76,7 +79,7 @@ export function computeFacts(rows: Row[], fields: FieldInfo[]): InsightFact[] {
       if (all.length < 2) continue;
       const what = measure ? `${measure.name} by ${c.name}` : `rows by ${c.name}`;
       facts.push({ key: `top.${c.name}`, kind: "top", label: `Highest ${what}`, value: all[0].value, unit: measure ? "number" : "count", column: measure?.name, items: all.slice(0, 5) });
-      if (all.length > 5) facts.push({ key: `bottom.${c.name}`, kind: "bottom", label: `Lowest ${what}`, value: all[all.length - 1].value, unit: measure ? "number" : "count", column: measure?.name, items: all.slice(-5).reverse() });
+      if (all.length >= 2) facts.push({ key: `bottom.${c.name}`, kind: "bottom", label: `Lowest ${what}`, value: all[all.length - 1].value, unit: measure ? "number" : "count", column: measure?.name, items: all.slice(-5).reverse() });
     } catch { /* skipped */ }
   }
 

@@ -46,6 +46,13 @@ function waitForAuthReady(timeoutMs = 1500): Promise<void> {
 
 functionsClient.invoke = (async (functionName: string, options?: any) => {
   const opts = options ?? {};
+  // Retired callers never send old payloads (including rows) over the network.
+  const oldAI = ["data-agent", "spacebot", "predictive-forecast", "indian-business-intel", "ada-agent-run"];
+  const health = ["health", "__ping", "__health", "__health__"].includes(opts.body?.action ?? opts.body?.message);
+  if ((oldAI.includes(functionName) && !health) || (functionName === "db-connect" && opts.body?.action === "nl-query")) {
+    return { data: { ok: false, success: false, code: "AI_RETIRED", error: "Use Ask or Insights for AI.", message: "Use Ask or Insights for AI." }, error: null } as any;
+  }
+
   if (functionName === "data-agent" && opts.body && Array.isArray(opts.body.data) && !opts.body.analysisContext) {
     const active = getActiveDataset();
     const rows = active ? getEffectiveRows(active) : [];
@@ -88,7 +95,7 @@ functionsClient.invoke = (async (functionName: string, options?: any) => {
     // Inject userId + userEmail for the (non-AI) functions that still read them
     // from the body. Security-sensitive functions ignore these and derive the
     // identity from the verified Authorization token instead.
-    if (opts.body && typeof opts.body === "object" && !Array.isArray(opts.body)) {
+    if (functionName !== "ai" && opts.body && typeof opts.body === "object" && !Array.isArray(opts.body)) {
       if (!opts.body.userId) opts.body.userId = currentUser.uid;
       if (!opts.body.userEmail && currentUser.email) opts.body.userEmail = currentUser.email;
     }
