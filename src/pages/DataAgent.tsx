@@ -4,7 +4,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { useIsMobile } from "@/hooks/use-mobile";
 import Navbar from "@/components/Navbar";
 import UploadSummary from "@/components/data-agent/UploadSummary";
-import { DATA_NAV_GROUPS, DATA_PANEL_IDS } from "@/components/workspace/dataNavigation";
+import { dataNavGroups, dataPanelIds } from "@/components/workspace/dataNavigation";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
 import DataUpload from "@/components/data-agent/DataUpload";
 import CognitiveModeSelector, { CognitiveMode } from "@/components/data-agent/CognitiveModeSelector";
 import RoleOnboardingModal from "@/components/data-agent/RoleOnboardingModal";
@@ -116,14 +117,16 @@ const DataAgent = () => {
   const [dataset, setDataset] = useState<DatasetState | null>(null);
   const [library, setLibrary] = useState<StoredDataset[]>([]);
   const requestedTab = searchParams.get("tab");
-  const [activeTab, setTabState] = useState(requestedTab && DATA_PANEL_IDS.includes(requestedTab) ? requestedTab : "upload");
+  const { isAdmin } = useIsAdmin();
+  const panelIds = useMemo(() => dataPanelIds(isAdmin), [isAdmin]);
+  const [activeTab, setTabState] = useState(requestedTab && panelIds.includes(requestedTab) ? requestedTab : "upload");
   const setActiveTab = useCallback((next: string) => {
     setTabState(next);
     if (typeof next === "string") {
       setSearchParams(previous => { const params = new URLSearchParams(previous); params.set("tab", next); return params; });
     }
   }, [setSearchParams]);
-  useEffect(() => { setTabState(requestedTab && DATA_PANEL_IDS.includes(requestedTab) ? requestedTab : "upload"); }, [requestedTab]);
+  useEffect(() => { setTabState(requestedTab && panelIds.includes(requestedTab) ? requestedTab : "upload"); }, [requestedTab, panelIds]);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [pipelineResults, setPipelineResults] = useState<any>(null);
   const [cognitiveMode, setCognitiveMode] = useState<CognitiveMode>(() => {
@@ -293,7 +296,7 @@ const DataAgent = () => {
   const isDemoMode = searchParams.get("demo") === "true";
   if (!user && !isDemoMode) return null;
 
-  const navGroups = DATA_NAV_GROUPS;
+  const navGroups = dataNavGroups(isAdmin);
 
   const dataProps = {
     data: dataset?.cleanedData || dataset?.rawData || [],

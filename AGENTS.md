@@ -14,7 +14,7 @@
 - The shared Logo and homepage render the same "S" brand mark supplied as a rasterized image asset (not an inline SVG component); browser icons come from the same artwork so brand assets stay consistent.
 - The landing hero effect is CSS-only (`.sf-space` star field, paused by the shared motion preference); no canvas, WebGL, 3D library or video on any page, and no AI or cloud calls from motion.
 - Public routes get build-time static head tags from `seo/route-meta.json` (checked against the sitemap by `scripts/check-route-meta.ts`); non-JS social/search crawlers never run React, so add new public pages there too.
-- Vercel's SPA fallback targets `/index` while clean URLs are enabled; rewriting to the removed `.html` URL can return hosting-level 404s on workspace deep links.
+- Vercel's SPA fallback targets `/index` (clean URLs on); the `.html` URL 404s on deep links.
 - Data Explorer and plain-English questions compile to one validated `QueryPlan` executed by the pure `src/lib/queryEngine.ts` (tested in `scripts/query-engine.test.ts`); keeps numbers deterministic and avoids AI token spend.
 - WorkspaceShell marks workspace routes with `sf-dark-workspace` while all routes share one dark token authority; portal controls inherit the same document theme without per-component color overrides.
 - Shared visual geometry and interaction states resolve through global semantic tokens and the shared Button; the reference guide in DESIGN.md preserves route-level theming without changing dataset or AI behavior.
@@ -35,3 +35,4 @@
 - Account deletion runs only in the `delete-account` function for the verified caller: it cancels Razorpay billing first, then calls `delete_user_data`, which sweeps every table with a `user_id` column, so new user tables are covered without code changes.
 - Share links store and return only `sanitizeSnapshot` output (`supabase/functions/share-dashboard/snapshot.ts`, pure, imported by the browser and tested in `scripts/share-snapshot.test.ts`): tiles with their aggregated values, never dataset rows; `share-dashboard` applies it on create and on read and identifies the owner only through `getVerifiedUserId`.
 - One typeface and one corner size are set in `tailwind.config.ts` (`mono` maps to Inter Tight; `md`–`3xl` radii all resolve to `--radius`) and one token block per variable in `src/index.css`; new styles use those tokens rather than fixed colours, fonts or radii.
+- Admin = `admin` row in `user_roles`, checked server-side by `has_role`; the browser reads it only via `plan-usage` (`useIsAdmin`), never by email.

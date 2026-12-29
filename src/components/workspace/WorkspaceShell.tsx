@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import Logo from "@/components/Logo";
 import { useAuth } from "@/hooks/useAuth";
-import { WORKSPACE_NAV, activeWorkspaceDestination } from "./navigation";
+import { WORKSPACE_NAV, ADMIN_NAV, activeWorkspaceDestination } from "./navigation";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { cn } from "@/lib/utils";
 
 // The sidebar shows only the primary destinations; Help and Plans links stay in code but hidden.
@@ -15,6 +16,7 @@ const COLLAPSE_KEY = "spaceforge-sidebar-collapsed";
 export default function WorkspaceShell({ children }: { children: ReactNode }) {
   const { pathname, search } = useLocation();
   const { user, signOut } = useAuth();
+  const { isAdmin } = useIsAdmin();
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(() => { try { return localStorage.getItem(COLLAPSE_KEY) === "1"; } catch { return false; } });
   // Workspace scope shares the application's dark token set, including portal controls.
@@ -30,7 +32,17 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
     <Button key={item.label} asChild variant="ghost" title={item.label} className={cn("w-full h-10 text-sm font-medium", mini ? "justify-center px-0" : "justify-start gap-2.5", active === item.label ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:text-foreground")}>
       <Link to={destination(item.to)} aria-current={active === item.label ? "page" : undefined} aria-label={mini ? item.label : undefined} onClick={() => setOpen(false)}><item.icon className="h-4 w-4 shrink-0" />{!mini && <span>{item.label}</span>}</Link>
     </Button>
-  ));
+  )).concat(isAdmin ? [
+    <p key="admin-label" className={cn("pt-4 pb-1 text-xs uppercase text-muted-foreground", mini ? "text-center" : "px-3")}>Admin</p>,
+    ...ADMIN_NAV.map(item => {
+      const here = pathname === item.to.split("?")[0] && (!item.to.includes("tab=") || params.get("tab") === new URLSearchParams(item.to.split("?")[1]).get("tab")) || (!item.to.includes("?") && pathname.startsWith(`${item.to}/`));
+      return (
+        <Button key={item.label} asChild variant="ghost" title={item.label} className={cn("w-full h-10 text-sm font-medium", mini ? "justify-center px-0" : "justify-start gap-2.5", here ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:text-foreground")}>
+          <Link to={item.to} aria-current={here ? "page" : undefined} aria-label={mini ? item.label : undefined} onClick={() => setOpen(false)}><item.icon className="h-4 w-4 shrink-0" />{!mini && <span>{item.label}</span>}</Link>
+        </Button>
+      );
+    }),
+  ] : []);
   return (
     <div className="sf-workspace-shell h-dvh flex bg-background text-foreground overflow-hidden">
       <aside className={cn("hidden lg:flex shrink-0 flex-col border-r border-border bg-sidebar transition-[width] duration-200", collapsed ? "w-16" : "w-60")}>

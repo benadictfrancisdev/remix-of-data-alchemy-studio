@@ -29,6 +29,13 @@
       "when": 1798383265109,
       "tag": "0003_lock_down_share_and_helper_functions",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798536453334,
+      "tag": "0004_admin_role_bypass_for_plans",
+      "breakpoints": true
     }
   ]
 }

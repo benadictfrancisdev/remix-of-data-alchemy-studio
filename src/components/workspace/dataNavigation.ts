@@ -61,3 +61,7 @@ export const DATA_NAV_GROUPS = ALL_DATA_NAV_GROUPS
   .filter(g => g.items.length > 0);
 
 export const DATA_PANEL_IDS = DATA_NAV_GROUPS.flatMap(g => g.items.map(i => i.value));
+
+/** Admins get every panel, including the hidden ones; everyone else gets the visible set. */
+export const dataNavGroups = (isAdmin: boolean) => (isAdmin ? ALL_DATA_NAV_GROUPS : DATA_NAV_GROUPS);
+export const dataPanelIds = (isAdmin: boolean) => (isAdmin ? ALL_DATA_NAV_GROUPS.flatMap(g => g.items.map(i => i.value)) : DATA_PANEL_IDS);

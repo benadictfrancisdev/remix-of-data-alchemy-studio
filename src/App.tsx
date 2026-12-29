@@ -16,6 +16,7 @@ import WorkspaceShell from "@/components/workspace/WorkspaceShell";
 import { isWorkspacePath, isHiddenLocation, HOME_PATH } from "@/components/workspace/navigation";
 import ApplicationMotion from "@/components/ApplicationMotion";
 import UpgradeDialog from "@/components/UpgradeDialog";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
 
 const SHARE_BUTTON_HIDDEN_PATHS = ["/auth", "/privacy", "/terms", "/data-agent", "/app"];
 const GlobalShareButton = () => {
@@ -91,7 +92,13 @@ const PageTracker = () => { usePageTracking(); return null; };
 const ProductFrame = ({ children }: { children: React.ReactNode }) => {
   const { pathname, search } = useLocation();
   // Hidden destinations keep their pages in code but always redirect to Home.
-  if (isHiddenLocation(pathname, new URLSearchParams(search).get("tab"))) return <Navigate to={HOME_PATH} replace />;
+  // Admin accounts (decided by the server) may open them; the page waits while that is being checked.
+  const { isAdmin, checking } = useIsAdmin();
+  const tab = new URLSearchParams(search).get("tab");
+  if (isHiddenLocation(pathname, tab)) {
+    if (checking) return <PageLoader />;
+    if (!isAdmin) return <Navigate to={HOME_PATH} replace />;
+  }
   return isWorkspacePath(pathname) ? <WorkspaceShell>{children}</WorkspaceShell> : <>{children}</>;
 };
 

@@ -2,11 +2,14 @@ import { useState } from "react";
 import { MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { DATA_NAV_GROUPS } from "@/components/workspace/dataNavigation";
+import { dataNavGroups } from "@/components/workspace/dataNavigation";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { cn } from "@/lib/utils";
 interface Props { activeTab: string; onTabChange: (tab: string) => void; hasData: boolean }
 export default function MobileBottomNav({activeTab,onTabChange,hasData}: Props) {
  const [open,setOpen]=useState(false);
+ const { isAdmin } = useIsAdmin();
+ const DATA_NAV_GROUPS = dataNavGroups(isAdmin);
  const all=DATA_NAV_GROUPS.flatMap(g=>g.items);
  const primary=all.filter(i=>["upload","preview","chat"].includes(i.value));
  return <nav aria-label="Data tools" className="md:hidden shrink-0 border-t border-border bg-card pb-safe">

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { WORKSPACE_NAV, HOME_PATH, isHiddenLocation, activeWorkspaceDestination } from "../src/components/workspace/navigation";
-import { DATA_PANEL_IDS } from "../src/components/workspace/dataNavigation";
+import { DATA_PANEL_IDS, dataPanelIds } from "../src/components/workspace/dataNavigation";
 
 test("sidebar shows exactly Home, Data, Dashboards, Ask, Insights, Settings", () => {
   expect(WORKSPACE_NAV.map(i => i.label)).toEqual(["Home", "Data", "Dashboards", "Ask", "Insights", "Settings"]);
@@ -31,4 +31,14 @@ test("shared links, public pages and the six sections are never redirected", () 
     expect(isHiddenLocation(path, null)).toBe(false);
   }
   for (const tab of ["upload", "preview", "chat", "analyze", "visualize", "report"]) expect(isHiddenLocation("/data-agent", tab)).toBe(false);
+});
+
+test("admins can open every hidden destination; everyone else is still redirected", () => {
+  for (const [path, tab] of [["/explore", null], ["/app/events/explorer/abc", null], ["/decisions", null], ["/data-agent", "live_connectors"], ["/data-agent", "ibi_churn"], ["/analytics/ceo", null]] as const) {
+    expect(isHiddenLocation(path, tab, true)).toBe(false);
+    expect(isHiddenLocation(path, tab, false)).toBe(true);
+    expect(isHiddenLocation(path, tab)).toBe(true);
+  }
+  expect(dataPanelIds(true)).toContain("live_connectors");
+  expect(dataPanelIds(false)).not.toContain("live_connectors");
 });

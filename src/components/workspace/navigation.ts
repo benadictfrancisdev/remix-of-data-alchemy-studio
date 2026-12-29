@@ -1,4 +1,4 @@
-import { Home, Database, MessageSquare, Lightbulb, LayoutGrid, Settings } from "lucide-react";
+import { Home, Database, MessageSquare, Lightbulb, LayoutGrid, Settings, Compass, FileBarChart, GitBranch, Activity, Plug, BookOpen, CreditCard } from "lucide-react";
 
 // Home is where every hidden destination redirects.
 export const HOME_PATH = "/overview";
@@ -24,7 +24,20 @@ export const HIDDEN_DATA_TABS = [
 // Insights is one page now; the older module screens called AI on their own and stay hidden.
 export const HIDDEN_ANALYTICS_MODULES = ["overview", "kpis", "insights", "trends", "forecast", "anomalies", "segments", "compare", "recommendations", "ceo"];
 
-export function isHiddenLocation(path: string, tab: string | null) {
+// Extra sidebar links shown only to admin accounts (the server decides who is one).
+export const ADMIN_NAV = [
+  { label: "Data Explorer", to: "/explore", icon: Compass },
+  { label: "Dashboards & Reports", to: "/dashboards", icon: FileBarChart },
+  { label: "Decisions", to: "/decisions", icon: GitBranch },
+  { label: "Events", to: "/app/events", icon: Activity },
+  { label: "Connectors", to: "/data-agent?tab=live_connectors", icon: Plug },
+  { label: "Help", to: "/docs", icon: BookOpen },
+  { label: "Plans", to: "/pricing", icon: CreditCard },
+];
+
+/** Hidden destinations redirect to Home for everyone except admins. */
+export function isHiddenLocation(path: string, tab: string | null, isAdmin = false) {
+  if (isAdmin) return false;
   const clean = path.length > 1 ? path.replace(/\/+$/, "") : path;
   if (HIDDEN_ROUTE_PREFIXES.some(p => clean === p || clean.startsWith(`${p}/`))) return true;
   if (clean === "/data-agent") return Boolean(tab && HIDDEN_DATA_TABS.includes(tab));

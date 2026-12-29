@@ -3,8 +3,10 @@
 import { supabase } from "@/integrations/supabase/client";
 
 export type LimitName = "monthly_ai_credits" | "max_datasets" | "max_rows" | "max_dashboards" | "max_share_links" | "pdf_export";
-export interface Plan { id: string; max_datasets: number | null; max_rows: number | null; monthly_ai_credits: number; max_dashboards: number | null; max_share_links: number | null; pdf_export: boolean }
+export interface Plan { id: string; max_datasets: number | null; max_rows: number | null; monthly_ai_credits: number | null; max_dashboards: number | null; max_share_links: number | null; pdf_export: boolean }
 export interface PlanUsage {
+  /** Set by the server from the roles list; never decided in the browser. */
+  is_admin?: boolean;
   plan: Plan;
   subscription: { plan_id: string; status: string; period_end: string | null } | null;
   period_start: string; period_end: string;

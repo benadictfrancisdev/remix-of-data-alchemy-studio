@@ -3,7 +3,6 @@ import { getVerifiedUserId } from "../_shared/firebaseAuth.ts";
 import { PRO_PRICE, RazorpayError, modeOf, razorpayApi } from "../_shared/razorpaySubscription.ts";
 
 // Server-side admin list (mirrors src/utils/adminConfig.ts); admins are never charged.
-const ADMIN_EMAILS = ["benadictfrancis.dev@gmail.com"];
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -50,7 +49,9 @@ Deno.serve(async (req) => {
     if (!verified) return errRes("Sign in required", "AUTH_REQUIRED", 401);
     if (body.userId && body.userId !== verified.userId) return errRes("Account mismatch", "FORBIDDEN", 403);
     const userId = verified.userId;
-    const isAdmin = ADMIN_EMAILS.includes((verified.email || "").toLowerCase());
+    // Admin access comes from the roles list (by account id), never from an email address.
+    const { data: adminRole } = await supabase.rpc("has_role", { _uid: userId, _role: "admin" });
+    const isAdmin = adminRole === true;
 
     if (isAdmin && action === "subscription-status") {
       return jsonRes({
