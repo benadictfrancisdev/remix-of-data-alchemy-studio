@@ -1376,6 +1376,8 @@ a.sf-gr-card:hover { border-color: hsl(var(--foreground) / 0.3); background: hsl
 .sf-workspace-shell > aside { background: hsl(var(--background)); }
 .sf-workspace-shell nav a[aria-current="page"] { background: hsl(var(--secondary)); color: hsl(var(--foreground)); box-shadow: inset 2px 0 hsl(var(--foreground)); }
 .workspace-content [role="tab"][data-state="active"] { color: hsl(var(--foreground)); }
+/* Tabs that fill with the accent when selected need dark text on the light fill. */
+.workspace-content [role="tab"][data-state="active"][class*="active]:bg-primary"] { color: hsl(var(--primary-foreground)); }
 body .linear-card:hover, body .stat-card:hover { border-color: hsl(var(--foreground) / 0.3); }
 @media (min-width: 640px) { .sf-home .sf-gr-h1 { font-size: 3.5rem; } }
 @media (min-width: 1024px) { .sf-home .sf-gr-h1 { font-size: 3.875rem; } .sf-hex { width: min(100%, 440px); } }
