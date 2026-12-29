@@ -1,4 +1,5 @@
 import { useState, useEffect, lazy, Suspense, useCallback, useMemo } from "react";
+import { BRIEFS } from "@/components/data-agent/briefs";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -46,25 +47,19 @@ import DatasetContextIndicator from "@/components/analytics/DatasetContextIndica
 // ─── Lazy imports ───
 const AnalysisPanel = lazy(() => import("@/components/data-agent/AnalysisPanel"));
 const AskPanel = lazy(() => import("@/components/ask/AskPanel"));
+const AiBrief = lazy(() => import("@/components/data-agent/AiBrief"));
+const GroupComparison = lazy(() => import("@/components/data-agent/GroupComparison"));
 const VisualizationDashboard = lazy(() => import("@/components/data-agent/VisualizationDashboard"));
 const ReportGenerator = lazy(() => import("@/components/data-agent/ReportGenerator"));
 const PredictiveAnalytics = lazy(() => import("@/components/data-agent/PredictiveAnalytics"));
 const MasterDashboard = lazy(() => import("@/components/data-agent/MasterDashboard"));
 const AutonomousPipeline = lazy(() => import("@/components/data-agent/AutonomousPipeline"));
 const UnifiedResultsView = lazy(() => import("@/components/data-agent/UnifiedResultsView"));
-const AIDataScientist = lazy(() => import("@/components/data-agent/AIDataScientist"));
-const HypothesisTestingPanel = lazy(() => import("@/components/data-agent/HypothesisTestingPanel"));
-const NaturalLanguageEngine = lazy(() => import("@/components/data-agent/NaturalLanguageEngine"));
 const PowerBIDashboard = lazy(() => import("@/components/data-agent/PowerBIDashboard"));
 const KPIComparisonCards = lazy(() => import("@/components/data-agent/KPIComparisonCards"));
-const StakeholderReport = lazy(() => import("@/components/data-agent/StakeholderReport"));
 const EdgeFunctionStatus = lazy(() => import("@/components/data-agent/EdgeFunctionStatus"));
 const FeatureHistoryPanel = lazy(() => import("@/components/data-agent/FeatureHistoryPanel"));
 const LiveConnectors = lazy(() => import("@/components/data-agent/LiveConnectors"));
-const IndianBusinessIntelModule = lazy(() => import("@/components/data-agent/IndianBusinessIntelModule"));
-const AutoNarrativeEngine = lazy(() => import("@/components/data-agent/AutoNarrativeEngine"));
-const ProactiveAnomalyWatch = lazy(() => import("@/components/data-agent/ProactiveAnomalyWatch"));
-const DecisionIntelligence = lazy(() => import("@/components/data-agent/DecisionIntelligence"));
 const ForecastChatbot = lazy(() => import("@/components/data-agent/ForecastChatbot"));
 
 export interface DatasetState {
@@ -454,58 +449,32 @@ const DataAgent = () => {
               )}
 
               {/* ─── AI Scientist ─── */}
-              {activeTab === "ai_scientist" && dataset && (
-                <FeatureGate feature="AI Scientist" creditCost={1} requiredPlan="free">
-                  <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
-                    <AIDataScientist {...dataProps} />
-                  </Suspense></ErrorBoundary>
-                </FeatureGate>
-              )}
 
               {/* ─── Hypothesis ─── */}
               {activeTab === "hypothesis" && dataset && (
-                <FeatureGate feature="Hypothesis Testing" creditCost={1} requiredPlan="free">
-                  <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
-                    <HypothesisTestingPanel {...dataProps} />
-                  </Suspense></ErrorBoundary>
-                </FeatureGate>
+                <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
+                  <GroupComparison key={dataProps.datasetName} data={dataProps.data} columns={dataProps.columns} />
+                </Suspense></ErrorBoundary>
+              )}
+
+              {BRIEFS[activeTab] && dataset && (
+                <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
+                  <AiBrief key={`${activeTab}:${dataProps.datasetName}`} config={BRIEFS[activeTab]} data={dataProps.data} columns={dataProps.columns} />
+                </Suspense></ErrorBoundary>
               )}
 
               {/* ─── NLP Engine ─── */}
               {activeTab === "nlp_engine" && dataset && (
-                <FeatureGate feature="NLP Engine" creditCost={1} requiredPlan="free">
-                  <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
-                    <NaturalLanguageEngine {...dataProps} />
-                  </Suspense></ErrorBoundary>
-                </FeatureGate>
+                <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
+                  <AskPanel />
+                </Suspense></ErrorBoundary>
               )}
 
               {/* ─── Full Narrative ─── */}
-              {activeTab === "narrative_full" && dataset && (
-                <FeatureGate feature="Full Narrative" creditCost={1} requiredPlan="free">
-                  <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
-                    <AutoNarrativeEngine {...dataProps} />
-                  </Suspense></ErrorBoundary>
-                </FeatureGate>
-              )}
 
               {/* ─── Anomaly Watch ─── */}
-              {activeTab === "anomaly_watch" && dataset && (
-                <FeatureGate feature="Anomaly Watch" creditCost={1} requiredPlan="free">
-                  <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
-                    <ProactiveAnomalyWatch {...dataProps} />
-                  </Suspense></ErrorBoundary>
-                </FeatureGate>
-              )}
 
               {/* ─── Decision Intelligence ─── */}
-              {activeTab === "decision_intel" && dataset && (
-                <FeatureGate feature="Decisions" creditCost={1} requiredPlan="free">
-                  <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
-                    <DecisionIntelligence {...dataProps} />
-                  </Suspense></ErrorBoundary>
-                </FeatureGate>
-              )}
 
               {/* ─── Forecast Chatbot ─── */}
               {activeTab === "forecast_chat" && dataset && (
@@ -559,13 +528,6 @@ const DataAgent = () => {
               )}
 
               {/* ─── Stakeholder Report ─── */}
-              {activeTab === "stakeholder_report" && dataset && (
-                <FeatureGate feature="Stakeholder Report" creditCost={1} requiredPlan="free">
-                  <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
-                    <StakeholderReport data={dataProps.data} columns={dataProps.columns} datasetName={dataProps.datasetName} />
-                  </Suspense></ErrorBoundary>
-                </FeatureGate>
-              )}
 
               {/* ─── Full Report ─── */}
               {activeTab === "report" && dataset && (
@@ -591,29 +553,6 @@ const DataAgent = () => {
               )}
 
               {/* ─── Indian Business Intelligence Modules ─── */}
-              {activeTab.startsWith("ibi_") && dataset && (() => {
-                const moduleMap: Record<string, "churn" | "inventory" | "revenue_drop" | "segmentation" | "sales_performance"> = {
-                  ibi_churn: "churn",
-                  ibi_inventory: "inventory",
-                  ibi_revenue: "revenue_drop",
-                  ibi_segments: "segmentation",
-                  ibi_sales: "sales_performance",
-                };
-                const mod = moduleMap[activeTab];
-                if (!mod) return null;
-                return (
-                  <FeatureGate feature={`Indian Intel: ${mod}`} creditCost={1} requiredPlan="free">
-                    <ErrorBoundary><Suspense fallback={<DashboardSkeleton />}>
-                      <IndianBusinessIntelModule
-                        module={mod}
-                        data={dataProps.data}
-                        columns={dataProps.columns}
-                        datasetName={dataProps.datasetName}
-                      />
-                    </Suspense></ErrorBoundary>
-                  </FeatureGate>
-                );
-              })()}
             </div>
           </ResponsiveContainer>
         </main>

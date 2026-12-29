@@ -31,9 +31,10 @@ export interface Explained { title: string; explanation: string; action: string;
 export interface ExplainResult { facts: InsightFact[]; fields: FieldInfo[]; insights: Explained[]; usedAI: boolean; note: string }
 
 /** Calculates what stands out, then (when AI can be used) asks it to word up to five of those results. One credit. */
-export async function explainData(rows: Row[], columns: string[], extra: InsightFact[] = []): Promise<ExplainResult> {
+export async function explainData(rows: Row[], columns: string[], extra: InsightFact[] = [], only?: (f: InsightFact) => boolean): Promise<ExplainResult> {
   const fields = fieldsFor(rows, columns);
-  const facts = [...extra, ...computeFacts(rows, fields)];
+  const every = [...extra, ...computeFacts(rows, fields)];
+  const facts = only ? every.filter(only) : every;
   const base = { facts, fields, insights: [] as Explained[], usedAI: false };
   if (!facts.length) return { ...base, note: "There is nothing to calculate from this data yet." };
   const target = aiTarget();

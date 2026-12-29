@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Sparkles, CheckCircle, AlertTriangle, Loader2, Download, FileDown, Table as TableIcon } from "lucide-react";
@@ -93,37 +92,29 @@ const DataPreview = ({ dataset, onDataCleaned }: DataPreviewProps) => {
     });
   };
 
+  // Checked in the browser on every row; nothing is sent anywhere.
   const handleValidate = async () => {
     setIsValidating(true);
     try {
-      const { data, error } = await supabase.functions.invoke('data-agent', {
-        body: { 
-          action: 'validate', 
-          data: displayData.slice(0, 100),
-          datasetName: dataset.name,
-          additionalContext: `${scope}. Validation is limited to the first ${Math.min(displayData.length, 100)} retained rows.`
-        }
-      });
-
-      if (error) throw error;
-      if (data?.error) throw new Error(typeof data.error === "string" ? data.error : "AI service error");
-      
-      // Normalize the validation report data
-      const normalizedReport: ValidationReport = {
-        isValid: data.isValid ?? false,
-        validationReport: {
-          errors: Array.isArray(data.validationReport?.errors) ? data.validationReport.errors : [],
-          warnings: Array.isArray(data.validationReport?.warnings) ? data.validationReport.warnings : [],
-          suggestions: Array.isArray(data.validationReport?.suggestions) ? data.validationReport.suggestions : []
-        },
-        columnStats: data.columnStats
-      };
-      
-      setValidationReport(normalizedReport);
-      toast.success(`Validation complete for ${Math.min(displayData.length, 100)} retained rows`);
+      const blank = (v: unknown) => v === null || v === undefined || (typeof v === "string" && v.trim() === "");
+      const errors: string[] = [], warnings: string[] = [], suggestions: string[] = [];
+      const total = displayData.length;
+      if (!total) errors.push("This dataset has no rows.");
+      for (const col of dataset.columns) {
+        let missing = 0, padded = 0;
+        for (const row of displayData) { const v = row[col]; if (blank(v)) missing++; else if (typeof v === "string" && v !== v.trim()) padded++; }
+        if (total && missing === total) errors.push(`"${col}" is empty in every row.`);
+        else if (total && missing / total > 0.2) warnings.push(`"${col}" is empty in ${missing.toLocaleString()} of ${total.toLocaleString()} rows.`);
+        if (padded) suggestions.push(`"${col}" has ${padded.toLocaleString()} values with extra spaces. Clean Data trims them.`);
+      }
+      const seen = new Set<string>(); let duplicates = 0;
+      for (const row of displayData) { const key = JSON.stringify(dataset.columns.map(c => row[c] ?? null)); if (seen.has(key)) duplicates++; else seen.add(key); }
+      if (duplicates) warnings.push(`${duplicates.toLocaleString()} rows are exact copies of an earlier row.`);
+      setValidationReport({ isValid: errors.length === 0, validationReport: { errors, warnings, suggestions } });
+      toast.success(`Checked all ${total.toLocaleString()} rows`);
     } catch (error) {
       console.error("Validation error:", error);
-      toast.error(error instanceof Error ? error.message : "Validation failed");
+      toast.error("The data could not be checked");
     } finally {
       setIsValidating(false);
     }
