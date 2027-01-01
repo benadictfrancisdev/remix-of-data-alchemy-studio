@@ -38,8 +38,9 @@ import { toast } from "sonner";
 import {
   listDatasets, saveDataset as libSaveDataset, setActiveDataset as libSetActive,
   removeDataset as libRemoveDataset, getActiveDataset, type StoredDataset,
-  getEffectiveRows, getDatasetVersion,
+  getEffectiveRows, getDatasetVersion, getDatasetOwner,
 } from "@/lib/datasetLibrary";
+import { deleteFullDataset, readFullDataset, saveFullDataset } from "@/lib/fullDatasetStore";
 import { useActiveDataset } from "@/hooks/useActiveDataset";
 import { createAnalysisContext, contextKey } from "@/lib/analysisContext";
 import DatasetContextIndicator from "@/components/analytics/DatasetContextIndicator";
@@ -252,24 +253,33 @@ const DataAgent = () => {
     setPipelineResults(results);
   }, []);
 
-  const handleDataCleaned = (cleanedData: Record<string, unknown>[]) => {
-    if (dataset) {
-      const prevData = dataset.cleanedData || dataset.rawData;
-      const applyCleaning = (rows: Record<string, unknown>[] | undefined) => {
-        if (getActiveDataset()?.id !== dataset.id) throw new Error("Select the original dataset before restoring its cleaning.");
-        libSaveDataset({ id: dataset.id, name: dataset.name, columns: dataset.columns,
-          rows: dataset.rawData, rowCount: dataset.rowCount, cleanedRows: rows });
-      };
-      applyCleaning(cleanedData);
-      rollback.pushAction({
-        type: "clean",
-        label: `Cleaned ${dataset.name}`,
-        category: "data",
-        undoFn: () => applyCleaning(prevData === dataset.rawData ? undefined : prevData),
-        redoFn: () => applyCleaning(cleanedData),
-      });
-      setDataset({ ...dataset, cleanedData, status: "cleaned" });
-    }
+  const handleDataCleaned = async (cleanedData: Record<string, unknown>[]) => {
+    if (!dataset?.id) throw new Error("This dataset is not saved in the browser yet. Upload it again before trimming text.");
+    const datasetId = dataset.id;
+    const owner = getDatasetOwner();
+    const cleanedId = `${datasetId}:cleaned`;
+    const hadCleaning = dataset.cleanedData !== undefined;
+    // Preserve a previous full cleaned version for undo; the localStorage copy is only a capped preview.
+    const previousFull = hadCleaning ? await readFullDataset(owner, cleanedId) : null;
+    const prevData = previousFull?.rows ?? dataset.cleanedData ?? dataset.rawData;
+    const applyCleaning = async (rows: Record<string, unknown>[] | undefined) => {
+      if (getActiveDataset()?.id !== datasetId) throw new Error("Select the original dataset before restoring its cleaning.");
+      if (getDatasetOwner() !== owner) throw new Error("The account changed while cleaning. Try again.");
+      if (rows === undefined) await deleteFullDataset(owner, cleanedId);
+      else await saveFullDataset(owner, cleanedId, dataset.columns, rows);
+      return libSaveDataset({ id: datasetId, name: dataset.name, columns: dataset.columns,
+        rows: dataset.rawData, rowCount: dataset.rowCount, cleanedRows: rows });
+    };
+    const saved = await applyCleaning(cleanedData);
+    const reportRestoreError = (error: unknown) => toast.error(error instanceof Error ? error.message : "Cleaning could not be restored");
+    rollback.pushAction({
+      type: "clean",
+      label: `Cleaned ${dataset.name}`,
+      category: "data",
+      undoFn: () => { void applyCleaning(hadCleaning ? prevData : undefined).catch(reportRestoreError); },
+      redoFn: () => { void applyCleaning(cleanedData).catch(reportRestoreError); },
+    });
+    setDataset({ ...dataset, cleanedData: saved.cleanedRows, status: "cleaned" });
   };
 
   const getColumnTypes = () => {

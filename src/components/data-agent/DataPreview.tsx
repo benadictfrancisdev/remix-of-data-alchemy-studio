@@ -9,10 +9,12 @@ import { TableSkeleton } from "./skeletons";
 import type { DatasetState } from "@/pages/DataAgent";
 import { createAnalysisContext, describeScope } from "@/lib/analysisContext";
 import { trimDatasetText } from "@/lib/cleanDataset";
+import { readFullDataset } from "@/lib/fullDatasetStore";
+import { getDatasetOwner } from "@/lib/datasetLibrary";
 
 interface DataPreviewProps {
   dataset: DatasetState;
-  onDataCleaned: (cleanedData: Record<string, unknown>[]) => void;
+  onDataCleaned: (cleanedData: Record<string, unknown>[]) => void | Promise<void>;
 }
 
 interface ValidationReport {
@@ -123,9 +125,17 @@ const DataPreview = ({ dataset, onDataCleaned }: DataPreviewProps) => {
   const handleClean = async () => {
     setIsCleaning(true);
     try {
-      const result = trimDatasetText(displayData);
+      if (!dataset.id) throw new Error("This dataset is not saved in the browser yet. Upload it again before trimming text.");
+      // The compact preview is capped; cleaning must use the complete IndexedDB copy.
+      const sourceId = dataset.cleanedData !== undefined ? `${dataset.id}:cleaned` : dataset.id;
+      const full = await readFullDataset(getDatasetOwner(), sourceId);
+      const sourceRows = full?.rows ?? displayData;
+      if (dataset.rowCount != null && sourceRows.length < dataset.rowCount) {
+        throw new Error("The full dataset is not available in this browser. Upload the original file again before trimming text.");
+      }
+      const result = trimDatasetText(sourceRows);
       if (result.changedRows === 0) { toast.info("No surrounding whitespace found. Your dataset is unchanged."); return; }
-      onDataCleaned(result.rows);
+      await onDataCleaned(result.rows);
       setCleaningReport({ issuesFound: ["Surrounding whitespace in text values"],
         actionsTaken: ["Trimmed text locally; all rows, nulls, numeric values and duplicates retained"],
         rowsAffected: result.changedRows });
