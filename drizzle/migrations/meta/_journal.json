@@ -36,6 +36,13 @@
       "when": 1798536453334,
       "tag": "0004_admin_role_bypass_for_plans",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798862207294,
+      "tag": "0005_fix_default_workspace_membership_conflict",
+      "breakpoints": true
     }
   ]
 }
